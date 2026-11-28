@@ -1,0 +1,414 @@
+{
+ "title": "Cutting",
+ "duration": 30.1,
+ "shots": [
+  {
+   "id": "c01",
+   "start": 0,
+   "end": 1.1,
+   "line": "You're not cutting.",
+   "scene": "You're not cutting.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "fade",
+    "dur": 0.3
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "impact",
+     "gain": -6
+    },
+    {
+     "at": 0.3,
+     "name": "glitch",
+     "gain": -11
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c02",
+   "start": 1.1,
+   "end": 4.1,
+   "line": "You're just starving, and losing muscle.",
+   "scene": "You're just starving, and losing muscle.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "whip",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "swish",
+     "gain": -10
+    },
+    {
+     "at": 0.4,
+     "name": "stinger",
+     "gain": -10
+    },
+    {
+     "at": 1.84,
+     "name": "glitch",
+     "gain": -10
+    },
+    {
+     "at": 1.9,
+     "name": "slowmo",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c03",
+   "start": 4.1,
+   "end": 6.8,
+   "line": "A real cut is a small deficit.",
+   "scene": "A real cut is a small deficit.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "zoom",
+    "dur": 0.3
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "whoosh",
+     "gain": -10
+    },
+    {
+     "at": 1.38,
+     "name": "pop",
+     "gain": -11
+    },
+    {
+     "at": 1.74,
+     "name": "hit",
+     "gain": -9
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c04",
+   "start": 6.8,
+   "end": 9.75,
+   "line": "About three to five hundred calories under maintenance.",
+   "scene": "About three to five hundred calories under maintenance.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "pop",
+     "gain": -11
+    },
+    {
+     "at": 0.36,
+     "name": "counter",
+     "gain": -14,
+     "dur": 0.4
+    },
+    {
+     "at": 0.8,
+     "name": "counter",
+     "gain": -14,
+     "dur": 0.4
+    },
+    {
+     "at": 1.2,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 1.65,
+     "name": "pop",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c05",
+   "start": 9.75,
+   "end": 13.35,
+   "line": "Aim to lose half to one percent of your body weight a week.",
+   "scene": "Aim to lose half to one percent of your body weight a week.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "riser",
+     "gain": -13,
+     "dur": 1.5
+    },
+    {
+     "at": 0.71,
+     "name": "ding",
+     "gain": -9
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c06",
+   "start": 13.35,
+   "end": 16.1,
+   "line": "Faster usually means your muscle goes too.",
+   "scene": "Faster usually means your muscle goes too.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.17,
+     "name": "glitch",
+     "gain": -9
+    },
+    {
+     "at": 0.2,
+     "name": "slowmo",
+     "gain": -11
+    },
+    {
+     "at": 1.17,
+     "name": "impact",
+     "gain": -7
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c07",
+   "start": 16.1,
+   "end": 18.8,
+   "line": "Keep protein high, and keep lifting heavy.",
+   "scene": "Keep protein high, and keep lifting heavy.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "flash",
+    "dur": 0.15
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "pop",
+     "gain": -11
+    },
+    {
+     "at": 0.55,
+     "name": "hit",
+     "gain": -11
+    },
+    {
+     "at": 1.9,
+     "name": "hit",
+     "gain": -11
+    },
+    {
+     "at": 1.98,
+     "name": "ding",
+     "gain": -9
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c08",
+   "start": 18.8,
+   "end": 22.0,
+   "line": "That tells your body, this muscle stays.",
+   "scene": "That tells your body, this muscle stays.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.4,
+     "name": "whoosh",
+     "gain": -11
+    },
+    {
+     "at": 1.52,
+     "name": "impact",
+     "gain": -6
+    },
+    {
+     "at": 1.55,
+     "name": "shimmer",
+     "gain": -10
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c09",
+   "start": 22.0,
+   "end": 23.4,
+   "line": "Sleep.",
+   "scene": "Sleep.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "dip",
+    "dur": 0.3
+   },
+   "sfx": [
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -13
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c10",
+   "start": 23.4,
+   "end": 24.55,
+   "line": "Walk.",
+   "scene": "Walk.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "whip",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "swish",
+     "gain": -10
+    },
+    {
+     "at": 0.25,
+     "name": "footstep",
+     "gain": -12
+    },
+    {
+     "at": 0.6,
+     "name": "footstep",
+     "gain": -12
+    },
+    {
+     "at": 0.95,
+     "name": "footstep",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c11",
+   "start": 24.55,
+   "end": 26.1,
+   "line": "Be patient.",
+   "scene": "Be patient.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "clock",
+     "gain": -12,
+     "dur": 1.5
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  },
+  {
+   "id": "c12",
+   "start": 26.1,
+   "end": 30.1,
+   "line": "Lose the fat. Keep the gains.",
+   "scene": "Lose the fat. Keep the gains.",
+   "set": "gym",
+   "bars": "none",
+   "in": {
+    "type": "flash",
+    "dur": 0.15
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "impact",
+     "gain": -6
+    },
+    {
+     "at": 1.5,
+     "name": "riser",
+     "gain": -12,
+     "dur": 0.4
+    },
+    {
+     "at": 1.94,
+     "name": "impact",
+     "gain": -5
+    },
+    {
+     "at": 1.98,
+     "name": "shimmer",
+     "gain": -9
+    }
+   ],
+   "amb": {
+    "name": "roomtone",
+    "gain": -34
+   }
+  }
+ ]
+}

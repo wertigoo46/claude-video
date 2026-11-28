@@ -1,0 +1,30 @@
+{
+ "title": "Cutting",
+ "aspect": "9:16",
+ "resolution": "1080p",
+ "fps": 30,
+ "style": "neonGold",
+ "voiceover": "input/voiceover.wav",
+ "script": "input/script.txt",
+ "duration": 30.1,
+ "captions": true,
+ "bars": null,
+ "fadeIn": 0.5,
+ "fadeOut": 0.8,
+ "music": {
+  "enabled": true,
+  "file": "input/music_cut.wav",
+  "gainDb": -2,
+  "duckDb": -5,
+  "fadeOut": 1.2
+ },
+ "sfx": {
+  "enabled": true,
+  "gainDb": -8
+ },
+ "loudness": -14,
+ "captionStyle": {
+  "hi": "#3fd8ff",
+  "size": 78
+ }
+}
