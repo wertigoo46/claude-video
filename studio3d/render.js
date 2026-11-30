@@ -28,8 +28,16 @@ if (!threePath) die('three.js is missing — run "npm install" inside the studio
 let chromium; try { ({ chromium } = require('playwright')); } catch { die('Playwright is missing — run "npm install playwright && npx playwright install chromium"'); }
 
 const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js'), '/shots.js': path.join(project, 'shots.js') };
+// voice data from tools/transcribe.py, read straight from the project folder (no pasting into shots.js):
+// KAZ.ENV = envelope.json (mouth-open 0..1 at 30 fps), KAZ.WORDS = transcript.json; null when missing.
+const readJSON = n => { const f = path.join(project, n); if (!fs.existsSync(f)) return null; try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { die(`${n} is not valid JSON: ${e.message}`); } };
+const ENV = readJSON('envelope.json'), WORDS = readJSON('transcript.json');
+const voiceJS = `KAZ.ENV = ${JSON.stringify(ENV)};\nKAZ.WORDS = ${JSON.stringify(WORDS)};\n`;
+console.log(ENV ? `lip-sync: envelope.json, ${ENV.length} frames (${(ENV.length / 30).toFixed(1)}s)` : 'lip-sync: no envelope.json in the project, D.talk uses the fake talk pattern');
 const srv = http.createServer((q, r) => {
-  const u = q.url.split('?')[0], f = files[u] || (u === '/' ? path.join(studio, 'page.html') : null);
+  const u = q.url.split('?')[0];
+  if (u === '/voice.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(voiceJS); }
+  const f = files[u] || (u === '/' ? path.join(studio, 'page.html') : null);
   if (!f) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); fs.createReadStream(f).pipe(r);
 });

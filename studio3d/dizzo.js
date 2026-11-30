@@ -98,8 +98,10 @@
     p.armL.rotation.z += Math.sin(t * 2.2) * .02; p.armR.rotation.z -= Math.sin(t * 2.2) * .02;
     const b = (t + .4) % 3.3 < .13 ? .1 : 1; p.eyes.forEach(e => e.scale.y = b);
   };
-  /** mouth from a loudness envelope (array at 30 fps, absolute video time T) or a fake talk pattern */
+  /** mouth from a loudness envelope (array at 30 fps, absolute video time T) or a fake talk pattern.
+      env defaults to K.ENV (the project's envelope.json, loaded by render.js); pass false to force the fake pattern. */
   D.talk = (g, T, env) => {
+    if (env === undefined) env = K.ENV;
     let o;
     if (env) o = env[clamp(Math.round(T * 30), 0, env.length - 1)] || 0;
     else o = Math.max(0, Math.sin(T * 17) * .5 + Math.sin(T * 7.3) * .45);
