@@ -314,7 +314,7 @@
       const a = s.alert; $('al').style.display = a ? '' : 'none';
       if (a) { $('all').textContent = a.label || cfg.alertLabel; $('alv').textContent = typeof a.value === 'function' ? a.value(t, k) : a.value; }
     }
-    $('cap').innerHTML = s.caption || '';
+    $('cap').innerHTML = (typeof s.caption === 'function' ? s.caption(t, k) : s.caption) || '';
     const ci = s.capIn ?? cfg.capIn ?? .35, co = s.capOut ?? cfg.capOut ?? .35;
     $('cap').style.opacity = smooth((t - ci) / Math.min(.4, ci + .12)) * (1 - smooth((t - (s.dur - co)) / Math.max(.05, co - .05)));
     const card = typeof s.card === 'function' ? s.card(t, k) : s.card;
