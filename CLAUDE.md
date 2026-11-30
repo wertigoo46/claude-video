@@ -21,7 +21,8 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    Then STOP and wait for the voiceover.
 2. User uploads MP3/WAV → `python3 tools/transcribe.py <audio> videos3d/<NN-slug>/`
    (faster-whisper word timings + lip-sync envelope + voice.wav). Cut points from word timings.
-3. Write `videos3d/<NN-slug>/shots.js` (embed envelope as `const ENV=[...]`, pass to `D.talk`).
+3. Write `videos3d/<NN-slug>/shots.js`. Lip-sync is automatic: render.js loads the folder's `envelope.json`
+   as `K.ENV` (and `transcript.json` as `K.WORDS`), and `D.talk(g, st + t)` uses it. Don't paste the envelope.
    QC: `node studio3d/render.js videos3d/<slug> --stills --at 0.7 --size 1920x1080`.
 4. `node studio3d/render.js videos3d/<slug> --size 1920x1080 --audio videos3d/<slug>/voice.wav --out render.mp4`
    (run in background; ~10 s render per 1 s of video).

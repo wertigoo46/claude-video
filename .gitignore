@@ -8,3 +8,9 @@ videos3d/*/out/
 videos3d/*/stills/
 *.jpg
 !assets/*
+
+# graphify: keep graph.json, graph.html, GRAPH_REPORT.md; ignore working files
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/cost.json
+graphify-out/manifest.json
