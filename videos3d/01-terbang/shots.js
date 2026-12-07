@@ -67,15 +67,20 @@ function randomPerson(r) {
     skin: SKINS[Math.floor(r() * 4)], hair: [0x2a1d14, 0x151515, 0x4a3324][Math.floor(r() * 3)], longHair: r() > .6 });
 }
 
-/** narrator: an ordinary guy (no Dizzo branding) on the Dizzo rig so every pose still works */
+/** narrator: a plain blocky person, same style as everyone else, plus brows for expressions */
 function guy() {
-  const g = K.dizzo({ shirt: 0x3f7fc8, shorts: 0x3a3f4a, skin: 0xc98d64 }), p = g.parts;
-  p.cap.visible = false;
-  p.torso.traverse(o => { if (o.isMesh && o.material && o.material.map) o.visible = false; });   // logo badge
-  const hair = K.mesh(new T.SphereGeometry(.235, 16, 10, 0, PI * 2, 0, PI * .5), K.mat(0x1d1612, { flatShading: false }), 0, .27, -.01);
-  hair.scale.set(1.03, .95, 1.07); hair.rotation.x = -.15; p.head.add(hair);
+  const g = K.person({ shirt: 0x4f9a6a, pants: 0x3d4a66, skin: 0xc98d64, hair: 0x1d1612 }), p = g.parts, ink = new T.MeshBasicMaterial({ color: 0x1a1512 });
+  p.browL = new T.Mesh(new T.BoxGeometry(.09, .02, .02), ink); p.browL.position.set(-.085, .315, .228); p.head.add(p.browL);
+  p.browR = new T.Mesh(new T.BoxGeometry(.09, .02, .02), ink); p.browR.position.set(.085, .315, .228); p.head.add(p.browR);
   return g;
 }
+const P = {
+  reset(g) { const p = g.parts; ['legL', 'legR', 'armL', 'armR', 'head'].forEach(n => p[n].rotation.set(0, 0, 0)); p.torso.rotation.set(0, 0, 0); g.position.y = g.baseY; P.brows(g, 0); },
+  idle(g, t, look = .2) { const p = g.parts; g.position.y = g.baseY + Math.sin(t * 2.2) * .008; p.head.rotation.y += Math.sin(t * .8) * look; p.armL.rotation.z = -.06 + Math.sin(t * 2.2) * .02; p.armR.rotation.z = .06 - Math.sin(t * 2.2) * .02;
+    const b = (t + .4) % 3.3 < .13 ? .1 : 1; p.eyes.forEach(e => e.scale.y = b); },
+  talk(g, T0) { const env = K.ENV, o = env ? env[clamp(Math.round(T0 * 30), 0, env.length - 1)] || 0 : 0; g.parts.mouth.scale.set(1 - o * .2, 1 + o * 6, 1); },
+  brows(g, a) { const p = g.parts; p.browL.rotation.z = -a * .35; p.browR.rotation.z = a * .35; },
+};
 /** wrapper for flying: piv rotates about the body centre; +z of the wrapper = direction the head points */
 function flyer(ch) { const w = new T.Group(), piv = new T.Group(); ch.position.y = -1; piv.add(ch); w.add(piv); w.piv = piv; w.ch = ch; return w; }
 /** superman pose. ch = K.person or K.dizzo; amt 0..1 */
@@ -178,8 +183,8 @@ S(st => ({ hud: false, caption: 'What if semua orang<br>boleh terbang?', setup()
   const tr = traffic(scene, { seed: 11, n: 9, y0: 8.5, rows: 3, z0: -3, speed: 3, spacing: 6 });
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [1.2, .35, 7.4], [.7, .4, 6.4], [0, 4.0, 0]);
-    D.reset(g); D.idle(g, t, 0); g.parts.head.rotation.x = -.55 * ramp(t, .2, .5); D.talk(g, st + t);
-    D.point(g, ramp(t, 1.0, .4), 1); g.parts.armR.rotation.x = -1.2 * ramp(t, 1.0, .4);
+    P.reset(g); P.idle(g, t, 0); g.parts.head.rotation.x = -.55 * ramp(t, .2, .5); P.talk(g, st + t);
+    g.parts.armR.rotation.x = -2.6 * ramp(t, 1.0, .4); g.parts.armR.rotation.z = .3 * ramp(t, 1.0, .4);
     tr(t); scene.birds(t);
   } };
 } }));
@@ -190,8 +195,8 @@ S(st => ({ hud: false, caption: 'Bunyi best, kan?', setup() {
   return { scene, camera: cam, update(t, k) {
     const lift = .9 * smooth(t / 1.4);
     K.dolly(cam, k, [.9, 2.2, 5.2], [.6, 2.6, 4.4], [0, 1.6 + lift, 0]);
-    D.reset(g); D.idle(g, t, .1); g.position.y = lift; D.brows(g, -.6 * ramp(t, .2, .3)); D.talk(g, st + t);
-    D.flex(g, ramp(t, .3, .35) * .9); g.parts.legL.rotation.x = -.3 * lift; g.parts.kneeL.rotation.x = .6 * lift;
+    P.reset(g); P.idle(g, t, .1); g.position.y = lift; P.brows(g, -.6 * ramp(t, .2, .3)); P.talk(g, st + t);
+    const up = ramp(t, .3, .35); g.parts.armL.rotation.z = -2.5 * up; g.parts.armR.rotation.z = 2.5 * up; g.parts.legL.rotation.x = -.5 * lift;
     scene.birds(t);
   } };
 } }));
@@ -247,11 +252,10 @@ S(st => ({ value: '8 BILION', status: 'ANGIN KUAT', statusColor: CORAL, sub: 'SE
     sar.position.set(hip.x - ft * 7, hip.y + ft * 1.2 - ft * ft * .5, hip.z + ft * 2.2); sar.rotation.set(PI / 2 * (1 - off) + ft * 7, ft * 5, PI / 2 * (1 - off) + ft * 3);
     const c = new T.Vector3(0, .72, 0); pk.localToWorld(c); cen.position.copy(c).add(new T.Vector3(0, 0, .5)); cen.lookAt(cam.position); cen.scale.setScalar(pop(t, .3, .2));
     wd(t, [0, 6.2, 0]); bd(t);
-    D.reset(g); D.idle(g, t, 0); D.talk(g, st + t); D.brows(g, .9);
+    P.reset(g); P.idle(g, t, 0); P.talk(g, st + t); P.brows(g, .9);
     const cov = ramp(t, .55, .3); const p = g.parts;
-    p.armL.rotation.x = p.armR.rotation.x = -2.0 * cov; p.armL.rotation.z = -.12 - .35 * cov; p.armR.rotation.z = .12 + .35 * cov;
-    p.elbowL.rotation.x = p.elbowR.rotation.x = -1.35 * cov; p.elbowL.rotation.z = .9 * cov; p.elbowR.rotation.z = -.9 * cov;
-    p.head.rotation.x = .25 * cov; p.head.rotation.y = -.6 * (1 - cov) * ramp(t, 0, .2);
+    p.armL.rotation.x = p.armR.rotation.x = -2.55 * cov; p.armL.rotation.z = .4 * cov; p.armR.rotation.z = -.4 * cov;
+    p.head.rotation.x = .2 * cov; p.head.rotation.y = -.6 * (1 - cov) * ramp(t, 0, .2);
   } };
 } }));
 
@@ -315,8 +319,8 @@ S(st => ({ hud: false, caption: 'Dan kau tahu<br>apa paling teruk?', setup() {
   const tr = traffic(scene, { seed: 13, n: 9, y0: 6.5, rows: 3, z0: -5, speed: .5, spacing: 2.2 });
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [.3, 1.95, 3.6], [.15, 1.9, 2.5], [0, 1.85, 0]);
-    D.reset(g); D.idle(g, t, .05); D.talk(g, st + t); D.brows(g, .8); g.parts.torso.rotation.x = .15 * ramp(t, .2, .6);
-    D.point(g, ramp(t, .6, .3) * .6, -.4); g.parts.armR.rotation.x = -1.3 * ramp(t, .6, .3);
+    P.reset(g); P.idle(g, t, .05); P.talk(g, st + t); P.brows(g, .8); g.parts.head.rotation.x = .1 * ramp(t, .2, .6);
+    g.parts.armR.rotation.x = -1.45 * ramp(t, .6, .3); g.parts.armR.rotation.z = -.15 * ramp(t, .6, .3);
     tr(t);
   } };
 } }));
@@ -347,12 +351,12 @@ S(st => ({ value: '9:45 PG', leftLabel: 'MASUK KERJA', status: 'LAMBAT', statusC
   caption: 'Tak ada lagi alasan,<br>"Bang, saya lambat sebab jem."', setup() {
   const scene = office(), cam = K.camera(50), b = boss(), g = guy();
   b.position.set(0, 0, -2.6); K.sit(b); b.position.y = -.3; scene.add(b);
-  g.position.set(1.7, 0, -1.2); g.rotation.y = -PI / 2 - .35; scene.add(g);
+  g.position.set(1.7, 0, -1.2); g.rotation.y = -PI / 2 + .35; scene.add(g);
   const sweat = [0, 1, 2].map(i => { const d = K.mesh(new T.SphereGeometry(.035, 8, 6), K.mat(0x8fd0ff, { flatShading: false, emissive: 0x3a7ab0, emissiveIntensity: .5 })); scene.add(d); return d; });
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [1.1, 1.9, 4.6], [.9, 1.8, 3.6], [.8, 1.25, -1.7]);
-    D.reset(g); D.idle(g, t, 0); D.talk(g, st + t); D.brows(g, -.7);
-    const p = g.parts; p.armL.rotation.x = p.armR.rotation.x = -.9; p.armL.rotation.z = .5; p.armR.rotation.z = -.5; p.elbowL.rotation.x = p.elbowR.rotation.x = -.6;
+    P.reset(g); P.idle(g, t, 0); P.talk(g, st + t); P.brows(g, -.7);
+    const p = g.parts; p.armL.rotation.x = p.armR.rotation.x = -.75; p.armL.rotation.z = .55; p.armR.rotation.z = -.55;
     p.head.rotation.x = .1 + Math.sin(t * 3) * .04;
     K.idle(b, t); b.parts.head.rotation.y = .7; b.parts.armL.rotation.x = b.parts.armR.rotation.x = -1.3; b.position.y = -.3;
     g.updateMatrixWorld(true);
@@ -393,10 +397,10 @@ function finale(o) { return () => {
     w.position.set(lerp(-6, 0, arrive), y, z); w.rotation.y = 0;
     const upright = ramp(t, 1.0, .5) * (1 - ramp(t, 3.6, .25));
     w.piv.rotation.x = lerp(PI / 2 - .5, 0, upright);
-    D.reset(g); D.idle(g, t, 0); D.talk(g, st + t);
+    P.reset(g); P.idle(g, t, 0); P.talk(g, st + t);
     flyPose(g, t, 1 - upright);
-    if (upright > .5) { D.point(g, ramp(t, 2.3, .3), .2); g.parts.armR.rotation.x = -1.4 * ramp(t, 2.3, .3); g.parts.legL.rotation.x = -.25; g.parts.kneeL.rotation.x = .5; }
-    D.brows(g, -.5);
+    if (upright > .5) { g.parts.armR.rotation.x = -1.5 * ramp(t, 2.3, .3); g.parts.legL.rotation.x = -.35; }
+    P.brows(g, -.5);
     sub.position.set(0, y + 2.75, z - .3); sub.lookAt(cam.position); sub.scale.setScalar(pop(t, 1.45) * (1 - ramp(t, 3.4, .3)));
     pl.position.set(1.5, y + 1.5, z + 3);
     tr(t); scene.birds(t);
