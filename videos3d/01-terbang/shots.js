@@ -67,6 +67,15 @@ function randomPerson(r) {
     skin: SKINS[Math.floor(r() * 4)], hair: [0x2a1d14, 0x151515, 0x4a3324][Math.floor(r() * 3)], longHair: r() > .6 });
 }
 
+/** narrator: an ordinary guy (no Dizzo branding) on the Dizzo rig so every pose still works */
+function guy() {
+  const g = K.dizzo({ shirt: 0x3f7fc8, shorts: 0x3a3f4a, skin: 0xc98d64 }), p = g.parts;
+  p.cap.visible = false;
+  p.torso.traverse(o => { if (o.isMesh && o.material && o.material.map) o.visible = false; });   // logo badge
+  const hair = K.mesh(new T.SphereGeometry(.235, 16, 10, 0, PI * 2, 0, PI * .5), K.mat(0x1d1612, { flatShading: false }), 0, .27, -.01);
+  hair.scale.set(1.03, .95, 1.07); hair.rotation.x = -.15; p.head.add(hair);
+  return g;
+}
 /** wrapper for flying: piv rotates about the body centre; +z of the wrapper = direction the head points */
 function flyer(ch) { const w = new T.Group(), piv = new T.Group(); ch.position.y = -1; piv.add(ch); w.add(piv); w.piv = piv; w.ch = ch; return w; }
 /** superman pose. ch = K.person or K.dizzo; amt 0..1 */
@@ -165,7 +174,7 @@ function wind(scene, n = 14, seed = 4, box3 = [10, 8, 4]) {
 
 // 1. Hook: Dizzo on the street looks up, people fly overhead
 S(st => ({ hud: false, caption: 'What if semua orang<br>boleh terbang?', setup() {
-  const scene = town({ seed: 1 }), cam = K.camera(50), g = K.dizzo(); g.position.set(0, 0, 2.5); g.rotation.y = .25; scene.add(g);
+  const scene = town({ seed: 1 }), cam = K.camera(50), g = guy(); g.position.set(0, 0, 2.5); g.rotation.y = .25; scene.add(g);
   const tr = traffic(scene, { seed: 11, n: 9, y0: 8.5, rows: 3, z0: -3, speed: 3, spacing: 6 });
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [1.2, .35, 7.4], [.7, .4, 6.4], [0, 4.0, 0]);
@@ -177,7 +186,7 @@ S(st => ({ hud: false, caption: 'What if semua orang<br>boleh terbang?', setup()
 
 // 2. "Bunyi best, kan?" Dizzo floats up, grinning
 S(st => ({ hud: false, caption: 'Bunyi best, kan?', setup() {
-  const scene = town({ seed: 2 }), cam = K.camera(42), g = K.dizzo(); g.rotation.y = .15; scene.add(g);
+  const scene = town({ seed: 2 }), cam = K.camera(42), g = guy(); g.rotation.y = .15; scene.add(g);
   return { scene, camera: cam, update(t, k) {
     const lift = .9 * smooth(t / 1.4);
     K.dolly(cam, k, [.9, 2.2, 5.2], [.6, 2.6, 4.4], [0, 1.6 + lift, 0]);
@@ -228,7 +237,7 @@ S(st => ({ value: '8 BILION', status: 'ANGIN KUAT', statusColor: CORAL, sub: 'SE
   const sar = pk.sarong; pk.remove(sar); scene.add(sar);
   const cen = K.sign('SENSOR', 1.2, .4, { bg: '#111111', color: '#ffffff' }); cen.renderOrder = 5; scene.add(cen);
   const wd = wind(scene, 18, 4, [10, 4, 2]);
-  const g = K.dizzo(); g.position.set(.25, 0, 5.2); g.baseY = .8; g.rotation.y = -.1; scene.add(g);
+  const g = guy(); g.position.set(.25, 0, 5.2); g.baseY = .8; g.rotation.y = -.1; scene.add(g);
   return { scene, camera: cam, update(t, k) {
     cam.position.set(0, 2.6, 8.6); cam.lookAt(0, 4.4, 0);
     w.position.set(-.6 + t * .3, 6.2 + Math.sin(t * 4) * .15, 0); flyPose(pk, t, 1, true); pk.parts.legL.rotation.x = Math.sin(t * 14) * .35; pk.parts.legR.rotation.x = -Math.sin(t * 14) * .35;
@@ -302,7 +311,7 @@ S(st => ({ value: '5 KM/J', leftLabel: 'LAJU MAKCIK', status: 'JEM TERUK', statu
 
 // 9. "Dan kau tahu apa paling teruk?" Dizzo leans in
 S(st => ({ hud: false, caption: 'Dan kau tahu<br>apa paling teruk?', setup() {
-  const scene = town({ seed: 9 }), cam = K.camera(38), g = K.dizzo(); scene.add(g);
+  const scene = town({ seed: 9 }), cam = K.camera(38), g = guy(); scene.add(g);
   const tr = traffic(scene, { seed: 13, n: 9, y0: 6.5, rows: 3, z0: -5, speed: .5, spacing: 2.2 });
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [.3, 1.95, 3.6], [.15, 1.9, 2.5], [0, 1.85, 0]);
@@ -336,7 +345,7 @@ function office() {
 // 10. Dizzo late, boss at desk
 S(st => ({ value: '9:45 PG', leftLabel: 'MASUK KERJA', status: 'LAMBAT', statusColor: CORAL, sub: 'ALASAN: JEM',
   caption: 'Tak ada lagi alasan,<br>"Bang, saya lambat sebab jem."', setup() {
-  const scene = office(), cam = K.camera(50), b = boss(), g = K.dizzo();
+  const scene = office(), cam = K.camera(50), b = boss(), g = guy();
   b.position.set(0, 0, -2.6); K.sit(b); b.position.y = -.3; scene.add(b);
   g.position.set(1.7, 0, -1.2); g.rotation.y = -PI / 2 - .35; scene.add(g);
   const sweat = [0, 1, 2].map(i => { const d = K.mesh(new T.SphereGeometry(.035, 8, 6), K.mat(0x8fd0ff, { flatShading: false, emissive: 0x3a7ab0, emissiveIntensity: .5 })); scene.add(d); return d; });
@@ -371,7 +380,7 @@ S(st => ({ value: '9:47 PG', leftLabel: 'MASUK KERJA', status: 'KENA MARAH', sta
 
 // 12–13. Subscribe — Dizzo flies in at dusk, hovers, points, then zooms at the camera (one continuous move over two captions)
 function finale(o) { return () => {
-  const scene = town({ mood: 'dusk', seed: 12 }), cam = K.camera(50), g = K.dizzo(), w = flyer(g); scene.add(w);
+  const scene = town({ mood: 'dusk', seed: 12 }), cam = K.camera(50), g = guy(), w = flyer(g); scene.add(w);
   const tr = traffic(scene, { seed: 33, n: 6, y0: 12, rows: 2, z0: -10, speed: 1.5 });
   const sub = K.sign('SUBSCRIBE', 2.4, .66, { bg: '#e02424', color: '#ffffff' }); scene.add(sub);
   const pl = new T.PointLight(0xffd9a0, 8, 12); scene.add(pl);
