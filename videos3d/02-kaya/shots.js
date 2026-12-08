@@ -33,7 +33,7 @@ function pakcik() {
   const sr = new T.Group(); sr.position.y = .88; p.add(sr);
   const m = plaidMat();
   sr.add(K.mesh(new T.CylinderGeometry(.3, .37, .8, 12, 1, true), m, 0, -.4, 0));
-  sr.add(K.mesh(new T.TorusGeometry(.3, .045, 6, 14), m, 0, -.02, 0)).rotation.x = PI / 2;
+  const band = K.mesh(new T.TorusGeometry(.3, .045, 6, 14), m, 0, -.02, 0); band.rotation.x = PI / 2; sr.add(band);
   p.sarong = sr; return p;
 }
 function makcik() {
