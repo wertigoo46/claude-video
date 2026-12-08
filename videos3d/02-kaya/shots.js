@@ -39,10 +39,11 @@ function pakcik() {
 function makcik() {
   const p = K.person({ shirt: 0xe07aa8, pants: 0xe07aa8, skin: 0xd9a27a, hair: 0x6a4fb0 });
   const h = p.parts.head;
-  const td = K.mesh(new T.SphereGeometry(.27, 16, 12), K.mat(0x6a4fb0, { flatShading: false }), 0, .26, -.02); td.scale.set(1.02, 1.12, 1.02); h.add(td);
-  const face = K.mesh(new T.CircleGeometry(.17, 18), K.mat(0xd9a27a, { flatShading: false }), 0, .22, .262); h.add(face);
+  // tudung: a shell around the head with an oval opening at the front, so the real (skin) head shows through as the face
+  const tm = K.mat(0x6a4fb0, { flatShading: false, side: T.DoubleSide });
+  const shell = K.mesh(new T.SphereGeometry(.262, 24, 16, PI / 2 + .78, 2 * PI - 1.56, 0, PI * .82), tm, 0, .25, -.005); shell.scale.set(1.04, 1.13, 1.04); h.add(shell);
+  const crown = K.mesh(new T.SphereGeometry(.262, 24, 8, 0, 2 * PI, 0, .62), tm, 0, .25, -.005); crown.scale.set(1.04, 1.13, 1.04); h.add(crown);
   h.add(K.mesh(new T.ConeGeometry(.42, .45, 12), K.mat(0x6a4fb0), 0, -.12, 0));
-  p.parts.eyes.forEach(e => e.position.z = .272); p.parts.mouth.position.z = .272;
   p.add(K.mesh(new T.CylinderGeometry(.27, .36, .82, 12), K.mat(0xc2578a), 0, .41, 0));  // kain
   const bag = new T.Group(); bag.position.set(0, -.78, .05);
   bag.add(box(.36, .32, .18, 0xf0a020, 0, -.2, 0)); bag.add(box(.37, .05, .19, 0xd04a20, 0, -.1, 0));
