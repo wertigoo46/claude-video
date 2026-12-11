@@ -111,8 +111,8 @@ select tests.rejects($$insert into public.weight_logs (user_id, measured_on, wei
                      'one weight entry per day');
 
 -- Server-only tables
-update public.subscriptions set tier = 'premium';
-select tests.ok((select tier from public.subscriptions) = 'free', 'Aina cannot upgrade herself to premium');
+select tests.rejects($$update public.subscriptions set tier = 'premium'$$, 'Aina cannot upgrade herself to premium');
+select tests.ok((select tier from public.subscriptions) = 'free', 'Aina is still on the free plan');
 select tests.rejects($$insert into public.ai_usage (user_id, feature) values ('11111111-1111-1111-1111-111111111111', 'food_scan')$$,
                      'Aina cannot write AI usage records');
 select tests.rejects($$insert into public.food_scans (user_id, image_path) values ('11111111-1111-1111-1111-111111111111', 'x.jpg')$$,

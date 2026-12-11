@@ -52,7 +52,6 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 grant all on storage.objects to authenticated, service_role;
 grant select on storage.buckets to authenticated, service_role;
 
--- Supabase grants table privileges to the API roles by default; RLS then decides per row.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+-- New Supabase projects no longer grant table privileges to the API roles automatically, so
+-- the shim grants none: every migration must grant exactly what the app needs. (Older projects
+-- did grant everything by default; the explicit grants are harmless there.)

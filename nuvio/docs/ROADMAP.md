@@ -36,8 +36,8 @@ of every new screen. Nothing is marked done until it has been run.
   Editing details recalculates calculated targets; changing goal recalculates and logs a
   weigh-in; custom targets can be set or reset to calculated
 - TanStack Query for server data, zod and form validators with friendly error messages
-- Verified: `npm run check` (tsc, eslint, 47 unit tests), `npm run test:db` (42 RLS + 19 onboarding
-  tests), iOS / Android / web bundles, and a browser-driven run of the whole flow (sign-up →
+- Verified: `npm run check` (tsc, eslint, 47 unit tests), `npm run test:db` (43 RLS + 19 onboarding
+  tests, run like a new Supabase project: no automatic table privileges), iOS / Android / web bundles, and a browser-driven run of the whole flow (sign-up →
   onboarding → profile edits → sign-out → sign-in) against a mocked Supabase API
 - **Needs from you:** run the new migration and turn off Confirm email (SETUP.md, steps 4–6)
 - **Open item:** password reset by code needs custom SMTP before the Reset Password email template

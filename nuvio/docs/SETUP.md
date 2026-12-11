@@ -77,6 +77,8 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
    with a date, so sorting by name gives the right order). Run each file **once**:
    - `20261211000000_init_schema.sql` (tables, security rules)
    - `20261212000000_onboarding_functions.sql` (Phase 2: saving onboarding and goals)
+   - `20261213000000_api_grants.sql` (lets signed-in users reach their own data; without it the
+     app says "Couldn't load your profile")
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.
