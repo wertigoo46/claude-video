@@ -151,33 +151,56 @@ put(chime(), 61.2, .5)
 sfx = np.stack([L, R], 1); sfx /= max(1, np.abs(sfx).max() / .9)
 wavfile.write(here / 'sfx.wav', SR, (sfx * 32767).astype(np.int16))
 
-# ---------- emotional piano bed: sad Am, lifts to C major at the convocation (46.5 s) ----------
-M = np.zeros((N, 2))
-def piano(f, d=3.0, v=.5):
-    tt = t_(d); x = sum(np.sin(2 * np.pi * f * h * tt * (1 + .0004 * h)) * np.exp(-tt * (1.2 + h * .9)) / h ** 1.3 for h in (1, 2, 3, 4, 5))
+# ---------- sad, dramatic score: D minor, 60 bpm; piano + strings + cello, builds to a climax ----------
+M = np.zeros((N, 2)); tt_all = np.arange(N) / SR
+def piano(f, d=4.0, v=.5):
+    tt = t_(d); x = sum(np.sin(2 * np.pi * f * h * tt * (1 + .0004 * h)) * np.exp(-tt * (.9 + h * .8)) / h ** 1.3 for h in (1, 2, 3, 4, 5))
     return x * (1 - np.exp(-tt * 300)) * v
-def pad(fs, d, v=.05):
-    tt = t_(d); x = sum(np.sin(2 * np.pi * f * tt) + .5 * np.sin(2 * np.pi * f * 1.003 * tt) for f in fs); return x * env(len(tt), d * .3, d * .3) * v
+def strings(fs, d, v=.05, att=1.2, rel=1.5, bright=1800):
+    tt = t_(d); x = np.zeros(len(tt))
+    for f in fs:
+        for det in (-.004, 0, .005):
+            vib = 1 + .004 * np.sin(2 * np.pi * 5.2 * tt + f)
+            ph = 2 * np.pi * np.cumsum(f * (1 + det) * vib) / SR; x += 2 * ((ph / (2 * np.pi)) % 1) - 1
+    x = lp(x, bright, 2); e = np.minimum(1, tt / att) * np.minimum(1, (d - tt) / rel).clip(0); return x * e * v
+def timp(f=73.4, v=.9):
+    tt = t_(2.5); return (np.sin(2 * np.pi * f * tt * (1 + .08 * np.exp(-tt * 6))) * np.exp(-tt * 1.6) + lp(noise(2.5), 250) * np.exp(-tt * 12) * .6) * v
+def roll(d, v=.5):
+    x = np.zeros(int(d * SR)); t = 0
+    while t < d - .05: h = timp(73.4, v * (.3 + .7 * t / d))[: int(.4 * SR)]; i = int(t * SR); x[i:i + len(h)] += h[: len(x) - i]; t += .07
+    return x
 def mput(x, at, g=1, pan=0):
     i = int(at * SR)
     if i >= N: return
     x = x[: N - i] * g; M[i:i + len(x), 0] += x * np.sqrt((1 - pan) / 2); M[i:i + len(x), 1] += x * np.sqrt((1 + pan) / 2)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-sad = [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])]    # Am F C G
-hope = [(48, [60, 64, 67]), (43, [59, 62, 67]), (45, [57, 60, 64]), (41, [57, 60, 65])]   # C G Am F
-bar = 60 / 72 * 4      # 72 bpm
+prog = [(38, [62, 65, 69]), (34, [62, 65, 70]), (41, [60, 65, 69]), (36, [60, 64, 67])]   # Dm Bb F C
+prog2 = [(38, [62, 65, 69]), (34, [62, 65, 70]), (31, [62, 67, 70]), (33, [61, 64, 69])]  # Dm Bb Gm A (tension)
+mel = {0: [74, 72, 69], 1: [70, 69, 65], 2: [72, 69, 67], 3: [67, 69, 64]}
+bar = 4.0
+def level(t):   # intensity curve
+    if t < 10: return .35
+    if t < 26: return .55
+    if t < 39.4: return .75
+    if t < 46.5: return .5
+    if t < 55: return .8
+    return 1.0
 t = 0.0; b = 0
 while t < DUR:
-    lifted = t >= 46.5
-    root, ch = (hope if lifted else sad)[b % 4]
-    mput(piano(hz(root), 3.2, .45), t, 1, -.2); mput(pad([hz(m) for m in ch], bar, .035 if not lifted else .05), t, 1)
-    arp = ch + [ch[1] + 12] if lifted else ch + [ch[0] + 12]
-    for i, m in enumerate(arp * 2):
-        if lifted or i % 2 == 0: mput(piano(hz(m + 12), 2.2, .16), t + i * bar / 8, 1, (i % 3 - 1) * .4)
+    lv = level(t); P = prog2 if 26 <= t < 39.4 else prog
+    root, ch = P[b % 4]
+    mput(piano(hz(root), 4.5, .4) + piano(hz(root + 12), 4.5, .25), t, 1, -.2)
+    for i, m in enumerate(ch + [ch[1] + 12, ch[2], ch[0] + 12, ch[1]]):   # slow broken chord, 8ths at 60 bpm
+        mput(piano(hz(m), 3.0, .14 + .04 * (i == 0)), t + i * bar / 8, 1, (i % 3 - 1) * .4)
+    if t >= 10: mput(strings([hz(m) for m in ch], bar + 1.2, .018 * lv, att=1.5, rel=1.4), t, 1)
+    if t >= 26: mput(strings([hz(root)], bar + 1.0, .03 * lv, att=.6, rel=1.0, bright=900), t, 1, -.3)   # cello
+    if t >= 46.5:   # violin melody
+        for j, m in enumerate(mel[b % 4]): mput(strings([hz(m + 12)], 1.6 if j < 2 else 2.2, .02 * lv, att=.3, rel=.6, bright=3500), t + j * 1.33, 1, .3)
     t += bar; b += 1
-# quiet drop under the collapse (38.4–44), then lift
-g = np.ones(N); tt = np.arange(N) / SR
-g *= np.where((tt > 17.3) & (tt < 22), .55, 1); g = np.convolve(g, np.ones(SR // 2) / (SR // 2), 'same')
-M *= (g * env(N, .8, 2.0))[:, None]; M /= np.abs(M).max() / .8
+# dramatic hits
+for at, v in ((19.2, .7), (37.3, .9), (46.5, .8)): mput(timp(73.4, v), at, 1)
+mput(roll(2.6, .5), 54.6); mput(timp(73.4, 1.0), 57.2); mput(strings([hz(50), hz(57), hz(62), hz(65)], 6.5, .03, att=.5, rel=3.0, bright=2500), 57.2, 1)
+g = np.interp(tt_all, [0, 17.3, 18.0, 22.0, 23.0, 39.4, 40.5, 46.0, 46.5, DUR], [1, 1, .6, .6, 1, 1, .7, .7, 1, 1])
+M *= (g * env(N, 1.0, 2.0))[:, None]; M /= np.abs(M).max() / .8
 wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
 print('wrote sfx.wav, music.wav')

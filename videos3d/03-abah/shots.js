@@ -332,10 +332,16 @@ function sweeper() {
   p.parts.browR = new T.Mesh(new T.BoxGeometry(.09, .02, .02), ink); p.parts.browR.position.set(.085, .315, .228); h.add(p.parts.browR);
   return p;
 }
-function broom() {
-  const g = new T.Group(); g.add(cyl(.02, .02, 1.5, 0x8a6a42, 0, -.75, 0, 6));
-  const head = box(.5, .07, .12, 0x3a6a8a, 0, -1.5, 0); g.add(head);
-  for (let i = 0; i < 9; i++) g.add(box(.04, .16, .05, 0xd8b868, -.22 + i * .055, -1.61, 0));
+function broom() {   // penyapu lidi: long pole + bound fan of sticks
+  const g = new T.Group(); g.add(cyl(.024, .024, 1.05, 0x8a5a32, 0, .08, 0, 8));
+  g.add(cyl(.05, .05, .09, 0xc0302a, 0, -.42, 0, 10)); g.add(cyl(.048, .06, .05, 0x2a2a2a, 0, -.5, 0, 10));
+  const lm = K.mat(0xd9b25a), dm = K.mat(0xb88a3a);
+  for (let i = 0; i < 34; i++) {
+    const a = (i / 34) * 2 * PI, r = (i % 3 === 0 ? .85 : 1) * .42, len = .44 + (i % 4) * .025;
+    const st = K.mesh(new T.BoxGeometry(.014, len, .014), i % 2 ? lm : dm);
+    const piv = new T.Group(); piv.position.set(0, -.5, 0); piv.rotation.set(Math.sin(a) * r * .55, 0, Math.cos(a) * r); st.position.y = -len / 2; piv.add(st); g.add(piv);
+  }
+  const core = K.mesh(new T.CylinderGeometry(.05, .18, .36, 10, 1, true), K.mat(0xc9a04a, { side: T.DoubleSide }), 0, -.68, 0); g.add(core);
   return g;
 }
 /** broom held in both hands, angled to the floor; sweep 0..1 swings it */
@@ -547,7 +553,7 @@ S(st => ({ caption: 'Abah dengar. Tapi Abah senyum saja…<br>dan terus menyapu.
     holdBroom(ab, G.br, t, 1 - stop); P.brows(ab, -.5 * stop);
     const smile = ramp(t, 1.6, .5) * stop; ab.parts.mouth.scale.set(1 + smile * 1.2, 1, 1); ab.parts.eyes.forEach(e => e.scale.y = 1 - smile * .5);
     if (t > 3.3) ab.rotation.y = PI - .9 * ramp(t, 3.3, .4);
-    K.dolly(cam, k, [.3, 1.55, 2.3], [.4, 1.55, 2.9], [.6, 1.4, 5.2]);
+    K.dolly(cam, k, [.3, 1.4, 1.7], [.4, 1.4, 2.1], [.6, 1.0, 5.2]);
     G.lv(t, Math.max(0, t - 2.8) * .3);
   } };
 } }));
@@ -611,11 +617,11 @@ S(st => ({ caption: 'Hari aku konvokesyen, aku nampak<br>Abah duduk paling belak
 S(st => ({ caption: 'Masih pakai baju oren.<br>Dia datang terus dari kerja.', setup() {
   const scene = hall(), cam = K.camera(42), ppl = seated(scene, { grads: false });
   const ab = sweeper(); sitAt(ab, 2.4, BACK, PI); scene.add(ab); const c = K.chair(0x3a2a3a); c.position.set(2.4, 0, BACK); c.rotation.y = PI; scene.add(c);
-  const br = broom(); br.position.set(3.05, 1.5, BACK - .15); br.rotation.z = -.12; scene.add(br);
+  const br = broom(); br.position.set(2.95, .92, BACK - .55); br.rotation.z = -.15; scene.add(br);
   return { scene, camera: cam, update(t, k) {
     poseSeated(ppl, t); K.idle(ab, t); ab.position.y = ab.baseY; K.sit(ab); ab.parts.head.rotation.y = 0; ab.parts.head.rotation.x = -.05;
     ab.parts.armL.rotation.x = ab.parts.armR.rotation.x = -1.05; const sm = ramp(t, 1, .6); ab.parts.mouth.scale.x = 1 + sm; P.brows(ab, -.3);
-    K.dolly(cam, k, [2.2, 2.3, 5.7], [2.3, 2.15, 6.0], [2.4, 1.1, BACK]);
+    K.dolly(cam, k, [2.3, 2.45, 5.1], [2.35, 2.3, 5.45], [2.5, 1.0, BACK]);
   } };
 } }));
 // 16. name called
