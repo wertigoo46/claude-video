@@ -645,6 +645,7 @@ S(st => ({ caption: 'Aku jalan ke belakang… pegang tangan Abah…<br>dan bawa 
   const scene = hall(), cam = K.camera(48), ppl = seated(scene, { skip: ['0:2'] });
   const a = graduate(); scene.add(a); const ab = sweeper(); scene.add(ab);
   const c = K.chair(0x3a2a3a); c.position.set(2.4, 0, BACK); c.rotation.y = PI; scene.add(c);
+  const fl = new T.PointLight(0xfff0d0, 10, 7); scene.add(fl);
   return { scene, camera: cam, update(t, k) {
     poseSeated(ppl, t);
     // path: aisle down to BACK (0–1.8 s), across to Abah (1.8–2.4), hand (2.4–2.9), both walk to stage (2.9–5.3)
@@ -658,7 +659,7 @@ S(st => ({ caption: 'Aku jalan ke belakang… pegang tangan Abah…<br>dan bawa 
     K.idle(ab, t); ab.baseY = lerp(-.35, 0, up); ab.position.y = ab.baseY; if (up < 1) { K.sit(ab); ab.parts.legL.rotation.x = ab.parts.legR.rotation.x = lerp(-1.45, 0, up); } else if (t > 2.9) K.walk(ab, t * 7, .4);
     a.parts.armR.rotation.x = -.5 * ramp(t, 2.3, .3); ab.parts.armL.rotation.x = -.5 * ramp(t, 2.3, .3);
     const mx = (ax + bx) / 2, mz = Math.min(az, bz);
-    cam.position.set(mx - 1.6, 2.2, lerp(mz - 3.2, mz + 3.8, ramp(t, 2.9, .6))); cam.lookAt(mx, 1.1, mz);
+    cam.position.set(mx * .4, 3.5, mz - 3.8); cam.lookAt(mx, 1.0, mz); fl.position.set(mx, 2.6, mz - 1.2);
   } };
 } }));
 // 19. on stage: "Ini Abah saya."
