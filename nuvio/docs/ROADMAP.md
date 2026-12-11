@@ -20,20 +20,28 @@ of every new screen. Nothing is marked done until it has been run.
 - Verified: `npm run check` (tsc, eslint, 25 unit tests), `npm run test:db` (42 tests),
   bundles for iOS, Android and web, and browser-driven checks of navigation and controls
 
-## 🔜 Phase 2: Onboarding, authentication and user profile
+## ✅ Phase 2: Onboarding, authentication and user profile
 
-- Supabase Auth: email + password sign-up, sign-in, sign-out, password reset
+- Supabase Auth: email + password sign-up, sign-in, sign-out, password reset with an emailed code
   (Apple and Google sign-in in Phase 9: Apple requires "Sign in with Apple" if other social logins exist)
-- Auth-guarded routes: signed-out users see the welcome and sign-in screens
-- Onboarding flow: name, birth date, gender (optional), height, current and target weight,
-  activity level, experience, primary goal (metric or imperial input)
-- Target calculator: Mifflin-St Jeor BMR × activity factor, goal adjustment, protein by body
-  weight, fat floor, carbs from the remainder. Unit-tested
-- Profile screen: edit profile and goals, override calorie and protein targets
-- TanStack Query + zod for data fetching and validation
-- **Needs from you:** a Supabase project (see SETUP.md, steps 3–5)
+- Route guards with `Stack.Protected`: signed out → Welcome / sign-in; signed in but not set up →
+  onboarding; set up → the app. Signed-out users can't reach app screens by URL
+- Six-step onboarding: name, birth date (13+), gender (optional), metric or imperial height and
+  weight, activity, experience, goal, optional target weight, then a review of the calculated
+  targets with an optional calorie / protein override. Saved in one transaction by the
+  `complete_onboarding` database function
+- Target calculator: Mifflin-St Jeor BMR × activity factor, goal adjustment, safety floors, protein
+  by body weight, fat floor, carbs from the remainder. Shown as estimates
+- Profile tab: account card, daily targets, personal details, goal and activity, sign out.
+  Editing details recalculates calculated targets; changing goal recalculates and logs a
+  weigh-in; custom targets can be set or reset to calculated
+- TanStack Query for server data, zod and form validators with friendly error messages
+- Verified: `npm run check` (tsc, eslint, 47 unit tests), `npm run test:db` (42 RLS + 19 onboarding
+  tests), iOS / Android / web bundles, and a browser-driven run of the whole flow (sign-up →
+  onboarding → profile edits → sign-out → sign-in) against a mocked Supabase API
+- **Needs from you:** run the new migration and change two Supabase settings (SETUP.md, steps 4–6)
 
-## ⏳ Phase 3: Home dashboard
+## 🔜 Phase 3: Home dashboard
 
 Calorie ring, macro progress, today's workout, current weight, weekly activity, quick scan,
 all from real data, with loading, empty and error states.

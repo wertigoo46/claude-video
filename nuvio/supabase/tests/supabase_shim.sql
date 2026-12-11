@@ -5,9 +5,16 @@
 create extension if not exists pgcrypto;
 create schema if not exists extensions;
 
-create role anon nologin noinherit;
-create role authenticated nologin noinherit;
-create role service_role nologin noinherit bypassrls;
+-- Roles are server-wide, so create them only once (each test file uses its own database).
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then
+    create role anon nologin noinherit;
+    create role authenticated nologin noinherit;
+    create role service_role nologin noinherit bypassrls;
+  end if;
+end;
+$$;
 
 create schema auth;
 create table auth.users (

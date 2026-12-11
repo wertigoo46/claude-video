@@ -11,7 +11,7 @@ Rules:
 - Secrets never go in the app: only `EXPO_PUBLIC_SUPABASE_URL` / `_ANON_KEY`. AI keys live in
   Edge Function secrets.
 - Every schema change is a new file in `supabase/migrations/` with RLS, plus tests in
-  `supabase/tests/rls.test.sql`.
+  `supabase/tests/` (`rls.test.sql`, or a new `*.test.sql`; each file runs in a fresh database).
 - Before saying anything works: `npm run check` and `npm run test:db`, plus a visual check of
   changed screens (web export + Playwright).
 - In sandboxes without access to api.expo.dev, prefix Expo CLI commands with `EXPO_OFFLINE=1`.

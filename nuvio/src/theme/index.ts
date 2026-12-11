@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 export { colors, goldGradient } from './colors';
 export type { ColorToken } from './colors';
 export { fonts, typography } from './typography';
@@ -37,3 +39,9 @@ export const motion = {
 } as const;
 
 export type Spacing = keyof typeof spacing;
+
+/**
+ * Removes the browser's focus outline from text inputs on web. Only for inputs whose container
+ * already shows focus (a gold border), so keyboard users still see where they are.
+ */
+export const webNoOutline: object = Platform.OS === 'web' ? { outlineStyle: 'none' } : {};

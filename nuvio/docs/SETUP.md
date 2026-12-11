@@ -73,6 +73,13 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
 3. Click **Run**. It should say "Success. No rows returned".
 4. Check: open **Table Editor**. You should see tables such as `profiles`, `food_diary_entries`
    and `workout_sessions`, each marked **RLS enabled**.
+5. Do the same, in order, for every other file in `supabase/migrations/` (the file names start
+   with a date, so sorting by name gives the right order). Run each file **once**:
+   - `20261211000000_init_schema.sql` (tables, security rules)
+   - `20261212000000_onboarding_functions.sql` (Phase 2: saving onboarding and goals)
+
+   Each should say "Success. No rows returned". If it says something "already exists", that file
+   was run before: skip it.
 
 (Later, when there are several migration files, we'll switch to the Supabase CLI, which applies
 them in order automatically. You'll get instructions when that happens.)
@@ -99,8 +106,21 @@ them in order automatically. You'll get instructions when that happens.)
 ## 6. Turn on email sign-in (needed for Phase 2)
 
 1. Supabase → **Authentication → Sign In / Providers** → make sure **Email** is enabled.
-2. For development you can turn off **Confirm email** so test accounts work immediately.
-   Turn it back on before launch.
+2. On the same page, turn **off** **Confirm email** for development, then **Save**. New accounts
+   then sign in straight away. Supabase's built-in email service only delivers to members of
+   your Supabase team and only a few emails an hour, so with it on, test sign-ups get stuck.
+   Before launch you'll connect a real email service (SMTP) and turn it back on.
+3. Password reset sends a **code**, which you type into the app. Supabase's default email has
+   only a link, so add the code:
+   Supabase → **Authentication → Emails** (or **Email Templates**) → **Reset Password**. Replace
+   the message body with:
+   ```html
+   <h2>Reset your NUVIO password</h2>
+   <p>Your code is: <strong>{{ .Token }}</strong></p>
+   <p>Enter it in the app. If you didn't ask for this, ignore this email.</p>
+   ```
+   and click **Save**. (With the built-in email service, reset emails only reach your own
+   Supabase team's addresses.)
 
 ## 7. AI features (needed for Phase 6)
 

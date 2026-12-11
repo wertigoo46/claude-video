@@ -4,6 +4,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { AppState, Platform } from 'react-native';
 
+import type { Database } from '@/types/database';
+
 import { createChunkedStorage } from './chunkedStorage';
 import { env, isSupabaseConfigured } from './env';
 
@@ -24,16 +26,18 @@ const authStorage =
         removeItem: (k) => SecureStore.deleteItemAsync(k),
       });
 
-let client: SupabaseClient | null = null;
+export type NuvioClient = SupabaseClient<Database>;
+
+let client: NuvioClient | null = null;
 
 /**
  * The shared Supabase client. Throws BackendNotConfiguredError when .env is missing, so
  * screens can show a clear "not configured" state instead of failing later with a vague error.
  */
-export function getSupabase(): SupabaseClient {
+export function getSupabase(): NuvioClient {
   if (!isSupabaseConfigured()) throw new BackendNotConfiguredError();
   if (!client) {
-    client = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+    client = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
       auth: {
         storage: authStorage,
         autoRefreshToken: true,

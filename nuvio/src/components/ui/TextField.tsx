@@ -1,7 +1,7 @@
 import { useState, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, webNoOutline } from '@/theme';
 
 import { Text } from './Text';
 
@@ -75,6 +75,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
+    ...webNoOutline,
     color: colors.text,
     fontFamily: fonts.medium,
     fontSize: 16,

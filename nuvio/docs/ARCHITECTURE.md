@@ -119,8 +119,10 @@ nuvio/
 ├── scripts/                  Developer scripts (e.g. local DB test runner)
 └── src/
     ├── app/                  ROUTES ONLY (Expo Router)
-    │   ├── _layout.tsx       Root: fonts, providers, status bar
-    │   ├── (auth)/           Sign in / sign up / onboarding (Phase 2)
+    │   ├── _layout.tsx       Root: fonts, providers, auth guards (Stack.Protected)
+    │   ├── (auth)/           Welcome · sign up · sign in · forgot password (signed out only)
+    │   ├── onboarding.tsx    Six-step setup (signed in, not yet onboarded)
+    │   ├── settings/         Personal details · goal and activity · daily targets
     │   ├── (tabs)/           Home · Workout · Nutrition · Progress · Profile
     │   └── design-system.tsx Component gallery (development only)
     ├── components/
@@ -132,7 +134,7 @@ nuvio/
     │   ├── auth/  profile/  workout/  nutrition/  scanner/  progress/  subscription/
     ├── lib/                  Supabase client, env, formatting, pure helpers
     ├── theme/                Design tokens: colours, typography, spacing, radii, motion
-    └── types/                Generated database types (`supabase gen types`)
+    └── types/                Database types (hand-written for now, same shape as `supabase gen types`)
 ```
 
 Rules:

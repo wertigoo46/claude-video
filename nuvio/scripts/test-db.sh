@@ -20,11 +20,18 @@ trap cleanup EXIT
 "${RUN_AS[@]}" "$PG_BIN/initdb" -D "$WORK/data" -U postgres --auth=trust >/dev/null
 "${RUN_AS[@]}" "$PG_BIN/pg_ctl" -D "$WORK/data" -o "-p $PORT -k $WORK -c listen_addresses=''" -l "$WORK/log" start >/dev/null
 
-PSQL=("${RUN_AS[@]}" psql -h "$WORK" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
-
-"${PSQL[@]}" -f "$ROOT/supabase/tests/supabase_shim.sql" >/dev/null
-for f in "$ROOT"/supabase/migrations/*.sql; do
-  echo "migrate: $(basename "$f")"
-  "${PSQL[@]}" -f "$f" >/dev/null
+# Each *.test.sql file gets a fresh database with all migrations applied.
+n=0
+for t in "$ROOT"/supabase/tests/*.test.sql; do
+  n=$((n + 1))
+  DB="nuvio_test_$n"
+  "${RUN_AS[@]}" psql -h "$WORK" -p "$PORT" -U postgres -d postgres -q -c "create database $DB" >/dev/null
+  PSQL=("${RUN_AS[@]}" psql -h "$WORK" -p "$PORT" -U postgres -d "$DB" -v ON_ERROR_STOP=1 -q)
+  echo "== $(basename "$t")"
+  "${PSQL[@]}" -f "$ROOT/supabase/tests/supabase_shim.sql" >/dev/null
+  for f in "$ROOT"/supabase/migrations/*.sql; do
+    "${PSQL[@]}" -f "$f" >/dev/null
+  done
+  "${PSQL[@]}" -f "$t" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "FAILED: $(basename "$t")"; exit 1; }
 done
-"${PSQL[@]}" -f "$ROOT/supabase/tests/rls.test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
