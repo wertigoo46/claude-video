@@ -77,10 +77,15 @@ of every new screen. Nothing is marked done until it has been run.
 - **History:** finished workouts with duration, sets and volume; a summary per workout with the
   best set; delete. **Per-exercise progress:** best set, estimated 1-rep max (Epley, shown as an
   estimate) and a chart over workouts
+- **Exercise demos:** every built-in exercise has an original animated figure (side or front
+  view) on its detail screen, moving between the start and end position with the main muscle
+  in gold. Moving / Start / End buttons; still image when the phone's Reduce Motion is on.
+  Drawn in code (`features/workout/demo`), no images or videos. Custom exercises show none
 - Home's "This week" card now fills from real workouts
 - Security: sets can only use exercises the user can see (built-in or their own), plans and
   workouts are private (RLS), and the functions run as the signed-in user
-- Verified: `npm run check` (76 unit tests), `npm run test:db` (new `workout.test.sql`: library,
+- Verified: `npm run check` (167 unit tests, including a check that each of the 43 built-in
+  exercises has a demo whose hands and feet reach their targets), `npm run test:db` (new `workout.test.sql`: library,
   templates, plans, sessions and cross-user isolation), iOS / Android / web bundles, and a
   browser run of the whole flow (copy template → edit → start → log / undo sets → add / remove
   exercises → finish → summary → history → delete; second user sees none of it) against a

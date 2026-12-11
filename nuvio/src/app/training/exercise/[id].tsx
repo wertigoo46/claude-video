@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/Text';
 import { useProfile } from '@/features/profile/api';
 import { useExerciseHistory, useExerciseMap } from '@/features/workout/api';
 import { CardError } from '@/features/workout/components';
+import { ExerciseDemo } from '@/features/workout/demo/ExerciseDemo';
 import {
   bestSet,
   EQUIPMENT_LABELS,
@@ -71,6 +72,8 @@ export default function ExerciseScreen() {
           Also works: {ex.secondary_muscles.map((m) => MUSCLE_LABELS[m].toLowerCase()).join(', ')}
         </Text>
       ) : null}
+
+      <ExerciseDemo exercise={ex} />
 
       <SectionTitle>Your progress</SectionTitle>
       {history.isError ? (
