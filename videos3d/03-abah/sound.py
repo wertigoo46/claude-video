@@ -105,11 +105,16 @@ def sting(): tt = t_(1.4); return sum(np.sin(2 * np.pi * f * tt) for f in (233, 
 def murmur(d): return chatter(d) * .5 + bp(noise(d), 200, 900) * .03 * env(int(d * SR), .5, .5)
 def paper(): tt = t_(.35); return bp(noise(.35), 2000, 8000) * (np.abs(np.sin(2 * np.pi * 18 * tt)) ** 3) * .25
 def mic(): tt = t_(1.2); return np.sin(2 * np.pi * 1950 * tt) * np.exp(-tt * 4) * .08 + lp(noise(1.2), 300) * np.exp(-tt * 9) * .2
-def applause(d):
-    x = np.zeros(int(d * SR))
-    for _ in range(int(d * 140)):
-        c = bp(noise(.02), 800, 6000) * np.exp(-t_(.02) * 300) * (.08 + rng.random() * .1); i = int(rng.random() * (d - .03) * SR); x[i:i + len(c)] += c
-    return x
+def applause(d):   # ~40 clappers, soft warm claps + crowd wash, no fizzy clicks
+    n = int(d * SR); x = np.zeros(n)
+    for c in range(40):
+        lo, hi = 500 + rng.random() * 500, 2000 + rng.random() * 1500; rate = 3.5 + rng.random() * 2.5; t = rng.random() * .3
+        while t < d - .06:
+            L_ = int((.03 + rng.random() * .02) * SR); tt = np.arange(L_) / SR
+            cl = bp(rng.standard_normal(L_), lo, hi) * (1 - np.exp(-tt * 900)) * np.exp(-tt * 70) * (.03 + rng.random() * .02)
+            i = int(t * SR); x[i:i + L_] += cl[: n - i]; t += 1 / rate * (.85 + rng.random() * .3)
+    x = lp(x, 5000) + bp(noise(d), 600, 3000) * .01
+    return x / np.sqrt((x ** 2).mean()) * .05
 
 # ---------- ambience beds ----------
 def wind_bed(a, b, g=.04):
@@ -145,7 +150,7 @@ put(murmur(7.2), 39.4, .7); room_bed(39.4, 63.6, .025)
 put(mic(), 46.5, .9); put(swell(3.0, 196), 48.3, .7)
 put(footsteps(5.0, .5), 50.0, .9)
 put(mic(), 55.3, .6); put(swell(5.0, 220), 56.0, 1.0)
-a = applause(6.4) * env(int(6.4 * SR), 2.0, 1.2); put(a, 57.2, 1.1)
+a = applause(6.4) * env(int(6.4 * SR), 2.0, 1.4); put(a, 57.2, 1.0)
 put(chime(), 61.2, .5)
 
 sfx = np.stack([L, R], 1); sfx /= max(1, np.abs(sfx).max() / .9)
