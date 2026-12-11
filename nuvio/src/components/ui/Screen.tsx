@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icons/Icon';
@@ -11,10 +11,13 @@ import { Text } from './Text';
 type ScreenProps = {
   children: ReactNode;
   scroll?: boolean;
+  /** Pull to refresh (scrolling screens only). */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 };
 
 /** Base layout for every screen: matte background, safe areas, side padding, optional scroll. */
-export function Screen({ children, scroll = true }: ScreenProps) {
+export function Screen({ children, scroll = true, onRefresh, refreshing = false }: ScreenProps) {
   const bottom = spacing.xxl;
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -23,6 +26,11 @@ export function Screen({ children, scroll = true }: ScreenProps) {
           contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surfaceRaised} />
+            ) : undefined
+          }
         >
           {children}
         </ScrollView>

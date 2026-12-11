@@ -10,6 +10,7 @@ type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 type GoalType = 'lose_fat' | 'maintain' | 'build_muscle';
 type TargetsSource = 'calculated' | 'custom';
 type PlanTier = 'free' | 'premium';
+type SessionStatus = 'in_progress' | 'completed' | 'abandoned';
 type SubscriptionStatus = 'active' | 'in_grace_period' | 'billing_issue' | 'cancelled' | 'expired';
 type SubscriptionStore = 'app_store' | 'play_store' | 'promotional' | 'none';
 
@@ -66,6 +67,29 @@ export type SubscriptionRow = {
   updated_at: string;
 };
 
+export type WorkoutSessionRow = {
+  id: string;
+  user_id: string;
+  plan_id: string | null;
+  name: string;
+  status: SessionStatus;
+  started_at: string;
+  completed_at: string | null;
+  notes: string | null;
+  created_at: string;
+};
+
+/** Daily totals derived from food_diary_entries (view, security_invoker). */
+export type DailyNutritionRow = {
+  user_id: string;
+  logged_on: string;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  entry_count: number;
+};
+
 type GoalArgs = {
   p_goal_type: GoalType;
   p_activity_level: ActivityLevel;
@@ -102,6 +126,13 @@ export type Database = {
         Update: Partial<Pick<WeightLogRow, 'measured_on' | 'weight_kg' | 'body_fat_pct' | 'note'>>;
         Relationships: [];
       };
+      workout_sessions: {
+        Row: WorkoutSessionRow;
+        Insert: Pick<WorkoutSessionRow, 'user_id' | 'name'> &
+          Partial<Pick<WorkoutSessionRow, 'id' | 'plan_id' | 'status' | 'started_at' | 'completed_at' | 'notes'>>;
+        Update: Partial<Pick<WorkoutSessionRow, 'name' | 'status' | 'completed_at' | 'notes'>>;
+        Relationships: [];
+      };
       subscriptions: {
         Row: SubscriptionRow;
         Insert: never;
@@ -109,7 +140,12 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: Record<never, never>;
+    Views: {
+      daily_nutrition: {
+        Row: DailyNutritionRow;
+        Relationships: [];
+      };
+    };
     Functions: {
       set_fitness_goal: { Args: GoalArgs; Returns: string };
       complete_onboarding: {

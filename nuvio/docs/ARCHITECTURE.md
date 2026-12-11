@@ -123,6 +123,7 @@ nuvio/
     │   ├── (auth)/           Welcome · sign up · sign in · forgot password (signed out only)
     │   ├── onboarding.tsx    Six-step setup (signed in, not yet onboarded)
     │   ├── settings/         Personal details · goal and activity · daily targets
+    │   ├── log-weight.tsx    Log or update today's weight
     │   ├── (tabs)/           Home · Workout · Nutrition · Progress · Profile
     │   └── design-system.tsx Component gallery (development only)
     ├── components/
@@ -131,7 +132,7 @@ nuvio/
     │   ├── icons/            SVG icon set + NUVIO logo
     │   └── navigation/       Custom bottom tab bar
     ├── features/             Feature modules (Phase 2+): hooks, API calls, feature components
-    │   ├── auth/  profile/  workout/  nutrition/  scanner/  progress/  subscription/
+    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  scanner/  progress/  subscription/
     ├── lib/                  Supabase client, env, formatting, pure helpers
     ├── theme/                Design tokens: colours, typography, spacing, radii, motion
     └── types/                Database types (hand-written for now, same shape as `supabase gen types`)

@@ -43,12 +43,25 @@ of every new screen. Nothing is marked done until it has been run.
 - **Open item:** password reset by code needs custom SMTP before the Reset Password email template
   can be edited (Supabase restriction). Planned with the launch setup in Phase 9
 
-## 🔜 Phase 3: Home dashboard
+## ✅ Phase 3: Home dashboard
 
-Calorie ring, macro progress, today's workout, current weight, weekly activity, quick scan,
-all from real data, with loading, empty and error states.
+- Greeting and date, then three live cards, all from the user's own data:
+  - **Today:** calorie ring (kcal left, or over in amber), eaten vs target, protein / carbs / fat
+    bars, from the `daily_nutrition` view
+  - **Body weight:** latest weigh-in, change vs about 30 days earlier (green when it moves toward
+    the goal), 14-point trend chart, and **Log today's weight**. Logging recalculates calculated
+    targets from the new weight
+  - **This week:** completed workouts and minutes, Monday–Sunday bar chart, today's status
+    (in progress / done)
+- Loading skeletons, empty states that say what will appear, per-card error with retry,
+  pull to refresh
+- The food diary (Phase 5) and workout tracking (Phase 4) fill the Today and This week cards;
+  until then they show honest empty states. AI scan is a labelled Phase 6 placeholder
+- Verified: `npm run check` (58 unit tests, incl. week boundaries across time zones and weight
+  trends), `npm run test:db`, iOS / Android / web bundles, and browser checks of a user with data
+  and a brand-new user against a mocked Supabase API
 
-## ⏳ Phase 4: Workout planner and tracking
+## 🔜 Phase 4: Workout planner and tracking
 
 Built-in exercise library and Push / Pull / Legs / Full-body templates (seed migration),
 create, edit and delete plans, live session (sets, reps, weight, rest timer), saved per set,

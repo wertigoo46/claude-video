@@ -66,6 +66,7 @@ function RootNavigator() {
         <Stack.Screen name="settings/details" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/goal" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/targets" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="log-weight" options={{ animation: 'slide_from_bottom' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !onboarded}>
         <Stack.Screen name="onboarding" />
