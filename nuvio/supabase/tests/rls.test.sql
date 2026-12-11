@@ -42,7 +42,7 @@ select tests.ok((select display_name from public.profiles where id = '11111111-1
 select tests.ok((select count(*) from public.subscriptions where tier = 'free') = 2, 'sign-up trigger creates a free subscription');
 
 insert into public.exercises (id, name, primary_muscle, equipment)
-values ('aaaaaaaa-0000-0000-0000-000000000001', 'Barbell Bench Press', 'chest', 'barbell');
+values ('aaaaaaaa-0000-0000-0000-000000000001', 'Test Fixture Press', 'chest', 'barbell');
 insert into public.foods (id, name, serving_label, serving_grams, calories, protein_g, carbs_g, fat_g, source)
 values ('bbbbbbbb-0000-0000-0000-000000000001', 'Chicken breast, grilled', '100 g', 100, 165, 31, 0, 3.6, 'system');
 
@@ -56,7 +56,7 @@ select tests.ok((select count(*) from public.profiles) = 1, 'Aina sees only her 
 update public.profiles set height_cm = 165, unit_system = 'metric' where id = '11111111-1111-1111-1111-111111111111';
 select tests.ok((select height_cm from public.profiles) = 165, 'Aina can update her profile');
 
-select tests.ok((select count(*) from public.exercises) = 1, 'Aina reads the built-in exercise library');
+select tests.ok(exists (select 1 from public.exercises where id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'Aina reads the built-in exercise library');
 select tests.ok((select count(*) from public.foods) = 1, 'Aina reads the built-in food library');
 
 update public.foods set calories = 1 where id = 'bbbbbbbb-0000-0000-0000-000000000001';

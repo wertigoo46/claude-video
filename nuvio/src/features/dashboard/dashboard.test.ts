@@ -35,6 +35,7 @@ const session = (name: string, start: Date, minutes: number | null, status: Work
   started_at: start.toISOString(),
   completed_at: minutes === null ? null : new Date(start.getTime() + minutes * 60000).toISOString(),
   notes: null,
+  exercise_ids: [],
   created_at: '',
 });
 

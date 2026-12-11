@@ -61,13 +61,34 @@ of every new screen. Nothing is marked done until it has been run.
   trends), `npm run test:db`, iOS / Android / web bundles, and browser checks of a user with data
   and a brand-new user against a mocked Supabase API
 
-## 🔜 Phase 4: Workout planner and tracking
+## ✅ Phase 4: Workout planner and tracking
 
-Built-in exercise library and Push / Pull / Legs / Full-body templates (seed migration),
-create, edit and delete plans, live session (sets, reps, weight, rest timer), saved per set,
-history, per-exercise progress.
+- **Exercise library:** 43 built-in exercises (chest, back, shoulders, arms, legs, core) with
+  step-by-step instructions and tips, search, muscle filters, and private custom exercises
+- **Templates:** Push, Pull, Legs, Upper body, Lower body, Full body (gym) and Full body (home, no
+  equipment). Read-only; **Copy to my plans** makes an editable copy
+- **Plans:** create, edit (name, type, notes, exercises with sets / rep range / rest, reorder,
+  remove), duplicate and delete. Saved in one transaction by `save_workout_plan`
+- **Live workout** from a plan, a template or empty: elapsed clock, per-set rows with last
+  workout's numbers ("Previous"), weight / reps pre-filled from history or the plan, tick to save
+  each set straight away (untick to undo), add sets, add or remove exercises mid-workout, rest
+  timer with −15 s / +15 s / skip and a vibration when it ends, finish (server clock) or discard.
+  Only one workout can run at a time; the Workout tab offers **Resume**
+- **History:** finished workouts with duration, sets and volume; a summary per workout with the
+  best set; delete. **Per-exercise progress:** best set, estimated 1-rep max (Epley, shown as an
+  estimate) and a chart over workouts
+- Home's "This week" card now fills from real workouts
+- Security: sets can only use exercises the user can see (built-in or their own), plans and
+  workouts are private (RLS), and the functions run as the signed-in user
+- Verified: `npm run check` (76 unit tests), `npm run test:db` (new `workout.test.sql`: library,
+  templates, plans, sessions and cross-user isolation), iOS / Android / web bundles, and a
+  browser run of the whole flow (copy template → edit → start → log / undo sets → add / remove
+  exercises → finish → summary → history → delete; second user sees none of it) against a
+  mocked Supabase API
+- **Needs from you:** run `20261214000000_workouts.sql` in the Supabase SQL Editor (SETUP.md, step 4)
+- AI workout generation is Phase 6
 
-## ⏳ Phase 5: Nutrition tracker
+## 🔜 Phase 5: Nutrition tracker
 
 Food diary by meal, food search (trigram), manual entry, add / edit / delete, totals from the
 `daily_nutrition` view, built-in food library including Malaysian staples.

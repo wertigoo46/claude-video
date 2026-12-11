@@ -104,6 +104,14 @@ const glyphs = {
       <Circle cx="10" cy="17" r="2" />
     </>
   ),
+  'arrow-up': <Path d="M12 19V5M6 11l6-6 6 6" />,
+  'arrow-down': <Path d="M12 5v14M6 13l6 6 6-6" />,
+  copy: (
+    <>
+      <Rect x={8.5} y={8.5} width={11.5} height={11.5} rx={2.5} />
+      <Path d="M15.5 8.5V6A2 2 0 0 0 13.5 4H6A2 2 0 0 0 4 6v7.5a2 2 0 0 0 2 2h2.5" />
+    </>
+  ),
   trash: <Path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" />,
   edit: <Path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />,
   trend: <Path d="m4 17 5.5-5.5 4 4L20 9M15 9h5v5" />,

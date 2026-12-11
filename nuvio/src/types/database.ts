@@ -11,6 +11,12 @@ type GoalType = 'lose_fat' | 'maintain' | 'build_muscle';
 type TargetsSource = 'calculated' | 'custom';
 type PlanTier = 'free' | 'premium';
 type SessionStatus = 'in_progress' | 'completed' | 'abandoned';
+export type MuscleGroup =
+  | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'forearms'
+  | 'core' | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'full_body' | 'cardio';
+export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | 'kettlebell' | 'band' | 'other';
+export type SplitType = 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full_body' | 'custom';
+type ContentSource = 'system' | 'user' | 'ai';
 type SubscriptionStatus = 'active' | 'in_grace_period' | 'billing_issue' | 'cancelled' | 'expired';
 type SubscriptionStore = 'app_store' | 'play_store' | 'promotional' | 'none';
 
@@ -76,7 +82,70 @@ export type WorkoutSessionRow = {
   started_at: string;
   completed_at: string | null;
   notes: string | null;
+  exercise_ids: string[];
   created_at: string;
+};
+
+export type ExerciseRow = {
+  id: string;
+  owner_id: string | null;
+  name: string;
+  primary_muscle: MuscleGroup;
+  secondary_muscles: MuscleGroup[];
+  equipment: Equipment;
+  instructions: string[];
+  tips: string[];
+  is_unilateral: boolean;
+  created_at: string;
+};
+
+export type WorkoutPlanRow = {
+  id: string;
+  user_id: string | null;
+  name: string;
+  description: string | null;
+  split_type: SplitType;
+  source: ContentSource;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type WorkoutPlanExerciseRow = {
+  id: string;
+  plan_id: string;
+  exercise_id: string;
+  position: number;
+  target_sets: number;
+  rep_min: number;
+  rep_max: number;
+  target_weight_kg: number | null;
+  rest_seconds: number;
+  notes: string | null;
+};
+
+export type WorkoutSetRow = {
+  id: string;
+  session_id: string;
+  user_id: string;
+  exercise_id: string;
+  set_index: number;
+  reps: number;
+  weight_kg: number;
+  rpe: number | null;
+  is_warmup: boolean;
+  completed_at: string;
+};
+
+/** One exercise in a plan, as save_workout_plan takes it. */
+export type PlanItemInput = {
+  exercise_id: string;
+  target_sets: number;
+  rep_min: number;
+  rep_max: number;
+  rest_seconds: number;
+  target_weight_kg?: number | null;
+  notes?: string | null;
 };
 
 /** Daily totals derived from food_diary_entries (view, security_invoker). */
@@ -130,7 +199,33 @@ export type Database = {
         Row: WorkoutSessionRow;
         Insert: Pick<WorkoutSessionRow, 'user_id' | 'name'> &
           Partial<Pick<WorkoutSessionRow, 'id' | 'plan_id' | 'status' | 'started_at' | 'completed_at' | 'notes'>>;
-        Update: Partial<Pick<WorkoutSessionRow, 'name' | 'status' | 'completed_at' | 'notes'>>;
+        Update: Partial<Pick<WorkoutSessionRow, 'name' | 'notes' | 'exercise_ids'>>;
+        Relationships: [];
+      };
+      exercises: {
+        Row: ExerciseRow;
+        Insert: Pick<ExerciseRow, 'owner_id' | 'name' | 'primary_muscle' | 'equipment'> &
+          Partial<Pick<ExerciseRow, 'secondary_muscles' | 'instructions' | 'tips' | 'is_unilateral'>>;
+        Update: Partial<Pick<ExerciseRow, 'name' | 'primary_muscle' | 'secondary_muscles' | 'equipment' | 'instructions' | 'tips' | 'is_unilateral'>>;
+        Relationships: [];
+      };
+      workout_plans: {
+        Row: WorkoutPlanRow;
+        Insert: never;
+        Update: Partial<Pick<WorkoutPlanRow, 'archived_at'>>;
+        Relationships: [];
+      };
+      workout_plan_exercises: {
+        Row: WorkoutPlanExerciseRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      workout_sets: {
+        Row: WorkoutSetRow;
+        Insert: Pick<WorkoutSetRow, 'session_id' | 'user_id' | 'exercise_id' | 'set_index' | 'reps' | 'weight_kg'> &
+          Partial<Pick<WorkoutSetRow, 'rpe' | 'is_warmup'>>;
+        Update: Partial<Pick<WorkoutSetRow, 'reps' | 'weight_kg' | 'rpe' | 'is_warmup'>>;
         Relationships: [];
       };
       subscriptions: {
@@ -148,6 +243,13 @@ export type Database = {
     };
     Functions: {
       set_fitness_goal: { Args: GoalArgs; Returns: string };
+      save_workout_plan: {
+        Args: { p_plan_id: string | null; p_name: string; p_description: string | null; p_split_type: SplitType; p_items: PlanItemInput[] };
+        Returns: string;
+      };
+      copy_workout_plan: { Args: { p_source_id: string }; Returns: string };
+      start_workout_session: { Args: { p_plan_id: string | null; p_name?: string | null }; Returns: string };
+      finish_workout_session: { Args: { p_session_id: string }; Returns: undefined };
       complete_onboarding: {
         Args: Omit<GoalArgs, 'p_start_weight_kg'> & {
           p_display_name: string;

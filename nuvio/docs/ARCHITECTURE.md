@@ -124,6 +124,8 @@ nuvio/
     │   ├── onboarding.tsx    Six-step setup (signed in, not yet onboarded)
     │   ├── settings/         Personal details · goal and activity · daily targets
     │   ├── log-weight.tsx    Log or update today's weight
+    │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
+    │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── (tabs)/           Home · Workout · Nutrition · Progress · Profile
     │   └── design-system.tsx Component gallery (development only)
     ├── components/
