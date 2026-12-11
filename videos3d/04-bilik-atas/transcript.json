@@ -1,0 +1,682 @@
+[
+ {
+  "text": "Bilik",
+  "start": 0.0,
+  "end": 0.26
+ },
+ {
+  "text": "atas",
+  "start": 0.26,
+  "end": 0.66
+ },
+ {
+  "text": "Episod",
+  "start": 1.39,
+  "end": 1.7
+ },
+ {
+  "text": "satu",
+  "start": 1.7,
+  "end": 1.94
+ },
+ {
+  "text": "Dalam",
+  "start": 2.73,
+  "end": 3.04
+ },
+ {
+  "text": "rumahku",
+  "start": 3.04,
+  "end": 3.5
+ },
+ {
+  "text": "Ada",
+  "start": 3.5,
+  "end": 4.04
+ },
+ {
+  "text": "satu",
+  "start": 4.04,
+  "end": 4.24
+ },
+ {
+  "text": "bilik",
+  "start": 4.24,
+  "end": 4.6
+ },
+ {
+  "text": "yang",
+  "start": 4.6,
+  "end": 4.74
+ },
+ {
+  "text": "aku",
+  "start": 4.74,
+  "end": 5.02
+ },
+ {
+  "text": "tak",
+  "start": 5.02,
+  "end": 5.14
+ },
+ {
+  "text": "pernah",
+  "start": 5.14,
+  "end": 5.42
+ },
+ {
+  "text": "masuk",
+  "start": 5.42,
+  "end": 5.76
+ },
+ {
+  "text": "Bilik",
+  "start": 6.4,
+  "end": 6.92
+ },
+ {
+  "text": "atas",
+  "start": 6.92,
+  "end": 7.66
+ },
+ {
+  "text": "Pintu",
+  "start": 7.66,
+  "end": 8.54
+ },
+ {
+  "text": "dia",
+  "start": 8.54,
+  "end": 8.74
+ },
+ {
+  "text": "sentiasa",
+  "start": 8.74,
+  "end": 9.36
+ },
+ {
+  "text": "berkunci",
+  "start": 9.36,
+  "end": 9.74
+ },
+ {
+  "text": "Setiap",
+  "start": 10.57,
+  "end": 10.88
+ },
+ {
+  "text": "malam",
+  "start": 10.88,
+  "end": 11.18
+ },
+ {
+  "text": "Pukul",
+  "start": 11.18,
+  "end": 11.76
+ },
+ {
+  "text": "3",
+  "start": 11.76,
+  "end": 11.98
+ },
+ {
+  "text": "pagi",
+  "start": 11.98,
+  "end": 12.34
+ },
+ {
+  "text": "Aku",
+  "start": 12.34,
+  "end": 12.94
+ },
+ {
+  "text": "dengar",
+  "start": 12.94,
+  "end": 13.18
+ },
+ {
+  "text": "bunyi",
+  "start": 13.18,
+  "end": 13.4
+ },
+ {
+  "text": "tapak",
+  "start": 13.4,
+  "end": 13.64
+ },
+ {
+  "text": "kaki",
+  "start": 13.64,
+  "end": 13.88
+ },
+ {
+  "text": "Abah",
+  "start": 13.88,
+  "end": 14.1
+ },
+ {
+  "text": "naik",
+  "start": 14.1,
+  "end": 14.28
+ },
+ {
+  "text": "tangga",
+  "start": 14.28,
+  "end": 14.66
+ },
+ {
+  "text": "Lepas",
+  "start": 15.37,
+  "end": 15.68
+ },
+ {
+  "text": "tu",
+  "start": 15.68,
+  "end": 15.96
+ },
+ {
+  "text": "Aku",
+  "start": 15.96,
+  "end": 16.68
+ },
+ {
+  "text": "dengar",
+  "start": 16.68,
+  "end": 16.9
+ },
+ {
+  "text": "Abah",
+  "start": 16.9,
+  "end": 17.12
+ },
+ {
+  "text": "menangis",
+  "start": 17.12,
+  "end": 17.66
+ },
+ {
+  "text": "Aku",
+  "start": 18.4,
+  "end": 18.72
+ },
+ {
+  "text": "pernah",
+  "start": 18.72,
+  "end": 18.9
+ },
+ {
+  "text": "tanya",
+  "start": 18.9,
+  "end": 19.1
+ },
+ {
+  "text": "Mak",
+  "start": 19.1,
+  "end": 19.34
+ },
+ {
+  "text": "Mak",
+  "start": 19.34,
+  "end": 20.0
+ },
+ {
+  "text": "cuma",
+  "start": 20.0,
+  "end": 20.14
+ },
+ {
+  "text": "cakap",
+  "start": 20.14,
+  "end": 20.46
+ },
+ {
+  "text": "Jangan",
+  "start": 20.46,
+  "end": 21.24
+ },
+ {
+  "text": "tanya",
+  "start": 21.24,
+  "end": 21.66
+ },
+ {
+  "text": "pasal",
+  "start": 21.66,
+  "end": 22.04
+ },
+ {
+  "text": "bilik",
+  "start": 22.04,
+  "end": 22.24
+ },
+ {
+  "text": "tu",
+  "start": 22.24,
+  "end": 22.38
+ },
+ {
+  "text": "Tapi",
+  "start": 23.2,
+  "end": 23.52
+ },
+ {
+  "text": "malam",
+  "start": 23.52,
+  "end": 23.8
+ },
+ {
+  "text": "tadi",
+  "start": 23.8,
+  "end": 24.06
+ },
+ {
+  "text": "Abah",
+  "start": 24.06,
+  "end": 24.86
+ },
+ {
+  "text": "tertinggal",
+  "start": 24.86,
+  "end": 25.2
+ },
+ {
+  "text": "kunci",
+  "start": 25.2,
+  "end": 25.48
+ },
+ {
+  "text": "atas",
+  "start": 25.48,
+  "end": 25.72
+ },
+ {
+  "text": "meja",
+  "start": 25.72,
+  "end": 26.0
+ },
+ {
+  "text": "Aku",
+  "start": 26.0,
+  "end": 26.8
+ },
+ {
+  "text": "tunggu",
+  "start": 26.8,
+  "end": 27.18
+ },
+ {
+  "text": "semua",
+  "start": 27.18,
+  "end": 27.38
+ },
+ {
+  "text": "orang",
+  "start": 27.38,
+  "end": 27.6
+ },
+ {
+  "text": "tidur",
+  "start": 27.6,
+  "end": 27.92
+ },
+ {
+  "text": "Aku",
+  "start": 27.92,
+  "end": 28.68
+ },
+ {
+  "text": "naik",
+  "start": 28.68,
+  "end": 28.94
+ },
+ {
+  "text": "tangga",
+  "start": 28.94,
+  "end": 29.28
+ },
+ {
+  "text": "perlahan",
+  "start": 29.28,
+  "end": 29.9
+ },
+ {
+  "text": "-lahan",
+  "start": 29.9,
+  "end": 30.22
+ },
+ {
+  "text": "Aku",
+  "start": 30.85,
+  "end": 31.22
+ },
+ {
+  "text": "buka",
+  "start": 31.22,
+  "end": 31.46
+ },
+ {
+  "text": "pintu",
+  "start": 31.46,
+  "end": 31.78
+ },
+ {
+  "text": "tu",
+  "start": 31.78,
+  "end": 31.92
+ },
+ {
+  "text": "Bilik",
+  "start": 32.72,
+  "end": 33.3
+ },
+ {
+  "text": "tu",
+  "start": 33.3,
+  "end": 33.44
+ },
+ {
+  "text": "penuh",
+  "start": 33.44,
+  "end": 33.96
+ },
+ {
+  "text": "dengan",
+  "start": 33.96,
+  "end": 34.14
+ },
+ {
+  "text": "barang",
+  "start": 34.14,
+  "end": 34.62
+ },
+ {
+  "text": "budak",
+  "start": 34.62,
+  "end": 34.9
+ },
+ {
+  "text": "lelaki",
+  "start": 34.9,
+  "end": 35.24
+ },
+ {
+  "text": "Baju",
+  "start": 35.24,
+  "end": 36.14
+ },
+ {
+  "text": "sekolah",
+  "start": 36.14,
+  "end": 36.64
+ },
+ {
+  "text": "Basikal",
+  "start": 36.64,
+  "end": 37.32
+ },
+ {
+  "text": "kecil",
+  "start": 37.32,
+  "end": 37.72
+ },
+ {
+  "text": "Kik",
+  "start": 37.72,
+  "end": 38.48
+ },
+ {
+  "text": "hari",
+  "start": 38.48,
+  "end": 38.66
+ },
+ {
+  "text": "jadi",
+  "start": 38.66,
+  "end": 38.98
+ },
+ {
+  "text": "yang",
+  "start": 38.98,
+  "end": 39.14
+ },
+ {
+  "text": "dah",
+  "start": 39.14,
+  "end": 39.26
+ },
+ {
+  "text": "lama",
+  "start": 39.26,
+  "end": 39.54
+ },
+ {
+  "text": "Atas",
+  "start": 40.32,
+  "end": 40.76
+ },
+ {
+  "text": "dinding",
+  "start": 40.76,
+  "end": 41.14
+ },
+ {
+  "text": "Ada",
+  "start": 41.14,
+  "end": 41.7
+ },
+ {
+  "text": "gambar",
+  "start": 41.7,
+  "end": 42.08
+ },
+ {
+  "text": "seorang",
+  "start": 42.08,
+  "end": 42.36
+ },
+ {
+  "text": "budak",
+  "start": 42.36,
+  "end": 42.8
+ },
+ {
+  "text": "Muka",
+  "start": 43.52,
+  "end": 44.0
+ },
+ {
+  "text": "dia",
+  "start": 44.0,
+  "end": 44.26
+ },
+ {
+  "text": "Sama",
+  "start": 44.92,
+  "end": 45.34
+ },
+ {
+  "text": "macam",
+  "start": 45.34,
+  "end": 45.54
+ },
+ {
+  "text": "aku",
+  "start": 45.54,
+  "end": 45.86
+ },
+ {
+  "text": "Bawah",
+  "start": 46.92,
+  "end": 47.32
+ },
+ {
+  "text": "gambar",
+  "start": 47.32,
+  "end": 47.56
+ },
+ {
+  "text": "tu",
+  "start": 47.56,
+  "end": 47.7
+ },
+ {
+  "text": "tertulis",
+  "start": 47.7,
+  "end": 48.18
+ },
+ {
+  "text": "Adam",
+  "start": 48.92,
+  "end": 49.38
+ },
+ {
+  "text": "Lahir",
+  "start": 50.12,
+  "end": 50.66
+ },
+ {
+  "text": "12",
+  "start": 50.66,
+  "end": 50.94
+ },
+ {
+  "text": "March",
+  "start": 50.94,
+  "end": 51.26
+ },
+ {
+  "text": "Tarih",
+  "start": 52.12,
+  "end": 52.52
+ },
+ {
+  "text": "lahir",
+  "start": 52.52,
+  "end": 52.76
+ },
+ {
+  "text": "aku",
+  "start": 52.76,
+  "end": 52.98
+ },
+ {
+  "text": "Pun",
+  "start": 53.43,
+  "end": 53.8
+ },
+ {
+  "text": "12",
+  "start": 53.8,
+  "end": 53.98
+ },
+ {
+  "text": "March",
+  "start": 53.98,
+  "end": 54.38
+ },
+ {
+  "text": "Tiba",
+  "start": 55.03,
+  "end": 55.4
+ },
+ {
+  "text": "-tiba",
+  "start": 55.4,
+  "end": 55.76
+ },
+ {
+  "text": "Lampu",
+  "start": 55.76,
+  "end": 56.5
+ },
+ {
+  "text": "bilik",
+  "start": 56.5,
+  "end": 56.68
+ },
+ {
+  "text": "terpasang",
+  "start": 56.68,
+  "end": 57.1
+ },
+ {
+  "text": "Abah",
+  "start": 57.7,
+  "end": 58.06
+ },
+ {
+  "text": "berdiri",
+  "start": 58.06,
+  "end": 58.4
+ },
+ {
+  "text": "belakang",
+  "start": 58.4,
+  "end": 58.68
+ },
+ {
+  "text": "aku",
+  "start": 58.68,
+  "end": 58.86
+ },
+ {
+  "text": "Siapa",
+  "start": 59.88,
+  "end": 60.5
+ },
+ {
+  "text": "suruh",
+  "start": 60.5,
+  "end": 60.66
+ },
+ {
+  "text": "kamu",
+  "start": 60.66,
+  "end": 60.82
+ },
+ {
+  "text": "masuk",
+  "start": 60.82,
+  "end": 61.08
+ },
+ {
+  "text": "Follow",
+  "start": 61.8,
+  "end": 62.42
+ },
+ {
+  "text": "Sebab",
+  "start": 63.1,
+  "end": 63.46
+ },
+ {
+  "text": "esok",
+  "start": 63.46,
+  "end": 63.84
+ },
+ {
+  "text": "Aku",
+  "start": 63.84,
+  "end": 64.5
+ },
+ {
+  "text": "akan",
+  "start": 64.5,
+  "end": 64.7
+ },
+ {
+  "text": "tahu",
+  "start": 64.7,
+  "end": 64.88
+ },
+ {
+  "text": "siapa",
+  "start": 64.88,
+  "end": 65.32
+ },
+ {
+  "text": "Adam",
+  "start": 65.32,
+  "end": 65.52
+ }
+]
