@@ -477,7 +477,8 @@ function torch(scene, on = 1) {
   const sp = new T.SpotLight(0xf2f6ff, 34 * on, 9, .42, .55, 1.2); sp.castShadow = true; scene.add(sp, sp.target);
   const ph = box(.07, .13, .012, 0x1a1a1e, 0, 0, 0); ph.add(K.mesh(new T.SphereGeometry(.016, 8, 6), K.glow(0xffffff, 5 * on), 0, .05, .01)); scene.add(ph);
   const v = new T.Vector3();
-  return (p, at, a = 1) => { p.updateMatrixWorld(true); v.set(0, -.62, .08); p.parts.armR.localToWorld(v); ph.position.copy(v); ph.lookAt(...at); sp.position.copy(v); sp.target.position.set(...at); sp.intensity = 34 * on * a; };
+  const f = (p, at, a = 1) => { p.updateMatrixWorld(true); v.set(0, -.62, .08); p.parts.armR.localToWorld(v); ph.position.copy(v); ph.lookAt(...at); sp.position.copy(v); sp.target.position.set(...at); sp.intensity = 34 * on * a; };
+  f.ph = ph; return f;
 }
 // ---- the house: stairs up to the locked door ----
 const STX = -1.4, DOOR = { x: -1.4, y: 2.8, z: -3.86 };
@@ -547,7 +548,12 @@ function adamRoom() {
   // photo + nameplate
   scene.add(box(.66, .8, .05, 0x5a3a22, PH[0], PH[1], PH[2]));
   scene.add(K.mesh(new T.PlaneGeometry(.52, .65), new T.MeshStandardMaterial({ map: photoTex(), roughness: .8 }), PH[0], PH[1], PH[2] + .03));
-  const np = K.sign('ADAM · LAHIR 12 MAC', .72, .13, { bg: '#e8dcc0', color: '#2a1d14', font: '800 60px Inter, Arial, sans-serif' }); np.position.set(PH[0], PH[1] - .55, PH[2] + .03); scene.add(np);
+  const nc = document.createElement('canvas'); nc.width = 512; nc.height = 256; const ng = nc.getContext('2d');
+  ng.fillStyle = '#e8dcc0'; ng.fillRect(0, 0, 512, 256); ng.strokeStyle = '#5a3a22'; ng.lineWidth = 10; ng.strokeRect(5, 5, 502, 246);
+  ng.fillStyle = '#2a1d14'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.font = '900 104px Inter, Arial, sans-serif'; ng.fillText('ADAM', 256, 90);
+  ng.font = '800 54px Inter, Arial, sans-serif'; ng.fillText('LAHIR 12 MAC', 256, 190);
+  const ntx = new T.CanvasTexture(nc); ntx.colorSpace = T.SRGBColorSpace;
+  const np = new T.Mesh(new T.PlaneGeometry(.5, .25), new T.MeshBasicMaterial({ map: ntx })); np.position.set(PH[0], PH[1] - .6, PH[2] + .03); scene.add(np);
   // uniform on a stand, school bag
   scene.add(cyl(.025, .025, 1.7, 0x3a2a1e, -2.0, .85, -3.3, 6)); scene.add(cyl(.2, .22, .04, 0x3a2a1e, -2.0, .02, -3.3, 10)); scene.add(box(.6, .03, .03, 0x3a2a1e, -2.0, 1.62, -3.3));
   scene.add(box(.5, .55, .06, 0xf4f2ea, -2.0, 1.3, -3.25)); scene.add(box(.16, .4, .05, 0xf4f2ea, -2.3, 1.38, -3.25)); scene.add(box(.16, .4, .05, 0xf4f2ea, -1.7, 1.38, -3.25));
@@ -743,7 +749,7 @@ S(st => ({ caption: 'Muka dia… sama macam aku.', setup() {
 S(st => ({ caption: 'Bawah gambar tu tertulis:<br>"Adam. Lahir 12 Mac."', setup() {
   const scene = adamRoom(), cam = K.camera(38), a = adik(); a.position.set(.2, 0, -1.6); scene.add(a); const tl = torch(scene);
   return { scene, camera: cam, update(t, k) {
-    a.visible = false; P.reset(a); a.rotation.y = PI; a.parts.armR.rotation.x = -1.2; tl(a, [PH[0], PH[1] - .55, PH[2]], .3);
+    a.visible = false; tl.ph.visible = false; P.reset(a); a.rotation.y = PI; a.parts.armR.rotation.x = -1.2; tl(a, [PH[0], PH[1] - .6, PH[2]], .3);
     K.dolly(cam, k, [0, 1.3, -1.2], [0, 1.22, -1.75], [0, 1.2, PH[2]]);
   } };
 } }));
