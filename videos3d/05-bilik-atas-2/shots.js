@@ -461,7 +461,17 @@ function browsOn(p) {      // give pakcik/makcik brows so P.brows works
   p.parts.browL = new T.Mesh(new T.BoxGeometry(.09, .022, .02), ink); p.parts.browL.position.set(-.085, .315, .228); h.add(p.parts.browL);
   p.parts.browR = new T.Mesh(new T.BoxGeometry(.09, .022, .02), ink); p.parts.browR.position.set(.085, .315, .228); h.add(p.parts.browR); return p;
 }
-function abahN() { return browsOn(pakcik()); }
+function abahN() {
+  const p = browsOn(pakcik());
+  // hide the boxer shorts + hearts that sit inside the sarong
+  p.children.filter(o => o.isMesh && o.geometry.type === 'BoxGeometry' && ((o.geometry.parameters.width === .5 && Math.abs(o.position.y - .74) < .01) || o.geometry.parameters.width === .07)).forEach(o => o.visible = false);
+  // seated sarong: a plaid drape over the hips and the thighs (the standing tube would show the legs poking through)
+  const m = p.sarong.children[0].material, lap = new T.Group(); lap.visible = false; p.add(lap);
+  lap.add(K.mesh(new T.BoxGeometry(.66, .36, .4), m, 0, .78, -.02));
+  lap.add(K.mesh(new T.BoxGeometry(.64, .34, 1.0), m, 0, .85, .42));
+  const fold = K.mesh(new T.BoxGeometry(.62, .45, .06), m, 0, .72, .93); lap.add(fold);
+  p.lap = lap; return p;
+}
 function darkInterior({ wall = 0x3a3550, floor = 0x2a2230, dim = .35 } = {}) {
   const scene = K.indoor({ wall, floor, window: false });
   scene.background = new T.Color(NIGHTBG); scene.fog = new T.Fog(NIGHTBG, 6, 18);
@@ -669,7 +679,7 @@ function room2({ lights = .8, open = true } = {}) {
 }
 const AB = [-2.3, -.95], AD = [-2.95, -.95];   // seat spots on the bed (Abah, Adik)
 function seatOn(p, [x, z], ry = 0) { p.position.set(x, 0, z); p.rotation.y = ry; p.baseY = -.02; return p; }
-function sitPose(p, t) { K.idle(p, t); p.position.y = p.baseY; K.sit(p); }
+function sitPose(p, t) { K.idle(p, t); p.position.y = p.baseY; K.sit(p); if (p.lap) { p.sarong.visible = false; p.lap.visible = true; } }
 function skinOf(p) { const sk = p.parts.head.children[0]; sk.material = sk.material.clone(); return sk.material; }
 function nursery() {
   const scene = darkInterior({ wall: 0x9a9488, floor: 0x7a7468, dim: .4 });
