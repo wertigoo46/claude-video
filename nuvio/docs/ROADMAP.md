@@ -39,7 +39,9 @@ of every new screen. Nothing is marked done until it has been run.
 - Verified: `npm run check` (tsc, eslint, 47 unit tests), `npm run test:db` (42 RLS + 19 onboarding
   tests), iOS / Android / web bundles, and a browser-driven run of the whole flow (sign-up →
   onboarding → profile edits → sign-out → sign-in) against a mocked Supabase API
-- **Needs from you:** run the new migration and change two Supabase settings (SETUP.md, steps 4–6)
+- **Needs from you:** run the new migration and turn off Confirm email (SETUP.md, steps 4–6)
+- **Open item:** password reset by code needs custom SMTP before the Reset Password email template
+  can be edited (Supabase restriction). Planned with the launch setup in Phase 9
 
 ## 🔜 Phase 3: Home dashboard
 

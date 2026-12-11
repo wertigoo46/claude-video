@@ -111,16 +111,17 @@ them in order automatically. You'll get instructions when that happens.)
    your Supabase team and only a few emails an hour, so with it on, test sign-ups get stuck.
    Before launch you'll connect a real email service (SMTP) and turn it back on.
 3. Password reset sends a **code**, which you type into the app. Supabase's default email has
-   only a link, so add the code:
-   Supabase → **Authentication → Emails** (or **Email Templates**) → **Reset Password**. Replace
-   the message body with:
+   only a link, and Supabase only lets you edit email templates once you use your own email
+   service (**custom SMTP**). So **"Forgot password" doesn't work until that's set up**; everything
+   else does. We'll set up SMTP before launch (it's needed anyway, because the built-in service is
+   limited to a few emails an hour, sent only to your team). Then, in
+   **Authentication → Emails → Reset Password**, click **Source** and replace the body with:
    ```html
    <h2>Reset your NUVIO password</h2>
    <p>Your code is: <strong>{{ .Token }}</strong></p>
    <p>Enter it in the app. If you didn't ask for this, ignore this email.</p>
    ```
-   and click **Save**. (With the built-in email service, reset emails only reach your own
-   Supabase team's addresses.)
+   and click **Save changes**.
 
 ## 7. AI features (needed for Phase 6)
 
