@@ -8,7 +8,7 @@ K.config({ hud: false, capIn: .06, capOut: .12 });
   cap.style.left = cap.style.right = '5%';
 })();
 
-const B = [0, 3.6, 6.6, 12.0, 16.4, 19.4, 23.9, 26.6, 29.4, 32.7, 37.3, 41.5, 45.6, 50.7, 53.7, 58.2, 62.2, 65.3, 67.8, 73.5, 77.7, 79.9, 86.7, 88.68];
+const B = [0, 4.4, 7.6, 13.9, 18.5, 22.3, 27.0, 30.8, 33.6, 37.9, 42.8, 47.95, 52.5, 57.7, 60.5, 66.4, 70.9, 73.9, 78.0, 84.8, 90.0, 92.3, 99.9, 107.4];
 let n = 0;
 const S = f => { const i = n++, st = B[i], d = f(st), su = d.setup;   // d.filter: CSS filter on the 3D canvas for this shot
   d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; u && u(t, k); }; return L; };
@@ -455,7 +455,7 @@ function note50() { return K.sign('RM50', .32, .15, { bg: '#2f9c9c', color: '#ff
 
 // ================= Bilik Atas builders =================
 const NIGHTBG = 0x0b0f1f;
-const adik = () => lad(0x3a5f9a, 0x2a3350, .82);          // pyjamas
+const adik = () => trim(lad(0x3a5f9a, 0x2a3350, .82), { collar: 0xdfe8f4, placket: 0x2f4f86, buttons: 0xf2f2f2, cuff: 0xdfe8f4, hem: 0xdfe8f4 });   // pyjamas
 function browsOn(p) {      // give pakcik/makcik brows so P.brows works
   const ink = new T.MeshBasicMaterial({ color: 0x1a1512 }), h = p.parts.head;
   p.parts.browL = new T.Mesh(new T.BoxGeometry(.09, .022, .02), ink); p.parts.browL.position.set(-.085, .315, .228); h.add(p.parts.browL);
@@ -701,28 +701,56 @@ function nursery() {
 /** Abah with three neat lower-body modes: 'stand' (sarong tube + legs), 'sit' (on a bed edge: sarong drapes to the floor),
  *  'sila' (cross-legged on the floor). Legs are hidden when sitting, so nothing pokes through the cloth. */
 function fixKopiah(p) { p.parts.head.children.filter(o => o.geometry && o.geometry.type === 'CylinderGeometry' && o.geometry.parameters.radiusTop === .215).forEach(o => { o.position.y = .49; o.scale.y = 1.25; }); return p; }
+/** clothing trims: collar, button placket, cuffs (attached to the right parts so they move with the body) */
+function trim(p, { collar = 0xffffff, mandarin = false, placket = null, buttons = null, cuff = null, hem = null } = {}) {
+  if (mandarin) p.add(K.mesh(new T.CylinderGeometry(.118, .128, .07, 18, 1, true), K.mat(collar, { side: T.DoubleSide }), 0, 1.455, 0));
+  else for (const s of [-1, 1]) { const c = box(.15, .045, .022, collar, s * .066, 1.405, .159); c.rotation.z = s * -.45; p.add(c); }
+  if (placket) p.add(box(.05, .52, .01, placket, 0, 1.15, .152));
+  if (buttons) for (let i = 0; i < 4; i++) p.add(K.mesh(new T.SphereGeometry(.013, 8, 6), K.mat(buttons, { flatShading: false }), 0, 1.35 - i * .12, .16));
+  if (cuff) for (const a of [p.parts.armL, p.parts.armR]) a.add(cyl(.082, .08, .05, cuff, 0, -.555, 0, 12));
+  if (hem) for (const l of [p.parts.legL, p.parts.legR]) l.add(cyl(.096, .096, .05, hem, 0, -.72, 0, 12));
+  for (const a of [p.parts.armL, p.parts.armR]) { const h = a.children[1]; h.geometry = new T.SphereGeometry(.082, 18, 12); h.material = K.mat(h.material.color.getHex(), { flatShading: false }); h.scale.set(1, 1.08, .92); }
+  return p;
+}
+/** neat standing kain pelikat: tapered tube, rolled waistband with a tuck knot, front fold, dark hem */
+function sarongStand(p) {
+  const sr = p.sarong, m = sr.children[0].material; sr.clear();
+  sr.add(K.mesh(new T.CylinderGeometry(.318, .366, .78, 22, 1, true), m, 0, -.4, 0));
+  const band = K.mesh(new T.TorusGeometry(.32, .042, 8, 26), m, 0, -.03, 0); band.rotation.x = PI / 2; sr.add(band);
+  const knot = K.mesh(new T.BoxGeometry(.13, .1, .05), m, .07, -.06, .338); knot.rotation.z = .25; sr.add(knot);
+  const fold = K.mesh(new T.BoxGeometry(.075, .7, .022), m, .13, -.43, .316); fold.rotation.x = -.065; sr.add(fold);
+  const hem = K.mesh(new T.TorusGeometry(.364, .013, 6, 30), K.mat(0x4a121c), 0, -.785, 0); hem.rotation.x = PI / 2; sr.add(hem);
+}
 function abahN() {
   const p = fixKopiah(browsOn(pakcik())), H = .82;
   p.children.filter(o => o.isMesh && o.geometry.type === 'BoxGeometry' && ((o.geometry.parameters.width === .5 && Math.abs(o.position.y - .74) < .01) || o.geometry.parameters.width === .07)).forEach(o => o.visible = false);
-  const m = p.sarong.children[0].material, shoe = 0x3a2f2a;
+  trim(p, { collar: 0x24786a, mandarin: true, buttons: 0xe8c56a, cuff: 0x24786a });
+  const m = p.sarong.children[0].material; sarongStand(p);
+  const SK = K.mat(0xc98d64, { flatShading: false });
+  // seated on a bed edge: rounded hips, two thighs joined by cloth, kain falling from the knees to just above the floor
   const sit = new T.Group(); p.add(sit);
-  sit.add(K.mesh(new T.BoxGeometry(.56, .24, .4), m, 0, H + .02, -.02));            // hips
-  const th = K.mesh(new T.CylinderGeometry(.13, .13, .56, 10), m, -.13, H + .04, .26); th.rotation.x = PI / 2; sit.add(th);   // thighs
-  const th2 = th.clone(); th2.position.x = .13; sit.add(th2);
-  sit.add(K.mesh(new T.CylinderGeometry(.27, .3, .58, 12, 1, true), m, 0, H - .27, .5));   // cloth falling to the floor
-  sit.add(box(.14, .07, .22, 0xc98d64, -.12, .035, .62)); sit.add(box(.14, .07, .22, 0xc98d64, .12, .035, .62));
+  const roll = (r, l, y, z) => { const c = K.mesh(new T.CylinderGeometry(r, r, l, 22), m, 0, y, z); c.rotation.z = PI / 2; sit.add(c); return c; };
+  roll(.15, .56, H + .02, -.06);                                         // seat, rounded at the back
+  sit.add(K.mesh(new T.BoxGeometry(.56, .27, .52), m, 0, H + .035, .2)); // lap
+  roll(.135, .55, H + .035, .46);                                        // knees, rounded at the front
+  const fall = K.mesh(new T.CylinderGeometry(.28, .3, .56, 20, 1, true), m, 0, .56, .49); fall.scale.z = .55; sit.add(fall);
+  const fh = K.mesh(new T.TorusGeometry(.29, .012, 6, 28), K.mat(0x4a121c), 0, .285, .49); fh.rotation.x = PI / 2; fh.scale.y = .55; sit.add(fh);
+  for (const x of [-.11, .11]) { const f = K.mesh(new T.CapsuleGeometry(.045, .12, 4, 10), SK, x, .285, .6); f.rotation.x = PI / 2; sit.add(f); }
+  // cross-legged on the floor: soft rounded lap with knees, waist wrap, feet tucked on top
   const sila = new T.Group(); p.add(sila);
-  const lap = K.mesh(new T.CylinderGeometry(.46, .52, .24, 18), m, 0, .62, .12); lap.scale.z = .8; sila.add(lap);
-  sila.add(K.mesh(new T.CylinderGeometry(.27, .4, .3, 14), m, 0, .8, 0));
-  sila.add(box(.16, .07, .22, 0xc98d64, -.3, .585, .36)); sila.add(box(.16, .07, .22, 0xc98d64, .3, .585, .36));   // bare feet peeking
+  const lap = K.mesh(new T.SphereGeometry(.5, 24, 14), m, 0, .6, .14); lap.scale.set(1, .3, .8); sila.add(lap);
+  for (const s of [-1, 1]) { const sh = K.mesh(new T.CylinderGeometry(.12, .12, .78, 20), m, 0, .62 + (s > 0 ? .03 : 0), .26); sh.rotation.set(0, s * .38, PI / 2); sila.add(sh); }   // crossed shins
+  sila.add(K.mesh(new T.CylinderGeometry(.31, .4, .3, 20), m, 0, .8, 0));
+  const wb = K.mesh(new T.TorusGeometry(.315, .04, 8, 26), m, 0, .93, 0); wb.rotation.x = PI / 2; sila.add(wb);
+  for (const s of [-1, 1]) { const f = K.mesh(new T.CapsuleGeometry(.045, .12, 4, 10), SK, s * .14, .675, .5); f.rotation.set(PI / 2, 0, s * 1.1); sila.add(f); }
   p.mode = mode => { p.sarong.visible = p.parts.legL.visible = p.parts.legR.visible = mode === 'stand'; sit.visible = mode === 'sit'; sila.visible = mode === 'sila';
-    p.baseY = mode === 'sit' ? -.27 : mode === 'sila' ? -.55 : 0; };
+    p.baseY = mode === 'sit' ? -.24 : mode === 'sila' ? -.55 : 0; };
   p.mode('stand'); return p;
 }
 function abahSit(p, t) { p.mode('sit'); K.idle(p, t); p.position.y = p.baseY; p.parts.armL.rotation.x = p.parts.armR.rotation.x = -1.0; p.parts.armL.rotation.z = .1; p.parts.armR.rotation.z = -.1; }
 function abahSila(p, t, raise = 1) { p.mode('sila'); P.reset(p); p.position.y = p.baseY + Math.sin(t * 1.6) * .004;
   const r = smooth(raise); p.parts.armL.rotation.x = p.parts.armR.rotation.x = lerp(-.55, -1.25, r); p.parts.armL.rotation.z = lerp(.15, .32, r); p.parts.armR.rotation.z = -lerp(.15, .32, r); }
-const adam = () => lad(0x8a2a3a, 0x5a5040, .82);
+const adam = () => trim(lad(0x8a2a3a, 0x5a5040, .82), { collar: 0x6a1a28, placket: 0x7a2232, buttons: 0xf2e6d0, cuff: 0x6a1a28 });
 /** prayer mat with a mihrab arch */
 function sejadah() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 448; const g = c.getContext('2d');
@@ -817,9 +845,10 @@ function wideSign(text, w, h, bg = '#1f5a3a', color = '#ffffff') {
 /** Abah dressed to go out: trousers, shoes, kopiah, misai */
 function abahDay() {
   const p = browsOn(K.person({ shirt: 0x2f8f7f, pants: 0x34343c, skin: 0xc98d64, hair: 0xd8d8d8 }));
-  p.parts.head.add(cyl(.215, .225, .15, 0x15151a, 0, .47, -.01, 14)); p.parts.head.add(box(.12, .03, .03, 0xd8d8d8, 0, .17, .235)); return fixKopiah(p);
+  p.parts.head.add(cyl(.215, .225, .15, 0x15151a, 0, .47, -.01, 14)); p.parts.head.add(box(.12, .03, .03, 0xd8d8d8, 0, .17, .235));
+  trim(p, { collar: 0x24786a, mandarin: true, buttons: 0xe8c56a, cuff: 0x24786a }); return fixKopiah(p);
 }
-const adikDay = () => lad(0x4a8ad0, 0x2a3350, .82);
+const adikDay = () => trim(lad(0x4a8ad0, 0x2a3350, .82), { collar: 0xffffff, cuff: 0x3a74b8 });
 /** the orphanage on a bright morning: building, fence + open gate at z 3, playground, kids, road with Abah's car */
 function orphanage() {
   const scene = K.outdoor({ skyTop: '#5f9de0', skyBottom: '#eef2ea', fog: 0xe2eaee, fogNear: 25, fogFar: 90, sunPos: [6, 12, 9], range: 14 });
@@ -913,6 +942,24 @@ function tears(scene, head, n = 4, sz = .022) {
   return (t, a = 1) => { head.updateMatrixWorld(true); list.forEach((d, i) => { const ph = (t * .7 + i / n) % 1, side = i % 2 ? 1 : -1;
     v.set(side * .085, .22 - ph * .2, .236 + ph * .02); head.localToWorld(v); d.position.copy(v); d.scale.setScalar(a > .05 && ph < .92 ? 1 : .001); }); };
 }
+/** the baby bracelet as it hangs from a hand: origin = the top of the ring (inside the fist), tag at the bottom */
+function braceletHang() {
+  const g = new T.Group(), r = .16, cols = [0xf6f6f2, 0x9cc0e0, 0xf4cfdc];
+  g.add(K.mesh(new T.TorusGeometry(r, .007, 6, 40), K.mat(0xf2f2f2), 0, -r, 0));
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI; if (Math.abs(a - 1.5 * PI) < .42) continue;
+    g.add(K.mesh(new T.SphereGeometry(.026, 12, 9), K.mat(cols[i % 3], { flatShading: false, roughness: .4 }), Math.cos(a) * r, -r + Math.sin(a) * r, 0)); }
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#f6eed8'; x.fillRect(0, 0, 256, 96);
+  x.strokeStyle = '#c0a678'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 90); x.fillStyle = '#2a1d14'; x.font = '900 64px Inter, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ADAM', 128, 52);
+  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; const pm = K.mat(0xeee4cc, { flatShading: false });
+  const tag = new T.Mesh(new T.BoxGeometry(.25, .095, .024), [pm, pm, pm, pm, new T.MeshStandardMaterial({ map: tx, roughness: .55 }), pm]); tag.position.set(0, -2 * r - .01, 0); g.add(tag);
+  return g;
+}
+/** hang the bracelet from Adam's right fist, turned to face the camera, swaying a little */
+function holdBr(p, br, cam, t, s = .5) {
+  p.updateMatrixWorld(true); const v = new T.Vector3(0, -.62, 0); p.parts.armR.localToWorld(v);
+  br.position.copy(v); br.scale.setScalar(s * p.scale.x);
+  br.rotation.set(0, Math.atan2(cam.position.x - v.x, cam.position.z - v.z), Math.sin(t * 1.9) * .06);
+}
 const AB3 = [-2.3, -1.15];
 function abahDoa(scene) { const ab = abahN(); ab.position.set(MAT[0], 0, MAT[1]); ab.rotation.y = PI; scene.add(ab); return ab; }
 function sob(p, t, a = 1) { p.parts.head.rotation.x += Math.max(0, Math.sin(t * 4.2)) * .05 * a; }
@@ -939,7 +986,7 @@ S(st => ({ caption: '"Assalamualaikum pakcik.<br>Saya rasa… saya anak pakcik."
   const thumb = cyl(.07, .075, .25, 0xc98d64, .22, 1.05, -.95, 8); thumb.rotation.z = .9; scene.add(thumb);
   const gl = new T.PointLight(0xaad0ff, 1.5, 1.6); gl.position.set(0, 1.3, -.6); scene.add(gl);
   return { scene, camera: cam, update(t, k) {
-    const T0 = st + t; ct.draw(Math.floor(clamp((T0 - 7.0) / 4.2) * 51));
+    const T0 = st + t; ct.draw(Math.floor(clamp((T0 - 8.1) / 4.4) * 51));
     fn.rotation.z = Math.sin(t * 1.3) * .012 + Math.sin(t * 37) * .002 * ramp(t, 4.0, .5); fn.position.y = 1.2 + Math.sin(t * 1.7) * .004;
     K.dolly(cam, k, [0, 1.2, .0], [0, 1.22, -.12], [0, 1.22, -1]);
   } };
@@ -975,7 +1022,7 @@ S(st => ({ caption: 'Pukul tiga pagi, aku dengar lagi<br>bunyi tapak kaki Abah n
   pot.position.set(.6, 0, -3.5); scene.add(pot);
   const ck = K.label('3:00 PAGI', .8, '#ff4a3a'); ck.position.set(.6, 2.9, -2.2); scene.add(ck);
   return { scene, camera: cam, update(t, k) {
-    const z = lerp(1.5, -3.1, t / 4.4), y = stepY(z + .1);
+    const z = lerp(1.5, -3.1, clamp(t / 4.4)), y = stepY(z + .1);
     ab.mode('stand'); ab.position.set(STX, y, z); ab.baseY = y; ab.rotation.y = PI; P.reset(ab); K.walk(ab, t * 5, .3); ab.parts.head.rotation.x = .3;
     ck.pop(pop(t, .2) * (Math.floor(t * 2) % 2 ? 1 : .93));
     cam.position.set(.5, .6, 3.8); cam.lookAt(STX + .2, y + 1.0, z);
@@ -1065,10 +1112,10 @@ S(st => ({ caption: 'Abah menangis kerana berdoa.', setup() {
 S(st => ({ caption: 'Lima belas tahun.<br>Tak pernah sekali Abah berhenti.', setup() {
   const scene = room3({ lights: .35 }), cam = K.camera(40), ab = abahDoa(scene); let y0 = 0;
   return { scene, camera: cam, update(t, k) {
-    const yr = 2011 + Math.floor(clamp((t - .4) / 3.2) * 15); if (yr !== y0) { scene.cal.draw(yr); y0 = yr; }
+    const yr = 2011 + Math.floor(clamp((t - .4) / 3.6) * 15); if (yr !== y0) { scene.cal.draw(yr); y0 = yr; }
     abahSila(ab, t, 1); P.brows(ab, -.6); ab.parts.head.rotation.x = -.1;
-    const e = smooth(ramp(t, 2.6, 1.8)); cam.position.set(lerp(1.0, 1.7, e), lerp(1.85, 1.6, e), lerp(-3.0, .3, e));
-    cam.lookAt(lerp(1.0, .4, e), lerp(1.85, 1.3, e), lerp(-3.84, -2.6, e));
+    const e = smooth(ramp(t, 3.7, 1.9)); cam.position.set(lerp(1.0, 1.45, e), lerp(1.85, 1.7, e), lerp(-3.0, .7, e));
+    cam.lookAt(lerp(1.0, .2, e), lerp(1.85, 1.12, e), lerp(-3.84, -2.4, e));
   } };
 } }));
 // 15. next morning: the orphanage
@@ -1081,37 +1128,38 @@ S(st => ({ caption: 'Esoknya, kami pergi ke<br>sebuah rumah anak yatim.', setup(
 } }));
 // 16. a boy standing at the gate
 S(st => ({ caption: 'Seorang budak lelaki<br>berdiri depan pagar.', setup() {
-  const scene = orphanage(), cam = K.camera(42), ad = adam(), ab = abahDay(), a = adikDay(); scene.add(ad, ab, a);
+  const scene = orphanage(), cam = K.camera(42), ad = adam(), ab = abahDay(), a = adikDay(), br = braceletHang(); scene.add(ad, ab, a, br);
   ad.position.set(0, 0, 3.75);
   return { scene, camera: cam, update(t, k) {
     scene.tick(st + t); P.reset(ad); P.idle(ad, t, .1); ad.parts.head.rotation.x = -.05; ad.parts.armL.rotation.x = ad.parts.armR.rotation.x = -.15;
     const u = ramp(t, 0, 2.4), w = u > 0 && u < 1;
     ab.position.set(-.95, 0, lerp(7.0, 5.7, u)); ab.rotation.y = PI; P.reset(ab); if (w) K.walk(ab, t * 6, .4); else P.idle(ab, t, 0);
     a.position.set(-.2, 0, lerp(7.2, 5.9, u)); a.rotation.y = PI; P.reset(a); if (w) K.walk(a, t * 6.6, .4); else P.idle(a, t, 0);
-    K.dolly(cam, k, [1.6, 1.8, 10.2], [1.4, 1.7, 9.4], [0, 1.0, 3.6]);
+    K.dolly(cam, k, [1.6, 1.8, 10.2], [1.4, 1.7, 9.4], [0, 1.0, 3.6]); holdBr(ad, br, cam, t);
   } };
 } }));
 // 17. his face… like mine
 S(st => ({ caption: 'Muka dia… macam aku.', setup() {
-  const scene = orphanage(), cam = K.camera(36), ad = adam(), ab = abahDay(), a = adikDay(); scene.add(ad, ab, a);
+  const scene = orphanage(), cam = K.camera(36), ad = adam(), ab = abahDay(), a = adikDay(), br = braceletHang(); scene.add(ad, ab, a, br);
   ad.position.set(0, 0, 3.75); ad.rotation.y = .75; a.position.set(.05, 0, 4.85); a.rotation.y = PI - .75; ab.position.set(-.85, 0, 5.4); ab.rotation.y = PI - .3;
   return { scene, camera: cam, update(t, k) {
     scene.tick(st + t); P.reset(ad); P.idle(ad, t, 0); ad.parts.head.rotation.y = 0; P.reset(a); P.idle(a, t + 1, 0); a.parts.head.rotation.y = 0;
     const s = smooth(ramp(t, .5, .6)); a.parts.eyes.forEach(e => e.scale.setScalar(1 + .3 * s)); P.brows(a, .0 - .3 * s); P.brows(ad, -.3);
     P.reset(ab); P.idle(ab, t, 0); ab.parts.head.rotation.y = 0;
-    K.dolly(cam, k, [5.2, 1.3, 4.35], [4.7, 1.28, 4.35], [0, 1.12, 4.35]);
+    K.dolly(cam, k, [5.2, 1.3, 4.35], [4.7, 1.28, 4.35], [0, 1.12, 4.35]); holdBr(ad, br, cam, t);
   } };
 } }));
-// 18. the baby bracelet: ADAM
+// 18. the baby bracelet: ADAM (hanging from Adam's own hand)
 S(st => ({ caption: 'Di tangan dia, ada gelang bayi lama.<br>Tertulis: "ADAM."', setup() {
-  const scene = orphanage(), cam = K.camera(30), ad = adam(), hp = handProp(); scene.add(ad, hp); ad.position.set(0, 0, 3.75);
-  const sp = sparkles(scene, 6, 9, 0xfff6c0); const HP = [.12, .98, 4.12];
+  const scene = orphanage(), cam = K.camera(32), ad = adam(), br = braceletHang(); scene.add(ad, br); ad.position.set(0, 0, 3.75);
+  const sp = sparkles(scene, 7, 9, 0xfff6c0), F = new T.Vector3();
   return { scene, camera: cam, update(t, k) {
-    scene.tick(st + t); P.reset(ad); ad.parts.armR.rotation.x = -.6; ad.parts.armR.rotation.z = .08; ad.parts.armR.children[1].visible = false;
-    ad.updateMatrixWorld(true); const v = new T.Vector3(0, -.6, 0); ad.parts.armR.localToWorld(v);
-    hp.position.copy(v); hp.rotation.set(.9, 0, 0); hp.position.y += .01; hp.position.z += .04;
-    const e = smooth(k); cam.position.set(hp.position.x + lerp(.04, .015, e), hp.position.y + lerp(.33, .26, e), hp.position.z + lerp(.42, .32, e)); cam.lookAt(hp.position.x, hp.position.y + .01, hp.position.z - .01);
-    sp(t, [hp.position.x, hp.position.y + .04, hp.position.z], .05, .3 * ramp(t, 2.4, .4));
+    scene.tick(st + t); P.reset(ad); P.idle(ad, t, 0); ad.parts.head.rotation.y = 0; ad.parts.head.rotation.x = .35; P.brows(ad, -.4);
+    const up = smooth(ramp(t, 0, .9)); ad.parts.armR.rotation.x = lerp(-.2, -1.15, up); ad.parts.armR.rotation.z = .16 * up;
+    ad.updateMatrixWorld(true); F.set(0, -.62, 0); ad.parts.armR.localToWorld(F);
+    const e = smooth(ramp(t, .8, 4.6)), tg = [F.x, lerp(F.y + .22, F.y - .125, e), F.z];
+    cam.position.set(F.x + lerp(.25, .03, e), lerp(F.y + .32, F.y - .1, e), F.z + lerp(1.35, .6, e)); cam.lookAt(...tg);
+    holdBr(ad, br, cam, t); sp(t, [F.x, F.y - .13, F.z + .03], .07, .3 * ramp(t, 3.4, .5));
   } };
 } }));
 // 19. he looks at Abah for a long time, lips trembling
@@ -1131,13 +1179,13 @@ S(st => ({ caption: '"Abah…?"', setup() {
   const tr = tears(scene, ad.parts.head, 4, .013);
   return { scene, camera: cam, update(t, k) {
     const T0 = st + t; scene.tick(T0); P.reset(ad); P.idle(ad, t, 0); ad.parts.head.rotation.y = -.1; ad.parts.head.rotation.x = -.18; P.brows(ad, -.55);
-    mouthOf(ad, T0, T0 > 77.95 && T0 < 78.95); if (!(T0 > 77.95 && T0 < 78.95)) ad.parts.mouth.scale.set(.85, 1 + Math.abs(Math.sin(t * 30)) * .5, 1); tr(t, 1);
+    mouthOf(ad, T0, T0 > 90.7 && T0 < 91.6); if (!(T0 > 90.7 && T0 < 91.6)) ad.parts.mouth.scale.set(.85, 1 + Math.abs(Math.sin(t * 30)) * .5, 1); tr(t, 1);
     K.dolly(cam, k, [-.1, 1.33, 5.5], [-.08, 1.35, 5.2], [0, 1.36, 3.75]);
   } };
 } }));
 // 21. the lesson: a father's prayer is never wasted
 S(st => ({ caption: 'Kadang-kadang, doa seorang ayah… lambat<br>dimakbulkan. Tapi tak pernah sia-sia.', filter: 'saturate(1.12) sepia(.12) brightness(1.04)', setup() {
-  const scene = orphanage(), cam = K.camera(40), ad = adam(), ab = abahDay(), a = adikDay(); scene.add(ad, ab, a);
+  const scene = orphanage(), cam = K.camera(40), ad = adam(), ab = abahDay(), a = adikDay(), br = braceletHang(); scene.add(ad, ab, a, br);
   ad.position.set(0, 0, 3.75); ab.position.set(-.3, 0, 4.85); ab.rotation.y = PI + .25; a.position.set(.8, 0, 5.2); a.rotation.y = PI - .6;
   const tr = tears(scene, ab.parts.head, 4), sp = sparkles(scene, 18, 13, 0xfff0b0);
   const sun = K.mesh(new T.SphereGeometry(2.4, 20, 14), K.glow(0xfff2c0, 2.2), 14, 15, -40); scene.add(sun);
@@ -1147,18 +1195,21 @@ S(st => ({ caption: 'Kadang-kadang, doa seorang ayah… lambat<br>dimakbulkan. T
     const r = smooth(ramp(t, 2.0, 2.4)); ab.parts.armR.rotation.x = -.85 * r; ab.parts.armR.rotation.z = .25 * r;
     P.reset(a); P.idle(a, t + 2, 0); a.parts.head.rotation.y = 0; P.brows(a, -.4);
     sp(t, [-.1, 1.3, 4.3], 1.1, .8 * ramp(t, 1.0, 1.0));
-    K.dolly(cam, k, [2.4, 1.4, 8.4], [3.6, 3.6, 10.6], [0, 1.15, 4.3]);
+    K.dolly(cam, k, [2.4, 1.4, 8.4], [3.6, 3.6, 10.6], [0, 1.15, 4.3]); holdBr(ad, br, cam, t);
   } };
 } }));
-// 22. to be continued
-S(st => ({ caption: 'Follow untuk episod terakhir.', capOut: .05,
+// 22. the open question — how did he know Abah's number?
+S(st => ({ caption: 'Tapi satu soalan masih tak terjawab…<br>macam mana dia tahu nombor telefon Abah?', capOut: .05,
   title: '<div><div style="font-size:1.15em;letter-spacing:.12em">BERSAMBUNG…</div><div style="font-size:.5em;color:#ffd320;margin-top:.7em;letter-spacing:.3em">EPISOD TERAKHIR</div></div>', setup() {
-  const scene = orphanage(), cam = K.camera(36), ab = abahDay(), ad = adam(); scene.add(ab, ad); ab.position.set(-.25, 0, 4.85); ab.rotation.y = PI - .4; ad.position.set(0, 0, 3.75); ad.rotation.y = .4;
-  const tr = tears(scene, ab.parts.head, 4, .016), tr2 = tears(scene, ad.parts.head, 4, .014), sp = sparkles(scene, 14, 17, 0xfff0b0);
+  const scene = orphanage(), cam = K.camera(38), ab = abahDay(), ad = adam(), a = adikDay(), br = braceletHang(); scene.add(ab, ad, a, br);
+  ab.position.set(-.25, 0, 4.85); ab.rotation.y = PI - .4; ad.position.set(0, 0, 3.75); ad.rotation.y = .4; a.position.set(-1.5, 0, 4.3); a.rotation.y = PI / 2;
+  const tr = tears(scene, ab.parts.head, 4, .016);
   return { scene, camera: cam, update(t, k) {
-    scene.tick(st + t); P.reset(ab); P.idle(ab, t, 0); ab.parts.head.rotation.y = 0; ab.parts.head.rotation.x = .1; P.brows(ab, -.6); tr(t, 1);
-    ab.parts.armR.rotation.x = -.8; ab.parts.armR.rotation.z = .2; P.reset(ad); P.idle(ad, t + 1, 0); ad.parts.head.rotation.y = 0; ad.parts.head.rotation.x = -.15; P.brows(ad, -.5); tr2(t, 1);
-    sp(t, [-.1, 1.4, 4.3], .9, .8);
-    K.dolly(cam, k, [6.6, 1.4, 4.6], [6.0, 1.45, 4.45], [-.1, 1.2, 4.3]);
+    scene.tick(st + t); P.reset(ab); P.idle(ab, t, 0); ab.parts.head.rotation.y = 0; P.brows(ab, -.55); tr(t, 1);
+    ab.parts.armR.rotation.x = -.7; ab.parts.armR.rotation.z = .2;
+    P.reset(ad); P.idle(ad, t + 1, 0); ad.parts.head.rotation.y = 0; ad.parts.head.rotation.x = -.15; P.brows(ad, -.45);
+    P.reset(a); P.idle(a, t + 2, 0); const turn = smooth(ramp(t, 3.5, .8)); a.parts.head.rotation.y = .45 * (1 - turn); a.parts.head.rotation.z = .12 * turn; P.brows(a, .35 * turn); a.parts.eyes.forEach(e => e.scale.y = 1 - .3 * turn);
+    K.dolly(cam, k, [5.8, 1.22, 4.38], [4.3, 1.28, 4.34], [-.7, 1.08, 4.3]); holdBr(ad, br, cam, t);
+    document.getElementById('title').style.opacity = smooth((t - 5.55) / .6);
   } };
 } }));

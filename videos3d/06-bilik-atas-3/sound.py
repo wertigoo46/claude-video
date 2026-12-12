@@ -3,7 +3,7 @@ import numpy as np, pathlib
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
-SR, DUR = 48000, 88.68
+SR, DUR = 48000, 107.4
 N = int(SR * DUR)
 here = pathlib.Path(__file__).parent
 rng = np.random.default_rng(13)
@@ -186,33 +186,33 @@ def cardoor(): tt = t_(.35); return (lp(noise(.35), 400) * 1.4 + np.sin(2 * np.p
 def swingcreak(): return creak(.5, 520) * .7
 def pavestep(): tt = t_(.1); return bp(noise(.1), 300, 2500) * np.exp(-tt * 50) * .2
 
-B = [0, 3.6, 6.6, 12.0, 16.4, 19.4, 23.9, 26.6, 29.4, 32.7, 37.3, 41.5, 45.6, 50.7, 53.7, 58.2, 62.2, 65.3, 67.8, 73.5, 77.7, 79.9, 86.7, 88.68]
-# ---- night (0 – 58.2)
-night_bed(0, 58.2, .3); wind_bed(0, 3.6, .05); put(owl(), 1.2, .6, -.5); put(hit(.6), .2, 1)
-room_bed(3.6, 58.2, .03)
-t = 3.9
-while t < 16.3: put(tickc(), t, .22, .5); t += 1.0
-put(ding(), 3.75, 1)                                           # notification
-put(typing(4.2), 7.0, .5, .1)                                   # message appears
-put(creak(.7, 140), 12.4, .7); put(sigh(1.8), 13.0, .9); heart(13.2, 16.3, 88, .6)
-t = 16.6
-while t < 19.3: put(tickc(), t, .3, .6); t += 1.0              # bedroom clock
-put(rustle(.6), 17.6, .6)
-for i in range(7): put(stepw(), 19.55 + i * .63, .9 - i * .06, -.2); put(creak(.25, 210), 19.6 + i * .63, .25, -.2)
-for i in range(4): put(stepw(), 24.3 + i * .78, .35, .2)        # Adik tiptoes
-put(creak(1.4, 160), 26.9, .9); put(hum(2.6), 26.7, .6)          # door ajar, warm room tone
-for a, b in ((29.6, 32.6), (34.0, 37.2), (41.6, 45.5), (46.5, 50.6), (51.0, 53.6)): put(sob(b - a), a, .55, -.1)
-put(swell(3.0, 110), 32.9, .5); put(swell(4.0, 147), 37.4, .5)
-for at in (39.2, 40.4, 43.1): put(plip(), at, .5)
-for i in range(15): put(flip(), 54.15 + i * .215, .9, .3)
-put(revwhoosh(), 57.4, .7)
-# ---- morning (58.2 – end)
-birds_bed(58.2, 88.6, .18); wind_bed(58.2, 88.6, .015)
-put(engine(3.3), 58.2, .45, -.6); put(carstop(), 61.1, 1, -.4); put(cardoor(), 61.7, 1, -.4); put(cardoor(), 62.05, .8, -.3)
-for i in range(5): put(pavestep(), 62.3 + i * .52, 1, -.1); put(pavestep(), 62.55 + i * .48, .8, .15)
-heart(65.4, 67.7, 70, .7)
-put(chime(), 70.2, .4); heart(73.6, 77.6, 92, .6); 
-put(swell(5.0, 175), 80.0, .5); put(hit(.9), 86.75, 1); put(chime(), 87.0, .35)
+B = [0, 4.4, 7.6, 13.9, 18.5, 22.3, 27.0, 30.8, 33.6, 37.9, 42.8, 47.95, 52.5, 57.7, 60.5, 66.4, 70.9, 73.9, 78.0, 84.8, 90.0, 92.3, 99.9, 107.4]
+# ---- night (0 – 66.4)
+night_bed(0, 66.4, .3); wind_bed(0, 4.4, .05); put(owl(), 1.4, .6, -.5); put(hit(.6), .2, 1)
+room_bed(4.4, 66.4, .03)
+t = 4.7
+while t < 18.4: put(tickc(), t, .22, .5); t += 1.0
+put(ding(), 4.55, 1)                                            # notification
+put(typing(4.4), 8.1, .5, .1)                                    # message appears
+put(creak(.7, 140), 14.3, .7); put(sigh(1.8), 14.9, .9); heart(15.2, 18.4, 88, .6)
+t = 18.7
+while t < 22.2: put(tickc(), t, .3, .6); t += 1.0               # bedroom clock
+put(rustle(.6), 19.9, .6)
+for i in range(7): put(stepw(), 22.45 + i * .63, .9 - i * .06, -.2); put(creak(.25, 210), 22.5 + i * .63, .25, -.2)
+for i in range(4): put(stepw(), 27.4 + i * .78, .35, .2)         # Adik tiptoes
+put(creak(1.4, 160), 31.1, .9); put(hum(2.8), 30.9, .6)           # door ajar, warm room tone
+for a, b in ((33.8, 37.8), (38.3, 42.7), (47.9, 52.4), (52.7, 57.6), (58.0, 60.4)): put(sob(b - a), a, .55, -.1)
+put(swell(3.0, 110), 38.1, .5); put(swell(4.0, 147), 43.0, .5)
+for at in (45.2, 46.6, 49.8): put(plip(), at, .5)
+for i in range(15): put(flip(), 60.95 + i * .215, .9, .3)
+put(revwhoosh(), 65.6, .7)
+# ---- morning (66.4 – end): calm, no crowd noise
+birds_bed(66.4, 107.2, .18); wind_bed(66.4, 107.2, .015)
+put(engine(3.3), 66.4, .45, -.6); put(carstop(), 69.3, 1, -.4); put(cardoor(), 69.9, 1, -.4); put(cardoor(), 70.25, .8, -.3)
+for i in range(5): put(pavestep(), 71.0 + i * .52, 1, -.1); put(pavestep(), 71.25 + i * .48, .8, .15)
+heart(74.0, 77.8, 70, .7)
+put(chime(), 79.0, .3); put(chime(), 83.6, .4); heart(84.9, 89.8, 92, .6)
+put(swell(5.0, 175), 92.4, .5); heart(101.2, 104.6, 64, .5); put(hit(.9), 105.45, 1); put(chime(), 105.7, .35)
 
 sfx = np.stack([L, R], 1); sfx /= max(1, np.abs(sfx).max() / .9)
 wavfile.write(here / 'sfx.wav', SR, (sfx * 32767).astype(np.int16))
@@ -239,40 +239,43 @@ def piano(f, d=4.0, v=.5):
 def arp(t, root, ch, lv, step=.5, pan=.4):
     mput(piano(hz(root), 4.5, .33 * lv) + piano(hz(root + 12), 4.5, .18 * lv), t, 1, -.2)
     for i, m in enumerate(ch + [ch[1] + 12, ch[2], ch[0] + 12, ch[1]]): mput(piano(hz(m), 3.0, .12 * lv), t + i * step, 1, (i % 3 - 1) * pan)
-# A: suspense 0–16.4 (D minor drone + pulse)
-mput(strings([hz(38), hz(45)], 17.0, .05, att=2, rel=1.5, bright=600), 0); mput(pulse(hz(26), 16.4, .22), 0)
-mput(strings([hz(62), hz(63)], 5.0, .014, att=3, rel=1, bright=2400), 7.0)
-# B: night, sparse 16.4–29.4
-mput(strings([hz(41), hz(48)], 13.5, .035, att=2, rel=2, bright=700), 16.4)
-for i, m in enumerate([72, 69, 67, 65, 64, 65, 67, 64]): mput(mbox(hz(m + 12), .12), 17.0 + i * 1.5, 1, .25)
+# A: suspense 0–18.5 (D minor drone + pulse)
+mput(strings([hz(38), hz(45)], 19.1, .05, att=2, rel=1.5, bright=600), 0); mput(pulse(hz(26), 18.5, .22), 0)
+mput(strings([hz(62), hz(63)], 5.5, .014, att=3, rel=1, bright=2400), 8.0)
+# B: night, sparse 18.5–33.6
+mput(strings([hz(41), hz(48)], 15.6, .035, att=2, rel=2, bright=700), 18.5)
+for i, m in enumerate([72, 69, 67, 65, 64, 65, 67, 64, 65]): mput(mbox(hz(m + 12), .12), 19.1 + i * 1.6, 1, .25)
 # C: tahajjud — warm, aching (F C Dm Bb), 29.4–58.2
 prog = [(41, [65, 69, 72]), (36, [64, 67, 72]), (38, [65, 69, 74]), (34, [65, 70, 74])]
-t = 29.4; b = 0
-while t < 57.8:
-    root, ch = prog[b % 4]; lv = .55 if t < 37.3 else (.85 if t < 50.7 else 1.0)
+t = 33.6; b = 0
+while t < 66.0:
+    root, ch = prog[b % 4]; lv = .55 if t < 42.8 else (.85 if t < 57.7 else 1.0)
     arp(t, root, ch, lv)
-    if t >= 32.7: mput(strings([hz(m) for m in ch], 5.2, .016 * lv, att=1.5, rel=1.4), t, 1)
-    if t >= 37.3: mput(strings([hz(root)], 5.0, .026 * lv, att=.6, rel=1.0, bright=900), t, 1, -.3)
-    if t >= 45.6: mput(strings([hz(ch[2] + 12)], 4.6, .012, att=1.2, rel=1.2, bright=3000), t, 1, .3)
+    if t >= 37.9: mput(strings([hz(m) for m in ch], 5.2, .016 * lv, att=1.5, rel=1.4), t, 1)
+    if t >= 42.8: mput(strings([hz(root)], 5.0, .026 * lv, att=.6, rel=1.0, bright=900), t, 1, -.3)
+    if t >= 52.5: mput(strings([hz(ch[2] + 12)], 4.6, .012, att=1.2, rel=1.2, bright=3000), t, 1, .3)
     t += 3.6; b += 1
 # D: morning, hopeful (C G Am F), 58.2–73.5
 prog2 = [(36, [64, 67, 72]), (43, [62, 67, 71]), (45, [64, 69, 72]), (41, [65, 69, 72])]
-t = 58.2; b = 0
-while t < 73.3:
+t = 66.4; b = 0
+while t < 84.6:
     root, ch = prog2[b % 4]; arp(t, root, ch, .7, step=.375, pan=.5)
     mput(strings([hz(m) for m in ch], 4.0, .012, att=1.0, rel=1.0, bright=2200), t, 1); t += 3.0; b += 1
-mput(strings([hz(45), hz(52)], 4.4, .03, att=2.5, rel=.6, bright=1400), 73.5)
+mput(strings([hz(45), hz(52)], 5.4, .03, att=2.5, rel=.6, bright=1400), 84.8)
 # E: "Abah…?" — a held high note only
-mput(strings([hz(76)], 2.4, .012, att=.8, rel=.6, bright=3000), 77.6)
+mput(strings([hz(76)], 2.5, .012, att=.8, rel=.6, bright=3000), 89.9)
 # F: climax 79.9–86.7 (F C Dm Bb, full)
-t = 79.9; b = 0
-for root, ch in prog + [prog[0]]:
-    if t > 86.4: break
+t = 92.3; b = 0
+for root, ch in prog + prog:
+    if t > 99.0: break
     arp(t, root, ch, 1.15, step=.42); mput(strings([hz(m) for m in ch] + [hz(ch[0] + 12)], 2.1, .02, att=.4, rel=.8), t, 1)
     mput(strings([hz(root - 12 + 24)], 2.1, .03, att=.3, rel=.8, bright=900), t, 1, -.3); t += 1.7; b += 1
-mput(strings([hz(41), hz(48), hz(53), hz(57)], 2.6, .05, att=.05, rel=2.0, bright=1600), 86.7)
-for j, m in enumerate([72, 76, 77]): mput(mbox(hz(m + 12), .2), 87.0 + j * .45, 1, .2)
-g = np.interp(tt_all, [0, 77.5, 77.8, 79.7, 79.95, DUR], [1, 1, .35, .35, 1, 1])
+# G: the open question 99.9–105.4 — unresolved, then the sting
+mput(strings([hz(38), hz(45), hz(52)], 5.8, .03, att=1.5, rel=1.0, bright=900), 99.9)
+for j, m in enumerate([69, 72, 74, 76, 75]): mput(piano(hz(m), 3.0, .14), 100.3 + j * 1.0, 1, .3)
+mput(strings([hz(38), hz(45), hz(50), hz(51)], 2.0, .05, att=.05, rel=1.6, bright=1500), 105.45)
+for j, m in enumerate([74, 77, 75]): mput(mbox(hz(m + 12), .2), 105.8 + j * .45, 1, .2)
+g = np.interp(tt_all, [0, 89.8, 90.1, 92.0, 92.3, DUR], [1, 1, .35, .35, 1, 1])
 M *= (g * env(N, .5, 1.5))[:, None]; M /= np.abs(M).max() / .8
 wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
 print('wrote sfx.wav, music.wav')
