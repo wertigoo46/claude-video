@@ -14,3 +14,4 @@ graphify-out/cache/
 graphify-out/.graphify_*
 graphify-out/cost.json
 graphify-out/manifest.json
+videos3d/**/*.png
