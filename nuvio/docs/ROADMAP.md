@@ -93,12 +93,35 @@ of every new screen. Nothing is marked done until it has been run.
 - **Needs from you:** run `20261214000000_workouts.sql` in the Supabase SQL Editor (SETUP.md, step 4)
 - AI workout generation is Phase 6
 
-## 🔜 Phase 5: Nutrition tracker
+## ✅ Phase 5: Nutrition tracker
 
-Food diary by meal, food search (trigram), manual entry, add / edit / delete, totals from the
-`daily_nutrition` view, built-in food library including Malaysian staples.
+- **Food library:** 99 built-in foods with typical per-serving values: about 55 Malaysian dishes
+  and drinks (nasi lemak, roti canai, mee goreng mamak, nasi ayam, teh tarik, kopi O, kuih, ...)
+  plus everyday staples (rice, eggs, chicken breast, oats, fruit, milk, ...). Read-only
+- **Search** (`search_foods`): words in any order, any case, small typos ("nasi lemk"), English
+  names, brands; your own foods first. Debounced in the app
+- **Food diary** by day and meal (Breakfast, Lunch, Dinner, Snacks): previous / next day, back to
+  today, daily summary (calorie ring against the target, protein / carbs / fat bars), kcal per meal
+- **Log a food:** amount in servings or grams (grams only when the serving has a weight), quick
+  amounts 0.5 / 1 / 1.5 / 2, live totals, meal picker (defaults to the meal for the time of day)
+- **Edit an entry** (amount rescales the macros, or move it to another meal) and **remove** it
+- **Quick add:** a name and calories (macros optional) for things not in the library
+- **Your own foods:** create (also straight from "no results" with the search text as the name),
+  edit, delete; a warning when calories don't match the macros. **Recent** and **My foods** lists
+- **Copy yesterday's meal** when today's meal is empty (`copy_meal`)
+- Every food screen says built-in values are typical and totals are estimates
+- History stays fixed: entries copy the food's values, so editing or deleting a food never changes
+  past days. Home's "Today" card and a new **Log food** button use the diary
+- Security: entries may only point to built-in foods or the user's own foods and scans (trigger),
+  diaries and custom foods are private (RLS), functions run as the signed-in user
+- Verified: `npm run check` (96 unit tests, incl. serving / gram maths and food form checks),
+  `npm run test:db` (new `nutrition.test.sql`: library and calorie consistency, search, diary,
+  copy meal, history, cross-user isolation), iOS / Android / web bundles, and a browser run of
+  every flow above against a mocked Supabase API (second user sees none of it)
+- **Needs from you:** run `20261215000000_nutrition.sql` in the Supabase SQL Editor (SETUP.md, step 4)
+- AI food photos are Phase 6
 
-## ⏳ Phase 6: AI Food Scanner and AI Meal Planner
+## 🔜 Phase 6: AI Food Scanner and AI Meal Planner
 
 Camera and photo upload to a private bucket, an `analyze-food` Edge Function using the Claude API
 with a strict JSON schema, an editable estimate screen and Save to Diary. Then `generate-meal-plan`

@@ -19,6 +19,8 @@ export type SplitType = 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full_bod
 type ContentSource = 'system' | 'user' | 'ai';
 type SubscriptionStatus = 'active' | 'in_grace_period' | 'billing_issue' | 'cancelled' | 'expired';
 type SubscriptionStore = 'app_store' | 'play_store' | 'promotional' | 'none';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type EntrySource = 'manual' | 'search' | 'ai_scan' | 'meal_plan';
 
 export type ProfileRow = {
   id: string;
@@ -148,6 +150,45 @@ export type PlanItemInput = {
   notes?: string | null;
 };
 
+/** A food in the library: built-in (owner_id null) or the user's own. Values are per serving. */
+export type FoodRow = {
+  id: string;
+  owner_id: string | null;
+  name: string;
+  brand: string | null;
+  serving_label: string;
+  serving_grams: number | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number | null;
+  barcode: string | null;
+  source: ContentSource;
+  created_at: string;
+};
+
+/** What the user ate. Totals are for the whole entry (servings applied) and copied at logging time. */
+export type FoodDiaryEntryRow = {
+  id: string;
+  user_id: string;
+  logged_on: string;
+  meal_type: MealType;
+  food_id: string | null;
+  scan_id: string | null;
+  name: string;
+  servings: number;
+  serving_label: string | null;
+  serving_grams: number | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  source: EntrySource;
+  created_at: string;
+  updated_at: string;
+};
+
 /** Daily totals derived from food_diary_entries (view, security_invoker). */
 export type DailyNutritionRow = {
   user_id: string;
@@ -228,6 +269,20 @@ export type Database = {
         Update: Partial<Pick<WorkoutSetRow, 'reps' | 'weight_kg' | 'rpe' | 'is_warmup'>>;
         Relationships: [];
       };
+      foods: {
+        Row: FoodRow;
+        Insert: Pick<FoodRow, 'owner_id' | 'name' | 'calories'> &
+          Partial<Pick<FoodRow, 'brand' | 'serving_label' | 'serving_grams' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'>>;
+        Update: Partial<Pick<FoodRow, 'name' | 'brand' | 'serving_label' | 'serving_grams' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'>>;
+        Relationships: [];
+      };
+      food_diary_entries: {
+        Row: FoodDiaryEntryRow;
+        Insert: Pick<FoodDiaryEntryRow, 'user_id' | 'logged_on' | 'meal_type' | 'name' | 'calories'> &
+          Partial<Pick<FoodDiaryEntryRow, 'food_id' | 'servings' | 'serving_label' | 'serving_grams' | 'protein_g' | 'carbs_g' | 'fat_g' | 'source'>>;
+        Update: Partial<Pick<FoodDiaryEntryRow, 'logged_on' | 'meal_type' | 'name' | 'servings' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g'>>;
+        Relationships: [];
+      };
       subscriptions: {
         Row: SubscriptionRow;
         Insert: never;
@@ -250,6 +305,11 @@ export type Database = {
       copy_workout_plan: { Args: { p_source_id: string }; Returns: string };
       start_workout_session: { Args: { p_plan_id: string | null; p_name?: string | null }; Returns: string };
       finish_workout_session: { Args: { p_session_id: string }; Returns: undefined };
+      search_foods: { Args: { p_query: string; p_limit?: number }; Returns: FoodRow[] };
+      copy_meal: {
+        Args: { p_from_date: string; p_from_meal: MealType; p_to_date: string; p_to_meal: MealType };
+        Returns: number;
+      };
       complete_onboarding: {
         Args: Omit<GoalArgs, 'p_start_weight_kg'> & {
           p_display_name: string;
@@ -270,6 +330,7 @@ export type Database = {
       activity_level: ActivityLevel;
       experience_level: ExperienceLevel;
       goal_type: GoalType;
+      meal_type: MealType;
     };
     CompositeTypes: Record<never, never>;
   };

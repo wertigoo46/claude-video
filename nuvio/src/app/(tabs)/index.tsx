@@ -105,6 +105,7 @@ function CardError({ error, onRetry }: { error: unknown; onRetry: () => unknown 
 }
 
 function TodayCard({ goal, query }: { goal: FitnessGoalRow | null; query: QueryState<Parameters<typeof dayTotals>[0]> }) {
+  const router = useRouter();
   if (query.isError) return <CardError error={query.error} onRetry={query.refetch} />;
   if (query.isPending || !goal) {
     return (
@@ -153,9 +154,16 @@ function TodayCard({ goal, query }: { goal: FitnessGoalRow | null; query: QueryS
       </View>
       {eaten.entries === 0 ? (
         <Text variant="footnote" color="textMuted" style={styles.gapTop}>
-          Nothing logged yet today. Food logging arrives with the Nutrition tab (Phase 5).
+          Nothing logged yet today.
         </Text>
       ) : null}
+      <Button
+        label="Log food"
+        icon="plus"
+        variant="secondary"
+        style={styles.gapTop}
+        onPress={() => router.push({ pathname: '/food/add', params: { date: toISODate(new Date()) } })}
+      />
     </Card>
   );
 }

@@ -57,7 +57,7 @@ update public.profiles set height_cm = 165, unit_system = 'metric' where id = '1
 select tests.ok((select height_cm from public.profiles) = 165, 'Aina can update her profile');
 
 select tests.ok(exists (select 1 from public.exercises where id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'Aina reads the built-in exercise library');
-select tests.ok((select count(*) from public.foods) = 1, 'Aina reads the built-in food library');
+select tests.ok(exists (select 1 from public.foods where id = 'bbbbbbbb-0000-0000-0000-000000000001'), 'Aina reads the built-in food library');
 
 update public.foods set calories = 1 where id = 'bbbbbbbb-0000-0000-0000-000000000001';
 select tests.ok((select calories from public.foods where id = 'bbbbbbbb-0000-0000-0000-000000000001') = 165,
@@ -141,7 +141,8 @@ select tests.ok((select count(*) from public.weight_logs) = 0, 'Ben cannot read 
 select tests.ok((select count(*) from public.workout_sessions) = 0, 'Ben cannot read Aina''s workouts');
 select tests.ok((select count(*) from public.workout_sets) = 0, 'Ben cannot read Aina''s sets');
 select tests.ok((select count(*) from public.fitness_goals) = 0, 'Ben cannot read Aina''s goals');
-select tests.ok((select count(*) from public.foods) = 1, 'Ben sees the library but not Aina''s custom food');
+select tests.ok(exists (select 1 from public.foods where id = 'bbbbbbbb-0000-0000-0000-000000000001')
+                and not exists (select 1 from public.foods where owner_id is not null), 'Ben sees the library but not Aina''s custom food');
 select tests.ok((select count(*) from public.progress_photos) = 0, 'Ben cannot read Aina''s photo records');
 select tests.ok((select count(*) from storage.objects) = 0, 'Ben cannot list Aina''s photo files');
 select tests.ok((select count(*) from public.subscriptions) = 1, 'Ben sees only his own subscription');

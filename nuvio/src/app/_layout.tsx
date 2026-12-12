@@ -28,7 +28,7 @@ void SplashScreen.preventAutoHideAsync();
  * Decides which part of the app the user may see:
  *   signed out                   -> (auth): welcome, sign in, sign up, reset password
  *   signed in, not onboarded     -> onboarding
- *   signed in and onboarded      -> (tabs), settings and training (workout) screens
+ *   signed in and onboarded      -> (tabs), settings, training (workout) and food (diary) screens
  * Stack.Protected removes screens whose guard is false, so a signed-out user can't deep-link
  * into the app, and the navigator moves to the first screen that is allowed.
  */
@@ -68,6 +68,7 @@ function RootNavigator() {
         <Stack.Screen name="settings/targets" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="log-weight" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="training" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="food" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !onboarded}>
         <Stack.Screen name="onboarding" />

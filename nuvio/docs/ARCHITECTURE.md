@@ -126,6 +126,8 @@ nuvio/
     │   ├── log-weight.tsx    Log or update today's weight
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
+    │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
+    │   │                     quick add · create / edit food
     │   ├── (tabs)/           Home · Workout · Nutrition · Progress · Profile
     │   └── design-system.tsx Component gallery (development only)
     ├── components/

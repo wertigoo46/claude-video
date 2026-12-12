@@ -80,6 +80,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
    - `20261213000000_api_grants.sql` (lets signed-in users reach their own data; without it the
      app says "Couldn't load your profile")
    - `20261214000000_workouts.sql` (Phase 4: exercise library, plan templates and workout functions)
+   - `20261215000000_nutrition.sql` (Phase 5: food library, food search and diary functions)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.
