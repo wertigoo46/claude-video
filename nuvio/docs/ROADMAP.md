@@ -140,19 +140,25 @@ of every new screen. Nothing is marked done until it has been run.
   analyzed (no fake result); busy, declined or unreadable results say so and don't use a scan;
   "no food found" is shown as such
 - **Quotas** (`claim_ai_quota`, `ai_quota`): free accounts 10 scans a month, premium (Phase 8) a
-  300 fair-use cap, reset on the 1st (UTC); 10 failed scans in a day pause scanning. Two requests
-  at once can't both take the last scan (per-user lock)
+  100 fair-use cap, reset on the 1st (UTC); 10 failed scans in a day pause scanning. Two requests
+  at once can't both take the last scan (per-user lock). The premium cap is set so a heavy user's
+  AI cost (roughly RM0.08–0.26 a scan) stays below what a RM14.90 subscription earns after store fees
+- **Cost tracking:** every Claude call (failed ones too, since they are billed) stores its input
+  and output tokens and an estimated cost in US dollars (list prices, each model priced
+  separately when a fallback model answered). `reports.ai_scan_costs_by_month` and
+  `reports.ai_scan_costs_by_user` sum them up; they are readable only in the SQL Editor
 - Security: only the server can claim quota or write scans; users read and delete their own scans;
   a diary entry can only link the user's own scan; photos stay in private storage, shown through
   one-hour signed links
 - Verified: `npm run check` (109 unit tests, incl. Base64, photo sizing, grams rescaling and error
   messages), `npm run test:db` (new `scanner.test.sql`: quotas, monthly reset, premium cap,
-  failure cap, scan isolation), `npm run test:functions` (18 Deno tests: sign-in, folder checks,
-  quota, missing key, Claude request shape, refusals, errors, Supabase calls; Claude and Supabase
+  failure cap, scan isolation, cost reports), `npm run test:functions` (20 Deno tests: sign-in,
+  folder checks, quota, missing key, Claude request shape, refusals, errors, token and cost
+  recording, Supabase calls; Claude and Supabase
   are local fakes), iOS / Android / web bundles, and a browser run of every flow above against a
   mocked API. **Not yet tested against the real Claude API**: that needs your key (SETUP.md, step 7)
-- **Needs from you:** run `20261216000000_food_scanner.sql`, add the `ANTHROPIC_API_KEY` secret and
-  deploy `analyze-food` (SETUP.md, step 7)
+- **Needs from you:** run `20261216000000_food_scanner.sql` and `20261217000000_scan_costs.sql`,
+  add the `ANTHROPIC_API_KEY` secret and deploy `analyze-food` (SETUP.md, step 7)
 
 ### ⏳ 6b: AI Meal Planner and workout generator
 

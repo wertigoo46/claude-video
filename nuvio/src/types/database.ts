@@ -34,6 +34,10 @@ export type FoodScanRow = {
   /** The validated estimate (see features/scanner/derive.ts ScanResult), or null. */
   result: unknown;
   error_code: string | null;
+  /** Tokens and estimated cost of the Claude call (null when no call was made). */
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cost_usd: number | null;
   created_at: string;
 };
 

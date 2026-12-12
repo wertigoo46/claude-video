@@ -122,9 +122,60 @@ export function validateResult(raw: unknown): ScanResult | null {
 // Claude call
 // ---------------------------------------------------------------------------
 
+/** Tokens a call used and what it cost, so the owner can see real AI spend. */
+export type ScanUsage = { model: string; input_tokens: number; output_tokens: number; cost_usd: number | null };
+
 export type AnalyzeOutcome =
-  | { ok: true; result: ScanResult; model: string }
-  | { ok: false; code: 'ai_declined' | 'ai_failed' | 'ai_busy' | 'ai_not_configured' };
+  | { ok: true; result: ScanResult; model: string; usage: ScanUsage }
+  | { ok: false; code: 'ai_declined' | 'ai_failed' | 'ai_busy' | 'ai_not_configured'; usage?: ScanUsage };
+
+/**
+ * US dollars per million tokens (Anthropic list prices). Used only for the cost estimate stored
+ * with each scan; Anthropic's own invoice is the real figure. Update when prices change.
+ */
+export const PRICES: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
+  'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  'claude-opus-5': { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
+  'claude-opus-4-8': { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
+};
+
+type TokenCounts = {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+};
+
+function costOf(model: string, t: TokenCounts): number | null {
+  const p = PRICES[model];
+  if (!p) return null;
+  return (
+    (t.input_tokens * p.input + t.output_tokens * p.output +
+      (t.cache_read_input_tokens ?? 0) * p.cacheRead + (t.cache_creation_input_tokens ?? 0) * p.cacheWrite) / 1e6
+  );
+}
+
+/**
+ * Sums a response's usage. When a fallback model served part of the request, each attempt is
+ * priced at its own model's rates.
+ */
+export function usageFrom(response: {
+  model: string;
+  usage: TokenCounts & { iterations?: ({ model?: string | null } & TokenCounts)[] | null };
+}): ScanUsage {
+  const u = response.usage;
+  const parts = u.iterations?.length ? u.iterations.map((it) => ({ model: it.model ?? MODEL, t: it })) : [{ model: response.model, t: u }];
+  let input = 0;
+  let output = 0;
+  let cost: number | null = 0;
+  for (const { model, t } of parts) {
+    input += t.input_tokens + (t.cache_read_input_tokens ?? 0) + (t.cache_creation_input_tokens ?? 0);
+    output += t.output_tokens;
+    const c = costOf(model, t);
+    cost = c === null || cost === null ? null : cost + c;
+  }
+  return { model: response.model, input_tokens: input, output_tokens: output, cost_usd: cost === null ? null : Math.round(cost * 1e6) / 1e6 };
+}
 export type Analyze = (image: { base64: string; mediaType: string }) => Promise<AnalyzeOutcome>;
 
 export function makeAnalyzer(apiKey: string, opts: { baseURL?: string; maxRetries?: number } = {}): Analyze {
@@ -155,17 +206,18 @@ export function makeAnalyzer(apiKey: string, opts: { baseURL?: string; maxRetrie
           },
         ],
       });
-      if (response.stop_reason === 'refusal') return { ok: false, code: 'ai_declined' };
-      if (response.stop_reason !== 'end_turn') return { ok: false, code: 'ai_failed' };
+      const usage = usageFrom(response);
+      if (response.stop_reason === 'refusal') return { ok: false, code: 'ai_declined', usage };
+      if (response.stop_reason !== 'end_turn') return { ok: false, code: 'ai_failed', usage };
       const text = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
       let parsed: unknown;
       try {
         parsed = JSON.parse(text);
       } catch {
-        return { ok: false, code: 'ai_failed' };
+        return { ok: false, code: 'ai_failed', usage };
       }
       const result = validateResult(parsed);
-      return result ? { ok: true, result, model: response.model } : { ok: false, code: 'ai_failed' };
+      return result ? { ok: true, result, model: response.model, usage } : { ok: false, code: 'ai_failed', usage };
     } catch (error) {
       if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
         console.error('analyze-food: the Anthropic API key was rejected');
@@ -189,6 +241,18 @@ export function makeAnalyzer(apiKey: string, opts: { baseURL?: string; maxRetrie
 export type Quota = { used: number; quota: number; resets_at: string };
 export type Claim = Quota & { allowed: boolean; usage_id?: number; reason?: string };
 
+export type ScanPatch = {
+  status: 'completed' | 'failed';
+  model?: string;
+  result?: ScanResult;
+  error_code?: string;
+  input_tokens?: number;
+  output_tokens?: number;
+  cost_usd?: number | null;
+};
+const usagePatch = (u?: ScanUsage): Partial<ScanPatch> =>
+  u ? { model: u.model, input_tokens: u.input_tokens, output_tokens: u.output_tokens, cost_usd: u.cost_usd } : {};
+
 export interface Backend {
   /** The user id for a valid access token, or null. */
   userFromToken(token: string): Promise<string | null>;
@@ -197,7 +261,7 @@ export interface Backend {
   /** Downloads with the user's own token, so storage rules apply. */
   downloadImage(token: string, path: string): Promise<Uint8Array | null>;
   createScan(userId: string, path: string): Promise<string>;
-  finishScan(scanId: string, patch: { status: 'completed' | 'failed'; model?: string; result?: ScanResult; error_code?: string }): Promise<void>;
+  finishScan(scanId: string, patch: ScanPatch): Promise<void>;
 }
 
 /** Reads a key from the legacy variable, or from the newer JSON list of keys. */
@@ -330,13 +394,13 @@ export async function handle(req: Request, deps: { backend: Backend; analyze: An
     const outcome = await deps.analyze({ base64: toBase64(bytes), mediaType: MEDIA[match[2]!]! });
 
     if (!outcome.ok) {
-      await deps.backend.finishScan(scanId, { status: 'failed', error_code: outcome.code });
+      await deps.backend.finishScan(scanId, { status: 'failed', error_code: outcome.code, ...usagePatch(outcome.usage) });
       await deps.backend.releaseQuota(usageId);
       const status = outcome.code === 'ai_not_configured' ? 503 : 502;
       return json(status, { error: outcome.code, quota: { ...quotaOf(claim), used: claim.used - 1 } });
     }
 
-    await deps.backend.finishScan(scanId, { status: 'completed', model: outcome.model, result: outcome.result });
+    await deps.backend.finishScan(scanId, { status: 'completed', result: outcome.result, ...usagePatch(outcome.usage) });
     return json(200, { scan_id: scanId, result: outcome.result, quota: quotaOf(claim) });
   } catch (error) {
     await deps.backend.releaseQuota(usageId);

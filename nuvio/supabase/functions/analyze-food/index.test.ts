@@ -11,8 +11,10 @@ import {
   makeAnalyzer,
   MODEL,
   RESULT_SCHEMA,
+  type ScanPatch,
   supabaseBackend,
   toBase64,
+  usageFrom,
   validateResult,
 } from './index.ts';
 
@@ -72,6 +74,7 @@ Deno.test('toBase64 matches btoa for large input', () => {
 type Log = string[];
 function fakeBackend(opts: { claim?: Partial<Claim>; image?: Uint8Array | null; failInsert?: boolean } = {}) {
   const log: Log = [];
+  const patches: ScanPatch[] = [];
   const backend: Backend = {
     userFromToken: (t) => Promise.resolve(t === 'aina-token' ? AINA : t === 'ben-token' ? BEN : null),
     claimQuota: (u) => {
@@ -91,14 +94,16 @@ function fakeBackend(opts: { claim?: Partial<Claim>; image?: Uint8Array | null; 
       return opts.failInsert ? Promise.reject(new Error('db down')) : Promise.resolve('scan-1');
     },
     finishScan: (id, patch) => {
+      patches.push(patch);
       log.push(`finish ${id} ${patch.status}${patch.error_code ? ' ' + patch.error_code : ''}`);
       return Promise.resolve();
     },
   };
-  return { backend, log };
+  return { backend, log, patches };
 }
 
-const okAnalyze: Analyze = () => Promise.resolve({ ok: true, result: validateResult(GOOD)!, model: MODEL });
+const USAGE = { model: MODEL, input_tokens: 2000, output_tokens: 1000, cost_usd: 0.028 };
+const okAnalyze: Analyze = () => Promise.resolve({ ok: true, result: validateResult(GOOD)!, model: MODEL, usage: USAGE });
 const req = (body: unknown, token: string | null = 'aina-token', method = 'POST') =>
   new Request('http://fn/analyze-food', {
     method,
@@ -198,6 +203,45 @@ Deno.test('a successful scan is stored and returned', async () => {
   assertEquals(log, [`claim ${AINA}`, `download aina-token ${PATH}`, `create ${AINA} ${PATH}`, 'finish scan-1 completed']);
 });
 
+Deno.test('tokens and cost are stored with each scan, failed ones included', async () => {
+  const ok = fakeBackend();
+  await (await handle(req({ imagePath: PATH }), { backend: ok.backend, analyze: okAnalyze })).body?.cancel();
+  assertEquals(ok.patches[0]!.input_tokens, 2000);
+  assertEquals(ok.patches[0]!.output_tokens, 1000);
+  assertEquals(ok.patches[0]!.cost_usd, 0.028);
+  assertEquals(ok.patches[0]!.model, MODEL);
+
+  const bad = fakeBackend();
+  const failed: Analyze = () => Promise.resolve({ ok: false, code: 'ai_declined', usage: { ...USAGE, output_tokens: 0, cost_usd: 0.008 } });
+  await (await handle(req({ imagePath: PATH }), { backend: bad.backend, analyze: failed })).body?.cancel();
+  assertEquals(bad.patches[0]!.status, 'failed');
+  assertEquals(bad.patches[0]!.cost_usd, 0.008);
+
+  const none = fakeBackend();
+  await (await handle(req({ imagePath: PATH }), { backend: none.backend, analyze: () => Promise.resolve({ ok: false, code: 'ai_busy' }) })).body?.cancel();
+  assertEquals(none.patches[0]!.cost_usd, undefined, 'no usage is invented when the call never ran');
+});
+
+Deno.test('usageFrom prices tokens per model', () => {
+  assertEquals(usageFrom({ model: MODEL, usage: { input_tokens: 2000, output_tokens: 1000 } }),
+    { model: MODEL, input_tokens: 2000, output_tokens: 1000, cost_usd: 0.028 });
+  // cache reads and writes are priced separately but count as input
+  assertEquals(usageFrom({ model: MODEL, usage: { input_tokens: 1000, output_tokens: 0, cache_read_input_tokens: 1000, cache_creation_input_tokens: 1000 } }),
+    { model: MODEL, input_tokens: 3000, output_tokens: 0, cost_usd: 0.0092 });
+  // a declined attempt on Opus 5.5, then the fallback model finished
+  assertEquals(usageFrom({
+    model: 'claude-opus-4-8',
+    usage: {
+      input_tokens: 4000, output_tokens: 600,
+      iterations: [
+        { model: MODEL, input_tokens: 2000, output_tokens: 100 },
+        { model: 'claude-opus-4-8', input_tokens: 2000, output_tokens: 500 },
+      ],
+    },
+  }), { model: 'claude-opus-4-8', input_tokens: 4000, output_tokens: 600, cost_usd: 0.0325 });
+  assertEquals(usageFrom({ model: 'claude-unknown', usage: { input_tokens: 10, output_tokens: 10 } }).cost_usd, null);
+});
+
 Deno.test('a failed AI call marks the scan failed and gives the use back', async () => {
   for (const [code, status] of [['ai_failed', 502], ['ai_declined', 502], ['ai_busy', 502], ['ai_not_configured', 503]] as const) {
     const { backend, log } = fakeBackend();
@@ -254,7 +298,10 @@ Deno.test('sends the photo to Claude with the JSON schema, fallbacks and the key
   }, async (baseURL) => {
     const out = await makeAnalyzer('sk-test-key', { baseURL, maxRetries: 0 })({ base64: 'AAAA', mediaType: 'image/jpeg' });
     assertEquals(out.ok, true);
-    if (out.ok) assertEquals(out.result.items[1]!.name, 'Teh tarik');
+    if (out.ok) {
+      assertEquals(out.result.items[1]!.name, 'Teh tarik');
+      assertEquals(out.usage, { model: MODEL, input_tokens: 1500, output_tokens: 200, cost_usd: 0.01 });
+    }
   });
   const c = captured!;
   assertEquals(c.path, '/v1/messages');
@@ -284,7 +331,9 @@ Deno.test('maps Claude outcomes to error codes', async () => {
   for (const [respond, code] of cases) {
     await withServer(() => respond(), async (baseURL) => {
       const out = await makeAnalyzer('sk-test', { baseURL, maxRetries: 0 })({ base64: 'AAAA', mediaType: 'image/jpeg' });
-      assertEquals(out, { ok: false, code } as never, code);
+      assertEquals(out.ok, false, code);
+      if (!out.ok) assertEquals(out.code, code);
+      if (!out.ok && ['ai_declined', 'ai_failed'].includes(code) && out.usage) assert(out.usage.input_tokens === 1500, 'usage kept on a billed failure');
     });
   }
 });

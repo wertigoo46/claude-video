@@ -82,6 +82,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
    - `20261214000000_workouts.sql` (Phase 4: exercise library, plan templates and workout functions)
    - `20261215000000_nutrition.sql` (Phase 5: food library, food search and diary functions)
    - `20261216000000_food_scanner.sql` (Phase 6: AI scan quotas)
+   - `20261217000000_scan_costs.sql` (Phase 6: AI cost tracking, premium cap of 100 scans)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.
@@ -134,8 +135,8 @@ NUVIO's food scanner (and later the planners) use the Claude API, called **only*
 Edge Function, so the key never ships inside the app. Until these steps are done, the app says
 "AI scanning is not switched on yet" and analyzes nothing.
 
-**A. Database.** Run `supabase/migrations/20261216000000_food_scanner.sql` once in the SQL Editor
-(step 4).
+**A. Database.** Run `supabase/migrations/20261216000000_food_scanner.sql`, then
+`20261217000000_scan_costs.sql`, once each in the SQL Editor (step 4).
 
 **B. Anthropic API key** (paid, billed per use by Anthropic):
 1. Create an account at https://console.anthropic.com and add billing (a small prepaid amount is
@@ -159,6 +160,18 @@ Edge Function, so the key never ships inside the app. Until these steps are done
 fails, Supabase → **Edge Functions → analyze-food → Logs** shows why (the key itself is never logged).
 
 When `index.ts` changes in a later update, repeat C (paste the new version and deploy again).
+
+**E. See what the AI costs.** Every scan records its tokens and an estimated cost in US dollars
+(list prices; Anthropic's invoice at https://console.anthropic.com → **Usage** is the exact
+figure). In the SQL Editor run:
+
+```sql
+select * from reports.ai_scan_costs_by_month;            -- scans, failures, tokens, cost per month
+select * from reports.ai_scan_costs_by_user limit 20;    -- who used the most this month
+```
+
+Only you can read these (they are not reachable from the app). Setting a monthly spend limit in
+the Anthropic Console is a good safety net.
 
 ## 8. Building for the stores (Phase 8–9)
 

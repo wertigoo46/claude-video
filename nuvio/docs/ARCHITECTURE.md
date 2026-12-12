@@ -185,6 +185,7 @@ profiles ──1:N── fitness_goals (one active)          subscriptions (1 pe
 | `weight_logs`, `body_measurements`, `progress_photos` | Progress tracking | One row per user per day for weight and measurements |
 | `subscriptions` | Plan and status mirrored from the stores | Users can **read** only. Written by the store webhook with the service role |
 | `ai_usage` | One row per AI call | Used for quotas. Users can read their own usage |
+| `reports.*` views | AI cost per month and per user, from the tokens stored on `food_scans` | Not exposed through the API; SQL Editor only |
 
 Security model:
 - RLS is **enabled on every table**. Each policy compares `user_id` with `auth.uid()`.

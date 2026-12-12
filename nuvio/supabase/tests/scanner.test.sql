@@ -76,8 +76,8 @@ select tests.ok((select ((r ->> 'allowed')::boolean and (r ->> 'used')::int = 1)
 
 -- Premium gets the fair-use cap
 update public.subscriptions set tier = 'premium' where user_id = '22222222-2222-2222-2222-222222222222';
-select tests.ok((select (r ->> 'quota')::int = 300 from public.claim_ai_quota('22222222-2222-2222-2222-222222222222', 'food_scan') r),
-                'premium users get 300 scans a month');
+select tests.ok((select (r ->> 'quota')::int = 100 from public.claim_ai_quota('22222222-2222-2222-2222-222222222222', 'food_scan') r),
+                'premium users get 100 scans a month');
 update public.subscriptions set status = 'expired' where user_id = '22222222-2222-2222-2222-222222222222';
 select tests.ok((select (r ->> 'quota')::int = 10 from public.claim_ai_quota('22222222-2222-2222-2222-222222222222', 'food_scan') r),
                 'an expired subscription falls back to the free allowance');
@@ -137,5 +137,29 @@ set role anon;
 select set_config('request.jwt.claims', '', false);
 select tests.rejects($$select * from public.ai_quota('food_scan')$$, 'signed-out visitors cannot read quotas');
 select tests.rejects($$select count(*) from public.food_scans$$, 'signed-out visitors cannot read scans');
+
+-- Cost tracking
+reset role;
+set role service_role;
+insert into public.food_scans (user_id, image_path, status, model, input_tokens, output_tokens, cost_usd, created_at) values
+  ('11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111/c1.jpg', 'completed', 'claude-opus-5-5', 2000, 1000, 0.028, '2026-11-05'),
+  ('11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111/c2.jpg', 'failed',    'claude-opus-5-5', 2000,  500, 0.018, '2026-11-06'),
+  ('22222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222/c3.jpg', 'completed', 'claude-opus-5-5', 1800, 1500, 0.0372, '2026-11-20'),
+  ('22222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222/c4.jpg', 'failed',    null,              null, null, null, '2026-11-21');
+select tests.rejects($$insert into public.food_scans (user_id, image_path, input_tokens) values ('11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111/bad.jpg', -1)$$,
+                     'token counts cannot be negative');
+reset role;
+select tests.ok((select scans = 2 and failed = 2 and users = 2 and input_tokens = 5800 and output_tokens = 3000
+                        and cost_usd = 0.08 and avg_cost_per_call_usd = 0.0277
+                   from reports.ai_scan_costs_by_month where month = '2026-11-01'),
+                'the monthly report adds up scans, failures, tokens and cost');
+select tests.ok((select cost_usd = 0.05 and scans = 1 and failed = 1 from reports.ai_scan_costs_by_user
+                  where month = '2026-11-01' and user_id = '11111111-1111-1111-1111-111111111111'),
+                'the per-user report shows each user''s cost');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111"}', false);
+select tests.rejects($$select * from reports.ai_scan_costs_by_month$$, 'users cannot read the cost reports');
+select tests.rejects($$select * from reports.ai_scan_costs_by_user$$, 'users cannot read other users'' costs');
+select tests.rejects($$update public.food_scans set cost_usd = 0$$, 'users cannot change recorded costs');
 
 \echo 'All scanner tests passed.'
