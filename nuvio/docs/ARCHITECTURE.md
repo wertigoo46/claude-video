@@ -135,8 +135,8 @@ nuvio/
     │   └── navigation/       Custom bottom tab bar
     ├── features/             Feature modules (Phase 2+): hooks, API calls, feature components
     │   ├── auth/  profile/  dashboard/  workout/  nutrition/  scanner/  progress/  subscription/
-    │   │   (workout/demo: exercise animations: pose geometry with 2-bone IK, a pose library for
-    │   │    the 43 built-in exercises, and the SVG ExerciseDemo card)
+    │   │   (workout/demo: start / end pictures of the 43 built-in exercises, bundled from
+    │   │    assets/exercises; source sheets and crop script in design/exercise-art)
     ├── lib/                  Supabase client, env, formatting, pure helpers
     ├── theme/                Design tokens: colours, typography, spacing, radii, motion
     └── types/                Database types (hand-written for now, same shape as `supabase gen types`)
