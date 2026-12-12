@@ -207,15 +207,11 @@ for at in (39.2, 40.4, 43.1): put(plip(), at, .5)
 for i in range(15): put(flip(), 54.15 + i * .215, .9, .3)
 put(revwhoosh(), 57.4, .7)
 # ---- morning (58.2 – end)
-birds_bed(58.2, 88.6, .35); wind_bed(58.2, 88.6, .02)
-put(chatter(30.4) * .7 + laughs(30.4, 3) * .6, 58.2, 1, -.3)
-put(engine(3.3), 58.2, .9, -.6); put(carstop(), 61.1, 1, -.4); put(cardoor(), 61.7, 1, -.4); put(cardoor(), 62.05, .8, -.3)
-t = 58.6
-while t < 88.0: put(swingcreak(), t, .25, -.6); t += 1.5
+birds_bed(58.2, 88.6, .18); wind_bed(58.2, 88.6, .015)
+put(engine(3.3), 58.2, .45, -.6); put(carstop(), 61.1, 1, -.4); put(cardoor(), 61.7, 1, -.4); put(cardoor(), 62.05, .8, -.3)
 for i in range(5): put(pavestep(), 62.3 + i * .52, 1, -.1); put(pavestep(), 62.55 + i * .48, .8, .15)
 heart(65.4, 67.7, 70, .7)
-put(chime(), 70.2, .4); heart(73.6, 77.6, 92, .6); put(riser(2.6), 75.0, .5)
-put(tinnitus(2.0), 77.8, .6)
+put(chime(), 70.2, .4); heart(73.6, 77.6, 92, .6); 
 put(swell(5.0, 175), 80.0, .5); put(hit(.9), 86.75, 1); put(chime(), 87.0, .35)
 
 sfx = np.stack([L, R], 1); sfx /= max(1, np.abs(sfx).max() / .9)
