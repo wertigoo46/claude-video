@@ -38,7 +38,15 @@
           "backgroundColor": "#0A0A0B"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NUVIO uses your photos so you can scan a meal for an estimated nutrition breakdown.",
+          "cameraPermission": "NUVIO uses the camera so you can photograph a meal for an estimated nutrition breakdown.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

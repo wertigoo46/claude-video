@@ -123,10 +123,42 @@ of every new screen. Nothing is marked done until it has been run.
 
 ## 🔜 Phase 6: AI Food Scanner and AI Meal Planner
 
-Camera and photo upload to a private bucket, an `analyze-food` Edge Function using the Claude API
-with a strict JSON schema, an editable estimate screen and Save to Diary. Then `generate-meal-plan`
-and `generate-workout`, with quotas enforced on the server.
-**Needs from you:** an Anthropic API key stored as a Supabase secret (SETUP.md, step 7).
+### ✅ 6a: AI Food Scanner
+
+- **Scan a meal** from Home, the Nutrition tab or Add food: take a photo or choose one. The photo
+  is shrunk on the phone (longest side 1024 px, JPEG) and uploaded to the user's own folder in the
+  private `food-scans` bucket. Nothing is sent to the AI until the user taps **Analyze**
+- **`analyze-food` Edge Function** (`supabase/functions/analyze-food`): checks the sign-in and
+  that the photo is in the user's own folder, claims one use of the monthly quota, asks Claude
+  (`claude-opus-5-5`, vision, strict JSON schema) for each food, portion in grams, calories,
+  protein, carbs and fat, a confidence level and a short note, validates the answer, stores it in
+  `food_scans` and returns it. The Anthropic key is an Edge Function secret only
+- **Review screen:** photo, "AI estimate" and confidence badges, the AI's note, an estimated
+  total, and every item editable (name, grams; values rescale from the estimate) or removable.
+  **Save** writes one diary entry per item, marked "(AI estimate)" and linked to the scan
+- **Honest failures:** without a key the app says AI scanning is not switched on and no photo was
+  analyzed (no fake result); busy, declined or unreadable results say so and don't use a scan;
+  "no food found" is shown as such
+- **Quotas** (`claim_ai_quota`, `ai_quota`): free accounts 10 scans a month, premium (Phase 8) a
+  300 fair-use cap, reset on the 1st (UTC); 10 failed scans in a day pause scanning. Two requests
+  at once can't both take the last scan (per-user lock)
+- Security: only the server can claim quota or write scans; users read and delete their own scans;
+  a diary entry can only link the user's own scan; photos stay in private storage, shown through
+  one-hour signed links
+- Verified: `npm run check` (109 unit tests, incl. Base64, photo sizing, grams rescaling and error
+  messages), `npm run test:db` (new `scanner.test.sql`: quotas, monthly reset, premium cap,
+  failure cap, scan isolation), `npm run test:functions` (18 Deno tests: sign-in, folder checks,
+  quota, missing key, Claude request shape, refusals, errors, Supabase calls; Claude and Supabase
+  are local fakes), iOS / Android / web bundles, and a browser run of every flow above against a
+  mocked API. **Not yet tested against the real Claude API**: that needs your key (SETUP.md, step 7)
+- **Needs from you:** run `20261216000000_food_scanner.sql`, add the `ANTHROPIC_API_KEY` secret and
+  deploy `analyze-food` (SETUP.md, step 7)
+
+### ⏳ 6b: AI Meal Planner and workout generator
+
+`generate-meal-plan` and `generate-workout` Edge Functions with the same quota system (free: 3 a
+month each), saved meal plans that log to the diary in one tap, and generated workout plans that
+open in the plan editor.
 
 ## ⏳ Phase 7: Progress analytics
 

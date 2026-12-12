@@ -81,6 +81,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
      app says "Couldn't load your profile")
    - `20261214000000_workouts.sql` (Phase 4: exercise library, plan templates and workout functions)
    - `20261215000000_nutrition.sql` (Phase 5: food library, food search and diary functions)
+   - `20261216000000_food_scanner.sql` (Phase 6: AI scan quotas)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.
@@ -127,16 +128,37 @@ them in order automatically. You'll get instructions when that happens.)
    ```
    and click **Save changes**.
 
-## 7. AI features (needed for Phase 6)
+## 7. AI features (Phase 6)
 
-NUVIO's food scanner and planners use the Claude API, called **only** from Supabase Edge Functions
-so that the key never ships inside the app.
+NUVIO's food scanner (and later the planners) use the Claude API, called **only** from a Supabase
+Edge Function, so the key never ships inside the app. Until these steps are done, the app says
+"AI scanning is not switched on yet" and analyzes nothing.
 
-1. Create an account at https://console.anthropic.com and add billing.
-2. Create an API key: **Settings → API Keys → Create Key**. Copy it.
-3. In Supabase: **Edge Functions → Secrets** (or **Project Settings → Edge Functions**) → add
-   a secret named `ANTHROPIC_API_KEY` with the key as its value.
-4. Don't paste the key into chat or into any file in the repository.
+**A. Database.** Run `supabase/migrations/20261216000000_food_scanner.sql` once in the SQL Editor
+(step 4).
+
+**B. Anthropic API key** (paid, billed per use by Anthropic):
+1. Create an account at https://console.anthropic.com and add billing (a small prepaid amount is
+   enough to start). A scan costs roughly a few US cents; each free NUVIO account can do 10 a month.
+2. **Settings → API Keys → Create Key**. Copy it.
+3. In Supabase: **Edge Functions → Secrets** → **Add new secret**. Name: `ANTHROPIC_API_KEY`,
+   value: the key. Save.
+4. Never paste the key into chat, into `.env` or into any file in the repository.
+
+**C. Deploy the `analyze-food` function** (no tools to install):
+1. Open `nuvio/supabase/functions/analyze-food/index.ts` on GitHub and copy the whole file
+   (**Copy raw file** button).
+2. In Supabase: **Edge Functions → Deploy a new function → Via Editor**.
+3. Name it exactly `analyze-food`. Replace all the sample code with what you copied, then click
+   **Deploy function**.
+4. Open the function's **Details / Settings** and turn **off** "Verify JWT" (also called
+   "Enforce JWT verification"), then save. The function checks the sign-in itself, and the
+   built-in check can reject sign-ins from projects that use the new API keys.
+
+**D. Test.** In the app: Nutrition → **Scan a meal** → take a photo → **Analyze**. If something
+fails, Supabase → **Edge Functions → analyze-food → Logs** shows why (the key itself is never logged).
+
+When `index.ts` changes in a later update, repeat C (paste the new version and deploy again).
 
 ## 8. Building for the stores (Phase 8–9)
 

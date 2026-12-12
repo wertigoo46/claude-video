@@ -5,7 +5,6 @@ import { BarChart } from '@/components/charts/BarChart';
 import { LineChart } from '@/components/charts/LineChart';
 import { MacroBar } from '@/components/charts/MacroBar';
 import { ProgressRing } from '@/components/charts/ProgressRing';
-import { UpcomingFeature } from '@/components/dev/UpcomingFeature';
 import { LogoMark } from '@/components/icons/Logo';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -27,6 +26,7 @@ import {
   weightTrend,
 } from '@/features/dashboard/derive';
 import { useProfile } from '@/features/profile/api';
+import { ScanMealCard } from '@/features/scanner/components';
 import { goalTargets } from '@/features/profile/forms';
 import { formatWeight, type UnitSystem } from '@/features/profile/units';
 import { toISODate } from '@/lib/dates';
@@ -35,6 +35,7 @@ import { colors, spacing } from '@/theme';
 import type { FitnessGoalRow } from '@/types/database';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const { data: bundle } = useProfile();
   const today = new Date();
   const todayIso = toISODate(today);
@@ -80,13 +81,7 @@ export default function HomeScreen() {
       <SectionTitle>This week</SectionTitle>
       <TrainingCard query={sessions} weekStart={weekStart} today={today} />
 
-      <UpcomingFeature
-        phase={6}
-        icon="scan"
-        title="AI Food Scanner"
-        description="Snap a photo of your meal to get an estimated breakdown of calories, protein, carbs and fat, then save it to your diary."
-        items={['Quick scan from Home', 'Results are estimates you can edit before saving']}
-      />
+      <ScanMealCard onScan={() => router.push({ pathname: '/food/scan', params: { date: todayIso } })} />
     </Screen>
   );
 }

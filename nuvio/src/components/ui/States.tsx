@@ -22,7 +22,7 @@ export function EmptyState({ icon, title, message, action }: { icon: IconName; t
       <Text variant="callout" color="textSecondary" align="center" style={styles.message}>
         {message}
       </Text>
-      {action ? <Button label={action.label} onPress={action.onPress} fullWidth={false} size="md" /> : null}
+      {action ? <Button label={action.label} onPress={action.onPress} fullWidth={false} size="md" style={styles.action} /> : null}
     </View>
   );
 }
@@ -40,7 +40,7 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry }:
       <Text variant="callout" color="textSecondary" align="center" style={styles.message}>
         {message}
       </Text>
-      {onRetry ? <Button label="Try again" variant="secondary" size="md" fullWidth={false} onPress={onRetry} /> : null}
+      {onRetry ? <Button label="Try again" variant="secondary" size="md" fullWidth={false} onPress={onRetry} style={styles.action} /> : null}
     </View>
   );
 }
@@ -92,4 +92,5 @@ const styles = StyleSheet.create({
   },
   haloDanger: { backgroundColor: 'rgba(229,99,106,0.1)', borderColor: 'rgba(229,99,106,0.45)' },
   message: { maxWidth: 320, marginBottom: spacing.sm },
+  action: { alignSelf: 'center' },
 });

@@ -21,6 +21,21 @@ type SubscriptionStatus = 'active' | 'in_grace_period' | 'billing_issue' | 'canc
 type SubscriptionStore = 'app_store' | 'play_store' | 'promotional' | 'none';
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type EntrySource = 'manual' | 'search' | 'ai_scan' | 'meal_plan';
+export type ScanStatus = 'pending' | 'completed' | 'failed';
+export type AiFeature = 'food_scan' | 'workout_generation' | 'meal_plan';
+
+/** One AI analysis of a meal photo. Written only by the analyze-food Edge Function. */
+export type FoodScanRow = {
+  id: string;
+  user_id: string;
+  image_path: string;
+  status: ScanStatus;
+  model: string | null;
+  /** The validated estimate (see features/scanner/derive.ts ScanResult), or null. */
+  result: unknown;
+  error_code: string | null;
+  created_at: string;
+};
 
 export type ProfileRow = {
   id: string;
@@ -279,8 +294,14 @@ export type Database = {
       food_diary_entries: {
         Row: FoodDiaryEntryRow;
         Insert: Pick<FoodDiaryEntryRow, 'user_id' | 'logged_on' | 'meal_type' | 'name' | 'calories'> &
-          Partial<Pick<FoodDiaryEntryRow, 'food_id' | 'servings' | 'serving_label' | 'serving_grams' | 'protein_g' | 'carbs_g' | 'fat_g' | 'source'>>;
+          Partial<Pick<FoodDiaryEntryRow, 'food_id' | 'scan_id' | 'servings' | 'serving_label' | 'serving_grams' | 'protein_g' | 'carbs_g' | 'fat_g' | 'source'>>;
         Update: Partial<Pick<FoodDiaryEntryRow, 'logged_on' | 'meal_type' | 'name' | 'servings' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g'>>;
+        Relationships: [];
+      };
+      food_scans: {
+        Row: FoodScanRow;
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       subscriptions: {
@@ -305,6 +326,7 @@ export type Database = {
       copy_workout_plan: { Args: { p_source_id: string }; Returns: string };
       start_workout_session: { Args: { p_plan_id: string | null; p_name?: string | null }; Returns: string };
       finish_workout_session: { Args: { p_session_id: string }; Returns: undefined };
+      ai_quota: { Args: { p_feature: AiFeature }; Returns: { used: number; quota: number; resets_at: string }[] };
       search_foods: { Args: { p_query: string; p_limit?: number }; Returns: FoodRow[] };
       copy_meal: {
         Args: { p_from_date: string; p_from_meal: MealType; p_to_date: string; p_to_meal: MealType };
@@ -331,6 +353,8 @@ export type Database = {
       experience_level: ExperienceLevel;
       goal_type: GoalType;
       meal_type: MealType;
+      ai_feature: AiFeature;
+      scan_status: ScanStatus;
     };
     CompositeTypes: Record<never, never>;
   };

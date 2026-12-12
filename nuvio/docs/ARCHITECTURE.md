@@ -114,9 +114,9 @@ nuvio/
 ├── docs/                     Architecture, roadmap, setup guide for beginners
 ├── supabase/
 │   ├── migrations/           SQL migrations (schema, RLS, storage, seed library)
-│   ├── functions/            Edge Functions (Deno) – Phase 6/8
+│   ├── functions/            Edge Functions (Deno): analyze-food (Phase 6); planners, store webhook later
 │   └── tests/                SQL tests that prove RLS isolation
-├── scripts/                  Developer scripts (e.g. local DB test runner)
+├── scripts/                  Developer scripts: local DB tests, Edge Function tests (Deno)
 └── src/
     ├── app/                  ROUTES ONLY (Expo Router)
     │   ├── _layout.tsx       Root: fonts, providers, auth guards (Stack.Protected)
@@ -127,7 +127,7 @@ nuvio/
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
-    │   │                     quick add · create / edit food
+    │   │                     quick add · create / edit food · scan · scan-result/[id] (AI)
     │   ├── (tabs)/           Home · Workout · Nutrition · Progress · Profile
     │   └── design-system.tsx Component gallery (development only)
     ├── components/
@@ -215,7 +215,7 @@ Installed in Phase 1:
 
 Added in later phases (always via `npx expo install`):
 `@tanstack/react-query` (P2), `zod` (P2, form and API validation), `zustand` (P4),
-`expo-image-picker` + `expo-camera` + `expo-image-manipulator` (P6, scanner),
+`expo-image-picker` + `expo-image-manipulator` (P6, scanner; both work in Expo Go),
 `react-native-purchases` (P8, RevenueCat), `expo-notifications` (optional, rest timer and reminders).
 
 ---
