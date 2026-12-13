@@ -1117,12 +1117,12 @@ const css = document.createElement('style'); css.textContent = `
  paint-order:stroke fill;-webkit-text-stroke:calc(var(--u)*8px) #111;filter:drop-shadow(0 calc(var(--u)*5.3px) calc(var(--u)*9.3px) rgba(0,0,0,.7))}
 #pT .e{position:absolute;left:0;right:0;top:calc(var(--u)*426.7px);font-weight:900;font-size:calc(var(--u)*36px);letter-spacing:.32em;color:#ffd320;
  paint-order:stroke fill;-webkit-text-stroke:calc(var(--u)*5.3px) #111}
-#pT .box{position:absolute;left:8%;right:8%;top:calc(var(--u)*840px);background:rgba(10,12,24,.78);border:calc(var(--u)*2.7px) solid #ffd320;border-radius:calc(var(--u)*18.7px);
+#pT .box{position:absolute;left:8%;right:8%;top:calc(var(--u)*880px);background:rgba(10,12,24,.78);border:calc(var(--u)*2.7px) solid #ffd320;border-radius:calc(var(--u)*18.7px);
  padding:calc(var(--u)*17.3px) 0 calc(var(--u)*20px)}
 #pT .box .k{font-weight:800;font-size:calc(var(--u)*22.7px);letter-spacing:.2em;color:#cfd6ea}
 #pT .box .w{font-weight:900;font-size:calc(var(--u)*64px);line-height:1.05;color:#ffd320;margin-top:calc(var(--u)*4px)}
 #pT .box .d{font-weight:800;font-size:calc(var(--u)*22.7px);letter-spacing:.12em;margin-top:calc(var(--u)*2.7px)}
-#pT .f{position:absolute;left:0;right:0;top:calc(var(--u)*1083.3px);font-style:italic;font-family:"Noto Serif",Georgia,serif;font-size:calc(var(--u)*24px);color:#e8e4da;
+#pT .f{position:absolute;left:0;right:0;top:calc(var(--u)*1110px);font-style:italic;font-family:"Noto Serif",Georgia,serif;font-size:calc(var(--u)*24px);color:#e8e4da;
  text-shadow:0 calc(var(--u)*2px) calc(var(--u)*5.3px) rgba(0,0,0,.8)}`;
 document.head.appendChild(css);
 const pt = document.createElement('div'); pt.id = 'pT';
@@ -1131,6 +1131,15 @@ pt.innerHTML = '<div class="pill">JANGAN TERLEPAS</div><div class="t">BILIK<br>A
   '<div class="f">Rahsia 15 tahun Abah… akhirnya terjawab.</div>';
 document.getElementById('stage').appendChild(pt);
 K.shot({ dur: 1, hud: false, caption: '', setup() {
-  const scene = exteriorM('night'), cam = K.camera(46);
-  return { scene, camera: cam, update(t) { cam.position.set(-.2, 2.4, 17); cam.lookAt(-.8, 4.3, 0); } };
+  const scene = room3({ lights: .6, mat: false }), cam = K.camera(56), ab = abahDay(), ad = adam(), a = adik(), sp = sparkles(scene, 14, 2, 0xfff0b0); scene.add(ab, ad, a);
+  scene.children.filter(o => o.isMesh && o.geometry.type === 'ConeGeometry' && o.geometry.parameters.radialSegments === 3).forEach(o => o.visible = false);
+  ab.position.set(0, 0, -2.3); ad.position.set(.6, 0, -2.0); a.position.set(-.6, 0, -2.0);
+  return { scene, camera: cam, update(t) {
+    [ab, ad, a].forEach((p, i) => { P.reset(p); P.idle(p, .5 + i * 1.3, 0); p.parts.head.rotation.y = 0; p.parts.eyes.forEach(e => e.scale.y = 1); });
+    ab.parts.armL.rotation.z = -.82; ab.parts.armR.rotation.z = .82; ab.parts.mouth.scale.set(1.4, 1.6, 1); ab.parts.head.rotation.x = .1;
+    ad.rotation.z = .06; a.rotation.z = -.06; ad.parts.head.rotation.z = .15; a.parts.head.rotation.z = -.15;
+    [ad, a].forEach(p => { p.parts.mouth.scale.set(1.45, 2.0, 1); P.brows(p, -.1); });
+    sp(1.1, [0, 1.7, -2.1], 1.1, .5);
+    cam.position.set(.05, 1.55, 1.6); cam.lookAt(0, 1.6, -2.1);
+  } };
 } });
