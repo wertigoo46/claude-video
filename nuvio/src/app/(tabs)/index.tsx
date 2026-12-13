@@ -26,7 +26,6 @@ import {
   weightTrend,
 } from '@/features/dashboard/derive';
 import { useProfile } from '@/features/profile/api';
-import { ScanMealCard } from '@/features/scanner/components';
 import { goalTargets } from '@/features/profile/forms';
 import { formatWeight, type UnitSystem } from '@/features/profile/units';
 import { toISODate } from '@/lib/dates';
@@ -35,7 +34,6 @@ import { colors, spacing } from '@/theme';
 import type { FitnessGoalRow } from '@/types/database';
 
 export default function HomeScreen() {
-  const router = useRouter();
   const { data: bundle } = useProfile();
   const today = new Date();
   const todayIso = toISODate(today);
@@ -81,7 +79,6 @@ export default function HomeScreen() {
       <SectionTitle>This week</SectionTitle>
       <TrainingCard query={sessions} weekStart={weekStart} today={today} />
 
-      <ScanMealCard onScan={() => router.push({ pathname: '/food/scan', params: { date: todayIso } })} />
     </Screen>
   );
 }

@@ -24,14 +24,17 @@ export type EntrySource = 'manual' | 'search' | 'ai_scan' | 'meal_plan';
 export type ScanStatus = 'pending' | 'completed' | 'failed';
 export type AiFeature = 'food_scan' | 'workout_generation' | 'meal_plan';
 
-/** One AI analysis of a meal photo. Written only by the analyze-food Edge Function. */
+/**
+ * One AI analysis of a meal photo. The scanner is switched off (docs/AI_SCANNER_RESTORE.md): the
+ * table is kept so earlier rows survive, but nothing in the app writes or reads it now.
+ */
 export type FoodScanRow = {
   id: string;
   user_id: string;
   image_path: string;
   status: ScanStatus;
   model: string | null;
-  /** The validated estimate (see features/scanner/derive.ts ScanResult), or null. */
+  /** The validated estimate, or null. */
   result: unknown;
   error_code: string | null;
   /** Tokens and estimated cost of the Claude call (null when no call was made). */

@@ -13,7 +13,6 @@ import { Text } from '@/components/ui/Text';
 import { friendlyError } from '@/features/auth/errors';
 import { useCopyMeal, useDiaryDay } from '@/features/nutrition/api';
 import { DaySummaryCard, EstimateNote } from '@/features/nutrition/components';
-import { ScanMealCard } from '@/features/scanner/components';
 import {
   dayTitle,
   formatKcal,
@@ -131,14 +130,12 @@ export default function NutritionScreen() {
 
       <EstimateNote />
 
-      <ScanMealCard onScan={() => router.push({ pathname: '/food/scan', params: { date: day } })} />
-
       <UpcomingFeature
-        phase={6}
+        phase={7}
         icon="sparkle"
-        title="AI Meal Planner"
-        description="Meal plans for fat loss, maintenance or muscle gain, built around your targets and the foods you like."
-        items={['Uses your calorie and protein targets', 'Every meal can be logged to the diary in one tap']}
+        title="Meal planner · Premium"
+        description="Day plans built from the NUVIO food database to fit your calorie and macro targets. Swap any food and save as many plans as you like."
+        items={['Uses your own calorie, protein, carb and fat targets', 'Every meal can be logged to the diary in one tap']}
       />
     </Screen>
   );

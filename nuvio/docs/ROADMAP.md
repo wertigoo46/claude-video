@@ -56,7 +56,7 @@ of every new screen. Nothing is marked done until it has been run.
 - Loading skeletons, empty states that say what will appear, per-card error with retry,
   pull to refresh
 - The food diary (Phase 5) and workout tracking (Phase 4) fill the Today and This week cards;
-  until then they show honest empty states. AI scan is a labelled Phase 6 placeholder
+  until then they show honest empty states
 - Verified: `npm run check` (58 unit tests, incl. week boundaries across time zones and weight
   trends), `npm run test:db`, iOS / Android / web bundles, and browser checks of a user with data
   and a brand-new user against a mocked Supabase API
@@ -91,7 +91,7 @@ of every new screen. Nothing is marked done until it has been run.
   exercises → finish → summary → history → delete; second user sees none of it) against a
   mocked Supabase API
 - **Needs from you:** run `20261214000000_workouts.sql` in the Supabase SQL Editor (SETUP.md, step 4)
-- AI workout generation is Phase 6
+- Personalised workout plans are Premium (Phase 7)
 
 ## ✅ Phase 5: Nutrition tracker
 
@@ -119,63 +119,61 @@ of every new screen. Nothing is marked done until it has been run.
   copy meal, history, cross-user isolation), iOS / Android / web bundles, and a browser run of
   every flow above against a mocked Supabase API (second user sees none of it)
 - **Needs from you:** run `20261215000000_nutrition.sql` in the Supabase SQL Editor (SETUP.md, step 4)
-- AI food photos are Phase 6
 
-## 🔜 Phase 6: AI Food Scanner and AI Meal Planner
+## 🔜 Phase 6: Free and Premium restructure
 
-### ✅ 6a: AI Food Scanner
+NUVIO launches with no paid AI services. Free stays genuinely useful for everyday tracking;
+Premium (RM14.90 / month) adds personalised planning and deeper analytics, all built from the
+user's own data and the built-in exercise and food libraries.
 
-- **Scan a meal** from Home, the Nutrition tab or Add food: take a photo or choose one. The photo
-  is shrunk on the phone (longest side 1024 px, JPEG) and uploaded to the user's own folder in the
-  private `food-scans` bucket. Nothing is sent to the AI until the user taps **Analyze**
-- **`analyze-food` Edge Function** (`supabase/functions/analyze-food`): checks the sign-in and
-  that the photo is in the user's own folder, claims one use of the monthly quota, asks Claude
-  (`claude-opus-5-5`, vision, strict JSON schema) for each food, portion in grams, calories,
-  protein, carbs and fat, a confidence level and a short note, validates the answer, stores it in
-  `food_scans` and returns it. The Anthropic key is an Edge Function secret only
-- **Review screen:** photo, "AI estimate" and confidence badges, the AI's note, an estimated
-  total, and every item editable (name, grams; values rescale from the estimate) or removable.
-  **Save** writes one diary entry per item, marked "(AI estimate)" and linked to the scan
-- **Honest failures:** without a key the app says AI scanning is not switched on and no photo was
-  analyzed (no fake result); busy, declined or unreadable results say so and don't use a scan;
-  "no food found" is shown as such
-- **Quotas** (`claim_ai_quota`, `ai_quota`): free accounts 10 scans a month, premium (Phase 8) a
-  100 fair-use cap, reset on the 1st (UTC); 10 failed scans in a day pause scanning. Two requests
-  at once can't both take the last scan (per-user lock). The premium cap is set so a heavy user's
-  AI cost (roughly RM0.08–0.26 a scan) stays below what a RM14.90 subscription earns after store fees
-- **Cost tracking:** every Claude call (failed ones too, since they are billed) stores its input
-  and output tokens and an estimated cost in US dollars (list prices, each model priced
-  separately when a fallback model answered). `reports.ai_scan_costs_by_month` and
-  `reports.ai_scan_costs_by_user` sum them up; they are readable only in the SQL Editor
-- Security: only the server can claim quota or write scans; users read and delete their own scans;
-  a diary entry can only link the user's own scan; photos stay in private storage, shown through
-  one-hour signed links
-- Verified: `npm run check` (109 unit tests, incl. Base64, photo sizing, grams rescaling and error
-  messages), `npm run test:db` (new `scanner.test.sql`: quotas, monthly reset, premium cap,
-  failure cap, scan isolation, cost reports), `npm run test:functions` (20 Deno tests: sign-in,
-  folder checks, quota, missing key, Claude request shape, refusals, errors, token and cost
-  recording, Supabase calls; Claude and Supabase
-  are local fakes), iOS / Android / web bundles, and a browser run of every flow above against a
-  mocked API. **Not yet tested against the real Claude API**: that needs your key (SETUP.md, step 7)
-- **Needs from you:** run `20261216000000_food_scanner.sql` and `20261217000000_scan_costs.sql`,
-  add the `ANTHROPIC_API_KEY` secret and deploy `analyze-food` (SETUP.md, step 7)
+### ✅ 6.1: AI Food Scanner paused
 
-### ⏳ 6b: AI Meal Planner and workout generator
+- The scanner (built and tested as Phase 6a in commits `5dc56a7` and `aa61de5`) is removed from
+  the app: no scan screens, no "AI Food Scanner" cards on Home or Nutrition, no "Scan a photo"
+  button on Add food, and no mention on the Welcome screen or in the Premium description
+- The `analyze-food` Edge Function (the only code that called the Claude API), its Deno tests and
+  the photo packages (`expo-image-picker`, `expo-image-manipulator`) are removed. No code in NUVIO
+  calls a paid API
+- Kept: the food database and nutrition tracker, and the scanner's database tables and functions
+  (unused, cost nothing; their tests still run). How to restore it later as a Premium feature:
+  `docs/AI_SCANNER_RESTORE.md`
+- Upcoming-feature cards now describe the real Premium plan (personalised workout plans, meal
+  planner from the food database) without AI claims
+- Verified: `npm run check` (96 unit tests), `npm run test:db` (all suites), iOS / Android / web
+  bundles, and a browser check that no scanner entry point is left
+- **Needs from you:** only if you set the scanner up earlier, delete the `analyze-food` function
+  and the `ANTHROPIC_API_KEY` secret (SETUP.md, step 7)
 
-`generate-meal-plan` and `generate-workout` Edge Functions with the same quota system (free: 3 a
-month each), saved meal plans that log to the diary in one tap, and generated workout plans that
-open in the plan editor.
+### ⏳ 6.2: Subscription foundation
 
-## ⏳ Phase 7: Progress analytics
+Free / Premium status in the app, Premium features protected on the server (database checks with
+`is_premium`, not only hidden buttons), a Premium screen that explains the benefits and says
+honestly that purchases open with the App Store / Google Play launch, and tests that a user's data
+stays when Premium ends. Premium can be granted to test accounts by the owner with one SQL command
+(`store = 'promotional'`); there is no fake payment.
 
-Weight log and chart, measurements, consistency, calorie and protein history,
-weekly and monthly reports, private progress photos with side-by-side compare.
+### ⏳ 6.3: Complete the Free plan
 
-## ⏳ Phase 8: Subscriptions
+Favourite foods, and a Progress tab with weight, workout history, nutrition history and a 30-day
+overview.
+
+## ⏳ Phase 7: Premium features (no AI, no paid APIs)
+
+- Personalised workout plans from goal, experience, training days and equipment, using the
+  exercise library, plus progression suggestions from the user's logged sets
+- Meal planner: day plans from the food database that fit the user's calorie and macro targets,
+  swap foods, unlimited saved plans and meal collections, log to the diary in one tap
+- Advanced workout, nutrition and body transformation analytics: long-range charts (3 months,
+  1 year, all time), consistency, comparisons and reports. Too little data is shown as such
+- When Premium ends: saved plans stay viewable, generated workout plans stay usable, analytics
+  lock and reopen on resubscribe. Nothing is deleted
+
+## ⏳ Phase 8: Real payments
 
 RevenueCat with App Store and Google Play products (RM14.90 / month proposed), paywall,
-restore purchases, a store webhook (Edge Function) that updates `subscriptions`, and feature gating.
-**Needs from you:** Apple Developer and Google Play Console accounts, and a RevenueCat account.
+restore purchases, and a store webhook (Edge Function) that updates `subscriptions`.
+**Needs from you:** Apple Developer and Google Play Console accounts, a RevenueCat account, and
+a development build (purchases can't be tested in Expo Go).
 
 ## ⏳ Phase 9: Testing, optimisation, production
 

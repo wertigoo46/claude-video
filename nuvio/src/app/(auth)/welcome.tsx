@@ -11,7 +11,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { colors, radius, spacing } from '@/theme';
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'scan', title: 'AI Food Scanner', text: 'Snap your meal for an instant nutrition estimate' },
+  { icon: 'nutrition', title: 'Nutrition tracking', text: 'Calories and macros from a searchable food database' },
   { icon: 'dumbbell', title: 'Smart workouts', text: 'Plans built around your goal and experience' },
   { icon: 'trend', title: 'Real progress', text: 'Track weight, training and nutrition in one place' },
 ];

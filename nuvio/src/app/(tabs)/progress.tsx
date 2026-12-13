@@ -6,16 +6,14 @@ export default function ProgressScreen() {
     <Screen>
       <ScreenHeader title="Progress" subtitle="Weight, measurements and reports" />
       <UpcomingFeature
-        phase={7}
+        phase={6}
         icon="trend"
-        title="Progress analytics"
-        description="See how your body and training change over weeks and months."
+        title="Progress"
+        description="See how your body, training and eating change over time."
         items={[
-          'Body weight log and trend chart',
-          'Body measurements',
-          'Workout consistency, calorie and protein history',
-          'Weekly and monthly reports',
-          'Private transformation photos you can compare side by side',
+          'Free: body weight, workout history, nutrition history and a 30-day overview',
+          'Premium: 3-month, 1-year and all-time trends, consistency and comparisons',
+          'Premium: weekly and monthly reports',
         ]}
       />
     </Screen>

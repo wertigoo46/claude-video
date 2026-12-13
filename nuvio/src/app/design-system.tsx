@@ -198,7 +198,7 @@ export default function DesignSystemScreen() {
 
       <SectionTitle>States</SectionTitle>
       <Card>
-        <EmptyState icon="nutrition" title="No meals logged" message="Search for a food, add one manually or scan your plate to start today's diary." />
+        <EmptyState icon="nutrition" title="No meals logged" message="Search for a food or add one manually to start today's diary." />
       </Card>
       <Card>
         <ErrorState

@@ -142,11 +142,11 @@ export default function WorkoutScreen() {
       </Card>
 
       <UpcomingFeature
-        phase={6}
+        phase={7}
         icon="sparkle"
-        title="AI workout generation"
-        description="Plans generated from your goal, experience and the muscle groups you choose."
-        items={['Limited generations on the free plan', 'Advanced generation with Premium']}
+        title="Personalized plans · Premium"
+        description="A program built from your goal, experience, training days and equipment, using the NUVIO exercise library."
+        items={['Progression suggestions from the sets you log', 'Advanced workout analytics']}
       />
     </Screen>
   );

@@ -162,10 +162,10 @@ export default function ProfileScreen() {
       </Card>
 
       <UpcomingFeature
-        phase={8}
+        phase={6}
         icon="crown"
         title="NUVIO Premium"
-        description="Unlimited AI scanning (fair use), AI meal planning and advanced analytics, bought through the App Store or Google Play."
+        description="Personalized workout plans and progression, meal planning from your targets, and advanced workout, nutrition and body analytics."
         items={['Proposed price in Malaysia: RM14.90 / month', 'Restore purchases and manage subscription in the store']}
       />
 

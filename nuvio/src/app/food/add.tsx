@@ -72,12 +72,6 @@ export default function AddFoodScreen() {
           onPress={() => router.push({ pathname: '/food/edit-food', params: ctx })}
         />
       </View>
-      <Button
-        label="Scan a photo with AI"
-        icon="camera"
-        variant="secondary"
-        onPress={() => router.push({ pathname: '/food/scan', params: ctx })}
-      />
 
       {searching ? (
         <Results

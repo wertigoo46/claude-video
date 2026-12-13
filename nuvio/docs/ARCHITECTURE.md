@@ -13,8 +13,8 @@ NUVIO is four products that share one user profile:
 
 | Domain | What it does | Main data | Needs AI? |
 |---|---|---|---|
-| **Training** | Plans, exercise library, live workout session, rest timer, history | plans, exercises, sessions, sets | Workout generation (premium-limited) |
-| **Nutrition** | Food diary by meal, search, manual entry, daily targets | foods, diary entries | Food scanner, meal planner |
+| **Training** | Plans, exercise library, live workout session, rest timer, history | plans, exercises, sessions, sets | No. Premium plans and progression are rule-based |
+| **Nutrition** | Food diary by meal, search, manual entry, daily targets | foods, diary entries | No. Premium meal planner is rule-based; the AI scanner is paused |
 | **Progress** | Weight, measurements, photos, charts, reports | weight logs, measurements, photos | No (pure analytics) |
 | **Account** | Onboarding, profile, goals, subscription | profile, goals, subscription | No |
 
@@ -22,7 +22,9 @@ What this means for the build:
 
 1. **Most of the app is ordinary CRUD with strict privacy.** Every row belongs to one user, so
    Postgres Row Level Security (RLS) does most of the security work.
-2. **The AI features are the riskiest and most expensive part.** They must run on a server
+2. **NUVIO launches with no paid AI services** (decided in Phase 6; the AI Food Scanner is
+   paused, see `docs/AI_SCANNER_RESTORE.md`). If AI returns later, it is the riskiest and most
+   expensive part: it must run on a server
    (an API key in the app can be extracted by anyone), be metered per user (free vs premium),
    and return structured data that the user can correct before saving.
 3. **Daily totals must never drift.** Totals are computed from diary entries by a database view.
@@ -80,14 +82,14 @@ What this means for the build:
 | Backend | **Supabase** (Postgres, Auth, Storage, Edge Functions) | Real SQL with relationships and RLS, plus auth and storage in one service. Usable on the free tier until launch. |
 | Server state | **TanStack Query** (added in Phase 2) | Caching, loading and error states, retries and offline-friendly refetching. Avoids hand-written `useEffect` fetching. |
 | Local UI state | **Zustand** (added in Phase 4, for the live workout session) | Small. The active workout must survive screen changes. |
-| AI | **Claude API** (`claude-opus-5-5`, vision) called **only from Edge Functions** | Multimodal, so one model reads food photos and writes plans. Structured outputs (`output_config.format`) return JSON that matches our schema, which the server validates before use. |
+| AI | **None at launch.** If restored: Claude API called **only from Edge Functions** | Multimodal, so one model reads food photos and writes plans. Structured outputs (`output_config.format`) return JSON that matches our schema, which the server validates before use. |
 | Charts | **react-native-svg** with our own small chart components | We need rings, bars and a line chart. Writing them on top of SVG keeps the bundle small, matches the design exactly and works on web for previews. If we later need complex interactive charts, we add `victory-native`. |
 | Icons | Our own SVG icon set (`src/components/icons`) | Part of NUVIO's identity. No icon font to load. |
 | Fonts | **Inter** (UI and numbers), **Michroma** (wordmark and display only) | Inter has tabular figures, so numbers don't jitter as they change. Michroma gives the wide, technical wordmark. |
 | Payments | **RevenueCat** on top of StoreKit / Play Billing (Phase 8) | Handles receipt validation, renewals, grace periods and region pricing. Its webhook updates our `subscriptions` table. |
 | Secrets | `EXPO_PUBLIC_*` holds **only** the Supabase URL and the public anon key. Everything else is an Edge Function secret. | Anything bundled into the app is public. The anon key is safe because RLS protects the data. |
 
-### Why the AI goes through Edge Functions
+### Why AI would go through Edge Functions (scanner paused; kept as the design to restore)
 
 The app calls `supabase.functions.invoke('analyze-food', { body: { imagePath } })`. The function:
 
@@ -127,7 +129,7 @@ nuvio/
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
-    │   │                     quick add · create / edit food · scan · scan-result/[id] (AI)
+    │   │                     quick add · create / edit food
     │   ├── (tabs)/           Home · Workout · Nutrition · Progress · Profile
     │   └── design-system.tsx Component gallery (development only)
     ├── components/
@@ -136,7 +138,7 @@ nuvio/
     │   ├── icons/            SVG icon set + NUVIO logo
     │   └── navigation/       Custom bottom tab bar
     ├── features/             Feature modules (Phase 2+): hooks, API calls, feature components
-    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  scanner/  progress/  subscription/
+    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/
     │   │   (workout/demo: start / end pictures of the 43 built-in exercises, bundled from
     │   │    assets/exercises; source sheets and crop script in design/exercise-art)
     ├── lib/                  Supabase client, env, formatting, pure helpers
@@ -176,11 +178,11 @@ profiles ──1:N── fitness_goals (one active)          subscriptions (1 pe
 | `profiles` | Name, birth date, sex for BMR, height, units, timezone, onboarding state | Created automatically by a trigger on sign-up |
 | `fitness_goals` | Goal (lose / maintain / gain), target weight, activity, experience, kcal and macro targets | At most one active goal per user (partial unique index). `targets_source` = calculated or custom |
 | `exercises` | Exercise library | `owner_id IS NULL` = built-in library, readable by everyone signed in. Users can add their own |
-| `workout_plans` / `workout_plan_exercises` | Templates (Push / Pull / Legs / Full body) and user or AI plans | Built-in templates have `user_id IS NULL` |
+| `workout_plans` / `workout_plan_exercises` | Templates (Push / Pull / Legs / Full body) and user or generated (Premium) plans | Built-in templates have `user_id IS NULL` |
 | `workout_sessions` / `workout_sets` | A performed workout and each set | Sets copy reps and weight. Volume and PRs are computed from these |
 | `foods` | Food database | Built-in + user foods. Trigram index for fast fuzzy search |
 | `food_diary_entries` | What the user ate, per meal and day | Macros are snapshotted. Totals come from the `daily_nutrition` view |
-| `food_scans` | Every AI analysis: photo path, model, raw result, status | Users can read their own. Only the server writes them |
+| `food_scans` | Every AI analysis (unused while the scanner is paused) | Users can read their own. Only the server writes them |
 | `meal_plans` / `meal_plan_items` | Generated or saved meal plans | Ingredients stored as JSON |
 | `weight_logs`, `body_measurements`, `progress_photos` | Progress tracking | One row per user per day for weight and measurements |
 | `subscriptions` | Plan and status mirrored from the stores | Users can **read** only. Written by the store webhook with the service role |
@@ -216,7 +218,7 @@ Installed in Phase 1:
 
 Added in later phases (always via `npx expo install`):
 `@tanstack/react-query` (P2), `zod` (P2, form and API validation), `zustand` (P4),
-`expo-image-picker` + `expo-image-manipulator` (P6, scanner; both work in Expo Go),
+(`expo-image-picker` + `expo-image-manipulator` were added for the scanner in P6 and removed when it was paused),
 `react-native-purchases` (P8, RevenueCat), `expo-notifications` (optional, rest timer and reminders).
 
 ---
@@ -228,8 +230,8 @@ Added in later phases (always via `npx expo install`):
 | **AI nutrition accuracy.** Portion size from a photo is guesswork, and sauces and oil are invisible. | Always labelled "estimate". Show a confidence level, let the user change grams per item, and recompute macros from per-100 g values so edits stay consistent. |
 | **AI cost and abuse** | Server-side quotas from `ai_usage`, image downscaling on the device (~1024 px JPEG) before upload, and a monthly fair-use cap for premium. |
 | **Store review rules for subscriptions** | Real IAP only (RevenueCat). Restore Purchases button, clear terms and a link to manage the subscription. No external payment links. |
-| **Health-data privacy (PDPA Malaysia, GDPR EU)** | RLS everywhere, private buckets, an account deletion flow that cascades (required by Apple), and a privacy policy listing the AI processor. Photos are sent to the AI only when the user taps Analyze. |
-| **Food database coverage** | Start with a curated built-in library (incl. Malaysian staples such as nasi lemak, roti canai and teh tarik), plus user foods and AI scans. Later: licensed databases (USDA FoodData Central, Open Food Facts for barcodes). |
+| **Health-data privacy (PDPA Malaysia, GDPR EU)** | RLS everywhere, private buckets, an account deletion flow that cascades (required by Apple), and a privacy policy (listing any AI processor if AI is restored). |
+| **Food database coverage** | Start with a curated built-in library (incl. Malaysian staples such as nasi lemak, roti canai and teh tarik), plus user foods. Later: licensed databases (USDA FoodData Central, Open Food Facts for barcodes). |
 | **Units and locales** | Store metric in the database and convert in the UI. Store dates as the user's local calendar date (`logged_on date`) so "today" is right across time zones. |
 | **Workout session robustness** (app killed mid-workout) | Each completed set is written to the database immediately, and the in-progress session is restored on launch. |
 | **Native modules vs Expo Go** | Use Expo Go for early phases. Camera and IAP require a development build (`eas build --profile development`), which the setup guide explains. |
