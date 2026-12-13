@@ -1138,8 +1138,8 @@ K.shot({ dur: 1, hud: false, caption: '', setup() {
     [ab, ad, a].forEach((p, i) => { P.reset(p); P.idle(p, .5 + i * 1.3, 0); p.parts.head.rotation.y = 0; p.parts.eyes.forEach(e => e.scale.y = 1); });
     ab.parts.armL.rotation.z = -.82; ab.parts.armR.rotation.z = .82; ab.parts.mouth.scale.set(1.4, 1.6, 1); ab.parts.head.rotation.x = .1;
     ad.rotation.z = .06; a.rotation.z = -.06; ad.parts.head.rotation.z = .15; a.parts.head.rotation.z = -.15;
-    [ad, a].forEach(p => { p.parts.mouth.scale.set(1.45, 2.0, 1); P.brows(p, -.1); });
-    sp(1.1, [0, 1.7, -2.1], 1.1, .5);
+    [ab, ad, a].forEach(p => { p.parts.mouth.scale.set(1.6, 2.2, 1); P.brows(p, 0); });
+    sp(1.1, [0, 1.25, -2.1], .9, .45);
     cam.position.set(.05, 1.55, 1.6); cam.lookAt(0, 1.6, -2.1);
   } };
 } });
