@@ -15,6 +15,10 @@
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 
+  // HD mode (KAZ.config({ hd: true })): smooth shading, rounder primitives, rim light, sharper shadows.
+  let HD = false;
+  if (H > W) stage.classList.add('portrait');
+
   // ---------- maths ----------
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -24,12 +28,12 @@
   function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
   // ---------- primitives ----------
-  const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: .9, metalness: 0 }, o));
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, flatShading: !HD, roughness: HD ? .62 : .9, metalness: 0 }, o));
   const glow = (c, intensity = 2) => new THREE.MeshStandardMaterial({ color: 0x111111, emissive: c, emissiveIntensity: intensity });
   function mesh(g, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; }
   const box = (w, h, d, c, x = 0, y = 0, z = 0, o) => mesh(new THREE.BoxGeometry(w, h, d), mat(c, o), x, y, z);
-  const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 8, o) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c, o), x, y, z);
-  const ball = (r, c, x = 0, y = 0, z = 0, detail = 0, o) => mesh(new THREE.IcosahedronGeometry(r, detail), mat(c, o), x, y, z);
+  const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 8, o) => mesh(new THREE.CylinderGeometry(rt, rb, h, HD ? Math.max(seg * 4, 32) : seg), mat(c, o), x, y, z);
+  const ball = (r, c, x = 0, y = 0, z = 0, detail = 0, o) => mesh(HD ? new THREE.SphereGeometry(r, 40, 28) : new THREE.IcosahedronGeometry(r, detail), mat(c, o), x, y, z);
 
   // ---------- environment ----------
   function skyGradient(top, bottom) {
@@ -40,9 +44,11 @@
   function lights(scene, { sun = 0xfff0d8, sunI = 2.6, sky = 0xbfd9ff, ground = 0x8a7a60, hemiI = 1.1, pos = [6, 10, 5], range = 18 } = {}) {
     scene.add(new THREE.HemisphereLight(sky, ground, hemiI));
     const d = new THREE.DirectionalLight(sun, sunI); d.position.set(...pos); d.castShadow = true;
-    d.shadow.mapSize.set(2048, 2048); d.shadow.radius = 6; d.shadow.bias = -0.0005; d.shadow.normalBias = 0.03;
+    d.shadow.mapSize.set(HD ? 4096 : 2048, HD ? 4096 : 2048); d.shadow.radius = HD ? 4 : 6; d.shadow.bias = -0.0005; d.shadow.normalBias = 0.03;
     const c = d.shadow.camera; c.left = -range; c.right = range; c.top = range; c.bottom = -range; c.near = .5; c.far = 80;
-    scene.add(d); scene.add(d.target); return d;
+    scene.add(d); scene.add(d.target);
+    if (HD) { const rim = new THREE.DirectionalLight(0xcfe0ff, sunI * .55); rim.position.set(-pos[0] * .8, pos[1] * .6, -Math.abs(pos[2]) - 6); scene.add(rim); }
+    return d;
   }
   /** Sunny outdoor set: gradient sky, haze, sun, endless grass. */
   function outdoor({ skyTop = '#7fb4e6', skyBottom = '#e9e2cf', fog = 0xe2dccb, fogNear = 16, fogFar = 70, grass = 0x6dae4a, sunPos = [7, 11, 6], range = 18, mood } = {}) {
@@ -215,7 +221,7 @@
   /** Faceted planet. .setCracks(0..1) fades in glowing cracks; pulse with time via the second argument. */
   function planet({ radius = 3, seed = 42, land = [0x5f9a4a, 0x7c8f45, 0xa08552, 0x8a6a44], sea = [0x2f6fb0, 0x285f9e, 0x3a82c4], ice = true, cracks = 9, atmosphere = 0x6fb0ff } = {}) {
     const g = new THREE.Group(), r = rng(seed), R = radius, k = R / 3;
-    const geo = new THREE.IcosahedronGeometry(R, 3), pos = geo.attributes.position, col = [], c = new THREE.Color();
+    const geo = new THREE.IcosahedronGeometry(R, HD ? 7 : 3), pos = geo.attributes.position, col = [], c = new THREE.Color();
     const n3 = v => Math.sin(v.x / k * 1.3 + 1.7) * Math.cos(v.y / k * 1.1 - .4) + Math.sin(v.z / k * 1.5 + v.x / k * .7) * .8 + Math.cos(v.y / k * 2.3 + v.z / k) * .4;
     for (let i = 0; i < pos.count; i += 3) {
       const ctr = new THREE.Vector3().fromBufferAttribute(pos, i).add(new THREE.Vector3().fromBufferAttribute(pos, i + 1)).add(new THREE.Vector3().fromBufferAttribute(pos, i + 2)).divideScalar(3);
@@ -224,7 +230,8 @@
       for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b);
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .85 })));
+    if (HD) { const nr = []; for (let i = 0; i < pos.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(pos, i).normalize(); nr.push(v.x, v.y, v.z); } geo.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); }
+    g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !HD, roughness: .85 })));
     const crackMat = new THREE.MeshBasicMaterial({ color: 0xff6a1f, transparent: true, opacity: 0 });
     const haloMat = new THREE.MeshBasicMaterial({ color: 0xff4a10, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     const cr = rng(seed + 7), rv = () => new THREE.Vector3(cr() - .5, cr() - .5, cr() - .5);
@@ -291,7 +298,8 @@
     skyGradient, lights, outdoor, indoor, space, road, tree, house, fence, car, trafficLight, table, chair, sofa, bed, mug, plate, coin, mountain,
     person, walk, idle, sit, crowd, planet, blackHole, label, sign, pop, camera, dolly,
     /** Set labels shared by every shot, e.g. KAZ.config({ leftLabel: 'YOUR SPEED' }). */
-    config(o) { Object.assign(cfg, o); },
+    config(o) { Object.assign(cfg, o); if (o.hd !== undefined) { HD = !!o.hd; renderer.toneMappingExposure = HD ? 1.05 : 1.15; } },
+    get HD() { return HD; },
     /** Register a shot. See references/kit-api.md. */
     shot(def) { shots.push(def); },
   };

@@ -81,6 +81,85 @@
     return g;
   }
 
+
+  /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
+      Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
+      opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
+  function dizzoHD({ shirt = YELLOW, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xf4f4f6 } = {}) {
+    const g = new THREE.Group(), p = {};
+    const sm = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .58, metalness: 0 }, o));
+    const put = (geo, m, x = 0, y = 0, z = 0) => mesh(geo, m, x, y, z);
+    const cap = (r, len, c, x, y, z) => put(new THREE.CapsuleGeometry(r, len, 12, 32), sm(c), x, y, z);  // vertical capsule centred at y
+    const tube = (rt, rb, len, c, y, o) => put(new THREE.CylinderGeometry(rt, rb, len, 40, 1, !!o), sm(c, o ? { side: THREE.DoubleSide } : {}), 0, y, 0);
+    const lathe = (pts, c, y = 0) => put(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), 64), sm(c), 0, y, 0);
+    const legC = pants ? (pants === true ? shorts : pants) : skin;
+
+    // legs: hip pivot -> shorts leg + thigh -> knee pivot -> shin -> rounded sneaker
+    [['L', -1], ['R', 1]].forEach(([s, m]) => {
+      const hip = new THREE.Group(); hip.position.set(.125 * m, .9, 0);
+      hip.add(cap(.083, .38, legC, 0, -.23, 0));
+      hip.add(lathe([[0, -.3], [.112, -.3], [.118, -.2], [.122, -.05], [.12, .03], [0, .04]], shorts));
+      const knee = new THREE.Group(); knee.position.y = -.46;
+      knee.add(cap(.07, .34, legC, 0, -.2, 0));
+      const shoe = put(new THREE.CapsuleGeometry(.075, .16, 10, 28), sm(shoes, { roughness: .45 }), 0, -.415, .055); shoe.rotation.x = Math.PI / 2; shoe.scale.set(1.05, 1, .72); knee.add(shoe);
+      const sole = put(new THREE.CapsuleGeometry(.078, .17, 6, 28), sm(INK, { roughness: .8 }), 0, -.45, .055); sole.rotation.x = Math.PI / 2; sole.scale.set(1.08, 1, .3); knee.add(sole);
+      const lace = put(new THREE.SphereGeometry(.04, 20, 12), sm(YELLOW), 0, -.37, .1); lace.scale.set(1, .35, 1.2); knee.add(lace);
+      hip.add(knee); g.add(hip); p['leg' + s] = hip; p['knee' + s] = knee;
+    });
+    // pelvis (shorts) + relaxed torso, no taper/pecs
+    const pelvis = lathe([[0, -.13], [.2, -.12], [.245, -.04], [.25, .06], [.24, .12], [0, .12]], shorts, .95); pelvis.scale.z = .68; g.add(pelvis);
+    const torso = new THREE.Group(); torso.position.y = 1.04; g.add(torso); p.torso = torso;
+    const body = lathe([[0, -.04], [.245, -.04], [.255, .06], [.262, .2], [.272, .36], [.27, .48], [.24, .57], [.16, .63], [.07, .655], [0, .66]], shirt); body.scale.z = .66; torso.add(body);
+    const collar = put(new THREE.TorusGeometry(.075, .014, 10, 40), sm(new THREE.Color(shirt).multiplyScalar(.85).getHex()), 0, .645, .005); collar.rotation.x = Math.PI / 2; torso.add(collar);
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.08, .08), logoMat()); badge.position.set(-.115, .44, .182); badge.rotation.y = -.25; torso.add(badge);
+    torso.add(put(new THREE.CylinderGeometry(.062, .07, .14, 32), sm(skin), 0, .69, 0));
+    // arms: shoulder pivot -> sleeve -> upper arm -> elbow pivot -> forearm -> hand with thumb
+    [['L', -1], ['R', 1]].forEach(([s, m]) => {
+      const sh = new THREE.Group(); sh.position.set(.275 * m, .55, 0);
+      sh.add(put(new THREE.SphereGeometry(.094, 32, 20), sm(shirt), 0, -.01, 0));
+      sh.add(put(new THREE.CylinderGeometry(.087, .079, .17, 40), sm(shirt), 0, -.085, 0));
+      sh.add(cap(.058, .26, skin, 0, -.2, 0));
+      const el = new THREE.Group(); el.position.y = -.38;
+      el.add(cap(.052, .24, skin, 0, -.15, 0));
+      const hand = new THREE.Group(); hand.position.y = -.34; el.add(hand);
+      const palm = put(new THREE.SphereGeometry(.062, 32, 20), sm(skin), 0, 0, 0); palm.scale.set(.82, 1.15, .95); hand.add(palm);
+      const thumb = cap(.022, .045, skin, .045 * -m, .01, .03); thumb.rotation.z = .5 * m; hand.add(thumb);
+      sh.add(el); torso.add(sh); p['arm' + s] = sh; p['elbow' + s] = el; p['hand' + s] = el;
+    });
+    // head: bald, ears, nose, eye whites + pupils, rounded brows, ellipse mouth
+    const head = new THREE.Group(); head.position.y = .68; torso.add(head); p.head = head;
+    const skull = put(new THREE.SphereGeometry(.22, 64, 48), sm(skin, { roughness: .5 }), 0, .24, 0); skull.scale.set(1, 1.12, 1.03); head.add(skull);
+    [-1, 1].forEach(m => { const e = put(new THREE.SphereGeometry(.05, 24, 16), sm(skin), .213 * m, .22, -.01); e.scale.set(.45, .85, .7); head.add(e); });
+    const nose = put(new THREE.SphereGeometry(.026, 24, 16), sm(skin, { roughness: .5 }), 0, .17, .222); nose.scale.set(.95, .9, .8); head.add(nose);
+    const white = sm(0xfbfaf6, { roughness: .25 }), pupil = new THREE.MeshStandardMaterial({ color: 0x15110e, roughness: .15 });
+    p.eyes = [-.078, .078].map(x => {
+      const e = new THREE.Group(); e.position.set(x, .225, .192); head.add(e);
+      const w = put(new THREE.SphereGeometry(.042, 32, 24), white); w.scale.set(1, 1.15, .7); e.add(w);
+      const pu = put(new THREE.SphereGeometry(.022, 24, 16), pupil, 0, -.002, .027); pu.scale.z = .5; e.add(pu);
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(.0065, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); hl.position.set(.008, .009, .038); e.add(hl);
+      return e;
+    });
+    const browM = sm(0x2a1d16, { roughness: .9 });
+    const brow = x => { const b = put(new THREE.CapsuleGeometry(.011, .055, 6, 16), browM, x, .283, .214); b.rotation.z = Math.PI / 2; const w = new THREE.Group(); w.position.set(x, .283, .212); b.position.set(0, 0, 0); w.add(b); head.add(w); return w; };
+    p.browL = brow(-.078); p.browR = brow(.078);
+    const mg = new THREE.SphereGeometry(.042, 32, 16); mg.scale(1, .2, .35);
+    p.mouth = put(mg, sm(0x5a1f18, { roughness: .4 }), 0, .105, .205); head.add(p.mouth);
+    // cap with the Dizzo logo
+    const capG = new THREE.Group(); capG.position.set(0, .325, -.005); capG.rotation.x = -.12; head.add(capG); p.cap = capG;
+    const dome = put(new THREE.SphereGeometry(.232, 64, 32, 0, Math.PI * 2, 0, Math.PI * .5), sm(INK, { roughness: .75 })); dome.scale.set(1, .8, 1.06); capG.add(dome);
+    const band = put(new THREE.CylinderGeometry(.234, .236, .035, 64), sm(0x24242c, { roughness: .8 }), 0, .005, 0); band.scale.z = 1.06; capG.add(band);
+    const brim = put(new THREE.CylinderGeometry(.2, .2, .02, 64, 1, false, -Math.PI / 2, Math.PI), sm(0x202028, { roughness: .75 }), 0, -.005, .16); brim.scale.set(1.08, 1, 1.5); brim.rotation.x = .32; capG.add(brim);
+    capG.add(put(new THREE.SphereGeometry(.022, 20, 14), sm(0x24242c), 0, .187, 0));
+    // logo as a curved patch that hugs the front of the dome (same sphere, a hair larger)
+    const lm = logoMat(); lm.polygonOffset = true; lm.polygonOffsetFactor = -2;
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(.2335, 24, 16, Math.PI / 2 - .38, .76, .58, .82), lm); patch.scale.copy(dome.scale); capG.add(patch);
+    // no self-shadow blotches on the face: the head parts don't receive shadows
+    head.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
+    g.parts = p; g.baseY = 0; g.hd = true; p.browY = .283;
+    p.armL.rotation.z = -.12; p.armR.rotation.z = .12;
+    return g;
+  }
+
   // ---------- poses (all pure functions of t / k) ----------
   const D = {};
   /** reset joints to the neutral stance */
@@ -88,7 +167,7 @@
     const p = g.parts;
     ['legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR', 'elbowL', 'elbowR', 'head', 'torso'].forEach(n => p[n].rotation.set(0, 0, 0));
     p.armL.rotation.z = -.12; p.armR.rotation.z = .12; p.torso.position.y = 1.04; p.browL.rotation.z = p.browR.rotation.z = 0;
-    p.browL.position.y = p.browR.position.y = .3; g.position.y = g.baseY;
+    p.browL.position.y = p.browR.position.y = p.browY ?? .3; g.position.y = g.baseY;
   };
   /** breathing, gentle sway, blinking */
   D.idle = (g, t, look = .25) => {
@@ -107,7 +186,7 @@
     else o = Math.max(0, Math.sin(T * 17) * .5 + Math.sin(T * 7.3) * .45);
     g.parts.mouth.scale.y = 1 + o * 3.2; g.parts.mouth.scale.x = 1 - o * .25;
   };
-  D.brows = (g, a) => { const p = g.parts; p.browL.rotation.z = -a * .35; p.browR.rotation.z = a * .35; p.browL.position.y = p.browR.position.y = .3 - Math.abs(a) * .01; };
+  D.brows = (g, a) => { const p = g.parts; p.browL.rotation.z = -a * .35; p.browR.rotation.z = a * .35; p.browL.position.y = p.browR.position.y = (p.browY ?? .3) - Math.abs(a) * .01; };
   /** wave with right hand; a = 0..1 raise amount */
   D.wave = (g, t, a = 1) => {
     const p = g.parts; p.armR.rotation.z = lerp(.12, 2.5, a); p.elbowR.rotation.z = lerp(0, .5 + Math.sin(t * 9) * .45, a);
@@ -175,5 +254,5 @@
     return sc;
   }
 
-  Object.assign(K, { dizzo, D, dumbbell, barbell, bench, rack, gym, logoCanvas, YELLOW, ORANGE });
+  Object.assign(K, { dizzo, dizzoHD, D, dumbbell, barbell, bench, rack, gym, logoCanvas, YELLOW, ORANGE });
 })();

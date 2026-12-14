@@ -29,3 +29,11 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 5. `tools/youtube_encode.sh videos3d/<slug>/out/render.mp4 "<Title>" "videos3d/<slug>/<Title>.mp4" videos3d/<slug>/voice.wav`
    → 1440p H.264 (YouTube gives 1440p uploads its better codec), CRF 21 (~65–70 MB per 4 min),
    AAC 192k, title metadata. Send the file to the user. Videos are not committed.
+
+## What If shorts (TikTok, 9:16, HD smooth look)
+- `K.config({ hd: true })` = smooth shading, rounder kit primitives, rim light, smooth planets.
+  Character: `K.dizzoHD()` (normal build, no muscles; same parts so every `K.D` pose and lip-sync works;
+  options `shirt`, `shorts`, `pants`, `skin`, `shoes`). Test: `videos3d/00-whatif-hd-test/shots.js`.
+- Rendering at `--size 1080x1920` switches the overlay to the portrait layout (text clear of TikTok's UI).
+- Flow: title → script ≤ 50 s (≈ 110–125 words, copy-paste block) → user uploads MP3/WAV → transcribe →
+  shots.js → render 1080x1920 → TikTok cover thumbnail + caption with trending hashtags.
