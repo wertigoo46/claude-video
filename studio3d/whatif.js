@@ -256,5 +256,27 @@
     const g = new THREE.Group(); g.add(box(.5, 1.4, .25, color, 0, .7, 0)); g.add(mesh(new THREE.ConeGeometry(.6, .8, 4), mat(color), 0, 1.75, 0)); g.children[1].rotation.y = Math.PI / 4; return g;
   }
 
-  Object.assign(K, { SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
+  // ---------- smooth extras (same build as the HD Dizzo, no cap/logo) ----------
+  const SKINS = [0xe8bf98, 0xd59b72, 0xc08458, 0xa66a42, 0xf0cfae], SHIRTS = [0x3f6fd0, 0xc23b3b, 0x3f9a6a, 0x7a4fc2, 0xe0b23a, 0x2fa3b0, 0xd9668f, 0x5f6b7a];
+  const PANTS = [0x2c3a5a, 0x3a3a42, 0x5a4a3a, 0x1f2a44], HAIRS = [0x16110d, 0x2a1d14, 0x4a3324], HIJABS = [0xe9d8c4, 0x2f4f7a, 0xc96a7a, 0x6a8f6a, 0x3a3a48, 0xd9c26a];
+  /** Smooth townsperson. o: shirt, pants, skin, hair, longHair, hijab (colour or null) */
+  function personHD(o = {}) {
+    o = Object.assign({ pants: PANTS[0] }, o);
+    const g = K.dizzoHD(Object.assign({ dizzoCap: false, badge: false, watch: false, shirt: SHIRTS[0], shorts: o.pants, shoes: 0x2a2a30, soles: 0xeeeeee }, o));
+    g.scale.setScalar(o.scale || .94); return g;
+  }
+  /** Crowd of varied smooth people (some in tudung), same layout as the kit's crowd(). */
+  function crowdHD(n = 8, { seed = 5, spread = 1.1 } = {}) {
+    const r = rng(seed), g = new THREE.Group(), pick = a => a[Math.floor(r() * a.length)];
+    for (let i = 0; i < n; i++) {
+      const woman = r() > .5, hijab = woman && r() > .3 ? pick(HIJABS) : null;
+      const pn = personHD({ shirt: pick(SHIRTS), pants: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), longHair: woman && !hijab, hijab, scale: .88 + r() * .1 });
+      pn.position.set((i % 4) * spread + (r() - .5) * .4, 0, -Math.floor(i / 4) * spread + (r() - .5) * .4); pn.rotation.y = (r() - .5) * .8; g.add(pn);
+    }
+    return g;
+  }
+  const crowdLow = K.crowd;
+  K.crowd = (n, o) => K.HD ? crowdHD(n, o) : crowdLow(n, o);
+
+  Object.assign(K, { personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
 })();

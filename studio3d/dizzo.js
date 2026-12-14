@@ -197,7 +197,7 @@
   /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
       Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
       opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
-  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0x16161c, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3' } = {}) {
+  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0x16161c, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3', dizzoCap = true, badge = true, hair = 0x2a1d14, longHair = false, hijab = null } = {}) {
     if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
     const sm = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .58, metalness: 0 }, o));
@@ -224,7 +224,7 @@
     const torso = new THREE.Group(); torso.position.y = 1.04; g.add(torso); p.torso = torso;
     const body = lathe([[0, -.04], [.245, -.04], [.255, .06], [.262, .2], [.272, .36], [.27, .48], [.24, .57], [.16, .63], [.07, .655], [0, .66]], shirt); body.scale.z = .66; torso.add(body);
     const collar = put(new THREE.TorusGeometry(.075, .014, 10, 40), sm(new THREE.Color(shirt).multiplyScalar(.85).getHex()), 0, .645, .005); collar.rotation.x = Math.PI / 2; torso.add(collar);
-    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.12, .12), logoMat(logo, true, palette)); badge.position.set(-.115, .44, .183); badge.rotation.y = -.25; torso.add(badge);
+    if (badge) { const bd = new THREE.Mesh(new THREE.PlaneGeometry(.12, .12), logoMat(logo, true, palette)); bd.position.set(-.115, .44, .183); bd.rotation.y = -.25; torso.add(bd); }
     torso.add(put(new THREE.CylinderGeometry(.062, .07, .14, 32), sm(skin), 0, .69, 0));
     // arms: shoulder pivot -> sleeve -> upper arm -> elbow pivot -> forearm -> hand with thumb
     [['L', -1], ['R', 1]].forEach(([s, m]) => {
@@ -264,6 +264,22 @@
     p.browL = brow(-.078); p.browR = brow(.078);
     const mg = new THREE.SphereGeometry(.042, 32, 16); mg.scale(1, .2, .35);
     p.mouth = put(mg, sm(0x5a1f18, { roughness: .4 }), 0, .105, .205); head.add(p.mouth);
+    if (!dizzoCap) {   // extras: short hair, long hair or a tudung instead of the Dizzo cap
+      if (hijab !== null) {
+        const hm = sm(hijab, { roughness: .8, side: THREE.DoubleSide });
+        const shell = put(new THREE.SphereGeometry(.245, 48, 32, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, Math.PI * .28, Math.PI * .5), hm, 0, .24, -.01); shell.scale.set(1.02, 1.15, 1.06); head.add(shell);
+        const crown = put(new THREE.SphereGeometry(.245, 48, 24, 0, Math.PI * 2, 0, Math.PI * .3), hm, 0, .24, -.01); crown.scale.copy(shell.scale); head.add(crown);
+        const drape = put(new THREE.CylinderGeometry(.17, .36, .36, 48, 1, true), hm, 0, -.08, -.01); drape.scale.z = .72; head.add(drape);
+      } else {
+        const hc = sm(hair, { roughness: .85 });
+        const top = put(new THREE.SphereGeometry(.232, 48, 32, 0, Math.PI * 2, 0, Math.PI * .42), hc, 0, .25, -.012); top.scale.set(1.02, 1.12, 1.05); head.add(top);
+        const back = put(new THREE.SphereGeometry(.226, 40, 28, Math.PI, Math.PI, 0, Math.PI * .7), hc, 0, .24, -.01); back.scale.set(1.03, 1.12, 1.06); head.add(back);
+        if (longHair) { const lh = put(new THREE.CapsuleGeometry(.2, .22, 10, 32), hc, 0, .05, -.07); lh.scale.set(1.08, 1, .7); head.add(lh); }
+      }
+      head.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
+      g.parts = p; g.baseY = 0; g.hd = true; p.browY = .283; p.armL.rotation.z = -.12; p.armR.rotation.z = .12;
+      return g;
+    }
     // cap with the Dizzo logo
     const capG = new THREE.Group(); capG.position.set(0, .325, -.005); capG.rotation.x = -.12; head.add(capG); p.cap = capG;
     const dome = put(new THREE.SphereGeometry(.232, 64, 32, 0, Math.PI * 2, 0, Math.PI * .5), sm(INK, { roughness: .75 })); dome.scale.set(1, .8, 1.06); capG.add(dome);
