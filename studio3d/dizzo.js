@@ -16,6 +16,10 @@
     merah:  { m: '#ff4757', i: '#ffffff', a: '#ffd320', shirt: 0xe8414f },
     hijau:  { m: '#b8ff3c', i: '#151520', a: '#8a4dff', shirt: 0x9ee02f },
     putih:  { m: '#f4f1ea', i: '#151520', a: '#ff4f1f', shirt: 0xf0ede6 },
+    // orange shirt variants (w = colour of the WHAT IF? line)
+    oren1:  { m: '#ffd320', i: '#151520', a: '#ff7a1a', w: '#ffd320', shirt: 0xff7a1a },
+    oren2:  { m: '#ff7a1a', i: '#151520', a: '#ffd320', w: '#ff7a1a', shirt: 0xff7a1a },
+    oren3:  { m: '#f4f1ea', i: '#151520', a: '#ff7a1a', w: '#ff7a1a', shirt: 0xff7a1a },
   };
   const LOGOS = {
     gym(g) {
@@ -102,7 +106,7 @@
       const w = g.measureText('dizz').width, R = 100, gap = 44, x0 = 540 - (w + gap + 2 * R + 60) / 2, cx = x0 + w + gap + R, cy = 535;
       g.fillStyle = c.m; g.fillText('dizz', x0, 635);
       spiralPlanet(g, cx, cy, R, null, c.m, c.a, 21);
-      g.font = `800 66px ${FONT}`; g.textAlign = 'center'; g.fillStyle = c.m; g.letterSpacing = '22px'; g.fillText('WHAT IF?', 551, 800); g.letterSpacing = '0px';
+      g.font = `800 66px ${FONT}`; g.textAlign = 'center'; g.fillStyle = c.w || c.m; g.letterSpacing = '22px'; g.fillText('WHAT IF?', 551, 800); g.letterSpacing = '0px';
     },
     /** A+D 3: round icon badge (also works as a profile picture) */
     orbitSpiralBadge(g, onShirt, c) {
