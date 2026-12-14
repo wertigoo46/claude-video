@@ -16,6 +16,8 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
+import { FeatureList, LockedFeature } from '@/features/subscription/components';
+import { PREMIUM_FEATURES } from '@/features/subscription/derive';
 import { sampleToday, sampleWeekCalories, sampleWeightTrend } from '@/dev/sampleData';
 import { colors, radius, spacing, typography, type ColorToken, type TypographyVariant } from '@/theme';
 
@@ -218,6 +220,15 @@ export default function DesignSystemScreen() {
           </View>
         </View>
       </Card>
+
+      <SectionTitle>Premium</SectionTitle>
+      <LockedFeature
+        title="Advanced analytics"
+        description="Workout, nutrition and body trends over 3 months, 1 year and all time."
+        ended={false}
+        onSeePremium={() => setPresses((n) => n + 1)}
+      />
+      <FeatureList features={PREMIUM_FEATURES.slice(0, 2)} />
 
       <SectionTitle>Icons</SectionTitle>
       <Card style={styles.icons}>

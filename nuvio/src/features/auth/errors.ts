@@ -39,6 +39,7 @@ export function friendlyError(error: unknown): string {
     // PostgREST / Postgres errors (e.g. a check constraint) carry a message and code.
     const code = 'code' in error ? String(error.code) : '';
     if (code === '23514' || code === '22023') return 'Some of the values are outside the allowed range. Check them and try again.';
+    if (code === 'NV403' || error.message === 'premium_required') return 'This needs NUVIO Premium.';
     if (code === '42501') return 'You don’t have permission to do that. Try signing in again.';
     return error.message;
   }

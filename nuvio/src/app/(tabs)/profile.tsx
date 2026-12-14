@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { UpcomingFeature } from '@/components/dev/UpcomingFeature';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -18,6 +17,7 @@ import { TargetsSummary } from '@/features/profile/components';
 import { currentWeightKg, goalTargets } from '@/features/profile/forms';
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS, labelFor } from '@/features/profile/options';
 import { ageOn } from '@/features/profile/targets';
+import { SubscriptionCard } from '@/features/subscription/components';
 import { formatHeight, formatWeight } from '@/features/profile/units';
 import { useBackendStatus } from '@/features/system/useBackendStatus';
 import { parseISODate } from '@/lib/dates';
@@ -161,13 +161,8 @@ export default function ProfileScreen() {
         />
       </Card>
 
-      <UpcomingFeature
-        phase={6}
-        icon="crown"
-        title="NUVIO Premium"
-        description="Personalized workout plans and progression, meal planning from your targets, and advanced workout, nutrition and body analytics."
-        items={['Proposed price in Malaysia: RM14.90 / month', 'Restore purchases and manage subscription in the store']}
-      />
+      <SectionTitle>Plan</SectionTitle>
+      <SubscriptionCard />
 
       <SectionTitle>System</SectionTitle>
       <BackendStatusCard />

@@ -84,6 +84,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
    - `20261216000000_food_scanner.sql` and `20261217000000_scan_costs.sql` (tables for the
      paused AI scanner; they cost nothing, and running them keeps your database the same as the
      one the tests check)
+   - `20261218000000_subscriptions.sql` (Phase 6: Free / Premium status and the Premium checks)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.
@@ -140,7 +141,23 @@ If you set up the scanner earlier (Anthropic key and `analyze-food` function), d
 Supabase → **Edge Functions** → `analyze-food` → **Delete function**, and **Edge Functions →
 Secrets** → delete `ANTHROPIC_API_KEY`. If you never did, there is nothing to do.
 
-## 8. Building for the stores (Phase 8–9)
+## 8. Testing Premium before the store launch
+
+There are no in-app purchases yet (they come with the App Store / Google Play release, Phase 8),
+so the app has no buy button and can't charge anyone. To try Premium on your own test account,
+give it **promotional** Premium yourself in the Supabase **SQL Editor** (run the
+`20261218000000_subscriptions.sql` migration first):
+
+```sql
+select * from nuvio_admin.grant_premium('you@example.com', 30);   -- 30 days of Premium
+select * from nuvio_admin.end_premium('you@example.com');         -- end it now (data is kept)
+```
+
+Use the email you sign in to NUVIO with. In the app, pull down on the Premium page or reopen
+the app to see the change. These commands only work in the SQL Editor: the app can't call them,
+and users can't make themselves Premium. They never touch a real store subscription.
+
+## 9. Building for the stores (Phase 8–9)
 
 - **Apple:** Apple Developer Program, USD 99/year (https://developer.apple.com/programs).
 - **Google:** Google Play Console, USD 25 one-off (https://play.google.com/console).

@@ -334,6 +334,19 @@ export type Database = {
       start_workout_session: { Args: { p_plan_id: string | null; p_name?: string | null }; Returns: string };
       finish_workout_session: { Args: { p_session_id: string }; Returns: undefined };
       ai_quota: { Args: { p_feature: AiFeature }; Returns: { used: number; quota: number; resets_at: string }[] };
+      my_plan: {
+        Args: Record<string, never>;
+        Returns: {
+          tier: PlanTier;
+          status: SubscriptionStatus;
+          store: SubscriptionStore;
+          current_period_end: string | null;
+          will_renew: boolean;
+          is_premium: boolean;
+        }[];
+      };
+      has_premium: { Args: Record<string, never>; Returns: boolean };
+      require_premium: { Args: Record<string, never>; Returns: undefined };
       search_foods: { Args: { p_query: string; p_limit?: number }; Returns: FoodRow[] };
       copy_meal: {
         Args: { p_from_date: string; p_from_meal: MealType; p_to_date: string; p_to_meal: MealType };

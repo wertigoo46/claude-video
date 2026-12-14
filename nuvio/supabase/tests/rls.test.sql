@@ -117,7 +117,7 @@ select tests.rejects($$insert into public.ai_usage (user_id, feature) values ('1
                      'Aina cannot write AI usage records');
 select tests.rejects($$insert into public.food_scans (user_id, image_path) values ('11111111-1111-1111-1111-111111111111', 'x.jpg')$$,
                      'Aina cannot write AI scan results');
-select tests.ok(public.is_premium('11111111-1111-1111-1111-111111111111') = false, 'new users are not premium');
+select tests.ok(public.has_premium() = false, 'new users are not premium');
 
 -- Storage
 insert into storage.objects (bucket_id, name) values ('progress-photos', '11111111-1111-1111-1111-111111111111/2026-12-11-front.jpg');

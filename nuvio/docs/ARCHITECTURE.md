@@ -195,6 +195,11 @@ Security model:
   `owner_id`/`user_id` is null, and writable only by their owner.
 - `subscriptions`, `ai_usage` and `food_scans` have no insert or update policy for users, so
   only server code using the service role can change them. A user cannot make themselves premium.
+- Premium is decided only by the database (`is_premium`, read by the app through `my_plan()`).
+  Premium-only actions call `require_premium()` (error `premium_required`, SQLSTATE NV403), and
+  meal plans can only be created or changed by Premium accounts (trigger). Nothing is deleted
+  when Premium ends. Owner tools for promotional access live in the `nuvio_admin` schema, which
+  the API does not expose.
 - Storage buckets are private. A user can only touch files under a folder named after their own user id.
 - Validation is done in the database (check constraints on ranges, non-negative macros, enums),
   so bad data is rejected even if the app has a bug.

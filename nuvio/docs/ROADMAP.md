@@ -144,13 +144,37 @@ user's own data and the built-in exercise and food libraries.
 - **Needs from you:** only if you set the scanner up earlier, delete the `analyze-food` function
   and the `ANTHROPIC_API_KEY` secret (SETUP.md, step 7)
 
-### ⏳ 6.2: Subscription foundation
+### ✅ 6.2: Subscription foundation
 
-Free / Premium status in the app, Premium features protected on the server (database checks with
-`is_premium`, not only hidden buttons), a Premium screen that explains the benefits and says
-honestly that purchases open with the App Store / Google Play launch, and tests that a user's data
-stays when Premium ends. Premium can be granted to test accounts by the owner with one SQL command
-(`store = 'promotional'`); there is no fake payment.
+- **The server decides who is Premium** (`is_premium`): renewing or in the store grace period
+  until the period ends; a cancelled subscription stays Premium until the paid period ends;
+  expired, billing problems and past end dates are Free. The app reads the user's own status
+  with `my_plan()` and never decides on its own. `is_premium(uid)` is no longer callable by
+  users, so nobody can check whether someone else is Premium
+- **One Premium gate on the server:** `require_premium()` raises `premium_required`
+  (SQLSTATE NV403), which the app shows as "This needs NUVIO Premium". Phase 7 features use it
+- **Meal plans are protected:** creating or changing a meal plan needs Premium (database trigger,
+  so hiding a button is never the only protection). Reading and deleting saved plans always work
+- **Data is kept when Premium ends:** nothing is deleted or hidden; saved plans become read-only
+  and open again on resubscribe
+- **Profile → Plan card:** Free, Premium (with end date, "granted by NUVIO" for promotional
+  grants, renews / won't renew for store subscriptions) or Premium ended
+- **Premium page:** the user's plan, what Premium adds (each marked "Coming soon" until it is
+  built in Phase 7), what Free always includes, the planned RM14.90 / month price, and a clear
+  note that subscriptions open at the store launch and nothing can be charged now. **There is no
+  purchase button and no fake payment**
+- `PremiumGate` / `LockedFeature` components for Phase 7 screens (shown in the gallery)
+- **Owner tools** (SQL Editor only, not reachable from the app): `nuvio_admin.grant_premium`
+  and `nuvio_admin.end_premium` for promotional test access. They never overwrite or end a store
+  subscription
+- Verified: `npm run check` (106 unit tests, incl. plan wording, "the app never grants Premium on
+  its own", no AI claims, and the Premium error), `npm run test:db` (new `subscription.test.sql`,
+  40 tests: Free by default, the gate, meal plan protection, cancelled / grace / billing / expiry
+  rules, owner tools, isolation between users, data kept after Premium ends and editable again
+  after resubscribing), iOS / Android / web bundles, and a browser run of the Profile card and
+  Premium page as Free, promotional Premium and ended Premium
+- **Needs from you:** run `20261218000000_subscriptions.sql` (SETUP.md, step 4). To try Premium,
+  see SETUP.md, step 8
 
 ### ⏳ 6.3: Complete the Free plan
 
