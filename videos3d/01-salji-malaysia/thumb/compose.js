@@ -34,5 +34,5 @@ const html = `<html><head><style>
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
-  await p.screenshot({ path: dir + '/thumbnail-tiktok.jpg', type: 'jpeg', quality: 95 }); await b.close();
+  await p.screenshot({ path: dir + '/Apa Jadi Kalau Malaysia Turun Salji Seminggu - Thumbnail.jpg', type: 'jpeg', quality: 95 }); await b.close();
 })();

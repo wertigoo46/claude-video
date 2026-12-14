@@ -65,6 +65,9 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    low angle, big expressive Dizzo, landmark background, dramatic sky, an extra prop/accessory) + bold
    typography in HTML (kicker pill "APA JADI KALAU", huge 2–3 colour title with dark outline, one badge,
    one red teaser tag that keeps the open loop). Keep text inside the 3:4 grid crop (y 240–1680).
-   Example: `videos3d/01-salji-malaysia/thumb/` (`shots.js` + `compose.js`) → `thumbnail-tiktok.jpg`.
+   Example: `videos3d/01-salji-malaysia/thumb/` (`shots.js` + `compose.js`) → `<Title> - Thumbnail.jpg`.
 7. **Caption**: one short hook line with 1–2 emoji, then exactly 5 hashtags
-   (`#whatif #apajadikalau` + 2 topic tags + `#fyp`). No music licence text. Save as `caption.txt`.
+   (`#whatif #apajadikalau` + 2 topic tags + `#fyp`). No music licence text. Save as `<Title> - Caption.txt`.
+8. **File names**: every file sent to the user carries the full video title so it is easy to find on their PC:
+   `<Title>.mp4`, `<Title> - Thumbnail.jpg`, `<Title> - Caption.txt` (e.g. "Apa Jadi Kalau Malaysia Turun Salji
+   Seminggu - Thumbnail.jpg"). Never send generic names like `render.mp4`, `thumbnail.jpg` or `caption.txt`.
