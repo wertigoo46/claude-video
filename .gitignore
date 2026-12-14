@@ -6,6 +6,8 @@ node_modules/
 __pycache__/
 videos3d/*/out/
 videos3d/*/stills/
+videos3d/*/*/stills/
+videos3d/*/* - Thumbnail.png
 *.jpg
 !assets/*
 
