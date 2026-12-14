@@ -73,6 +73,46 @@
       g.fillStyle = c.m; g.font = `800 62px ${FONT}`; g.letterSpacing = '10px'; g.fillText('WHAT IF?', 545, 737); g.letterSpacing = '0px';
     },
   };
+  /** Ringed planet whose face is a spiral (Orbit + Spiral). body = disc fill or null, line = spiral colour, ring = ring colour. */
+  function spiralPlanet(g, cx, cy, R, body, line, ring, lw = 22) {
+    const half = (front) => { g.save(); g.translate(cx, cy); g.rotate(-.38); g.beginPath(); g.ellipse(0, 0, R * 1.62, R * .46, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); g.lineWidth = lw * 1.15; g.strokeStyle = ring; g.lineCap = 'round'; g.stroke(); g.restore(); };
+    half(false);
+    if (body) { g.fillStyle = body; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); }
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+    g.strokeStyle = line; g.lineWidth = lw * (body ? .7 : 1); g.lineCap = 'round'; g.beginPath();
+    const turns = body ? 3.2 : 2.3, r0 = body ? R * .72 : R - lw / 2;
+    for (let t = 0; t <= Math.PI * 2 * turns; t += .04) { const r = 4 + t / (Math.PI * 2 * turns) * r0; g.lineTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r); }
+    g.stroke(); g.restore();
+    half(true);
+  }
+  Object.assign(LOGOS, {
+    /** A+D 1: orbit tile, the planet "o" has a spiral face */
+    orbitSpiral(g, onShirt, c) {
+      g.fillStyle = c.m; g.beginPath(); g.roundRect(40, 160, 1000, 760, 150); g.fill();
+      g.font = `900 270px ${FONT}`; g.textAlign = 'left';
+      const w = g.measureText('dizz').width, R = 92, gap = 46, x0 = 540 - (w + gap + 2 * R + 50) / 2, cx = x0 + w + gap + R, cy = 545;
+      g.fillStyle = c.i; g.fillText('dizz', x0, 640);
+      spiralPlanet(g, cx, cy, R, c.i, c.m, c.a, 26);
+      g.font = `800 64px ${FONT}`; g.textAlign = 'center'; g.fillStyle = c.i; g.letterSpacing = '22px'; g.fillText('WHAT IF?', 551, 800); g.letterSpacing = '0px';
+    },
+    /** A+D 2: no tile, coloured wordmark straight on the cap, spiral planet with a ring */
+    orbitSpiralClean(g, onShirt, c) {
+      if (onShirt) { g.fillStyle = '#151520'; g.beginPath(); g.roundRect(30, 200, 1020, 680, 120); g.fill(); }
+      g.font = `900 280px ${FONT}`; g.textAlign = 'left';
+      const w = g.measureText('dizz').width, R = 100, gap = 44, x0 = 540 - (w + gap + 2 * R + 60) / 2, cx = x0 + w + gap + R, cy = 535;
+      g.fillStyle = c.m; g.fillText('dizz', x0, 635);
+      spiralPlanet(g, cx, cy, R, null, c.m, c.a, 21);
+      g.font = `800 66px ${FONT}`; g.textAlign = 'center'; g.fillStyle = c.m; g.letterSpacing = '22px'; g.fillText('WHAT IF?', 551, 800); g.letterSpacing = '0px';
+    },
+    /** A+D 3: round icon badge (also works as a profile picture) */
+    orbitSpiralBadge(g, onShirt, c) {
+      g.fillStyle = c.m; g.beginPath(); g.arc(540, 540, 520, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = c.i; g.lineWidth = 24; g.beginPath(); g.arc(540, 540, 472, 0, Math.PI * 2); g.stroke();
+      spiralPlanet(g, 540, 430, 185, c.i, c.m, c.a, 40);
+      g.fillStyle = c.i; g.font = `900 175px ${FONT}`; g.textAlign = 'center'; g.fillText('dizzo', 540, 835);
+    },
+  });
+
   function logoCanvas(size = 256, name = 'gym', onShirt = false, palette = 'kuning') {
     const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
     g.scale(size / 1080, size / 1080); (LOGOS[name] || LOGOS.gym)(g, onShirt, PALETTES[palette] || palette); return c;
