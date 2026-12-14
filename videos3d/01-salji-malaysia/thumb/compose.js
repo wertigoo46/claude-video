@@ -1,7 +1,7 @@
 // TikTok cover: 3D hero still + bold typography (1080x1920). Text stays inside the 3:4 grid crop (y 240..1680).
 const { chromium } = require('playwright'), fs = require('fs');
 const dir = '/home/user/claude-video/videos3d/01-salji-malaysia';
-const bg = 'data:image/jpeg;base64,' + fs.readFileSync(dir + '/thumb/stills/shot000.jpg').toString('base64');
+const bg = 'data:image/png;base64,' + fs.readFileSync(dir + '/thumb/stills/shot000.png').toString('base64');
 const html = `<html><head><style>
   *{margin:0;box-sizing:border-box} body{width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;background:#000}
   .bg{position:absolute;inset:0;background:url(${bg}) center/cover;filter:saturate(1.12) contrast(1.06)}
@@ -34,5 +34,5 @@ const html = `<html><head><style>
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
-  await p.screenshot({ path: dir + '/Apa Jadi Kalau Malaysia Turun Salji Seminggu - Thumbnail.jpg', type: 'jpeg', quality: 95 }); await b.close();
+  await p.screenshot({ path: dir + '/Apa Jadi Kalau Malaysia Turun Salji Seminggu - Thumbnail.png', type: 'png' }); await b.close();
 })();

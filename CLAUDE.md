@@ -59,15 +59,19 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    orbit, Dizzo waving). NO logo board / follow button at the end.
 5. **Music**: user uploads background music. Mix under the voice: music `volume=-8dB`, sidechain ducking
    (threshold .04, ratio 3, attack 30, release 400), fade in 1 s / out 1.7 s, `loudnorm I=-14 TP=-1.5`
-   → music sits ~5 dB under the voice (−16 dB was too quiet). Encode 1080x1920 H.264 CRF 19, AAC 192k,
-   faststart → `videos3d/<slug>/<Title>.mp4`, send to the user.
+   → music sits ~5 dB under the voice (−16 dB was too quiet). All of this plus the TikTok encode is one command:
+   `tools/tiktok_encode.sh videos3d/<slug>/out/render.mp4 videos3d/<slug>/voice.wav <music.mp3> "<Title>" videos3d/<slug>`
+   → `<Title>.mp4`: 1080x1920, 30 fps CFR, H.264 High@4.2, 2-pass ~10 Mbps (max 14), yuv420p bt709,
+   AAC 256k 48 kHz, faststart (TikTok's upload standard, least re-compression). render.js already writes a
+   near-lossless master (JPEG q98 frames, CRF 12). Send to the user.
 6. **Thumbnail** (after the user OKs the video): a thumbnail-only hero 3D scene (not a frame from the video:
    low angle, big expressive Dizzo, landmark background, dramatic sky, an extra prop/accessory) + bold
    typography in HTML (kicker pill "APA JADI KALAU", huge 2–3 colour title with dark outline, one badge,
    one red teaser tag that keeps the open loop). Keep text inside the 3:4 grid crop (y 240–1680).
-   Example: `videos3d/01-salji-malaysia/thumb/` (`shots.js` + `compose.js`) → `<Title> - Thumbnail.jpg`.
+   Example: `videos3d/01-salji-malaysia/thumb/` (`shots.js` + `compose.js`) → `<Title> - Thumbnail.png`
+   (render the hero still with `--stills --png`, compose to PNG: 1080x1920 lossless sRGB, TikTok cover standard).
 7. **Caption**: one short hook line with 1–2 emoji, then exactly 5 hashtags
    (`#whatif #apajadikalau` + 2 topic tags + `#fyp`). No music licence text. Save as `<Title> - Caption.txt`.
 8. **File names**: every file sent to the user carries the full video title so it is easy to find on their PC:
-   `<Title>.mp4`, `<Title> - Thumbnail.jpg`, `<Title> - Caption.txt` (e.g. "Apa Jadi Kalau Malaysia Turun Salji
-   Seminggu - Thumbnail.jpg"). Never send generic names like `render.mp4`, `thumbnail.jpg` or `caption.txt`.
+   `<Title>.mp4`, `<Title> - Thumbnail.png`, `<Title> - Caption.txt` (e.g. "Apa Jadi Kalau Malaysia Turun Salji
+   Seminggu - Thumbnail.png"). Never send generic names like `render.mp4`, `thumbnail.jpg` or `caption.txt`.
