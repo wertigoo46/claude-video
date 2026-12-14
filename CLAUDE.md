@@ -39,5 +39,32 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
   printed large on the cap. Flat PNG for thumbnails: `assets/dizzo_whatif_logo.png`. Other designs/palettes
   live in `K.LOGOS` / `K.PALETTES` (`videos3d/00-logo-test`). Test: `videos3d/00-whatif-hd-test/shots.js`.
 - Rendering at `--size 1080x1920` switches the overlay to the portrait layout (text clear of TikTok's UI).
-- Flow: title → script ≤ 50 s (≈ 110–125 words, copy-paste block) → user uploads MP3/WAV → transcribe →
-  shots.js → render 1080x1920 → TikTok cover thumbnail + caption with trending hashtags.
+- Props for What If sets: `studio3d/whatif.js` (snowfall, snowy/blueHour sets, houses with lit windows, lamp posts,
+  KL twin towers + KL tower, Malaysian flag, clock hall, fan, thermometer, shop, veg stall, durian/palm/paddy,
+  mosquito, sun, flood water, up arrow). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
+  mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
+  (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
+
+## What If standard (the user's defaults — apply every time, they will say if they want something extra)
+1. **Title**: user gives a title (or asks for a title analysis: ~10 ideas scored on curiosity, Malaysian
+   relevance, comment bait, 3D visual, risk; recommend top 3). Malay audience, casual BM.
+2. **Script**: ≤ 50 s (≈ 110–120 words), one copy-paste code block, hook in the first 3 s, an open loop,
+   rise/fall of emotion, ending question for comments + "follow Dizzo untuk What If seterusnya". Then STOP.
+3. **Voice** → `python3 tools/transcribe.py <audio> videos3d/<NN-slug>/` → `shots.js` at 1080x1920:
+   ~15–17 shots cut on voice pauses, captions verbatim from the script (max 2 lines), HUD with a live value
+   (e.g. SUHU) + STATUS, rich detailed sets full of props and extras (video must look full and alive),
+   Malaysian landmarks/details, slow dolly moves. QC stills (`--stills --at 0.7 --size 1080x1920`), check
+   framing in the narrow 9:16 frame, then full render in the background.
+4. **Ending**: a clean cinematic shot (e.g. blue hour, warm lamps, lit windows, layered snow/particles, slow
+   orbit, Dizzo waving). NO logo board / follow button at the end.
+5. **Music**: user uploads background music. Mix under the voice: music `volume=-8dB`, sidechain ducking
+   (threshold .04, ratio 3, attack 30, release 400), fade in 1 s / out 1.7 s, `loudnorm I=-14 TP=-1.5`
+   → music sits ~5 dB under the voice (−16 dB was too quiet). Encode 1080x1920 H.264 CRF 19, AAC 192k,
+   faststart → `videos3d/<slug>/<Title>.mp4`, send to the user.
+6. **Thumbnail** (after the user OKs the video): a thumbnail-only hero 3D scene (not a frame from the video:
+   low angle, big expressive Dizzo, landmark background, dramatic sky, an extra prop/accessory) + bold
+   typography in HTML (kicker pill "APA JADI KALAU", huge 2–3 colour title with dark outline, one badge,
+   one red teaser tag that keeps the open loop). Keep text inside the 3:4 grid crop (y 240–1680).
+   Example: `videos3d/01-salji-malaysia/thumb/` (`shots.js` + `compose.js`) → `thumbnail-tiktok.jpg`.
+7. **Caption**: one short hook line with 1–2 emoji, then exactly 5 hashtags
+   (`#whatif #apajadikalau` + 2 topic tags + `#fyp`). No music licence text. Save as `caption.txt`.
