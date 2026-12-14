@@ -115,11 +115,28 @@ function pakcik() {
 function makcik() {
   const p = K.person({ shirt: 0xe07aa8, pants: 0xe07aa8, skin: 0xd9a27a, hair: 0x6a4fb0 });
   const h = p.parts.head;
-  // tudung: a shell around the head with an oval opening at the front, so the real (skin) head shows through as the face
+  // tudung: one smooth shell with a clean oval face opening, edged by a neat inner band (anak tudung)
+  h.children[1].visible = h.children[2].visible = false;               // hide the person's hair caps (they poked through the opening)
   const tm = K.mat(0x6a4fb0, { flatShading: false, side: T.DoubleSide });
-  const shell = K.mesh(new T.SphereGeometry(.262, 24, 16, PI / 2 + .78, 2 * PI - 1.56, 0, PI * .82), tm, 0, .25, -.005); shell.scale.set(1.04, 1.13, 1.04); h.add(shell);
-  const crown = K.mesh(new T.SphereGeometry(.262, 24, 8, 0, 2 * PI, 0, .62), tm, 0, .25, -.005); crown.scale.set(1.04, 1.13, 1.04); h.add(crown);
-  h.add(K.mesh(new T.ConeGeometry(.42, .45, 12), K.mat(0x6a4fb0), 0, -.12, 0));
+  const AX = .56, CY = -.16, AY = .62, R = .262, SC = [1.04, 1.13, 1.04];
+  const inO = (x, y, z) => z > 0 && (x / AX) ** 2 + ((y - CY) / AY) ** 2 < 1;
+  const sg = new T.SphereGeometry(1, 96, 72, 0, 2 * PI, 0, PI * .86), pa = sg.attributes.position, ix = sg.index.array, ins = [];
+  for (let i = 0; i < pa.count; i++) ins.push(inO(pa.getX(i), pa.getY(i), pa.getZ(i)));
+  const keep = [];
+  for (let i = 0; i < ix.length; i += 3) if (!(ins[ix[i]] && ins[ix[i + 1]] && ins[ix[i + 2]])) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+  for (let i = 0; i < pa.count; i++) if (ins[i]) {                     // snap edge vertices onto the oval so the opening edge is smooth
+    const x = pa.getX(i), y = pa.getY(i) - CY, a = Math.atan2(y / AY, x / AX), nx = AX * Math.cos(a), ny = CY + AY * Math.sin(a);
+    pa.setXYZ(i, nx, ny, Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)));
+  }
+  sg.setIndex(keep); sg.computeVertexNormals();
+  const shell = K.mesh(sg, tm, 0, .25, -.005); shell.scale.set(R * SC[0], R * SC[1], R * SC[2]); shell.castShadow = false; h.add(shell);
+  const rim = []; for (let i = 0; i < 128; i++) { const a = i / 128 * 2 * PI, x = AX * Math.cos(a), y = CY + AY * Math.sin(a);
+    rim.push(new T.Vector3(x * R * SC[0], y * R * SC[1], Math.sqrt(1 - x * x - y * y) * R * SC[2])); }
+  const band = K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rim, true), 160, .014, 12, true), K.mat(0x4e3590, { flatShading: false, roughness: .7 }), 0, .25, -.005);
+  band.castShadow = false; h.add(band);
+  const bell = [[.14, .02], [.2, -.01], [.27, -.035], [.345, -.075], [.40, -.14], [.43, -.21], [.442, -.27], [.435, -.29]].map(([r, y]) => new T.Vector2(r, y));
+  const drape = K.mesh(new T.LatheGeometry(bell, 64), tm, 0, 0, 0); drape.scale.set(1.12, 1, .82); drape.castShadow = false; h.add(drape);   // soft drape over the shoulders
+  h.children[0].receiveShadow = false;                                  // no hard shadow wedge across the face
   p.add(K.mesh(new T.CylinderGeometry(.27, .36, .82, 12), K.mat(0xc2578a), 0, .41, 0));  // kain
   const bag = new T.Group(); bag.position.set(0, -.78, .05);
   bag.add(box(.36, .32, .18, 0xf0a020, 0, -.2, 0)); bag.add(box(.37, .05, .19, 0xd04a20, 0, -.1, 0));
