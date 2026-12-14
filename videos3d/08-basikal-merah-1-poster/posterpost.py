@@ -50,7 +50,7 @@ hl = layer(lambda d: ctext(d, Y_M, 'MERAH', fm, (255, 130, 110, 110), 4)); hl.pu
 Y_T, Y_X = 1500, 1572
 def bottom(d):
     ctext(d, Y_T, 'Di tebing… tiada sesiapa.', ft, (236, 232, 222, 255))
-    s = 'TAYANGAN MALAM INI · 9:00'; ws = sum(d.textlength(c, font=fbox) for c in s) + 3 * (len(s) - 1); px = (W - ws) / 2
+    s = 'PETANG NI · 6 PETANG'; ws = sum(d.textlength(c, font=fbox) for c in s) + 3 * (len(s) - 1); px = (W - ws) / 2
     d.rounded_rectangle([px - 36, Y_X - 16, px + ws + 36, Y_X + 58], radius=14, fill=(10, 12, 22, 200), outline=(228, 40, 30, 255), width=4)
     ctext(d, Y_X, s, fbox, (255, 255, 255, 255), 3)
 img = Image.alpha_composite(img, layer(lambda d: ctext(d, Y_T + 5, 'Di tebing… tiada sesiapa.', ft, (0, 0, 0, 230))).filter(ImageFilter.GaussianBlur(6)))
