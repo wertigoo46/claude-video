@@ -33,7 +33,7 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 ## What If shorts (TikTok, 9:16, HD smooth look)
 - `K.config({ hd: true })` = smooth shading, rounder kit primitives, rim light, smooth planets.
   Character: `K.dizzoHD()` (normal build, no muscles; same parts so every `K.D` pose and lip-sync works;
-  options `shirt`, `shorts`, `pants`, `skin`, `shoes`, `logo`, `palette`).
+  options `shirt`, `shorts`, `pants`, `skin`, `shoes` (orange), `soles` (white), `watch` (black, left wrist; false = none), `logo`, `palette`).
 - Brand (chosen): logo `orbitSpiralClean` ("dizz" + ringed spiral planet, "WHAT IF?" under it) in palette
   `oren3` = white wordmark, orange ring + WHAT IF?, orange shirt. These are the dizzoHD defaults; the logo is
   printed large on the cap. Flat PNG for thumbnails: `assets/dizzo_whatif_logo.png`. Other designs/palettes

@@ -197,7 +197,7 @@
   /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
       Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
       opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
-  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xf4f4f6, logo = 'orbitSpiralClean', palette = 'oren3' } = {}) {
+  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0xf4f4f6, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3' } = {}) {
     if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
     const sm = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .58, metalness: 0 }, o));
@@ -215,8 +215,8 @@
       const knee = new THREE.Group(); knee.position.y = -.46;
       knee.add(cap(.07, .34, legC, 0, -.2, 0));
       const shoe = put(new THREE.CapsuleGeometry(.075, .16, 10, 28), sm(shoes, { roughness: .45 }), 0, -.415, .055); shoe.rotation.x = Math.PI / 2; shoe.scale.set(1.05, 1, .72); knee.add(shoe);
-      const sole = put(new THREE.CapsuleGeometry(.078, .17, 6, 28), sm(INK, { roughness: .8 }), 0, -.45, .055); sole.rotation.x = Math.PI / 2; sole.scale.set(1.08, 1, .3); knee.add(sole);
-      const lace = put(new THREE.SphereGeometry(.04, 20, 12), sm(YELLOW), 0, -.37, .1); lace.scale.set(1, .35, 1.2); knee.add(lace);
+      const sole = put(new THREE.CapsuleGeometry(.078, .17, 6, 28), sm(soles, { roughness: .8 }), 0, -.45, .055); sole.rotation.x = Math.PI / 2; sole.scale.set(1.08, 1, .3); knee.add(sole);
+      const lace = put(new THREE.SphereGeometry(.04, 20, 12), sm(0xf4f4f6), 0, -.37, .1); lace.scale.set(1, .35, 1.2); knee.add(lace);
       hip.add(knee); g.add(hip); p['leg' + s] = hip; p['knee' + s] = knee;
     });
     // pelvis (shorts) + relaxed torso, no taper/pecs
@@ -237,6 +237,14 @@
       const hand = new THREE.Group(); hand.position.y = -.34; el.add(hand);
       const palm = put(new THREE.SphereGeometry(.062, 32, 20), sm(skin), 0, 0, 0); palm.scale.set(.82, 1.15, .95); hand.add(palm);
       const thumb = cap(.022, .045, skin, .045 * -m, .01, .03); thumb.rotation.z = .5 * m; hand.add(thumb);
+      if (watch && s === 'L') {   // black watch on the left wrist, face on the outside of the wrist
+        const wt = new THREE.Group(); wt.position.y = -.27; el.add(wt);
+        wt.add(put(new THREE.CylinderGeometry(.058, .058, .03, 40), sm(watch, { roughness: .5 })));
+        const face = put(new THREE.CylinderGeometry(.036, .036, .018, 40), sm(0x2a2a32, { roughness: .3, metalness: .6 }), -.06, 0, 0); face.rotation.z = Math.PI / 2; wt.add(face);
+        const glass = put(new THREE.CylinderGeometry(.029, .029, .004, 40), new THREE.MeshStandardMaterial({ color: 0x07070a, roughness: .08, metalness: .2 }), -.07, 0, 0); glass.rotation.z = Math.PI / 2; wt.add(glass);
+        wt.add(put(new THREE.SphereGeometry(.006, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff7a1a }), -.072, .012, 0));
+        p.watch = wt;
+      }
       sh.add(el); torso.add(sh); p['arm' + s] = sh; p['elbow' + s] = el; p['hand' + s] = el;
     });
     // head: bald, ears, nose, eye whites + pupils, rounded brows, ellipse mouth
