@@ -173,6 +173,9 @@ export type PlanItemInput = {
 };
 
 /** A food in the library: built-in (owner_id null) or the user's own. Values are per serving. */
+/** A food the user starred for quick logging (built-in or their own). */
+export type FavouriteFoodRow = { user_id: string; food_id: string; created_at: string };
+
 export type FoodRow = {
   id: string;
   owner_id: string | null;
@@ -296,6 +299,12 @@ export type Database = {
         Insert: Pick<FoodRow, 'owner_id' | 'name' | 'calories'> &
           Partial<Pick<FoodRow, 'brand' | 'serving_label' | 'serving_grams' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'>>;
         Update: Partial<Pick<FoodRow, 'name' | 'brand' | 'serving_label' | 'serving_grams' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'>>;
+        Relationships: [];
+      };
+      favourite_foods: {
+        Row: FavouriteFoodRow;
+        Insert: Pick<FavouriteFoodRow, 'user_id' | 'food_id'>;
+        Update: never;
         Relationships: [];
       };
       food_diary_entries: {

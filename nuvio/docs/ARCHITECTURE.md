@@ -126,6 +126,8 @@ nuvio/
     │   ├── onboarding.tsx    Six-step setup (signed in, not yet onboarded)
     │   ├── settings/         Personal details · goal and activity · daily targets
     │   ├── log-weight.tsx    Log or update today's weight
+    │   ├── premium.tsx       Free vs Premium, the user's plan (no purchases until Phase 8)
+    │   ├── history/          All weigh-ins · nutrition history (from the Progress tab)
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
@@ -168,6 +170,7 @@ profiles ──1:N── fitness_goals (one active)          subscriptions (1 pe
    ├──1:N── food_diary_entries ──N:1── foods (system + user)      ──▶ view daily_nutrition
    │                         └─N:1── food_scans (AI results, photo path)
    ├──1:N── meal_plans ──1:N── meal_plan_items
+   ├──1:N── favourite_foods ──N:1── foods (built-in or own)
    ├──1:N── weight_logs          (unique per user per day)
    ├──1:N── body_measurements    (unique per user per day)
    └──1:N── progress_photos      (files in private bucket progress-photos/<uid>/...)

@@ -1,17 +1,20 @@
-import { StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { MacroBar } from '@/components/charts/MacroBar';
 import { ProgressRing } from '@/components/charts/ProgressRing';
 import { Card } from '@/components/ui/Card';
+import { IconButton } from '@/components/ui/IconButton';
 import { ChipGroup } from '@/components/ui/ChoiceList';
 import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
+import { friendlyError } from '@/features/auth/errors';
 import { caloriesLeft } from '@/features/dashboard/derive';
 import type { SavedTargets } from '@/features/profile/forms';
 import { formatInt } from '@/lib/format';
 import { colors, spacing } from '@/theme';
 import type { FoodRow, MealType } from '@/types/database';
 
+import { useFavouriteIds, useToggleFavourite } from './api';
 import { formatKcal, MEAL_TYPES, MEAL_LABELS, type Macros } from './derive';
 
 /** Calories left in a ring, with protein / carbs / fat bars, for one day. */
@@ -92,3 +95,32 @@ const styles = StyleSheet.create({
   stat: { gap: 2 },
   macros: { gap: spacing.md, marginTop: spacing.lg },
 });
+
+/** Star button that adds a food to, or removes it from, the user's favourites. */
+export function FavouriteButton({ foodId }: { foodId: string }) {
+  const ids = useFavouriteIds();
+  const toggle = useToggleFavourite();
+  const saved = ids.data?.has(foodId) ?? false;
+  // While a change is on its way, show where it is going.
+  const shown = toggle.isPending && toggle.variables ? toggle.variables.favourite : saved;
+  return (
+    <IconButton
+      icon="star"
+      label={shown ? 'Remove from favourites' : 'Add to favourites'}
+      active={shown}
+      disabled={!ids.data || toggle.isPending}
+      onPress={() =>
+        toggle.mutate(
+          { foodId, favourite: !saved },
+          {
+            onError: (e) => {
+              const msg = friendlyError(e);
+              if (Platform.OS === 'web') globalThis.alert?.(msg);
+              else Alert.alert("Couldn't update favourites", msg);
+            },
+          },
+        )
+      }
+    />
+  );
+}

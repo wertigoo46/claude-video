@@ -120,7 +120,7 @@ of every new screen. Nothing is marked done until it has been run.
   every flow above against a mocked Supabase API (second user sees none of it)
 - **Needs from you:** run `20261215000000_nutrition.sql` in the Supabase SQL Editor (SETUP.md, step 4)
 
-## 🔜 Phase 6: Free and Premium restructure
+## ✅ Phase 6: Free and Premium restructure
 
 NUVIO launches with no paid AI services. Free stays genuinely useful for everyday tracking;
 Premium (RM14.90 / month) adds personalised planning and deeper analytics, all built from the
@@ -176,12 +176,31 @@ user's own data and the built-in exercise and food libraries.
 - **Needs from you:** run `20261218000000_subscriptions.sql` (SETUP.md, step 4). To try Premium,
   see SETUP.md, step 8
 
-### ⏳ 6.3: Complete the Free plan
+### ✅ 6.3: Complete the Free plan
 
-Favourite foods, and a Progress tab with weight, workout history, nutrition history and a 30-day
-overview.
+- **Favourite foods:** a star on every food screen; a **Favourites** list in Add food (next to
+  Recent and My foods) for one-tap logging. Built-in foods and the user's own foods can be
+  starred, never another user's; deleting an own food removes it from favourites. Unlimited and
+  free (`favourite_foods` table with RLS)
+- **Progress tab** (replaces the placeholder), the last 30 days from the user's own data:
+  - **Body weight:** latest weigh-in, change, 30-day chart, log or update today's weight, and
+    **All weigh-ins** (every entry with the change since the one before)
+  - **Training:** finished workouts, workouts a week, active days, time, working sets and volume,
+    linking to the existing workout history
+  - **Nutrition:** average calories, protein, carbs and fat over the logged days against the
+    targets, days within 10% of the calorie target, a 14-day calorie chart with the target line,
+    and **Nutrition history** (daily totals of every logged day, 60 at a time)
+  - Honest empty states when there is no data yet; long-range trends are labelled as Premium
+    (Phase 7)
+- The Premium page's "Free, always" list now includes favourites and the progress overview
+- Verified: `npm run check` (115 unit tests, incl. 30-day windows across month boundaries,
+  training and nutrition averages, calorie bars and weigh-in changes), `npm run test:db` (new
+  `favourites.test.sql`: own and built-in foods only, no duplicates, isolation, cascade on
+  delete, Free accounts), iOS / Android / web bundles, and a browser run of the Progress tab,
+  both history screens and starring / un-starring a food, plus a second user who sees none of it
+- **Needs from you:** run `20261219000000_favourite_foods.sql` (SETUP.md, step 4)
 
-## ⏳ Phase 7: Premium features (no AI, no paid APIs)
+## 🔜 Phase 7: Premium features (no AI, no paid APIs)
 
 - Personalised workout plans from goal, experience, training days and equipment, using the
   exercise library, plus progression suggestions from the user's logged sets

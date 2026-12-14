@@ -9,7 +9,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
-import { useFoodSearch, useMyFoods, useRecentFoods } from '@/features/nutrition/api';
+import { useFavouriteFoods, useFoodSearch, useMyFoods, useRecentFoods } from '@/features/nutrition/api';
 import { EstimateNote, FoodListRow } from '@/features/nutrition/components';
 import { dayParam, dayTitle, isMealType, MEAL_LABELS, mealForTime } from '@/features/nutrition/derive';
 import { CardError } from '@/features/workout/components';
@@ -17,7 +17,7 @@ import { todayISO } from '@/lib/dates';
 import { spacing } from '@/theme';
 import type { FoodRow } from '@/types/database';
 
-type Tab = 'recent' | 'mine';
+type Tab = 'recent' | 'favourites' | 'mine';
 
 /** Find a food to log: search the library, or pick from recent and own foods. */
 export default function AddFoodScreen() {
@@ -39,6 +39,7 @@ export default function AddFoodScreen() {
   const search = useFoodSearch(query);
   const recent = useRecentFoods();
   const mine = useMyFoods();
+  const favourites = useFavouriteFoods();
 
   const open = (food: FoodRow) => router.push({ pathname: '/food/log/[id]', params: { id: food.id, meal, date } });
   const ctx = { meal, date };
@@ -91,6 +92,7 @@ export default function AddFoodScreen() {
           <SegmentedControl
             options={[
               { value: 'recent', label: 'Recent' },
+              { value: 'favourites', label: 'Favourites' },
               { value: 'mine', label: 'My foods' },
             ]}
             value={tab}
@@ -102,6 +104,18 @@ export default function AddFoodScreen() {
               query={recent}
               onOpen={open}
               empty={<EmptyState icon="calendar" title="Nothing logged yet" message="Foods you log show up here, so you can add them again in one tap." />}
+            />
+          ) : tab === 'favourites' ? (
+            <Results
+              query={favourites}
+              onOpen={open}
+              empty={
+                <EmptyState
+                  icon="star"
+                  title="No favourites yet"
+                  message="Open any food and tap the star to keep it here for one-tap logging."
+                />
+              }
             />
           ) : (
             <Results

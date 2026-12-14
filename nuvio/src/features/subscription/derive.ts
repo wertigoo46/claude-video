@@ -69,8 +69,9 @@ export type PlanFeature = { icon: IconName; title: string; text: string; availab
 export const FREE_FEATURES: readonly PlanFeature[] = [
   { icon: 'dumbbell', title: 'Workout plans and library', text: 'Ready-made plans, your own plans and 43 exercises with instructions.', available: true },
   { icon: 'timer', title: 'Live workout tracking', text: 'Sets, reps and weight, a rest timer and your full workout history.', available: true },
-  { icon: 'nutrition', title: 'Calorie and macro tracking', text: 'Food search, portions, quick add, your own foods and recent foods.', available: true },
-  { icon: 'trend', title: 'Weight tracking', text: 'Daily weigh-ins with a trend chart.', available: true },
+  { icon: 'nutrition', title: 'Calorie and macro tracking', text: 'Food search, portions, quick add, your own foods, favourites and recent foods.', available: true },
+  { icon: 'trend', title: 'Weight tracking', text: 'Daily weigh-ins with a trend chart and your full weigh-in history.', available: true },
+  { icon: 'progress', title: 'Progress overview', text: 'Your last 30 days of weight, training and eating, plus full nutrition history.', available: true },
 ];
 
 /**

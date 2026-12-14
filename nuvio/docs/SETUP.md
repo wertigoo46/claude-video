@@ -85,6 +85,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
      paused AI scanner; they cost nothing, and running them keeps your database the same as the
      one the tests check)
    - `20261218000000_subscriptions.sql` (Phase 6: Free / Premium status and the Premium checks)
+   - `20261219000000_favourite_foods.sql` (Phase 6: favourite foods)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.

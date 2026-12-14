@@ -34,6 +34,7 @@ function refreshFoods(qc: QueryClient, userId: string | undefined) {
     qc.invalidateQueries({ queryKey: [...nutritionKey(userId), 'foods'] }),
     qc.invalidateQueries({ queryKey: [...nutritionKey(userId), 'search'] }),
     qc.invalidateQueries({ queryKey: [...nutritionKey(userId), 'recent'] }),
+    qc.invalidateQueries({ queryKey: [...nutritionKey(userId), 'favourites'] }),
   ]);
 }
 
@@ -223,6 +224,65 @@ export function useRecentFoods() {
       const byId = new Map(foods.map((f) => [f.id, f]));
       return ids.map((id) => byId.get(id)).filter((f): f is FoodRow => !!f);
     },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Favourites
+// ---------------------------------------------------------------------------
+
+/** IDs of the user's favourite foods (for the star on the food screen). */
+export function useFavouriteIds() {
+  const userId = useUserId();
+  return useQuery({
+    queryKey: [...nutritionKey(userId), 'favourites', 'ids'],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await getSupabase().from('favourite_foods').select('food_id').eq('user_id', userId!).limit(1000);
+      if (error) throw error;
+      return new Set(data.map((r) => r.food_id));
+    },
+  });
+}
+
+/** The user's favourite foods, most recently starred first. */
+export function useFavouriteFoods() {
+  const userId = useUserId();
+  return useQuery({
+    queryKey: [...nutritionKey(userId), 'favourites', 'foods'],
+    enabled: !!userId,
+    queryFn: async () => {
+      const supabase = getSupabase();
+      const { data: favs, error } = await supabase
+        .from('favourite_foods')
+        .select('food_id')
+        .eq('user_id', userId!)
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      if (favs.length === 0) return [];
+      const ids = favs.map((f) => f.food_id);
+      const { data: foods, error: foodsError } = await supabase.from('foods').select('*').in('id', ids);
+      if (foodsError) throw foodsError;
+      const byId = new Map(foods.map((f) => [f.id, f]));
+      return ids.map((id) => byId.get(id)).filter((f): f is FoodRow => !!f);
+    },
+  });
+}
+
+/** Stars or un-stars a food. */
+export function useToggleFavourite() {
+  const userId = useUserId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ foodId, favourite }: { foodId: string; favourite: boolean }) => {
+      const supabase = getSupabase();
+      const { error } = favourite
+        ? await supabase.from('favourite_foods').upsert({ user_id: userId!, food_id: foodId }, { onConflict: 'user_id,food_id', ignoreDuplicates: true })
+        : await supabase.from('favourite_foods').delete().eq('user_id', userId!).eq('food_id', foodId);
+      if (error) throw error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: [...nutritionKey(userId), 'favourites'] }),
   });
 }
 

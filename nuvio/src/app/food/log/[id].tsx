@@ -14,7 +14,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { friendlyError } from '@/features/auth/errors';
 import { useFood, useLogFood } from '@/features/nutrition/api';
-import { EstimateNote, MealPicker } from '@/features/nutrition/components';
+import { EstimateNote, FavouriteButton, MealPicker } from '@/features/nutrition/components';
 import {
   dayParam,
   dayTitle,
@@ -115,7 +115,12 @@ export default function LogFoodScreen() {
         title={f.name}
         subtitle={dayTitle(date, today)}
         back
-        right={own ? <Button label="Edit" variant="ghost" onPress={() => router.push({ pathname: '/food/edit-food', params: { id: f.id } })} /> : undefined}
+        right={
+          <View style={styles.headerActions}>
+            {own ? <Button label="Edit" variant="ghost" fullWidth={false} onPress={() => router.push({ pathname: '/food/edit-food', params: { id: f.id } })} /> : null}
+            <FavouriteButton foodId={f.id} />
+          </View>
+        }
       />
       <View style={styles.badges}>
         {f.brand ? <Badge label={f.brand} /> : null}
@@ -192,6 +197,7 @@ function Macro({ label, value, color }: { label: string; value: number; color: s
 }
 
 const styles = StyleSheet.create({
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   gap: { marginTop: spacing.md },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   macroRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.md },
