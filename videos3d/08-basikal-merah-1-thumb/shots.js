@@ -1680,7 +1680,7 @@ function placeBike(scene, sticker = false) { const b = redBike(); b.position.set
 const RED = '<div><div style="font-size:1.5em;letter-spacing:.08em;color:#ff4a3a">BASIKAL MERAH</div><div style="font-size:.55em;color:#e8e4da;margin-top:.6em;letter-spacing:.35em">EPISOD 1</div></div>';
 // ---------- TikTok cover v2: night, ghost standing on the river under a full moon ----------
 const Q = new URLSearchParams(location.search);
-const CAM = [.05, .42, 1.45], LOOK = [.05, 1.08, -3.0], GH = [.25, -.12, -2.9];
+const CAM = [.05, .42, 1.45], LOOK = [.05, 1.36, -3.0], GH = [.25, -.12, -2.9];
 K.shot({ dur: 1, hud: false, caption: '', setup() {
   const scene = riverScene('dusk'), cam = K.camera(56);
   scene.children.forEach(o => { if (Math.abs(o.position.z + 11.5) < .01 || (o.isGroup && Math.abs(o.position.x - 2.5) < .01 && Math.abs(o.position.z + 16) < .01)) o.visible = false; });
