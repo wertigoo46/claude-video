@@ -27,7 +27,7 @@ const threePath = [path.join(studio, 'node_modules/three/build/three.min.js'), p
 if (!threePath) die('three.js is missing — run "npm install" inside the studio folder first');
 let chromium; try { ({ chromium } = require('playwright')); } catch { die('Playwright is missing — run "npm install playwright && npx playwright install chromium"'); }
 
-const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js'), '/shots.js': path.join(project, 'shots.js') };
+const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js'), '/whatif.js': path.join(studio, 'whatif.js'), '/shots.js': path.join(project, 'shots.js') };
 // voice data from tools/transcribe.py, read straight from the project folder (no pasting into shots.js):
 // KAZ.ENV = envelope.json (mouth-open 0..1 at 30 fps), KAZ.WORDS = transcript.json; null when missing.
 const readJSON = n => { const f = path.join(project, n); if (!fs.existsSync(f)) return null; try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { die(`${n} is not valid JSON: ${e.message}`); } };
