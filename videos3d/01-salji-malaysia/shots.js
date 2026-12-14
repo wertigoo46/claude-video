@@ -232,18 +232,21 @@ function snowballs(sc, list) {   // list: [from, to, t0, dur]
     D.reset(g); g.position.set(-.3, 0, .2); D.idle(g, t, .05); pointAtViewer(g, ramp(t, .3, .35)); g.parts.head.rotation.z = .12; D.brows(g, -.5); D.talk(g, st + t);
   } }; } }); }
 
-// 17. Komen bawah, dan follow Dizzo untuk What If seterusnya!
+// 17. Komen bawah, dan follow Dizzo untuk What If seterusnya! — cinematic blue-hour ending
 { const st = at(3.7); K.shot({ dur: 3.7, hud: false, caption: 'Komen bawah, dan follow Dizzo<br>untuk What If seterusnya!', setup() {
-  const scene = town(), cam = K.camera(40), g = K.dizzoHD(); scene.add(g);
-  const sm = K.snowman(); sm.position.set(1.3, 0, -.3); sm.rotation.y = -.35; scene.add(sm);
-  const tx = new THREE.CanvasTexture(K.logoCanvas(1024, 'orbitSpiralClean', false, 'oren3')); tx.colorSpace = THREE.SRGBColorSpace;
-  const bb = new THREE.Group(); bb.position.set(0, 3.25, -.6); scene.add(bb);
-  bb.add(K.box(3.2, 1.75, .12, 0x16161c, 0, 0, -.08));
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); logo.position.y = -.12; bb.add(logo);
-  const fol = K.sign('FOLLOW', 1.6, .42, { bg: '#ff7a1a', color: '#16161c' }); fol.position.set(0, -1.05, .02); bb.add(fol);
-  const snow = addSnow(scene, { count: 1400, w: 10, h: 7, d: 10, center: [0, 0, 1], size: .07 });
+  const scene = K.blueHour(town()), cam = K.camera(36), g = K.dizzoHD(); scene.add(g);
+  scene.houses.forEach(h => K.litWindows(h));
+  const near = K.litWindows(K.snowHouse(-4.5, -12, { roof: 0x3f6f8f })); scene.add(near);
+  const sm = K.snowman(); sm.position.set(1.15, 0, -.6); sm.rotation.y = -.4; scene.add(sm);
+  [[-1.8, -2.4], [2.4, -5.5], [-2.8, -9.5], [4.6, -11.5]].forEach(([x, z], i) => { const l = K.lampPost(); l.position.set(x, 0, z); l.rotation.y = i % 2 ? PI : 0; scene.add(l); });
+  const fill = new THREE.PointLight(0xffc488, 5, 7, 1.5); fill.position.set(1.0, 2.4, 2.6); scene.add(fill);
+  const far = addSnow(scene, { count: 1800, w: 16, h: 9, d: 14, center: [0, 0, -3], size: .06, speed: .7 });
+  const close = addSnow(scene, { count: 220, w: 4, h: 4, d: 2.2, center: [0, .4, 3.6], size: .05, speed: .5, seed: 9, opacity: .75 });
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [0, 2.2, 6.6], [0, 2.3, 6.0], [0, 2.4, 0]); snow.update(t);
-    bb.scale.setScalar(pop(t, .5, .45) * .78); bb.rotation.y = Math.sin(t * 1.5) * .06; fol.scale.setScalar(1 + .06 * Math.sin(t * 6) * ramp(t, 1.2, .3));
-    D.reset(g); g.position.set(-.5, 0, .4); g.rotation.y = .15; D.idle(g, t, .05); D.wave(g, t, ramp(t, .2, .35)); D.brows(g, -.4); D.talk(g, st + t);
+    const a = lerp(-.28, .16, smooth(k)), r = lerp(6.6, 5.7, smooth(k));
+    cam.position.set(Math.sin(a) * r, lerp(1.35, 1.55, k), .3 + Math.cos(a) * r); cam.lookAt(0, 2.1, -2);
+    far.update(t); close.update(t);
+    D.reset(g); g.position.set(-.25, 0, .35); g.rotation.y = .1; D.idle(g, t, .05);
+    D.wave(g, t, ramp(t, .25, .4) * (1 - ramp(t, 2.9, .5)));
+    D.brows(g, -.35); D.talk(g, st + t);
   } }; } }); }

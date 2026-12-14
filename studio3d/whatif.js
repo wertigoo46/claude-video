@@ -278,5 +278,31 @@
   const crowdLow = K.crowd;
   K.crowd = (n, o) => K.HD ? crowdHD(n, o) : crowdLow(n, o);
 
-  Object.assign(K, { personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
+  /** Street lamp with a warm glowing head and a real point light. */
+  function lampPost(h = 3.4, color = 0xffb661, intensity = 6) {
+    const g = new THREE.Group(), dark = 0x22252c;
+    g.add(cyl(.06, .09, h, dark, 0, h / 2, 0, 16, { metalness: .4, roughness: .4 }), cyl(.16, .2, .12, dark, 0, .06, 0, 16));
+    g.add(box(.5, .05, .05, dark, .22, h - .05, 0));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(.13, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe2b0, fog: false })));
+    g.children[g.children.length - 1].position.set(.42, h - .22, 0);
+    g.add(cyl(.17, .1, .14, dark, .42, h - .1, 0, 20));
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,200,130,.9)'); gr.addColorStop(.35, 'rgba(255,170,90,.3)'); gr.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.position.set(.42, h - .22, 0); halo.scale.setScalar(1.6); g.add(halo);
+    const pl = new THREE.PointLight(color, intensity, 9, 1.6); pl.position.set(.42, h - .35, 0); g.add(pl);
+    return g;
+  }
+  /** Warm lit windows for a K.house / snowHouse (front face). */
+  function litWindows(house, color = 0xffc27a) {
+    [-1.9, 1.9].forEach(x => house.add(box(1.1, .9, .04, color, x, 1.7, 2.56, { emissive: color, emissiveIntensity: 1.4 })));
+    return house;
+  }
+  /** Blue-hour look on an existing outdoor scene: darker sky, dim cool lights. */
+  function blueHour(sc, top = '#141d38', bottom = '#c98a6a') {
+    sc.background = K.skyGradient(top, bottom); sc.fog.color.setHex(0x3a4560); sc.fog.near = 14; sc.fog.far = 90;
+    sc.traverse(o => { if (o.isHemisphereLight) { o.intensity = .45; o.color.setHex(0x7f93c9); } if (o.isDirectionalLight) { o.intensity *= .22; o.color.setHex(0x9fb4ff); } });
+    return sc;
+  }
+
+  Object.assign(K, { lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
 })();
