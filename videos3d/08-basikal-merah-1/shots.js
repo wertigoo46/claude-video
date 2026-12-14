@@ -11,7 +11,7 @@ K.config({ hud: false, capIn: .06, capOut: .12 });
 const B = [0, 4.0, 8.0, 12.6, 15.2, 19.2, 23.7, 27.8, 31.9, 36.6, 42.6, 46.8, 49.9, 54.8, 60.1, 64.0, 68.7, 73.5, 78.9, 82.0, 86.1, 91.8, 94.9, 100.5];
 let n = 0;
 const S = f => { const i = n++, st = B[i], d = f(st), su = d.setup;   // d.filter: CSS filter on the 3D canvas for this shot
-  d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; u && u(t, k); }; return L; };
+  d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; u && u(t, k); L.scene && L.scene.life && L.scene.life(st + t); }; return L; };
   K.shot(Object.assign({ dur: (Math.round(B[i + 1] * 30) - Math.round(B[i] * 30)) / 30 }, d)); };
 const CORAL = '#ff7a66', GOLD = '#e8c56a';
 // ---------- characters ----------
@@ -1147,7 +1147,7 @@ function riverScene(mood = 'dawn') {
     const g = new T.Group(); for (let j = 0; j < 5; j++) { const c = cyl(.012, .018, .5 + r() * .5, 0x6a8a3a, (r() - .5) * .25, .35, (r() - .5) * .15, 4); c.rotation.z = (r() - .5) * .3; g.add(c); } g.position.set(x, 0, -.85 - r() * .2); scene.add(g); }
   for (let i = 0; i < 30; i++) { const x = -26 + i * 1.8 + r(); const g = new T.Group(); for (let j = 0; j < 4; j++) { const c = cyl(.012, .018, .6 + r() * .5, 0x5a7a34, (r() - .5) * .3, .4, (r() - .5) * .2, 4); c.rotation.z = (r() - .5) * .3; g.add(c); } g.position.set(x, 0, -6.2 - r() * .3); scene.add(g); }
   for (let i = 0; i < 10; i++) scene.add(K.mesh(new T.DodecahedronGeometry(.12 + r() * .14, 0), K.mat(0x7a7a72), -10 + r() * 20, -.05, -1.15 - r() * .3));
-  [[-6, 5.5, 1.4], [-11, 4.6, 1.6], [7.5, 5.2, 1.3], [12, 4.4, 1.5], [-16, 6, 1.7], [17, 6.2, 1.6], [-4, -8.5, 1.5], [5, -9, 1.7], [-12, -9.5, 1.6], [14, -10, 1.5]].forEach(([x, z, s], i) => scene.add(K.tree(x, z, s, i + 80)));
+  [[-6, 5.5, 1.4], [-11, 4.6, 1.6], [10.5, 3.6, 1.3], [12, 4.4, 1.5], [-16, 6, 1.7], [17, 6.2, 1.6], [-4, -8.5, 1.5], [5, -9, 1.7], [-12, -9.5, 1.6], [14, -10, 1.5]].forEach(([x, z, s], i) => scene.add(K.tree(x, z, s, i + 80)));
   for (let i = 0; i < 5; i++) { const pm = new T.Group(); pm.add(cyl(.12, .16, 5, 0x8a6a42, 0, 2.5, 0, 6)); for (let j = 0; j < 6; j++) { const lg = new T.Group(); lg.add(box(1.8, .05, .35, 0x4f8a35, .8, 5, 0)); lg.rotation.y = j * PI / 3; lg.rotation.z = -.35; pm.add(lg); } pm.position.set([-8.5, 9.5, -19, 20, 2.5][i], 0, [-11, -12, -14, -15, -16][i]); scene.add(pm); }
   oldHouse(scene, -13, -15); oldHouse(scene, 11, -17);
   const boat = new T.Group(); boat.add(box(2.2, .22, .6, 0x6a4428, 0, 0, 0)); boat.add(box(.08, .2, .6, 0x5a3820, -1.1, .1, 0)); boat.add(box(.5, .05, .55, 0x5a3820, .3, .12, 0)); boat.position.set(6.5, -.08, -3.2); boat.rotation.y = .3; scene.add(boat);
@@ -1344,6 +1344,202 @@ function ride(p, bk, t, pedal = 1) {
   p.parts.armL.rotation.x = p.parts.armR.rotation.x = -.9; p.parts.torso.rotation.x = .12;
   const off = new T.Vector3(-.1, 0, 0).applyAxisAngle(new T.Vector3(0, 1, 0), bk.rotation.y); p.position.add(off);
 }
+// ================= set dressing & life (added for the "lebih hidup" pass) =================
+function addLife(scene, f) { const prev = scene.life; scene.life = prev ? t => { prev(t); f(t); } : f; }
+const M4 = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(s, s, s));
+function inst(geo, mt, ms, shadow = false) { const im = new T.InstancedMesh(geo, mt, ms.length); ms.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = shadow; im.receiveShadow = true; return im; }
+function grassField(scene, r, n, pick, col) {
+  const ms = []; for (let i = 0; i < n; i++) { const q = pick(); if (!q) continue; for (let j = 0; j < 4; j++) ms.push(M4(q[0] + (r() - .5) * .14, .08, q[1] + (r() - .5) * .14, r() * 6, .6 + r() * .8, (r() - .5) * .45, (r() - .5) * .45)); }
+  scene.add(inst(new T.ConeGeometry(.016, .26, 3), K.mat(col, { roughness: .95 }), ms));
+}
+function flowerField(scene, r, n, pick) {
+  const cols = [0xf2e6a0, 0xe86a8a, 0xf4f4f0, 0xb08ae0, 0xf0a040], heads = cols.map(() => []), stems = [];
+  for (let i = 0; i < n; i++) { const q = pick(); if (!q) continue; const h = .12 + r() * .12; stems.push(M4(q[0], h / 2, q[1], 0, 1)); heads[i % cols.length].push(M4(q[0], h, q[1], r() * 6, .8 + r() * .5)); }
+  scene.add(inst(new T.CylinderGeometry(.004, .004, 1, 5).scale(1, .2, 1), K.mat(0x4a7a34), stems));
+  cols.forEach((c, i) => heads[i].length && scene.add(inst(new T.IcosahedronGeometry(.028, 2), K.mat(c, { roughness: .6 }), heads[i])));
+}
+function bush(x, z, s, r, col = 0x3f7a34) { const g = new T.Group(); for (let i = 0; i < 4; i++) g.add(ball((.35 + r() * .2) * s, i % 2 ? col : new T.Color(col).multiplyScalar(1.15).getHex(), (r() - .5) * .6 * s, (.25 + r() * .15) * s, (r() - .5) * .5 * s)); g.position.set(x, 0, z); return g; }
+function banana(x, z, s, r) {
+  const g = new T.Group(); g.add(cyl(.08 * s, .12 * s, 1.7 * s, 0x7a8a4a, 0, .85 * s, 0, 10));
+  for (let j = 0; j < 7; j++) { const lf = new T.Group(), a = new T.Group(); a.add(box(.6 * s, .012, .3 * s, 0x4f9a3a, .3 * s, 0, 0)); const b2 = new T.Group(); b2.position.x = .6 * s; b2.rotation.z = -.5; b2.add(box(.55 * s, .012, .28 * s, 0x5aa844, .27 * s, 0, 0)); a.add(b2);
+    lf.add(a); lf.position.y = 1.65 * s; lf.rotation.y = j * .9 + r() * .4; a.rotation.z = .35 + r() * .35; g.add(lf); }
+  g.position.set(x, 0, z); g.leaves = g.children.slice(1); return g;
+}
+function chicken(col = 0xf2efe6) {
+  const g = new T.Group(), m = K.mat(col, { roughness: .8 });
+  const body = K.mesh(new T.SphereGeometry(.12, 24, 16), m, 0, .2, 0); body.scale.set(1.4, 1, 1); g.add(body);
+  const tail = K.mesh(new T.ConeGeometry(.07, .18, 16), K.mat(col === 0xf2efe6 ? 0x2a2a2a : 0x3a2a1a), -.17, .29, 0); tail.rotation.z = .9; g.add(tail);
+  const head = new T.Group(); head.position.set(.15, .3, 0); g.add(head);
+  head.add(K.mesh(new T.SphereGeometry(.06, 24, 16), m)); const bk = K.mesh(new T.ConeGeometry(.018, .06, 12), K.mat(0xe8a020), .07, -.005, 0); bk.rotation.z = -PI / 2; head.add(bk);
+  head.add(box(.06, .045, .014, 0xd0202a, 0, .065, 0)); head.add(K.mesh(new T.SphereGeometry(.016, 12, 8), K.mat(0xd0202a), .05, -.04, 0));
+  for (const s of [-1, 1]) head.add(K.mesh(new T.SphereGeometry(.009, 8, 6), new T.MeshBasicMaterial({ color: 0x111111 }), .035, .015, s * .05));
+  for (const s of [-1, 1]) g.add(cyl(.008, .008, .13, 0xe8a020, 0, .065, s * .04, 8));
+  g.head = head; return g;
+}
+function birds(scene, r, n, col = 0x22252c) {
+  const list = [], m = K.mat(col);
+  for (let i = 0; i < n; i++) { const b = new T.Group(); b.add(K.mesh(new T.SphereGeometry(.05, 12, 8), m)); b.children[0].scale.set(2.2, .8, .8);
+    const w = [-1, 1].map(s => { const p = new T.Group(); p.add(box(.12, .01, .32, col, 0, 0, s * .16)); b.add(p); return p; });
+    b.w = w; b.o = [r() * 60, 6 + r() * 4, -12 - r() * 12, .9 + r() * .6, r() * 6]; scene.add(b); list.push(b); }
+  addLife(scene, t => list.forEach(b => { const [x0, y, z, sp, ph] = b.o; b.position.set(((x0 + t * sp * 2.4) % 64) - 32, y + Math.sin(t * .6 + ph) * .5, z + Math.sin(t * .3 + ph) * 1.5);
+    const f = Math.sin(t * 8 + ph) * .6; b.w[0].rotation.x = -f; b.w[1].rotation.x = f; }));
+}
+function butterflies(scene, r, n, centers) {
+  const list = [], cols = [0xf2d24a, 0xf4f4f0, 0xf08a3a, 0x8ab0f0];
+  for (let i = 0; i < n; i++) { const b = new T.Group(), mt = K.mat(cols[i % 4], { side: T.DoubleSide, roughness: .6 });
+    const w = [-1, 1].map(s => { const p = new T.Group(); const pl = new T.Mesh(new T.CircleGeometry(.04, 24), mt); pl.position.z = s * .04; pl.rotation.x = -PI / 2; p.add(pl); b.add(p); return p; });
+    b.add(cyl(.004, .004, .05, 0x1a1a1a, 0, 0, 0, 6)); b.children[b.children.length - 1].rotation.z = PI / 2;
+    b.w = w; b.c = centers[i % centers.length]; b.o = r() * 9; scene.add(b); list.push(b); }
+  addLife(scene, t => list.forEach(b => { const o = b.o, [cx, cy, cz] = b.c; b.position.set(cx + Math.sin(t * .7 + o) * .9 + Math.sin(t * 1.9 + o) * .2, cy + Math.sin(t * 2.3 + o) * .15, cz + Math.cos(t * .5 + o) * .7);
+    b.rotation.y = Math.atan2(-Math.cos(t * .7 + o), -Math.sin(t * .5 + o)); const f = Math.sin(t * 22 + o) * 1.1; b.w[0].rotation.x = f; b.w[1].rotation.x = -f; }));
+}
+function fireflies(scene, r, n, box3, col = 0xd8ff7a) {
+  const list = [], mt = new T.MeshBasicMaterial({ color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+  for (let i = 0; i < n; i++) { const f = new T.Mesh(new T.SphereGeometry(.018, 12, 8), mt.clone()); const halo = new T.Mesh(new T.SphereGeometry(.06, 16, 12), mt.clone()); halo.material.opacity = .25; f.add(halo);
+    f.o = [box3[0] + r() * (box3[1] - box3[0]), box3[2] + r() * (box3[3] - box3[2]), box3[4] + r() * (box3[5] - box3[4]), r() * 9]; scene.add(f); list.push(f); }
+  addLife(scene, t => list.forEach(f => { const [x, y, z, o] = f.o; f.position.set(x + Math.sin(t * .4 + o) * .5, y + Math.sin(t * .7 + o) * .25, z + Math.cos(t * .35 + o) * .5);
+    const b = Math.max(0, Math.sin(t * 1.3 + o * 2)) ** 3; f.material.opacity = .15 + .85 * b; f.children[0].material.opacity = .3 * b; }));
+}
+function motes(scene, r, n, c, sz, col = 0xffe6b0) {
+  const list = [], mt = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .28, blending: T.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.SphereGeometry(.003 + r() * .003, 8, 6), mt); m.o = [r(), r(), r(), r() * 9]; scene.add(m); list.push(m); }
+  addLife(scene, t => list.forEach(m => { const [a, b, d, o] = m.o; m.position.set(c[0] + (a - .5) * sz[0] + Math.sin(t * .23 + o) * .15, c[1] + (((b + t * .02) % 1) - .5) * sz[1], c[2] + (d - .5) * sz[2] + Math.cos(t * .19 + o) * .15); }));
+}
+function motor(col = 0x9a1a1a) {
+  const g = new T.Group();
+  for (const x of [-.55, .55]) { const w = K.mesh(new T.TorusGeometry(.24, .055, 16, 48), K.mat(0x151515, { roughness: .7 }), x, .3, 0); g.add(w); g.add(cyl(.05, .05, .1, 0xb0b0b0, x, .3, 0, 16)); g.children[g.children.length - 1].rotation.x = PI / 2; }
+  g.add(box(.75, .24, .26, col, 0, .55, 0, { roughness: .35, metalness: .3 })); g.add(box(.5, .08, .24, 0x1a1a1a, -.18, .72, 0)); g.add(box(.32, .05, .3, 0x2a2a2a, -.5, .62, 0));
+  const fk = cyl(.025, .025, .62, 0x9a9a9a, .48, .58, 0, 12); fk.rotation.z = -.3; g.add(fk);
+  const hb = cyl(.018, .018, .62, 0x222222, .4, .9, 0, 12); hb.rotation.x = PI / 2; g.add(hb);
+  g.add(K.mesh(new T.SphereGeometry(.07, 24, 16), K.mat(0xf4f0d8, { roughness: .2 }), .5, .82, 0)); g.add(box(.3, .18, .02, col, .55, .52, 0));
+  return g;
+}
+function slippers(x, z, ry, col = 0x2f5f9a, y = 0) { const g = new T.Group(); for (const s of [-1, 1]) { g.add(box(.1, .02, .26, col, s * .07, .01, 0)); const st = K.mesh(new T.TorusGeometry(.035, .008, 8, 24, PI), K.mat(col), s * .07, .02, .04); st.rotation.x = -PI / 2; g.add(st); } g.position.set(x, y, z); g.rotation.y = ry; return g; }
+function pot(x, y, z, s = 1, col = 0xb0603a) { const g = new T.Group(); g.add(cyl(.16 * s, .11 * s, .26 * s, col, 0, .13 * s, 0, 24)); g.add(cyl(.17 * s, .17 * s, .04 * s, col, 0, .27 * s, 0, 24));
+  for (let i = 0; i < 6; i++) { const lf = box(.05 * s, .012, .34 * s, 0x3f8a3a, 0, .3 * s, 0); lf.geometry.translate(0, 0, .15 * s); const p = new T.Group(); p.add(lf); p.position.y = .02; p.rotation.set(-.7 - (i % 2) * .3, i * PI / 3, 0); g.add(p); }
+  g.position.set(x, y, z); return g; }
+function wallClock(x, y, z, ry = 0, s = 1) { const g = new T.Group(); g.add(K.mesh(new T.CylinderGeometry(.2 * s, .2 * s, .04, 48), K.mat(0x2a1d16), 0, 0, 0)); g.add(K.mesh(new T.CylinderGeometry(.175 * s, .175 * s, .045, 48), K.mat(0xf2ead6), 0, 0, 0)); g.children.forEach(c => c.rotation.x = PI / 2);
+  const hh = new T.Group(), mh = new T.Group(); hh.add(box(.016, .1 * s, .01, 0x111111, 0, .05 * s, .03)); mh.add(box(.012, .15 * s, .01, 0x111111, 0, .075 * s, .035)); g.add(hh, mh);
+  for (let i = 0; i < 12; i++) { const tk = box(.01, .025, .01, 0x333333, Math.sin(i * PI / 6) * .15 * s, Math.cos(i * PI / 6) * .15 * s, .03); tk.rotation.z = -i * PI / 6; g.add(tk); }
+  g.position.set(x, y, z); g.rotation.y = ry; g.set = (h, m) => { hh.rotation.z = -h / 12 * 2 * PI; mh.rotation.z = -m / 60 * 2 * PI; }; return g; }
+function frame(w, h, col, inner = 0xc8b89a) { const g = new T.Group(); g.add(box(w, h, .03, 0x3a2418)); g.add(box(w - .06, h - .06, .035, inner)); return g; }
+const outsideAction = (x, z) => !(x > -12.8 && x < 3.8 && z > -1 && z < 6.4);
+function riverLife(scene, mood) {
+  const r = rng(mood === 'dusk' ? 77 : 55), dusk = mood === 'dusk';
+  const near = () => { for (let k = 0; k < 20; k++) { const x = -24 + r() * 48, z = -.85 + r() * 13; if (Math.abs(z - 2.6) < 1.05 || (x > -1.9 && x < .7 && z < .4) || (x > .3 && x < 3.4 && z > -.6 && z < .5)) continue; return [x, z]; } return null; };
+  const far = () => [-26 + r() * 52, -6.3 - r() * 9];
+  grassField(scene, r, 520, near, dusk ? 0x4a6e34 : 0x5a8a3e); grassField(scene, r, 380, far, dusk ? 0x456a32 : 0x52823a);
+  flowerField(scene, r, 160, () => { const q = near(); return q && (q[2] = 0, outsideAction(q[0], q[1]) || r() < .35) ? q : null; }); flowerField(scene, r, 120, far);
+  for (let i = 0; i < 14; i++) { const x = -22 + i * 3.4 + r(), z = -7 - r() * 2.5; scene.add(bush(x, z, .9 + r() * .5, r)); }
+  for (const [x, z] of [[12, 9.5], [-14.5, 5.5], [10.5, 9], [-18, 8]]) scene.add(bush(x, z, 1.1, r, 0x467f38));
+  const bn = [[-6.5, -8.6, 1.1], [-4.9, -9.4, .95], [3.6, -8.2, 1.15], [9.5, -9.8, 1.0], [14.5, -8.4, 1.1], [-15.5, -8.8, 1.0], [10.5, 11.5, 1.0], [-15.8, 3.6, 1.05]].map(([x, z, s]) => { const b = banana(x, z, s, r); scene.add(b); return b; });
+  for (let i = 0; i < 26; i++) { let x = -16 + r() * 32; if (Math.abs(x) < 2.6) x += x < 0 ? -2.6 : 2.6; const z = -1.7 - r() * 3.6;
+    const pad = K.mesh(new T.CircleGeometry(.16 + r() * .1, 32, .3, 2 * PI - .6), K.mat(0x3f7a3a, { roughness: .6, side: T.DoubleSide }), x, -.108, z); pad.rotation.x = -PI / 2; pad.rotation.z = r() * 6; pad.castShadow = false; scene.add(pad);
+    if (r() < .3) { const fl = K.mesh(new T.ConeGeometry(.045, .06, 8, 1, true), K.mat(0xf0a0c0, { side: T.DoubleSide }), x, -.07, z); fl.rotation.x = PI; scene.add(fl); } }
+  const leaves = []; for (let i = 0; i < 14; i++) { const lf = box(.09, .005, .05, [0x8a6a2a, 0x6a8a2a, 0xa07a3a][i % 3], 0, -.105, 0); lf.o = [r() * 40, -3.3 - r() * 2.4, r() * 6]; lf.castShadow = false; scene.add(lf); leaves.push(lf); }
+  const jt = new T.Group(); jt.position.set(4.6, 0, -1.0); scene.add(jt);
+  for (let i = 0; i < 11; i++) jt.add(box(.9, .05, .2, 0x7a5a3a, 0, .1, -.12 - i * .24)); for (const x of [-.42, .42]) for (const z of [-.2, -1.3, -2.5]) jt.add(cyl(.05, .05, 1.4, 0x5a3c28, x, -.45, z, 12));
+  const sg = K.sign('AWAS! AIR DALAM', .9, .26, { bg: '#e8dcc0', color: '#8a1a14', font: '900 60px Inter, Arial' }); sg.position.set(4.0, .95, -.55); sg.rotation.y = -.35; scene.add(sg); scene.add(cyl(.035, .035, 1.0, 0x5a3c28, 4.0, .45, -.58, 10));
+  for (let i = 0; i < 7; i++) { const x = -24 + i * 8; scene.add(cyl(.07, .09, 7, 0x6a5a48, x, 3.5, -11.5, 12)); scene.add(box(1.0, .08, .08, 0x5a4a38, x, 6.6, -11.5));
+    if (i < 6) for (const dz of [-.4, .4]) { const wr = cyl(.008, .008, 8.02, 0x1a1a1a, x + 4, 6.55, -11.5, 4); wr.position.z += dz * 0; wr.position.x = x + 4; wr.position.y = 6.5; wr.position.z = -11.5 + dz * .3; wr.rotation.z = PI / 2; wr.castShadow = false; scene.add(wr); } }
+  const ck = [[5.6, .6, .5], [6.4, -.2, 2.2], [7.1, 1.4, 4.0], [-8.5, -7.4, 1.0], [-7.6, -7.9, 3.0]].map(([x, z, o], i) => { const c = chicken(i % 2 ? 0x8a4a22 : 0xf2efe6); c.position.set(x, 0, z); c.o = o; scene.add(c); return c; });
+  birds(scene, r, dusk ? 5 : 7, dusk ? 0x141418 : 0x2a2d34);
+  if (dusk) fireflies(scene, r, 26, [-9, 9, .2, 1.3, -6.2, -1.2]); else butterflies(scene, r, 6, [[5.2, .45, 3.2], [-14, .5, 4.6], [6.8, .5, -.3], [-6, .5, -7.6], [3, .5, -7.4], [9, .5, 7]]);
+  const drag = []; for (let i = 0; i < 3; i++) { const d = new T.Group(); d.add(cyl(.006, .004, .09, 0x2a6aa0, 0, 0, 0, 8)); d.children[0].rotation.z = PI / 2; for (const s of [-1, 1]) for (const dx of [-.01, .015]) d.add(box(.018, .002, .07, 0xd8e8f0, dx, .004, s * .036, { transparent: true, opacity: .5 })); d.o = r() * 9; scene.add(d); drag.push(d); }
+  addLife(scene, t => {
+    leaves.forEach(l => { const [x0, z, o] = l.o; l.position.set(((x0 + t * .25) % 40) - 20, -.105, z); l.rotation.y = o + t * .1; });
+    ck.forEach((c, i) => { const o = c.o, pk = Math.max(0, Math.sin(t * 2.4 + o * 3)) ** 4; c.head.rotation.z = -pk * 1.2; c.head.position.y = .3 - pk * .1; c.rotation.y = o * 2 + Math.sin(t * .3 + o) * 1.2; c.position.x += 0; });
+    drag.forEach((d, i) => { const o = d.o; d.position.set((i - 1) * 6 + Math.sin(t * .9 + o) * 1.5, .25 + Math.sin(t * 2.1 + o) * .08, -3.0 - i * .7 + Math.cos(t * .7 + o) * .6); d.rotation.y = Math.sin(t * .9 + o) > 0 ? 0 : PI; });
+    bn.forEach((b, i) => b.leaves.forEach((l, j) => { l.rotation.x = Math.sin(t * 1.1 + i + j) * .05; }));
+  });
+}
+function runcitLife(scene) {
+  const r = rng(12);
+  const sacks = new T.Group(); sacks.position.set(-2.35, 0, -1.05); sacks.rotation.y = .25; scene.add(sacks);
+  [[0, .13, 0], [.02, .38, .02], [-.05, .63, -.03]].forEach(([x, y, z], i) => { sacks.add(box(.62, .25, .42, 0xe8e0c8, x, y, z)); sacks.add(box(.4, .12, .005, 0x2f7a3a, x, y, z + .214)); });
+  const cat = new T.Group(); cat.position.set(-.04, .76, -.02); sacks.add(cat); const cm = K.mat(0xd8a060, { roughness: .9 });
+  const cb = K.mesh(new T.SphereGeometry(.13, 32, 24), cm, 0, .08, 0); cb.scale.set(1.5, .75, 1.05); cat.add(cb);
+  const ch = K.mesh(new T.SphereGeometry(.075, 32, 24), cm, .18, .07, .06); cat.add(ch); for (const s of [-1, 1]) { const e = K.mesh(new T.ConeGeometry(.025, .05, 16), cm, .19, .14, .06 + s * .04); cat.add(e); cat.add(box(.025, .004, .004, 0x1a1a1a, .245, .085, .06 + s * .028)); }
+  const tl = K.mesh(new T.TorusGeometry(.16, .022, 12, 32, PI * .9), cm, -.02, .04, 0); tl.rotation.x = PI / 2; cat.add(tl);
+  const fz = new T.Group(); fz.position.set(-3.1, 0, -2.25); scene.add(fz); fz.add(box(1.1, .8, .62, 0xf2f4f6, 0, .4, 0)); fz.add(box(1.0, .03, .54, 0x9ad0e8, 0, .815, 0, { transparent: true, opacity: .7, roughness: .1 }));
+  const ik = K.sign('AIS KRIM', .6, .16, { bg: '#2f6fb8', color: '#fff', font: '900 70px Inter, Arial' }); ik.position.set(0, .5, .315); fz.add(ik);
+  const eg = new T.Group(); eg.position.set(.45, .995, -1.95); scene.add(eg); for (let k = 0; k < 3; k++) eg.add(box(.3, .035, .3, 0xb8a890, 0, .02 + k * .04, 0));
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) { const e = K.mesh(new T.SphereGeometry(.022, 16, 12), K.mat(0xf0e0c8, { roughness: .5 }), -.12 + a * .06, .14, -.12 + b * .06); e.scale.y = 1.25; e.castShadow = false; eg.add(e); }
+  const clk = wallClock(2.3, 2.75, -3.88); scene.add(clk);
+  const bd = K.sign('KEDAI RUNCIT', 1.5, .32, { bg: '#f2c84a', color: '#7a1a14', font: '900 76px Inter, Arial' }); bd.position.set(-.6, 2.72, -3.88); scene.add(bd);
+  for (let i = 0; i < 3; i++) { const p = frame(.36, .5, 0, [0xd8c0a0, 0xa8c0d0, 0xe0b0b0][i]); p.position.set(-5.88, 1.8 + (i % 2) * .25, -2.4 + i * .7); p.rotation.y = PI / 2; scene.add(p); }
+  const rack = new T.Group(); rack.position.set(-4.3, 0, -.9); rack.rotation.y = .5; scene.add(rack); rack.add(box(.5, 1.0, .3, 0x6a6a70, 0, .5, 0)); for (let i = 0; i < 3; i++) { const np = box(.42, .3, .02, 0xe8e4da, 0, .45 + i * .25, .16 - i * .02); np.rotation.x = -.25; rack.add(np); }
+  motes(scene, r, 40, [0, 2.1, -1.4], [3, 1.6, 1.6]);
+  addLife(scene, t => { clk.set(10 + t / 60, (t * 1.2) % 60 + 17); cb.scale.y = .75 + Math.sin(t * 2.0) * .03; tl.rotation.z = Math.sin(t * .6) * .1; });
+}
+function storLife(scene) {
+  const r = rng(21);
+  const wh = new T.Group(); wh.position.set(1.05, .38, -3.05); wh.rotation.set(0, .3, -.12); scene.add(wh);
+  wh.add(K.mesh(new T.TorusGeometry(.34, .03, 16, 64), K.mat(0x1a1a1a)));  for (let i = 0; i < 12; i++) { const s = cyl(.003, .003, .66, 0x9a9a9a, 0, 0, 0, 4); s.rotation.z = i * PI / 12; wh.add(s); } wh.add(cyl(.04, .04, .06, 0x7a7a7a, 0, 0, 0, 16)); wh.children[wh.children.length - 1].rotation.x = PI / 2;
+  const rd = new T.Group(); rd.position.set(1.4, .4, -2.2); scene.add(rd); rd.add(box(.42, .24, .14, 0x6a3a22, 0, .12, 0)); rd.add(K.mesh(new T.CylinderGeometry(.07, .07, .01, 32), K.mat(0x2a2a2a), -.09, .12, .072)); rd.children[1].rotation.x = PI / 2; rd.add(box(.14, .08, .01, 0xe8d8a8, .1, .15, .072)); rd.add(cyl(.004, .004, .4, 0x9a9a9a, .15, .4, 0, 6));
+  const lp = new T.Group(); lp.position.set(-1.0, .44, -2.6); scene.add(lp); lp.add(cyl(.08, .1, .1, 0x8a6a2a, 0, .05, 0, 24)); lp.add(K.mesh(new T.SphereGeometry(.09, 32, 24), K.mat(0xe8f0f0, { transparent: true, opacity: .35, roughness: .1 }), 0, .18, 0)); lp.add(cyl(.04, .05, .04, 0x8a6a2a, 0, .29, 0, 16));
+  const mt = cyl(.12, .12, 1.4, 0xb89a62, -3.3, .7, -3.2, 24); mt.rotation.z = .15; scene.add(mt); for (const y of [.35, 1.05]) { const b = K.mesh(new T.TorusGeometry(.125, .012, 8, 32), K.mat(0x7a2a1a), -3.3 + y * .15, y, -3.2); b.rotation.x = PI / 2; b.rotation.y = .15; scene.add(b); }
+  const br = new T.Group(); br.position.set(2.95, 0, -3.1); br.rotation.z = .22; scene.add(br); br.add(cyl(.018, .018, 1.3, 0x8a6a3a, 0, .8, 0, 10)); br.add(cyl(.05, .14, .22, 0xc8a050, 0, .11, 0, 24));
+  const np = new T.Group(); np.position.set(-1.7, 0, -2.3); scene.add(np); for (let i = 0; i < 6; i++) { const p = box(.42, .035, .3, i % 2 ? 0xd8d0b8 : 0xcac0a4, (r() - .5) * .03, .02 + i * .036, (r() - .5) * .03); p.rotation.y = (r() - .5) * .1; np.add(p); } np.add(box(.03, .24, .32, 0x7a5a3a, 0, .11, 0));
+  const cal = K.sign('OGOS 1998', .4, .14, { bg: '#e8dcc0', color: '#8a1a14', font: '900 64px Inter, Arial' }); cal.position.set(-2.1, 2.45, -3.88); scene.add(cal); scene.add(box(.42, .4, .01, 0xf2ead6, -2.1, 2.18, -3.89));
+  motes(scene, r, 60, [0, 1.6, -1.4], [2.2, 2.2, 1.8], 0xffd9a0);
+}
+function bedroomLife(scene) {
+  const r = rng(33);
+  const dk = new T.Group(); dk.position.set(2.1, 0, -3.45); scene.add(dk); dk.add(box(1.2, .05, .55, 0x6a4a30, 0, .74, 0)); for (const x of [-.55, .55]) for (const z of [-.23, .23]) dk.add(cyl(.025, .025, .72, 0x4a3020, x, .36, z, 12));
+  for (let i = 0; i < 5; i++) dk.add(box(.05, .26 - i * .015, .2, [0xb03a2a, 0x2f5f9a, 0xe0b040, 0x3a8a5a, 0x8a5ab0][i], -.5 + i * .055, .77 + (.26 - i * .015) / 2, -.12));
+  const lm = new T.Group(); lm.position.set(.38, .765, -.12); dk.add(lm); lm.add(cyl(.07, .08, .02, 0x2a2a2a, 0, .01, 0, 24)); const arm = cyl(.01, .01, .35, 0x2a2a2a, 0, .18, 0, 8); arm.rotation.z = .3; lm.add(arm); lm.add(K.mesh(new T.ConeGeometry(.08, .1, 24, 1, true), K.mat(0x2a6a4a, { side: T.DoubleSide }), -.09, .36, 0));
+  dk.add(box(.32, .02, .23, 0xf2ead6, -.05, .77, .08)); const pn = cyl(.006, .006, .14, 0x2f5fb8, .05, .78, .1, 8); pn.rotation.z = PI / 2; dk.add(pn);
+  const pf = frame(.16, .2, 0, 0xa89a80); pf.position.set(.1, .87, -.2); pf.rotation.x = -.15; dk.add(pf);
+  const chr = new T.Group(); chr.position.set(2.0, 0, -2.75); chr.rotation.y = .3; scene.add(chr); chr.add(box(.45, .05, .42, 0x5a3a24, 0, .45, 0)); chr.add(box(.45, .5, .04, 0x5a3a24, 0, .72, -.2)); for (const x of [-.2, .2]) for (const z of [-.18, .18]) chr.add(cyl(.02, .02, .45, 0x4a3020, x, .225, z, 10));
+  const bag = new T.Group(); bag.position.set(0, .62, -.08); bag.rotation.x = -.15; chr.add(bag); bag.add(box(.34, .4, .16, 0x2f6fb8, 0, 0, 0)); bag.add(box(.26, .16, .05, 0x24569a, 0, -.08, .1));
+  const rug = K.mesh(new T.CylinderGeometry(.55, .55, .012, 64), K.mat(0x8a3a4a, { roughness: 1 }), .75, .006, -2.05); rug.scale.z = .7; scene.add(rug); const rg2 = K.mesh(new T.CylinderGeometry(.42, .42, .014, 64), K.mat(0xc8a070, { roughness: 1 }), .75, .007, -2.05); rg2.scale.z = .7; scene.add(rg2);
+  scene.add(slippers(.6, -1.95, .4, 0x2f8a6a, .014));
+  const sh = new T.Group(); sh.position.set(.75, 1.55, -3.8); scene.add(sh); sh.add(box(.8, .04, .22, 0x5a3a24, 0, 0, 0)); for (let i = 0; i < 6; i++) sh.add(box(.05, .22, .16, [0x9a3a2a, 0x2a5a8a, 0xd0a040, 0x4a8a5a][i % 4], -.3 + i * .06, .13, 0));
+  const tr = new T.Group(); tr.position.set(.22, .02, 0); sh.add(tr); tr.add(cyl(.05, .04, .04, 0xd8b040, 0, .02, 0, 24)); tr.add(cyl(.012, .012, .08, 0xd8b040, 0, .08, 0, 12)); tr.add(K.mesh(new T.SphereGeometry(.05, 24, 16, 0, 2 * PI, 0, PI / 2), K.mat(0xe8c050, { metalness: .6, roughness: .3, side: T.DoubleSide }), 0, .17, 0)); tr.children[2].rotation.x = PI;
+  const cur = []; for (const s of [-1, 1]) { const c = new T.Group(); c.position.set(2.2 + s * .72, 2.45, -3.8); scene.add(c); const cl = box(.28, 1.25, .03, 0x6a7aa8, 0, -.62, 0); c.add(cl); cur.push(c); } scene.add(cyl(.015, .015, 1.9, 0x8a8a8a, 2.2, 2.46, -3.8, 8)); scene.children[scene.children.length - 1].rotation.z = PI / 2;
+  addLife(scene, t => cur.forEach((c, i) => { c.rotation.x = .04 + Math.sin(t * .8 + i) * .03; c.rotation.z = Math.sin(t * .5 + i * 2) * .02; }));
+}
+function porchLife(scene) {
+  const r = rng(44);
+  scene.add(pot(-1.85, .3, .9, 1.1), pot(1.9, .3, 2.25, 1.2, 0x8a4a2a), pot(-2.05, .3, 2.3, .9));
+  scene.add(slippers(-.8, .55, .2, 0x2f5f9a, .305), slippers(.95, .5, -.3, 0xb03a5a, .305), slippers(-1.25, .75, -.5, 0x3a3a3a, .305));
+  const rk = new T.Group(); rk.position.set(1.85, .3, .55); scene.add(rk); for (let i = 0; i < 3; i++) rk.add(box(.7, .03, .3, 0x6a4a2a, 0, .05 + i * .22, 0)); for (const x of [-.34, .34]) rk.add(box(.03, .5, .3, 0x6a4a2a, x, .25, 0));
+  for (let i = 0; i < 3; i++) { const sh = box(.11, .07, .24, [0x1a1a1a, 0xe8e8e8, 0x8a5a3a][i], -.2 + i * .2, .3, 0); rk.add(sh); }
+  const mb = motor(0x8a1a1a); mb.position.set(-2.9, 0, 5.4); mb.rotation.y = .4; scene.add(mb);
+  for (let i = 0; i < 9; i++) { const x = (i < 5 ? -5.5 : 1.6) + (i % 5) * .9; scene.add(bush(x, 7.9 + r() * .3, .8, r, 0x2a4a2a)); }
+  fireflies(scene, r, 22, [-5, 5, .3, 1.6, 3.2, 8]);
+  const moths = []; for (let i = 0; i < 6; i++) { const m = K.mesh(new T.SphereGeometry(.015, 8, 6), new T.MeshBasicMaterial({ color: 0xe8d8b0 })); m.o = r() * 9; scene.add(m); moths.push(m); }
+  addLife(scene, t => moths.forEach(m => { const o = m.o; m.position.set(3.2 + Math.sin(t * 3.1 + o) * .3, 3.15 + Math.sin(t * 4.3 + o * 2) * .2, 10.2 + Math.cos(t * 2.7 + o) * .3); }));
+}
+function hallLife(scene) {
+  const r = rng(51);
+  [[-1.16, 1.6, -2.7, .5, .4], [-1.16, 1.7, 3.3, .4, .55], [1.16, 1.6, 3.0, .45, .35], [1.16, 1.65, -2.9, .35, .45]].forEach(([x, y, z, w, h], i) => { const f = frame(w, h, 0, [0x8a7a6a, 0x6a7a8a, 0x9a8a70, 0x7a6a7a][i]); f.position.set(x, y, z); f.rotation.y = x < 0 ? PI / 2 : -PI / 2; scene.add(f); });
+  const tb = new T.Group(); tb.position.set(-.98, 0, -2.7); scene.add(tb); tb.add(box(.36, .04, .6, 0x4a3020, 0, .78, 0)); for (const z of [-.26, .26]) tb.add(box(.04, .76, .04, 0x3a2418, .14, .38, z));
+  tb.add(cyl(.06, .045, .22, 0x8a9ab8, 0, .91, .1, 24)); for (let i = 0; i < 5; i++) { const s = cyl(.004, .004, .34, 0x6a5a3a, (r() - .5) * .05, 1.12, .1 + (r() - .5) * .05, 4); s.rotation.set((r() - .5) * .4, 0, (r() - .5) * .4); tb.add(s); tb.add(ball(.018, 0x9a7a5a, s.position.x + Math.sin(s.rotation.z) * -.17, 1.28, s.position.z + Math.sin(s.rotation.x) * .17)); }
+  tb.add(box(.14, .02, .2, 0xe8dcc0, 0, .81, -.15));
+  const clk = wallClock(-1.16, 2.25, .9, PI / 2, .8); scene.add(clk); clk.set(2, 0);
+  const cl = new T.Group(); cl.position.set(0, 3.0, .3); scene.add(cl); cl.add(cyl(.006, .006, .5, 0x111111, 0, -.25, 0, 4)); cl.add(K.mesh(new T.ConeGeometry(.16, .14, 32, 1, true), K.mat(0xd8d0c0, { side: T.DoubleSide }), 0, -.55, 0)); cl.add(K.mesh(new T.SphereGeometry(.045, 24, 16), K.mat(0xf0ece0), 0, -.6, 0));
+  for (const z of [-1.0, 2.0]) scene.add(box(.06, .1, .015, 0xe8e0d0, -1.165, 1.2, z + .55));
+  motes(scene, r, 25, [-.2, 1.1, -1.6], [1.4, 1.8, 1.0], 0xb8c8ff);
+  addLife(scene, t => { cl.rotation.z = Math.sin(t * .7) * .02; clk.set(2, (t * .5) % 60); });
+}
+function exteriorLife(scene) {
+  const r = rng(62);
+  for (const [x, z, s] of [[-4.6, 4.9, 1.0], [-3.2, 4.8, .8], [3.6, 4.9, .9], [5.0, 5.0, 1.1], [-2.6, 3.0, .7], [2.8, 3.0, .75]]) scene.add(bush(x, z, s, r, 0x2a4a2c));
+  scene.add(pot(-.85, 0, 2.95, 1.1), pot(.85, 0, 2.95, 1.1, 0x8a4a2a));
+  const mb = motor(0x2a4a8a); mb.position.set(-3.6, 0, 6.6); mb.rotation.y = .6; scene.add(mb);
+  fireflies(scene, r, 18, [-6, 6, .3, 1.8, 4.6, 10]);
+  const moths = []; for (let i = 0; i < 6; i++) { const m = K.mesh(new T.SphereGeometry(.018, 8, 6), new T.MeshBasicMaterial({ color: 0xffe0a0 })); m.o = r() * 9; scene.add(m); moths.push(m); }
+  addLife(scene, t => moths.forEach(m => { const o = m.o; m.position.set(-.8 + Math.sin(t * 3.1 + o) * .55, 4.4 + Math.sin(t * 4.3 + o * 2) * .4, 2.1 + Math.abs(Math.cos(t * 2.7 + o)) * .4); }));
+}
+{ const f0 = riverScene; riverScene = m => { const s = f0(m); riverLife(s, m); return s; }; }
+{ const f0 = runcit; runcit = () => { const s = f0(); runcitLife(s); return s; }; }
+{ const f0 = stor; stor = () => { const s = f0(); storLife(s); return s; }; }
+{ const f0 = bedroom2; bedroom2 = () => { const s = f0(); bedroomLife(s); return s; }; }
+{ const f0 = porchNight; porchNight = () => { const s = f0(); porchLife(s); return s; }; }
+{ const f0 = hallNight; hallNight = () => { const s = f0(); hallLife(s); return s; }; }
+{ const f0 = exteriorM; exteriorM = m => { const s = f0(m); if (m === 'night') exteriorLife(s); return s; }; }
 // ================= shots =================
 const BK = [-.6, 0, -.55];
 const akuPj = () => trim(lad(0x5a6f8a, 0x2a3350, .82), { collar: 0xdfe8f4, placket: 0x4a5f7a, buttons: 0xf2f2f2, cuff: 0xdfe8f4, hem: 0xdfe8f4 });

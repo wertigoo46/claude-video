@@ -269,37 +269,73 @@ def tickp(at, d, rate, v=.12):
     while t < at + d: mput(hp(tickc(), 1500) * v * 3, t, 1, .3); t += 1 / rate
 def boom(at, v=1): tt = t_(3.0); mput(np.sin(2 * np.pi * 38 * tt * (1 + .4 * np.exp(-tt * 4))) * np.exp(-tt * 1.3) * .55 * v + strings([hz(38), hz(39), hz(50)], 3.0, .035 * v, att=.03, rel=2.5, bright=1600), at)
 MOTIF = [76, 72, 75, 71, 72, 67]                                   # the bell / child motif, detuned
-# A: dawn mystery 0–19.2
-mput(drone(hz(26), 19.6, .22), 0); mput(strings([hz(62), hz(63), hz(69)], 19.0, .012, att=4, rel=2, bright=2600), 0.5)
-for i, m in enumerate(MOTIF): mput(mbox(hz(m + 12), .1, .006), 4.2 + i * 1.3, 1, .3)
-for i, m in enumerate(MOTIF[:4]): mput(mbox(hz(m + 12), .08, .01), 13.0 + i * 1.3, 1, -.3)
-boom(.15, .8)
-# B: tension 19.2–31.9 — slow pulse + ticking
-mput(drone(hz(26), 13.2, .22), 19.0); mput(pulse(hz(38), 12.7, 1.0, .25), 19.2); tickp(19.2, 12.7, 2.0, .06)
-mput(strings([hz(50), hz(53), hz(56)], 12.7, .02, att=3, rel=1.5, bright=1200), 19.2)
-# C: the warning 31.9–42.6
-mput(drone(hz(25), 11.0, .24), 31.8); mput(pulse(hz(37), 10.7, 1.3, .27), 31.9); tickp(31.9, 10.7, 2.6, .07)
-mput(strings([hz(49), hz(50), hz(56), hz(61)], 6.5, .026, att=4.5, rel=1.0, bright=1600, trem=7), 36.2)
+# --- phone-audible voices (mid range): thriller ostinato, heartbeat, glass, braam hits ---
+def pluck(f, d=.32, v=.1, bright=2200):
+    tt = t_(d); ph = 2 * np.pi * np.cumsum(np.full(len(tt), f)) / SR
+    x = (2 * ((ph / (2 * np.pi)) % 1) - 1) + .6 * np.sin(2 * ph)
+    return lp(x, bright, 2) * np.exp(-tt * 9) * (1 - np.exp(-tt * 600)) * v
+def ostinato(at, d, notes, bpm0, bpm1=None, v=.1, sub=2, oct2=0., bright=2200, pan=.15):
+    bpm1 = bpm1 or bpm0; t = 0.; i = 0
+    while t < d:
+        k = t / d; bpm = bpm0 + (bpm1 - bpm0) * k; acc = 1 + .35 * (i % (sub * 2) == 0)
+        n = notes[i % len(notes)]; mput(pluck(hz(n), .34, v * acc, bright), at + t, 1, pan if i % 2 else -pan)
+        if oct2: mput(pluck(hz(n + 12), .25, v * oct2, bright * 1.5), at + t, 1, -pan)
+        t += 60 / bpm / sub; i += 1
+def heart(at, d, bpm0, bpm1=None, v=.5):
+    bpm1 = bpm1 or bpm0; t = 0.
+    while t < d:
+        bpm = bpm0 + (bpm1 - bpm0) * t / d
+        for off, g in ((0, 1), (.16, .7)):
+            tt = t_(.22); x = np.sin(2 * np.pi * 62 * tt) * np.exp(-tt * 22) + lp(noise(.22), 900) * np.exp(-tt * 40) * .8 + bp(noise(.22), 700, 2200) * np.exp(-tt * 70) * .5
+            mput(np.tanh(x * 1.6) * v * g, at + t + off)
+        t += 60 / bpm
+def glass(f, d, v=.03): tt = t_(d); vib = 1 + .006 * np.sin(2 * np.pi * 4.3 * tt); ph = 2 * np.pi * np.cumsum(f * vib) / SR; return (np.sin(ph) + .25 * np.sin(2 * ph)) * env(len(tt), d * .4, d * .4) * v
+def braam(at, v=1.):
+    tt = t_(3.2); x = strings([hz(38), hz(45), hz(50), hz(51)], 3.2, .06, att=.02, rel=2.8, bright=3200)
+    x = np.tanh(x * 3) * .5 + np.sin(2 * np.pi * 46 * tt * (1 + .3 * np.exp(-tt * 5))) * np.exp(-tt * 1.6) * .35 + hp(noise(3.2), 2000) * np.exp(-tt * 8) * .05
+    mput(x * v, at)
+def mdrone(f, d, v=.12): tt = t_(d); x = strings([f, f * 1.5, f * 2.003], d, 1, att=2.5, rel=2.5, bright=900); return np.tanh(x * 2) * (.8 + .2 * np.sin(2 * np.pi * .11 * tt)) * v
+OST1 = [57, 58, 57, 60, 57, 58, 57, 63]          # A, Bb, A, C … the dread figure
+OST2 = [57, 60, 64, 63, 57, 60, 64, 65]
+# A: dawn mystery 0–19.2 — cold drone, high glass, music box motif
+mput(mdrone(hz(45), 19.6, .10), 0); mput(strings([hz(57), hz(60), hz(64)], 19.0, .028, att=4, rel=2, bright=2600), .5)
+mput(glass(hz(88), 8.0, .022), 5.5, 1, -.4); mput(glass(hz(87), 7.0, .018), 11.0, 1, .4)
+for i, m in enumerate(MOTIF): mput(mbox(hz(m + 12), .17, .006), 4.2 + i * 1.3, 1, .3)
+for i, m in enumerate(MOTIF[:4]): mput(mbox(hz(m + 12), .14, .01), 13.0 + i * 1.3, 1, -.3)
+braam(.15, .8); ostinato(15.2, 4.0, OST1, 84, v=.045)
+# B: tension 19.2–31.9 — ostinato + slow heartbeat
+mput(mdrone(hz(45), 13.2, .10), 19.0); ostinato(19.2, 12.7, OST1, 88, 92, v=.07)
+heart(19.4, 12.4, 62, 66, .42); mput(strings([hz(50), hz(53), hz(56)], 12.7, .03, att=3, rel=1.5, bright=1500), 19.2)
+mput(glass(hz(89), 6.0, .02), 24.0, 1, .3)
+# C: the warning 31.9–42.6 — tremolo cluster, faster heart
+mput(mdrone(hz(44), 11.0, .11), 31.8); ostinato(31.9, 10.7, OST1, 92, 96, v=.075, oct2=.35)
+heart(32.0, 10.5, 70, 78, .45); mput(strings([hz(61), hz(62), hz(68)], 10.0, .04, att=3, rel=1.0, bright=2400, trem=7), 32.4)
+mput(riser(1.4), 41.2, .3)
 # D: dusk, building 42.6–54.8
-mput(drone(hz(26), 12.5, .26), 42.5); mput(pulse(hz(38), 12.2, 1.2, .25), 42.6); tickp(42.6, 9.5, 2.4, .07)
-mput(strings([hz(50), hz(53), hz(57), hz(58)], 9.8, .02, att=6, rel=.5, bright=1500, trem=6), 42.6)
-mput(riser(2.2), 50.0, .35); boom(52.15, 1.0)
-for i, m in enumerate(MOTIF): mput(mbox(hz(m + 12), .09, .012), 53.0 + i * .6, 1, .3)
-# E: the reflection 54.8–64.0 — eerie high cluster, then the turn
-mput(strings([hz(74), hz(75), hz(80), hz(81)], 5.6, .016, att=2, rel=.4, bright=4000, trem=9), 54.8); mput(drone(hz(25), 9.5, .28), 54.6)
-mput(riser(1.2), 59.2, .3); boom(60.45, 1.1); mput(strings([hz(86), hz(87)], 3.2, .01, att=.2, rel=2.5, bright=5000), 60.5)
-# F: the store room + photo 64.0–78.9 — detuned music box over a cold drone
-mput(drone(hz(26), 15.2, .2), 63.9); mput(strings([hz(50), hz(57)], 15.0, .02, att=2, rel=1.5, bright=900), 64.0)
-for i, m in enumerate(MOTIF + MOTIF[:3] + [70, 69]): mput(mbox(hz(m + 12), .11, .014), 64.6 + i * 1.05, 1, (i % 3 - 1) * .3)
-boom(77.25, 1.1)
-# G: 2 a.m. 78.9–94.9 — heartbeat pulse rising, tremolo strings crescendo
-mput(drone(hz(25), 20.0, .26), 78.8); mput(pulse(hz(37), 16.0, 1.5, .28), 78.9); tickp(86.1, 8.8, 3.2, .07)
-mput(strings([hz(49), hz(50), hz(55), hz(56)], 16.0, .03, att=12, rel=.5, bright=2000, trem=8), 78.9)
-mput(strings([hz(73), hz(74)], 8.0, .012, att=6, rel=.5, bright=4000, trem=11), 87.0)
+mput(mdrone(hz(45), 12.5, .12), 42.5); ostinato(42.6, 9.4, OST2, 96, 104, v=.08, oct2=.4)
+heart(42.8, 9.0, 76, 88, .45); mput(strings([hz(57), hz(58), hz(64), hz(65)], 9.8, .035, att=6, rel=.5, bright=2400, trem=6), 42.6)
+mput(riser(2.2), 50.0, .45); braam(52.15, 1.0)
+for i, m in enumerate(MOTIF): mput(mbox(hz(m + 12), .16, .012), 53.0 + i * .6, 1, .3)
+# E: the reflection 54.8–64.0 — eerie suspended glass cluster, then the turn
+mput(strings([hz(74), hz(75), hz(80), hz(81)], 5.6, .03, att=2, rel=.4, bright=4500, trem=9), 54.8); mput(mdrone(hz(44), 9.5, .12), 54.6)
+mput(glass(hz(86), 5.0, .03), 55.0, 1, -.3); mput(glass(hz(87), 5.0, .03), 55.6, 1, .3)
+heart(55.0, 4.6, 58, 58, .4); mput(riser(1.2), 59.2, .4); braam(60.45, 1.1)
+mput(strings([hz(86), hz(87)], 3.2, .02, att=.2, rel=2.5, bright=5000), 60.5); ostinato(61.0, 3.0, OST1, 80, v=.05)
+# F: the store room + photo 64.0–78.9 — detuned music box over a cold drone, soft ostinato
+mput(mdrone(hz(45), 15.2, .09), 63.9); mput(strings([hz(50), hz(57), hz(60)], 15.0, .03, att=2, rel=1.5, bright=1400), 64.0)
+for i, m in enumerate(MOTIF + MOTIF[:3] + [70, 69]): mput(mbox(hz(m + 12), .19, .014), 64.6 + i * 1.05, 1, (i % 3 - 1) * .3)
+ostinato(68.7, 8.5, OST1, 76, 80, v=.045, sub=1); heart(73.5, 3.6, 60, 64, .38); braam(77.25, 1.1)
+# G: 2 a.m. 78.9–94.9 — ostinato accelerates, heartbeat rises, tremolo crescendo
+mput(mdrone(hz(44), 20.0, .12), 78.8); ostinato(79.2, 15.7, OST2, 96, 126, v=.08, oct2=.45)
+heart(79.4, 15.5, 72, 112, .48)
+mput(strings([hz(61), hz(62), hz(67), hz(68)], 16.0, .045, att=12, rel=.5, bright=2600, trem=8), 78.9)
+mput(strings([hz(73), hz(74)], 8.0, .025, att=6, rel=.5, bright=4500, trem=11), 87.0); mput(riser(2.0), 92.9, .35)
 # H: the ghost 94.9–100.5 — max tension, cut to silence, final hit
-mput(pulse(hz(37), 4.0, 2.2, .32), 94.9); mput(strings([hz(61), hz(62), hz(67), hz(68)], 4.0, .035, att=3.5, rel=.05, bright=3000, trem=12), 94.9); mput(riser(3.9), 95.0, .45)
-boom(98.95, 1.3)
-for i, m in enumerate(MOTIF[:3]): mput(mbox(hz(m + 12), .1, .02), 99.4 + i * .35, 1, .2)
-M *= env(N, .3, 1.0)[:, None]; M /= np.abs(M).max() / .8
+ostinato(94.9, 3.6, OST1, 132, 150, v=.09, sub=4, oct2=.5); heart(94.9, 3.6, 120, 130, .5)
+mput(strings([hz(61), hz(62), hz(67), hz(68)], 3.7, .05, att=2.5, rel=.05, bright=3500, trem=12), 94.9); mput(riser(3.6), 95.0, .55)
+braam(98.95, 1.35)
+for i, m in enumerate(MOTIF[:3]): mput(mbox(hz(m + 12), .17, .02), 99.4 + i * .35, 1, .2)
+M[:, 0] = hp(M[:, 0], 55); M[:, 1] = hp(M[:, 1], 55)
+M *= env(N, .3, 1.0)[:, None]; M = np.tanh(M / np.abs(M).max() * 1.6) / np.tanh(1.6) * .85
 wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
 print('wrote sfx.wav, music.wav')
