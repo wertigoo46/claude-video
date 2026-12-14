@@ -5,24 +5,83 @@
   const K = window.KAZ, THREE = K.THREE, { mat, mesh, box, cyl, ball, clamp, lerp, ramp, smooth } = K;
   const SKIN = 0xd59b72, YELLOW = 0xffd320, ORANGE = 0xff4f1f, INK = 0x16161c, SHORTS = 0x2a2b33;
 
-  // Dizzo logo drawn on a canvas (sync, no image loading): yellow tile, barbell, "dizzo".
-  function logoCanvas(size = 256) {
-    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), u = size / 1080;
-    g.fillStyle = '#ffd320'; g.fillRect(0, 0, size, size);
-    g.fillStyle = '#151520';
-    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x * u, y * u, w * u, h * u, r * u); g.fill(); };
-    rr(135, 364, 810, 28, 8);                       // bar
-    rr(202, 256, 54, 243, 14); rr(824, 256, 54, 243, 14);   // big plates
-    rr(307, 337, 22, 82, 6); rr(750, 337, 22, 82, 6);       // collars
-    g.fillStyle = '#ff4f1f'; rr(264, 289, 36, 177, 10); rr(780, 289, 36, 177, 10);
-    g.fillStyle = '#151520'; g.font = `800 ${300 * u}px Inter, "Helvetica Neue", Arial, sans-serif`;
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('dizzo', size / 2, 766 * u);
-    return c;
+  // Dizzo logos drawn on a canvas (sync, no image loading). Design units are 1080 x 1080.
+  // 'gym' is the original fitness logo; the others are What If designs (some have a transparent background).
+  const BLACK = '#151520', Y = '#ffd320', OR = '#ff4f1f', FONT = 'Inter, "Inter Display", Arial, sans-serif';
+  /** Colour palettes for the What If logos: m = main, i = ink (text/outline), a = accent. */
+  const PALETTES = {
+    kuning: { m: '#ffd320', i: '#151520', a: '#ff4f1f', shirt: 0xffd320 },
+    biru:   { m: '#2f7bff', i: '#ffffff', a: '#ffd320', shirt: 0x2f6fe0 },
+    ungu:   { m: '#8a4dff', i: '#ffffff', a: '#3df5c8', shirt: 0x7a45e6 },
+    merah:  { m: '#ff4757', i: '#ffffff', a: '#ffd320', shirt: 0xe8414f },
+    hijau:  { m: '#b8ff3c', i: '#151520', a: '#8a4dff', shirt: 0x9ee02f },
+    putih:  { m: '#f4f1ea', i: '#151520', a: '#ff4f1f', shirt: 0xf0ede6 },
+  };
+  const LOGOS = {
+    gym(g) {
+      g.fillStyle = Y; g.fillRect(0, 0, 1080, 1080); g.fillStyle = BLACK;
+      const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+      rr(135, 364, 810, 28, 8); rr(202, 256, 54, 243, 14); rr(824, 256, 54, 243, 14); rr(307, 337, 22, 82, 6); rr(750, 337, 22, 82, 6);
+      g.fillStyle = OR; rr(264, 289, 36, 177, 10); rr(780, 289, 36, 177, 10);
+      g.fillStyle = BLACK; g.font = `800 300px ${FONT}`; g.textAlign = 'center'; g.fillText('dizzo', 540, 766);
+    },
+    /** A: wordmark whose last "o" is a ringed planet, on a yellow tile */
+    orbit(g, onShirt, c) {
+      g.fillStyle = c.m; g.beginPath(); g.roundRect(40, 160, 1000, 760, 150); g.fill();
+      g.font = `900 270px ${FONT}`; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      const w = g.measureText('dizz').width, R = 88, gap = 48, x0 = 540 - (w + gap + 2 * R + 50) / 2, cx = x0 + w + gap + R, cy = 545;
+      g.fillStyle = c.i; g.fillText('dizz', x0, 640);
+      const ring = (front) => { g.save(); g.translate(cx, cy); g.rotate(-.38); g.beginPath(); g.ellipse(0, 0, R * 1.6, R * .46, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); g.lineWidth = 26; g.strokeStyle = c.a; g.lineCap = 'round'; g.stroke(); g.restore(); };
+      ring(false); g.fillStyle = c.i; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); ring(true);
+      g.fillStyle = c.m; g.beginPath(); g.arc(cx - 34, cy - 36, 20, 0, Math.PI * 2); g.fill();
+      g.font = `800 64px ${FONT}`; g.textAlign = 'center'; g.fillStyle = c.i; g.letterSpacing = '22px'; g.fillText('WHAT IF?', 540 + 11, 800); g.letterSpacing = '0px';
+    },
+    /** B: round badge, a big question mark whose dot is a planet, wordmark below */
+    question(g, onShirt, c) {
+      g.fillStyle = c.m; g.beginPath(); g.arc(540, 540, 520, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = c.i; g.lineWidth = 26; g.beginPath(); g.arc(540, 540, 470, 0, Math.PI * 2); g.stroke();
+      g.lineCap = 'round'; g.lineWidth = 92; g.beginPath(); g.arc(540, 360, 150, Math.PI * 1.05, Math.PI * .45); g.lineTo(540, 560); g.stroke();
+      g.fillStyle = c.a; g.beginPath(); g.arc(540, 680, 56, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = c.i; g.lineWidth = 14; g.save(); g.translate(540, 680); g.rotate(-.35); g.beginPath(); g.ellipse(0, 0, 100, 26, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+      g.fillStyle = c.i; g.font = `900 150px ${FONT}`; g.textAlign = 'center'; g.fillText('dizzo', 540, 880);
+    },
+    /** C: thought bubble with the wordmark */
+    bubble(g, onShirt, c) {
+      const cloud = [[300, 470, 190], [520, 380, 220], [760, 450, 200], [830, 600, 150], [600, 640, 190], [360, 630, 170], [230, 590, 130]];
+      const draw = (pad, col) => { g.fillStyle = col; cloud.forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r + pad, 0, Math.PI * 2); g.fill(); }); [[250, 840, 62], [150, 960, 38]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r + pad, 0, Math.PI * 2); g.fill(); }); };
+      draw(24, c.i); draw(0, c.m);
+      g.fillStyle = c.i; g.font = `900 250px ${FONT}`; g.textAlign = 'center'; g.fillText('dizzo', 540, 590);
+      g.fillStyle = c.a; g.font = `800 70px ${FONT}`; g.letterSpacing = '14px'; g.fillText('WHAT IF', 547, 700); g.letterSpacing = '0px';
+    },
+    /** D: yellow wordmark straight on the cap, the "o" is a dizzy spiral */
+    spiral(g, onShirt, c) {
+      if (onShirt) { g.fillStyle = c.i; g.beginPath(); g.roundRect(30, 250, 1020, 580, 120); g.fill(); }
+      g.font = `900 300px ${FONT}`; g.textAlign = 'left';
+      const w = g.measureText('dizz').width, R = 110, x0 = 540 - (w + 2 * R + 24) / 2, cx = x0 + w + 24 + R, cy = 540;
+      g.fillStyle = c.m; g.fillText('dizz', x0, 640);
+      g.strokeStyle = c.m; g.lineWidth = 30; g.lineCap = 'round'; g.beginPath();
+      for (let a = 0; a <= Math.PI * 6.2; a += .05) { const r = 8 + a / (Math.PI * 6.2) * (R - 8); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      g.stroke(); g.fillStyle = c.a; g.beginPath(); g.arc(cx, cy, 20, 0, Math.PI * 2); g.fill();
+    },
+    /** E: retro label: DIZZO over WHAT IF? in a bordered tile */
+    stamp(g, onShirt, c) {
+      g.fillStyle = c.i; g.beginPath(); g.roundRect(60, 230, 960, 620, 90); g.fill();
+      g.fillStyle = c.m; g.beginPath(); g.roundRect(90, 260, 900, 560, 64); g.fill();
+      g.fillStyle = c.i; g.font = `900 250px ${FONT}`; g.textAlign = 'center'; g.fillText('DIZZO', 540, 560);
+      g.fillRect(190, 615, 700, 16);
+      g.fillStyle = c.i; g.beginPath(); g.roundRect(280, 660, 520, 110, 55); g.fill();
+      g.fillStyle = c.m; g.font = `800 62px ${FONT}`; g.letterSpacing = '10px'; g.fillText('WHAT IF?', 545, 737); g.letterSpacing = '0px';
+    },
+  };
+  function logoCanvas(size = 256, name = 'gym', onShirt = false, palette = 'kuning') {
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+    g.scale(size / 1080, size / 1080); (LOGOS[name] || LOGOS.gym)(g, onShirt, PALETTES[palette] || palette); return c;
   }
-  let logoTex = null;
-  function logoMat() {
-    if (!logoTex) { logoTex = new THREE.CanvasTexture(logoCanvas(512)); logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8; }
-    return new THREE.MeshStandardMaterial({ map: logoTex, roughness: .8 });
+  const logoTex = {};
+  function logoMat(name = 'gym', onShirt = false, palette = 'kuning') {
+    const key = name + (onShirt ? '+s' : '') + JSON.stringify(palette);
+    if (!logoTex[key]) { logoTex[key] = new THREE.CanvasTexture(logoCanvas(1024, name, onShirt, palette)); logoTex[key].colorSpace = THREE.SRGBColorSpace; logoTex[key].anisotropy = 8; }
+    return new THREE.MeshStandardMaterial({ map: logoTex[key], roughness: .8, transparent: true, alphaTest: .4 });
   }
 
   /** The Dizzo Guy. ~2.0 m tall, faces +z. parts: legL/R kneeL/R armL/R elbowL/R head eyes mouth browL/R torso cap */
@@ -85,7 +144,8 @@
   /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
       Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
       opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
-  function dizzoHD({ shirt = YELLOW, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xf4f4f6 } = {}) {
+  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xf4f4f6, logo = 'orbit', palette = 'kuning' } = {}) {
+    if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
     const sm = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .58, metalness: 0 }, o));
     const put = (geo, m, x = 0, y = 0, z = 0) => mesh(geo, m, x, y, z);
@@ -111,7 +171,7 @@
     const torso = new THREE.Group(); torso.position.y = 1.04; g.add(torso); p.torso = torso;
     const body = lathe([[0, -.04], [.245, -.04], [.255, .06], [.262, .2], [.272, .36], [.27, .48], [.24, .57], [.16, .63], [.07, .655], [0, .66]], shirt); body.scale.z = .66; torso.add(body);
     const collar = put(new THREE.TorusGeometry(.075, .014, 10, 40), sm(new THREE.Color(shirt).multiplyScalar(.85).getHex()), 0, .645, .005); collar.rotation.x = Math.PI / 2; torso.add(collar);
-    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.08, .08), logoMat()); badge.position.set(-.115, .44, .182); badge.rotation.y = -.25; torso.add(badge);
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.1, .1), logoMat(logo, true, palette)); badge.position.set(-.115, .44, .183); badge.rotation.y = -.25; torso.add(badge);
     torso.add(put(new THREE.CylinderGeometry(.062, .07, .14, 32), sm(skin), 0, .69, 0));
     // arms: shoulder pivot -> sleeve -> upper arm -> elbow pivot -> forearm -> hand with thumb
     [['L', -1], ['R', 1]].forEach(([s, m]) => {
@@ -151,7 +211,7 @@
     const brim = put(new THREE.CylinderGeometry(.2, .2, .02, 64, 1, false, -Math.PI / 2, Math.PI), sm(0x202028, { roughness: .75 }), 0, -.005, .16); brim.scale.set(1.08, 1, 1.5); brim.rotation.x = .32; capG.add(brim);
     capG.add(put(new THREE.SphereGeometry(.022, 20, 14), sm(0x24242c), 0, .187, 0));
     // logo as a curved patch that hugs the front of the dome (same sphere, a hair larger)
-    const lm = logoMat(); lm.polygonOffset = true; lm.polygonOffsetFactor = -2;
+    const lm = logoMat(logo, false, palette); lm.polygonOffset = true; lm.polygonOffsetFactor = -2;
     const patch = new THREE.Mesh(new THREE.SphereGeometry(.2335, 24, 16, Math.PI / 2 - .38, .76, .58, .82), lm); patch.scale.copy(dome.scale); capG.add(patch);
     // no self-shadow blotches on the face: the head parts don't receive shadows
     head.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
@@ -254,5 +314,5 @@
     return sc;
   }
 
-  Object.assign(K, { dizzo, dizzoHD, D, dumbbell, barbell, bench, rack, gym, logoCanvas, YELLOW, ORANGE });
+  Object.assign(K, { dizzo, dizzoHD, LOGOS, PALETTES, D, dumbbell, barbell, bench, rack, gym, logoCanvas, YELLOW, ORANGE });
 })();
