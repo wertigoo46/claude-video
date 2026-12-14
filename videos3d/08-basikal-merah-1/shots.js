@@ -58,8 +58,8 @@ function makcik() {
     rim.push(new T.Vector3(x * R * SC[0], y * R * SC[1], Math.sqrt(1 - x * x - y * y) * R * SC[2])); }
   const band = K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rim, true), 160, .014, 12, true), K.mat(0x4e3590, { flatShading: false, roughness: .7 }), 0, .25, -.005);
   band.castShadow = false; h.add(band);
-  const bell = [[.14, .02], [.2, -.01], [.27, -.035], [.345, -.075], [.40, -.14], [.43, -.21], [.442, -.27], [.435, -.29]].map(([r, y]) => new T.Vector2(r, y));
-  const drape = K.mesh(new T.LatheGeometry(bell, 64), tm, 0, 0, 0); drape.scale.set(1.12, 1, .82); drape.castShadow = false; h.add(drape);   // soft drape over the shoulders
+  const bell = [[.14, .02], [.21, -.01], [.29, -.035], [.37, -.075], [.425, -.14], [.45, -.21], [.46, -.27], [.452, -.29]].map(([r, y]) => new T.Vector2(r, y));
+  const drape = K.mesh(new T.LatheGeometry(bell, 64), tm, 0, 0, 0); drape.scale.set(1.12, 1, .82); drape.castShadow = false; drape.position.y = 1.5; p.add(drape);   // on the body, so a head turn does not swing it into the shoulders   // soft drape over the shoulders
   h.children[0].receiveShadow = false;                                  // no hard shadow wedge across the face
   p.add(K.mesh(new T.CylinderGeometry(.27, .36, .82, 12), K.mat(0xc2578a), 0, .41, 0));  // kain
   const bag = new T.Group(); bag.position.set(0, -.78, .05);
