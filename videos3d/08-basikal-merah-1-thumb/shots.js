@@ -1678,24 +1678,38 @@ const BK = [-.6, 0, -.55];
 const akuPj = () => trim(lad(0x5a6f8a, 0x2a3350, .82), { collar: 0xdfe8f4, placket: 0x4a5f7a, buttons: 0xf2f2f2, cuff: 0xdfe8f4, hem: 0xdfe8f4 });
 function placeBike(scene, sticker = false) { const b = redBike(); b.position.set(...BK); b.sticker.visible = sticker; scene.add(b); return b; }
 const RED = '<div><div style="font-size:1.5em;letter-spacing:.08em;color:#ff4a3a">BASIKAL MERAH</div><div style="font-size:.55em;color:#e8e4da;margin-top:.6em;letter-spacing:.35em">EPISOD 1</div></div>';
-// ---------- TikTok cover ----------
-const css = document.createElement('style'); css.textContent = `
-#thumbT{position:absolute;left:0;right:0;top:calc(var(--u)*150px);text-align:center;font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-weight:900;
- line-height:1.0;text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:calc(var(--u)*10px) #0b0b0f;filter:drop-shadow(0 calc(var(--u)*6px) calc(var(--u)*12px) rgba(0,0,0,.75))}
-#thumbT .a{display:block;color:#fff;font-size:calc(var(--u)*40px);letter-spacing:.18em}
-#thumbT .b{display:block;color:#ff3b30;font-size:calc(var(--u)*104px);margin-top:calc(var(--u)*10px)}
-#thumbT .c{display:block;color:#ffd320;font-size:calc(var(--u)*46px);text-transform:none;font-style:italic;margin-top:calc(var(--u)*18px);-webkit-text-stroke:calc(var(--u)*8px) #0b0b0f}`;
-document.head.appendChild(css);
-const tt = document.createElement('div'); tt.id = 'thumbT';
-tt.innerHTML = '<span class="a">Episod 1</span><span class="b">Basikal<br>Merah</span><span class="c">Siapa budak tu…?</span>';
-document.getElementById('stage').appendChild(tt);
+// ---------- TikTok cover v2: night, ghost standing on the river under a full moon ----------
+const Q = new URLSearchParams(location.search);
+const CAM = [.05, .42, 1.45], LOOK = [.05, 1.08, -3.0], GH = [.25, -.12, -2.9];
 K.shot({ dur: 1, hud: false, caption: '', setup() {
-  document.getElementById('c').style.filter = 'contrast(1.08) saturate(1.12)';
-  const scene = riverScene('dusk'), cam = K.camera(40), b = placeBike(scene), gb = ghostBoy(.6); scene.add(gb);
-  gb.position.set(.05, 0, -.86); gb.rotation.y = -.12;
-  const rim = new T.PointLight(0x9fc0ff, 2.2, 3); rim.position.set(.4, 1.6, -1.6); scene.add(rim); const fill = new T.PointLight(0xc8d8ff, 1.6, 2.2); fill.position.set(.5, 1.25, .2); scene.add(fill);
+  const scene = riverScene('dusk'), cam = K.camera(56);
+  scene.children.forEach(o => { if (Math.abs(o.position.z + 11.5) < .01 || (o.isGroup && Math.abs(o.position.x - 2.5) < .01 && Math.abs(o.position.z + 16) < .01)) o.visible = false; });
+  const sky = document.createElement('canvas'); sky.width = 4; sky.height = 512; const sg = sky.getContext('2d'), gr = sg.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#03050c'); gr.addColorStop(.55, '#0d1630'); gr.addColorStop(.8, '#24365e'); gr.addColorStop(1, '#3a4a70'); sg.fillStyle = gr; sg.fillRect(0, 0, 4, 512);
+  const st = new T.CanvasTexture(sky); st.colorSpace = T.SRGBColorSpace; scene.background = st; scene.fog = new T.Fog(0x1a2846, 5, 32);
+  scene.traverse(o => { if (o.isHemisphereLight) { o.color.set(0x5a6fa8); o.groundColor.set(0x0a0c14); o.intensity = .55; } else if (o.isDirectionalLight) { o.color.set(0xa8c0ff); o.intensity = 1.6; o.position.set(1.5, 6, -18); } else if (o.isAmbientLight) o.intensity *= .3; });
+  scene.water.material.color.set(0x16223a); scene.water.material.opacity = .62; scene.water.material.depthWrite = false; scene.water.material.roughness = .04; scene.water.material.metalness = .7;
+  // moon placed straight behind the ghost's head
+  const c = new T.Vector3(...CAM), head = new T.Vector3(GH[0], GH[1] + 1.15, GH[2]), dir = head.clone().sub(c).normalize(), mp = c.clone().add(dir.multiplyScalar(70)); mp.y += 1.2;
+  const moon = K.mesh(new T.SphereGeometry(7.2, 64, 48), new T.MeshBasicMaterial({ color: 0xf4f0dc, fog: false }), mp.x, mp.y, mp.z); moon.castShadow = false; scene.add(moon);
+  const halo = new T.Mesh(new T.SphereGeometry(12, 48, 32), new T.MeshBasicMaterial({ color: 0x9ab4ff, transparent: true, opacity: .18, fog: false, depthWrite: false })); halo.position.copy(moon.position); scene.add(halo);
+  // the ghost boy standing on the water
+  const gb = ghostBoy(.78); scene.add(gb); gb.position.set(...GH); gb.rotation.y = -.25;
+  gb.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive = new T.Color(0x5a7ab0); o.material.emissiveIntensity = .45; } });
+  const eyeM = new T.MeshBasicMaterial({ color: 0xdff4ff }); gb.parts.eyes.forEach(e => { e.material = eyeM; e.scale.setScalar(1.15); });
+  for (const e of gb.parts.eyes) { const g = new T.Mesh(new T.SphereGeometry(.05, 24, 16), new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .35, blending: T.AdditiveBlending, depthWrite: false })); e.add(g); }
+  P.reset(gb); gb.parts.armL.rotation.z = -.12; gb.parts.armR.rotation.z = .12; P.brows(gb, -.5);
+  const refl = gb.clone(true); refl.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.opacity *= .3; } }); refl.rotation.set(0, gb.rotation.y, PI); refl.position.set(GH[0], GH[1], GH[2]); scene.add(refl);
+  const glow = new T.PointLight(0x9fc8ff, 3.5, 3.2); glow.position.set(GH[0], .9, GH[2] + .6); scene.add(glow);
+  const rings = []; for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.RingGeometry(.3 + i * .35, .33 + i * .35, 96), new T.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: .4 - i * .11, depthWrite: false })); r.rotation.x = -PI / 2; r.position.set(GH[0], -.105, GH[2]); scene.add(r); rings.push(r); }
+  // the red bicycle, wet and lit red in the foreground
+  const b = placeBike(scene); b.position.set(-.5, 0, -.12); b.rotation.y = 1.15; const dr = () => {};
+  const pud = K.mesh(new T.CylinderGeometry(.35, .35, .004, 48), K.mat(0x10161c, { roughness: .03, metalness: .8 }), -.55, .005, -.2); pud.scale.z = .55; scene.add(pud);
+  const red = new T.PointLight(0xff3020, 4.5, 2.6); red.position.set(-.35, .9, .45); scene.add(red);
+  const mist = new T.MeshBasicMaterial({ color: 0xb8c8f0, transparent: true, opacity: .14, depthWrite: false });
+  for (let i = 0; i < 7; i++) { const p = new T.Mesh(new T.PlaneGeometry(12, 2.4), mist); p.rotation.x = -PI / 2; p.position.set(-6 + i * 2.2, .05 + (i % 3) * .12, -2.2 - (i % 4) * 1.1); scene.add(p); }
   return { scene, camera: cam, update(t) {
-    scene.tick(3.0); scene.life && scene.life(3.0); P.reset(gb); gb.setOp(1); P.brows(gb, -.35); gb.parts.head.rotation.y = .2; gb.parts.head.rotation.x = .05;
-    cam.position.set(.95, .62, 2.95); cam.lookAt(-.12, 1.08, -.8);
+    scene.tick(3.0); scene.life && scene.life(3.0); dr(.37); gb.setOp(1);
+    cam.position.set(...CAM); cam.lookAt(...LOOK);
   } };
 } });
