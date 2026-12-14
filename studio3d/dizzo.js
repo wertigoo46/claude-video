@@ -121,6 +121,15 @@
     const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
     g.scale(size / 1080, size / 1080); (LOGOS[name] || LOGOS.gym)(g, onShirt, PALETTES[palette] || palette); return c;
   }
+  /** Wide logos (no tile) cropped to their artwork, for a bigger print on the cap front. */
+  const WIDE = { orbitSpiralClean: [40, 330, 1000, 520], spiral: [40, 380, 1000, 330] };
+  function capLogoMat(name, palette) {
+    const [x, y, w, h] = WIDE[name], full = logoCanvas(1600, name, false, palette), k = 1600 / 1080;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w);
+    c.getContext('2d').drawImage(full, x * k, y * k, w * k, h * k, 0, 0, c.width, c.height);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: .8, transparent: true, alphaTest: .4 });
+  }
   const logoTex = {};
   function logoMat(name = 'gym', onShirt = false, palette = 'kuning') {
     const key = name + (onShirt ? '+s' : '') + JSON.stringify(palette);
@@ -188,7 +197,7 @@
   /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
       Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
       opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
-  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xf4f4f6, logo = 'orbit', palette = 'kuning' } = {}) {
+  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xf4f4f6, logo = 'orbitSpiralClean', palette = 'oren3' } = {}) {
     if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
     const sm = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .58, metalness: 0 }, o));
@@ -215,7 +224,7 @@
     const torso = new THREE.Group(); torso.position.y = 1.04; g.add(torso); p.torso = torso;
     const body = lathe([[0, -.04], [.245, -.04], [.255, .06], [.262, .2], [.272, .36], [.27, .48], [.24, .57], [.16, .63], [.07, .655], [0, .66]], shirt); body.scale.z = .66; torso.add(body);
     const collar = put(new THREE.TorusGeometry(.075, .014, 10, 40), sm(new THREE.Color(shirt).multiplyScalar(.85).getHex()), 0, .645, .005); collar.rotation.x = Math.PI / 2; torso.add(collar);
-    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.1, .1), logoMat(logo, true, palette)); badge.position.set(-.115, .44, .183); badge.rotation.y = -.25; torso.add(badge);
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.12, .12), logoMat(logo, true, palette)); badge.position.set(-.115, .44, .183); badge.rotation.y = -.25; torso.add(badge);
     torso.add(put(new THREE.CylinderGeometry(.062, .07, .14, 32), sm(skin), 0, .69, 0));
     // arms: shoulder pivot -> sleeve -> upper arm -> elbow pivot -> forearm -> hand with thumb
     [['L', -1], ['R', 1]].forEach(([s, m]) => {
@@ -255,8 +264,9 @@
     const brim = put(new THREE.CylinderGeometry(.2, .2, .02, 64, 1, false, -Math.PI / 2, Math.PI), sm(0x202028, { roughness: .75 }), 0, -.005, .16); brim.scale.set(1.08, 1, 1.5); brim.rotation.x = .32; capG.add(brim);
     capG.add(put(new THREE.SphereGeometry(.022, 20, 14), sm(0x24242c), 0, .187, 0));
     // logo as a curved patch that hugs the front of the dome (same sphere, a hair larger)
-    const lm = logoMat(logo, false, palette); lm.polygonOffset = true; lm.polygonOffsetFactor = -2;
-    const patch = new THREE.Mesh(new THREE.SphereGeometry(.2335, 24, 16, Math.PI / 2 - .38, .76, .58, .82), lm); patch.scale.copy(dome.scale); capG.add(patch);
+    const wide = !!WIDE[logo], lm = wide ? capLogoMat(logo, palette) : logoMat(logo, false, palette); lm.polygonOffset = true; lm.polygonOffsetFactor = -2;
+    const [pl, tl] = wide ? [1.5, 1.5 / (WIDE[logo][2] / WIDE[logo][3]) * .86] : [.76, .82], t0 = wide ? 1.3 - tl : .58;
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(.2335, 48, 24, Math.PI / 2 - pl / 2, pl, t0, tl), lm); patch.scale.copy(dome.scale); capG.add(patch);
     // no self-shadow blotches on the face: the head parts don't receive shadows
     head.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
     g.parts = p; g.baseY = 0; g.hd = true; p.browY = .283;

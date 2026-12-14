@@ -33,7 +33,11 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 ## What If shorts (TikTok, 9:16, HD smooth look)
 - `K.config({ hd: true })` = smooth shading, rounder kit primitives, rim light, smooth planets.
   Character: `K.dizzoHD()` (normal build, no muscles; same parts so every `K.D` pose and lip-sync works;
-  options `shirt`, `shorts`, `pants`, `skin`, `shoes`). Test: `videos3d/00-whatif-hd-test/shots.js`.
+  options `shirt`, `shorts`, `pants`, `skin`, `shoes`, `logo`, `palette`).
+- Brand (chosen): logo `orbitSpiralClean` ("dizz" + ringed spiral planet, "WHAT IF?" under it) in palette
+  `oren3` = white wordmark, orange ring + WHAT IF?, orange shirt. These are the dizzoHD defaults; the logo is
+  printed large on the cap. Flat PNG for thumbnails: `assets/dizzo_whatif_logo.png`. Other designs/palettes
+  live in `K.LOGOS` / `K.PALETTES` (`videos3d/00-logo-test`). Test: `videos3d/00-whatif-hd-test/shots.js`.
 - Rendering at `--size 1080x1920` switches the overlay to the portrait layout (text clear of TikTok's UI).
 - Flow: title → script ≤ 50 s (≈ 110–125 words, copy-paste block) → user uploads MP3/WAV → transcribe →
   shots.js → render 1080x1920 → TikTok cover thumbnail + caption with trending hashtags.
