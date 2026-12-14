@@ -235,8 +235,7 @@
       const el = new THREE.Group(); el.position.y = -.38;
       el.add(cap(.052, .24, skin, 0, -.15, 0));
       const hand = new THREE.Group(); hand.position.y = -.34; el.add(hand);
-      const palm = put(new THREE.SphereGeometry(.062, 32, 20), sm(skin), 0, 0, 0); palm.scale.set(.82, 1.15, .95); hand.add(palm);
-      const thumb = cap(.022, .045, skin, .045 * -m, .01, .03); thumb.rotation.z = .5 * m; hand.add(thumb);
+      hand.add(put(new THREE.SphereGeometry(.064, 40, 28), sm(skin), 0, 0, 0));   // simple round hand, no fingers
       if (watch && s === 'L') {   // black watch on the left wrist, face on the outside of the wrist
         const wt = new THREE.Group(); wt.position.y = -.27; el.add(wt);
         wt.add(put(new THREE.CylinderGeometry(.058, .058, .03, 40), sm(watch, { roughness: .5 })));
