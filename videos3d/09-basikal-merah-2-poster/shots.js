@@ -1925,19 +1925,19 @@ function ghostDrips(scene, gb, n = 6) {
 /** young boys for the 1998 flashback */
 const hafiz = () => lad(0xe8e8e0, 0x24345a, .7), abahKecil = () => lad(0x8a6a4a, 0x3a3a44, .72);
 // ---------- IG story poster Ep2: from behind me in the dark — Abah's torch going to the river, the red bike and Hafiz waiting ----------
-const CAM = [3.6, 1.6, 4.9], LOOK = [-.9, 1.25, -.6];
+const CAM = [3.6, 1.6, 4.9], LOOK = [-.9, 1.25, -.6], MOONP = new T.Vector3(-41, 22.9, -32.4);   // the only shadow light comes from where the moon is
 K.shot({ dur: 1, hud: false, caption: '', setup() {
   const scene = riverScene('night'), cam = K.camera(54);
   scene.children.forEach(o => { if (Math.abs(o.position.z + 11.5) < .01) o.visible = false; });
   const sky = document.createElement('canvas'); sky.width = 4; sky.height = 512; const sg = sky.getContext('2d'), gr = sg.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, '#02040a'); gr.addColorStop(.5, '#0b1328'); gr.addColorStop(.82, '#22325c'); gr.addColorStop(1, '#34446e'); sg.fillStyle = gr; sg.fillRect(0, 0, 4, 512);
   const st = new T.CanvasTexture(sky); st.colorSpace = T.SRGBColorSpace; scene.background = st; scene.fog = new T.Fog(0x16213e, 6, 34);
-  scene.traverse(o => { if (o.isHemisphereLight) { o.color.set(0x4a5c90); o.groundColor.set(0x0a0c14); o.intensity = .55; } else if (o.isDirectionalLight) { o.color.set(0xa8c0ff); o.intensity = 1.3; o.position.set(-6, 8, -14); } });
-  const moon = K.mesh(new T.SphereGeometry(3.4, 64, 48), new T.MeshBasicMaterial({ color: 0xfffbe8, fog: false }), -34, 16, -52); moon.castShadow = false; scene.add(moon);
-  const halo = new T.Mesh(new T.SphereGeometry(7, 48, 32), new T.MeshBasicMaterial({ color: 0x9ab4ff, transparent: true, opacity: .2, fog: false, depthWrite: false })); halo.position.copy(moon.position); scene.add(halo);
+  scene.traverse(o => { if (o.isHemisphereLight) { o.color.set(0x4a5c90); o.groundColor.set(0x0a0c14); o.intensity = .55; } else if (o.isDirectionalLight) { o.color.set(0xa8c0ff); o.intensity = 1.3; o.position.copy(MOONP).normalize().multiplyScalar(22); o.target.position.set(0, 0, 0); if (o.castShadow) { o.shadow.bias = -.0004; o.shadow.normalBias = .02; } } });
+  const moon = K.mesh(new T.SphereGeometry(3.4, 64, 48), new T.MeshBasicMaterial({ color: 0xfffbe8, fog: false }), ...MOONP.toArray()); moon.castShadow = false; scene.add(moon);
+  const halo = new T.Mesh(new T.SphereGeometry(7, 48, 32), new T.MeshBasicMaterial({ color: 0x9ab4ff, transparent: true, opacity: .2, fog: false, depthWrite: false })); halo.position.copy(moon.position); scene.add(halo); moon.visible = halo.visible = false;   // moon disc is painted in posterpost.py at the screen spot MOONP points to (no corner distortion)
   const b = placeBike(scene); const red = new T.PointLight(0xff3020, 4, 2.4); red.position.set(-.4, .8, -.1); scene.add(red);
   const ab = abahDay(); scene.add(ab); ab.position.set(-1.05, 0, .95); ab.rotation.y = Math.atan2(.45, -1.5);
-  const ls = lampuSuluh(scene, 50); ls.beam.material.opacity = .1;
+  const ls = lampuSuluh(scene, 50); ls.beam.material.opacity = .1; scene.traverse(o => { if (o.isSpotLight) o.castShadow = false; });
   const me = akuT(); me.visible = false;
   const r = rng(5); scene.add(bush(2.75, 3.75, .7, r, 0x1c3322)); scene.add(bush(-1.6, 3.6, .6, r, 0x1c3322));
   const gb = ghostBoy(.75); scene.add(gb); gb.position.set(-1.15, 0, -.78); gb.rotation.y = Math.atan2(4.75, 5.7);
@@ -1945,13 +1945,17 @@ K.shot({ dur: 1, hud: false, caption: '', setup() {
   const eyeM = new T.MeshBasicMaterial({ color: 0xdff4ff }); gb.parts.eyes.forEach(e => { e.material = eyeM; e.scale.setScalar(1.2); });
   for (const e of gb.parts.eyes) { const g = new T.Mesh(new T.SphereGeometry(.06, 24, 16), new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .4, blending: T.AdditiveBlending, depthWrite: false })); e.add(g); }
   const glow = new T.PointLight(0x9fc8ff, 2.4, 2.6); glow.position.set(-1.0, 1.1, -.15); scene.add(glow);
-  const mist = new T.MeshBasicMaterial({ color: 0xb8c8f0, transparent: true, opacity: .12, depthWrite: false });
-  for (let i = 0; i < 9; i++) { const p = new T.Mesh(new T.PlaneGeometry(10, 2.6), mist); p.rotation.x = -PI / 2; p.position.set(-8 + i * 2, .1 + (i % 3) * .15, -2.2 + (i % 4) * 1.2); scene.add(p); }
+  // soft mist: round feathered puffs (no hard-edged planes that read as stray shadows)
+  const mc = document.createElement('canvas'); mc.width = mc.height = 256; const mx = mc.getContext('2d'), rg = mx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.5, 'rgba(255,255,255,.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); mx.fillStyle = rg; mx.fillRect(0, 0, 256, 256);
+  const mt = new T.CanvasTexture(mc), mr = rng(17);
+  for (let i = 0; i < 14; i++) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: mt, color: 0xb8c8f0, transparent: true, opacity: .07 + mr() * .05, depthWrite: false }));
+    m.rotation.x = -PI / 2; const w = 3 + mr() * 3; m.scale.set(w, w * .45, 1); m.position.set(-6 + mr() * 9, .12 + mr() * .25, -3.4 + mr() * 3); scene.add(m); }
   return { scene, camera: cam, update(t) {
     scene.tick(3.0); scene.life && scene.life(3.0);
     P.reset(ab); K.walk(ab, 1.2, .3); ab.parts.armR.rotation.x = -.75; ab.updateMatrixWorld(true); ls(ab.parts.armR.localToWorld(V3(0, -.6, .08)), V3(-.6, .35, -.55));
     P.reset(me); me.parts.torso.rotation.x = .1; me.parts.head.rotation.x = .05; me.parts.armL.rotation.x = -.5;
-    P.reset(gb); gb.parts.head.rotation.x = .05; gb.setOp(1);
+    P.reset(gb); gb.parts.head.rotation.x = .05; gb.setOp(1); gb.traverse(o => { if (o.isMesh) o.castShadow = true; });
     cam.position.set(...CAM); cam.lookAt(...LOOK);
   } };
 } });

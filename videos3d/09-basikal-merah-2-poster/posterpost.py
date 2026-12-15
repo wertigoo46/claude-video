@@ -14,6 +14,18 @@ bright = np.clip((a - .55) / .45, 0, 1); bl = Image.fromarray((bright * 255).ast
 b1 = np.asarray(bl.filter(ImageFilter.GaussianBlur(16))) / 255.; b2 = np.asarray(bl.filter(ImageFilter.GaussianBlur(55))) / 255.
 a = 1 - (1 - a) * (1 - .5 * b1) * (1 - .45 * b2)
 v = 1 - .6 * np.clip((np.hypot((xx - W / 2) / (W * .65), (yy - H * .5) / (H * .6))) ** 2.2, 0, 1); a = a * v[..., None]
+# moon (top-left, where the shadow light comes from): painted disc with soft maria + cool glow
+mcx, mcy, mrad = 172, 150, 100
+dd = np.hypot(xx - mcx, yy - mcy); disc = np.clip((mrad + 1 - dd) / 2.5, 0, 1)[..., None]
+gw = (np.exp(-np.clip(dd - mrad, 0, None) / 45) * .45 + np.exp(-np.clip(dd - mrad, 0, None) / 190) * .16)[..., None] * (1 - disc)
+a = 1 - (1 - a) * (1 - gw * np.array([.72, .82, 1]))
+mr = np.random.default_rng(3); mar = np.zeros((H, W), np.float32)
+for _ in range(9):
+    ang, rr = mr.uniform(0, 2 * np.pi), mr.uniform(0, .6) * mrad; cx, cy = mcx + np.cos(ang) * rr, mcy + np.sin(ang) * rr
+    mar += np.exp(-np.hypot(xx - cx, yy - cy) ** 2 / (2 * (mr.uniform(.12, .28) * mrad) ** 2)) * mr.uniform(.05, .1)
+limb = 1 - .12 * np.clip(dd / mrad, 0, 1) ** 3
+moon = (np.array([1.0, .98, .92]) * (limb - mar)[..., None]).clip(0, 1)
+a = a * (1 - disc) + moon * disc
 a = np.clip(a + np.random.default_rng(5).normal(0, .016, a.shape[:2])[..., None], 0, 1)
 img = Image.fromarray((a * 255).astype(np.uint8)).convert('RGBA')
 BL = '/usr/share/fonts/opentype/inter/InterDisplay-Black.otf'; BO = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'; SER = '/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf'
