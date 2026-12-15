@@ -304,5 +304,142 @@
     return sc;
   }
 
-  Object.assign(K, { lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
+  // ---------- nature / kampung (episode 2: dunia tanpa nyamuk) ----------
+  const glowTex = (() => { let t = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (t = new THREE.CanvasTexture(c)); }; })();
+  /** Small fish. .swim(t) wags the tail. */
+  function fish(color = 0xff8a3a, s = 1) {
+    const g = new THREE.Group(), b = mesh(new THREE.SphereGeometry(.16 * s, 32, 20), mat(color, { roughness: .35 })); b.scale.set(.55, .8, 1.5); g.add(b);
+    const tail = new THREE.Group(); tail.position.z = -.22 * s; g.add(tail);
+    const tf = mesh(new THREE.ConeGeometry(.12 * s, .2 * s, 3), mat(color, { roughness: .35 }), 0, 0, -.08 * s); tf.rotation.x = -Math.PI / 2; tf.scale.set(.25, 1, 1); tail.add(tf);
+    const fin = mesh(new THREE.ConeGeometry(.06 * s, .14 * s, 3), mat(color), 0, .12 * s, -.02 * s); fin.scale.set(.2, 1, 1); g.add(fin);
+    [-1, 1].forEach(m => { g.add(ball(.026 * s, 0xffffff, .07 * s * m, .04 * s, .14 * s)); g.add(ball(.014 * s, 0x16161c, .085 * s * m, .045 * s, .155 * s)); });
+    g.swim = t => { tail.rotation.y = Math.sin(t * 12) * .5; b.rotation.y = Math.sin(t * 12 + 1) * .06; };
+    return g;
+  }
+  /** Cartoon frog. .croak(t) puffs the throat. */
+  function frog(color = 0x5fae44) {
+    const g = new THREE.Group(), m = mat(color, { roughness: .45 }), belly = mat(0xd9e8a0);
+    const body = mesh(new THREE.SphereGeometry(.22, 32, 20), m, 0, .17, 0); body.scale.set(1.1, .75, 1.15); g.add(body);
+    const throat = mesh(new THREE.SphereGeometry(.12, 24, 16), belly, 0, .13, .18); throat.scale.set(1, .7, .7); g.add(throat);
+    [-1, 1].forEach(s => {
+      g.add(mesh(new THREE.SphereGeometry(.085, 24, 16), m, .1 * s, .32, .1)); g.add(ball(.06, 0xffffff, .11 * s, .35, .15)); g.add(ball(.032, 0x16161c, .115 * s, .36, .2));
+      const leg = mesh(new THREE.SphereGeometry(.1, 20, 14), m, .2 * s, .08, -.08); leg.scale.set(.8, .55, 1.4); g.add(leg);
+      const foot = mesh(new THREE.SphereGeometry(.06, 16, 10), m, .14 * s, .02, .2); foot.scale.set(1.3, .35, 1); g.add(foot);
+    });
+    const mouth = box(.2, .012, .02, 0x2f5a2a, 0, .2, .245); g.add(mouth);
+    g.croak = t => { const k = Math.max(0, Math.sin(t * 5)); throat.scale.set(1 + k * .5, .7 + k * .5, .7 + k * .6); };
+    return g;
+  }
+  /** Mosquito larva (jentik-jentik): segmented dark body. .wiggle(t) */
+  function larva(s = 1) {
+    const g = new THREE.Group(), m = mat(0x3a3328, { roughness: .4, transparent: true, opacity: .9 }), segs = [];
+    for (let i = 0; i < 5; i++) { const p = new THREE.Group(); p.position.y = i ? -.05 * s : 0; (segs[i - 1] || g).add(p); p.add(mesh(new THREE.SphereGeometry((.028 - i * .003) * s, 12, 8), m)); segs.push(p); }
+    g.add(ball(.034 * s, 0x2a241c, 0, .035 * s, 0));
+    g.wiggle = t => segs.forEach((p, i) => p.rotation.z = Math.sin(t * 9 - i) * .45);
+    return g;
+  }
+  /** Swallow-like bird with a forked tail. .flap(t) */
+  function bird(color = 0x1f2a44, s = 1) {
+    const g = new THREE.Group(), m = mat(color, { roughness: .5 });
+    const b = mesh(new THREE.CapsuleGeometry(.05 * s, .16 * s, 8, 16), m); b.rotation.x = Math.PI / 2; g.add(b);
+    g.add(ball(.045 * s, 0xf2e6d8, 0, -.02 * s, .07 * s)); g.children[1].scale.set(1, .8, 1.2);
+    [-1, 1].forEach(k => { const t = mesh(new THREE.ConeGeometry(.02 * s, .16 * s, 6), m, .03 * s * k, 0, -.18 * s); t.rotation.x = -Math.PI / 2; t.rotation.z = .25 * k; g.add(t); });
+    g.wings = [-1, 1].map(k => { const p = new THREE.Group(); p.position.set(.04 * s * k, .02 * s, .02 * s); const w = mesh(new THREE.ConeGeometry(.06 * s, .34 * s, 3), m, .17 * s * k, 0, 0); w.rotation.z = -Math.PI / 2 * k; w.scale.set(1, 1, .12); p.add(w); g.add(p); return p; });
+    g.flap = t => g.wings.forEach((w, i) => w.rotation.z = Math.sin(t * 16) * .7 * (i ? -1 : 1));
+    return g;
+  }
+  /** Fruit bat / kelawar. .flap(t) */
+  function bat(s = 1) {
+    const g = new THREE.Group(), m = mat(0x2a2228, { roughness: .6 }), wm = mat(0x3a2e36, { side: THREE.DoubleSide, roughness: .7 });
+    const b = mesh(new THREE.SphereGeometry(.07 * s, 20, 14), m); b.scale.set(1, 1.3, 1); g.add(b); g.add(ball(.05 * s, 0x2a2228, 0, .09 * s, .02 * s));
+    [-1, 1].forEach(k => { const e = mesh(new THREE.ConeGeometry(.018 * s, .05 * s, 8), m, .025 * s * k, .14 * s, .02 * s); g.add(e); });
+    const shape = new THREE.Shape(); shape.moveTo(0, .05); shape.quadraticCurveTo(.15, .1, .32, .06); shape.lineTo(.26, -.02); shape.quadraticCurveTo(.2, .01, .17, -.04); shape.quadraticCurveTo(.11, -.01, .07, -.06); shape.quadraticCurveTo(.04, -.02, 0, -.05);
+    const wg = new THREE.ShapeGeometry(shape); wg.scale(s, s, s);
+    g.wings = [-1, 1].map(k => { const p = new THREE.Group(); p.position.x = .04 * s * k; const w = new THREE.Mesh(wg, wm); w.scale.x = k; w.castShadow = true; p.add(w); g.add(p); return p; });
+    g.flap = t => g.wings.forEach((w, i) => w.rotation.y = Math.sin(t * 13) * .8 * (i ? -1 : 1));
+    return g;
+  }
+  /** Dragonfly / pepatung. .flap(t) */
+  function dragonfly(color = 0x2fa3b0, s = 1) {
+    const g = new THREE.Group(), m = mat(color, { roughness: .3, metalness: .3 });
+    const ab = mesh(new THREE.CylinderGeometry(.012 * s, .018 * s, .36 * s, 10), m, 0, 0, -.16 * s); ab.rotation.x = Math.PI / 2; g.add(ab);
+    g.add(mesh(new THREE.SphereGeometry(.035 * s, 16, 12), m), ball(.028 * s, 0x2a6a3a, 0, 0, .05 * s));
+    const wm = new THREE.MeshStandardMaterial({ color: 0xe6f2ff, transparent: true, opacity: .4, side: THREE.DoubleSide });
+    g.wings = [];
+    [[.0, 1], [-.05, .9]].forEach(([z, l]) => [-1, 1].forEach(k => { const p = new THREE.Group(); p.position.set(0, .02 * s, z * s); const w = new THREE.Mesh(new THREE.PlaneGeometry(.22 * s * l, .05 * s), wm); w.rotation.x = -Math.PI / 2; w.position.x = .11 * s * l * k; p.add(w); g.add(p); g.wings.push([p, k]); }));
+    g.flap = t => g.wings.forEach(([p, k], i) => p.rotation.z = Math.sin(t * 40 + i) * .35 * k);
+    return g;
+  }
+  /** Blinking fireflies (kelip-kelip). .update(t) */
+  function fireflies({ count = 120, w = 12, h = 3, d = 10, center = [0, 0, 0], size = .14, seed = 4, color = [1, .95, .45] } = {}) {
+    const r = rng(seed), base = [], pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) base.push([r() * w - w / 2, .3 + r() * h, r() * d - d / 2, r() * 6.28, .6 + r() * 1.4]);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: glowTex(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    pts.position.set(...center); pts.frustumCulled = false;
+    pts.update = t => { base.forEach(([x, y, z, ph, sp], i) => {
+      pos[i * 3] = x + Math.sin(t * .5 * sp + ph) * .4; pos[i * 3 + 1] = y + Math.sin(t * .7 * sp + ph * 2) * .25; pos[i * 3 + 2] = z + Math.cos(t * .4 * sp + ph) * .4;
+      const b = Math.pow(Math.max(0, Math.sin(t * 1.6 * sp + ph * 3)), 3); col[i * 3] = color[0] * b; col[i * 3 + 1] = color[1] * b; col[i * 3 + 2] = color[2] * b; });
+      geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true; };
+    pts.update(0); return pts;
+  }
+  /** Moon with a soft cool halo. */
+  function moon(r = 2) {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), new THREE.MeshBasicMaterial({ color: 0xf4f0dc, fog: false })));
+    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xb8c8ff, transparent: true, opacity: .55, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); h.scale.setScalar(r * 6); g.add(h);
+    return g;
+  }
+  /** Malay wooden kampung house on stilts with stairs and a zinc roof. lit: warm windows. */
+  function kampungHouse({ wall = 0x9a6a42, roof = 0x8a8f96, trim = 0xf3ead8, lit = false } = {}) {
+    const g = new THREE.Group(), wood = 0x6b4a2f;
+    [[-2.3, -1.6], [2.3, -1.6], [-2.3, 1.6], [2.3, 1.6], [0, -1.6], [0, 1.6]].forEach(([x, z]) => g.add(cyl(.1, .12, 1.3, wood, x, .65, z, 8)));
+    g.add(box(5, .15, 3.6, wood, 0, 1.35, 0), box(5, 2.2, 3.4, wall, 0, 2.5, -.1));
+    for (let i = 0; i < 9; i++) g.add(box(.03, 2.2, .02, 0x7a5232, -2.4 + i * .6, 2.5, 1.61));
+    const rf = (k) => { const p = box(5.6, .1, 2.6, roof, 0, 4.15, 1.0 * k, { metalness: .5, roughness: .4 }); p.rotation.x = .62 * k; return p; };
+    g.add(rf(1), rf(-1)); g.add(box(.2, 1.4, 3.6, trim, 2.5, 4.0, -.1)); g.children[g.children.length - 1].scale.set(.1, 1, 1);
+    const gable = mesh(new THREE.ConeGeometry(2.0, 1.4, 3), mat(wall), 2.45, 4.05, -.1); gable.rotation.set(0, 0, Math.PI / 2); gable.scale.set(1, .06, 1); g.add(gable);
+    const gable2 = gable.clone(); gable2.position.x = -2.45; g.add(gable2);
+    const wc = lit ? 0xffc27a : 0x2f2a26;
+    [-1.5, 1.5].forEach(x => { g.add(box(.9, .9, .05, wc, x, 2.7, 1.62, lit ? { emissive: wc, emissiveIntensity: 1.4 } : undefined)); g.add(box(1.05, .08, .08, trim, x, 2.2, 1.65)); });
+    g.add(box(.85, 1.6, .05, 0x5a3a22, 0, 2.2, 1.62));
+    for (let i = 0; i < 5; i++) g.add(box(1, .06, .3, wood, 0, .25 + i * .25, 2.1 + (4 - i) * .22));
+    return g;
+  }
+  /** Leaning coconut tree. */
+  function coconutTree(x = 0, z = 0, s = 1, seed = 3) {
+    const g = new THREE.Group(), r = rng(seed), lean = (r() - .5) * .5;
+    for (let i = 0; i < 8; i++) g.add(cyl(.16 * s, .18 * s, .7 * s, i % 2 ? 0x7a6046 : 0x6b5240, lean * i * i * .04 * s, (.35 + i * .68) * s, 0, 10));
+    const top = new THREE.Group(); top.position.set(lean * 2.56 * s, 5.5 * s, 0); g.add(top);
+    const fr = mat(0x4f8f3a);
+    for (let i = 0; i < 9; i++) { const p = new THREE.Group(); p.rotation.y = i / 9 * 6.28 + r() * .3; const t = new THREE.Group(); t.rotation.x = .9 + r() * .5; const f = mesh(new THREE.ConeGeometry(.3 * s, 2.4 * s, 4), fr, 0, 1.2 * s, 0); f.scale.set(1, 1, .12); t.add(f); p.add(t); top.add(p); }
+    for (let i = 0; i < 4; i++) top.add(ball(.14 * s, 0x5a6a2a, Math.cos(i * 1.6) * .18 * s, -.15 * s, Math.sin(i * 1.6) * .18 * s));
+    g.position.set(x, 0, z); return g;
+  }
+  /** Green mosquito coil on a little stand, with a smoke wisp. .update(t) */
+  function mosquitoCoil(s = 1) {
+    const g = new THREE.Group(), pts = [];
+    for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2 * 3.5, rr = (.04 + i / 160 * .16) * s; pts.push(new THREE.Vector3(Math.cos(a) * rr, 0, Math.sin(a) * rr)); }
+    g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, .012 * s, 8), mat(0x3f7a3a)));
+    g.add(cyl(.22 * s, .22 * s, .015 * s, 0xb9bec6, 0, -.02 * s, 0, 24, { metalness: .6, roughness: .3 }));
+    const smoke = []; for (let i = 0; i < 5; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xdddddd, transparent: true, opacity: .3, depthWrite: false })); sp.scale.setScalar(.12 * s); g.add(sp); smoke.push(sp); }
+    g.update = t => smoke.forEach((sp, i) => { const u = ((t * .4 + i / 5) % 1); sp.position.set(.2 * s + Math.sin(u * 6 + i) * .05 * s, u * .6 * s, 0); sp.material.opacity = .35 * (1 - u); sp.scale.setScalar((.08 + u * .2) * s); });
+    return g;
+  }
+  /** Repellent lotion bottle. */
+  function lotion(color = 0x3fa0d8, s = 1) {
+    const g = new THREE.Group(); g.add(mesh(new THREE.CapsuleGeometry(.07 * s, .18 * s, 8, 20), mat(color, { roughness: .3 }), 0, .16 * s, 0));
+    g.add(cyl(.04 * s, .045 * s, .06 * s, 0xffffff, 0, .32 * s, 0, 16), box(.1 * s, .09 * s, .01 * s, 0xffffff, 0, .16 * s, .07 * s)); g.children[0].scale.z = .6; return g;
+  }
+  /** Electric mosquito racket (raket elektrik). */
+  function racket(color = 0xffc21a, s = 1) {
+    const g = new THREE.Group(), m = mat(color, { roughness: .35 });
+    g.add(cyl(.035 * s, .035 * s, .42 * s, color, 0, .21 * s, 0, 12));
+    const f = mesh(new THREE.TorusGeometry(.2 * s, .025 * s, 12, 40), m, 0, .64 * s, 0); f.scale.set(1, 1.15, 1); g.add(f);
+    const net = mat(0x9aa2ab, { metalness: .6, roughness: .3 });
+    for (let i = -3; i <= 3; i++) { g.add(box(.004 * s, .42 * s * Math.sqrt(1 - (i / 4) ** 2), .004 * s, 0x9aa2ab, i * .05 * s, .64 * s, 0)); g.add(box(.38 * s * Math.sqrt(1 - (i / 4) ** 2), .004 * s, .004 * s, 0x9aa2ab, 0, .64 * s + i * .057 * s, 0)); }
+    g.add(box(.05 * s, .03 * s, .02 * s, 0xe8333a, 0, .3 * s, .035 * s)); return g;
+  }
+
+  Object.assign(K, { fish, frog, larva, bird, bat, dragonfly, fireflies, moon, kampungHouse, coconutTree, mosquitoCoil, lotion, racket, lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
 })();

@@ -41,7 +41,8 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 - Rendering at `--size 1080x1920` switches the overlay to the portrait layout (text clear of TikTok's UI).
 - Props for What If sets: `studio3d/whatif.js` (snowfall, snowy/blueHour sets, houses with lit windows, lamp posts,
   KL twin towers + KL tower, Malaysian flag, clock hall, fan, thermometer, shop, veg stall, durian/palm/paddy,
-  mosquito, sun, flood water, up arrow). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
+  mosquito, sun, flood water, up arrow, fish, frog, larva, swallow bird, bat, dragonfly, fireflies, moon,
+  kampung house on stilts, coconut tree, mosquito coil, lotion, electric racket). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
 
@@ -57,7 +58,8 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    framing in the narrow 9:16 frame, then full render in the background.
 4. **Ending**: a clean cinematic shot (e.g. blue hour, warm lamps, lit windows, layered snow/particles, slow
    orbit, Dizzo waving). NO logo board / follow button at the end.
-5. **Music**: user uploads background music. Mix under the voice: music `volume=-8dB`, sidechain ducking
+5. **Music**: always `assets/music/Kevin MacLeod - Aces High.mp3` (the user's fixed background track for every
+   video, no need to ask; a different track only if they upload one). Mix under the voice: music `volume=-8dB`, sidechain ducking
    (threshold .04, ratio 3, attack 30, release 400), fade in 1 s / out 1.7 s, `loudnorm I=-14 TP=-1.5`
    → music sits ~5 dB under the voice (−16 dB was too quiet). All of this plus the TikTok encode is one command:
    `tools/tiktok_encode.sh videos3d/<slug>/out/render.mp4 videos3d/<slug>/voice.wav <music.mp3> "<Title>" videos3d/<slug>`
