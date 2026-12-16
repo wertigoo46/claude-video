@@ -2233,7 +2233,7 @@ function titi(scene) {
   for (const [p, s] of [[A, -1], [Bp, 1]]) { const sp = K.mesh(new T.ConeGeometry(.13, .14, 8), lm, 0, 0, s * 2.55); sp.rotation.x = s * PI / 2; p.add(sp);
     for (let i = 0; i < 4; i++) p.add(cyl(.02, .02, .8, 0x8a7a4a, .32, .35, s * (.3 + i * .6), 6)); const hr = cyl(.018, .018, 2.4, 0x9a8a4a, .32, .72, s * 1.2, 6); hr.rotation.x = PI / 2; p.add(hr); }
   for (const z of [-.95, -6.05]) g.add(cyl(.06, .06, .7, 0x5a4030, TITI + .32, .1, z, 8));
-  g.snap = u => { A.rotation.x = .45 * u; Bp.rotation.x = -.38 * u; A.position.y = -.02 - .05 * u; }; return g;
+  g.snap = u => { A.rotation.x = -.45 * u; Bp.rotation.x = .38 * u; A.position.y = -.02 - .05 * u; }; return g;
 }
 const boyBike = () => bicycle(0x2f6fb8);
 // 9. that August night, Hafiz and I raced our bikes to the river
@@ -2246,32 +2246,39 @@ S(st => ({ caption: '"Malam Ogos tu, aku dengan Hafiz<br>lumba basikal ke sungai
     P.talk(ak, 0); const fl = (Math.sin(t * 29) > .93 ? .7 : 1); document.getElementById('c').style.filter = SEPIA + ` brightness(${fl})`;
     K.dolly(cam, k, [x - 1.2, 1.1, 6.2], [x + .3, 1.05, 5.8], [x + .5, .8, 2.5]); cam.lookAt(x + .6, .75, 2.4); } };
 } }));
-// 10. "I dared him to cross the titi."
+// 10. "I dared him to cross the titi." — Hafiz holds his red bike at the head of the titi
 S(st => ({ caption: '"Aku yang cabar dia<br>lintas titi."', filter: SEPIA, setup() {
-  const scene = riverScene('dusk'), cam = K.camera(42), hz = hafiz(), ak = abahKecil(), bh = redBike3(); titi(scene); scene.add(hz, ak, bh);
-  bh.position.set(TITI - 1.6, 0, .1); bh.rotation.y = .3; hz.position.set(TITI - .5, 0, -.55); hz.rotation.y = PI + .2; ak.position.set(TITI + .45, 0, -.25); ak.rotation.y = PI - .7;
+  const scene = riverScene('dusk'), cam = K.camera(44), hz = hafiz(), ak = abahKecil(), bh = redBike3(); titi(scene); scene.add(hz, ak, bh);
+  bh.position.set(TITI - .05, 0, -.1); bh.rotation.set(0, PI / 2, 0); hz.position.set(TITI - .52, 0, .05); hz.rotation.y = PI - .15;
+  ak.position.set(TITI + .95, 0, .55); ak.rotation.y = Math.atan2(TITI - .2 - ak.position.x, -1.4 - ak.position.z);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.tick(T0); P.reset(hz); P.reset(ak); P.idle(hz, t, 0); P.idle(ak, t + 1, 0);
-    ak.parts.armR.rotation.x = -1.4 * smooth(ramp(t, .2, .5)); ak.parts.armR.rotation.z = .35; ak.parts.head.rotation.y = .4; P.brows(ak, .2); if (talking(T0, 28.9, 30.5)) P.talk(ak, T0);
-    hz.parts.head.rotation.y = .2; hz.parts.head.rotation.x = -.05;
-    K.dolly(cam, k, [TITI - 2.6, 1.55, 2.9], [TITI - 2.3, 1.5, 2.5], [TITI + .1, .55, -1.6]); } };
+    bh.updateMatrixWorld(true); reach(hz, 'armL', bh.localToWorld(V3(.32, .7, -.15))); reach(hz, 'armR', bh.localToWorld(V3(-.1, .62, .03)));
+    ak.parts.armR.rotation.x = -1.4 * smooth(ramp(t, .2, .5)); ak.parts.armR.rotation.z = .2; ak.parts.head.rotation.y = .15; P.brows(ak, .2); if (talking(T0, 28.9, 30.5)) P.talk(ak, T0);
+    hz.parts.head.rotation.y = -.55 + .45 * smooth(ramp(t, 1.0, .5)); hz.parts.head.rotation.x = -.05;
+    K.dolly(cam, k, [TITI - 3.4, 1.55, -2.6], [TITI - 3.0, 1.5, -2.25], [TITI + .3, .8, .25]); } };
 } }));
-// 11. "The titi broke." (hit at 31.7)
+// 11. "The titi broke." — he rides out onto the log, it snaps, he goes down with the bike
 S(st => ({ caption: '"Titi tu patah."', filter: SEPIA, setup() {
-  const scene = riverScene('dusk'), cam = K.camera(42), hz = hafiz(), tt = titi(scene); scene.add(hz);
+  const scene = riverScene('dusk'), cam = K.camera(42), hz = hafiz(), bh = redBike3(), tt = titi(scene), G = new T.Group(); G.add(bh, hz); scene.add(G); bh.rotation.set(0, PI / 2, 0);
   const sp = []; const sm = K.mat(0xe8eef0, { transparent: true, opacity: .9 }); for (let i = 0; i < 14; i++) { const d = K.mesh(new T.SphereGeometry(.03, 8, 6), sm); d.o = [Math.cos(i * 2.4) * (.6 + (i % 3) * .3), 1.6 + (i % 4) * .4, Math.sin(i * 2.4) * (.6 + (i % 3) * .3)]; d.visible = false; scene.add(d); sp.push(d); }
-  return { scene, camera: cam, update(t, k) { scene.tick(st + t); const T0 = st + t, br = smooth(ramp(T0, 32.2, .3)), fall = clamp((T0 - 32.25) / .5);
-    tt.snap(br); P.reset(hz); hz.position.set(TITI, .1 - 1.4 * fall * fall - .03 * br, -3.4); hz.rotation.y = PI / 2 + .2; hz.rotation.z = .5 * fall;
-    hz.parts.armL.rotation.z = -.5 - 1.6 * smooth(ramp(T0, 32.15, .25)); hz.parts.armR.rotation.z = .5 + 1.6 * smooth(ramp(T0, 32.15, .25)); hz.parts.armL.rotation.x = hz.parts.armR.rotation.x = -.2; hz.visible = hz.position.y > -1.25;
-    const sk = clamp((T0 - 32.62) / .9); sp.forEach(d => { d.visible = sk > 0 && sk < 1; const [a, v, c] = d.o; d.position.set(TITI + a * sk * .5, -.1 + v * sk - 4.9 * sk * sk * .7, -3.4 + c * sk * .5); });
-    const sh = Math.max(0, 1 - Math.abs(T0 - 32.27) * 6) * .06; K.dolly(cam, k, [TITI + 4.6, 1.3, -.4], [TITI + 4.0, 1.2, -.9], [TITI, .1, -3.3]); cam.position.x += Math.sin(t * 90) * sh; cam.position.y += Math.cos(t * 77) * sh; } };
+  return { scene, camera: cam, update(t, k) { scene.tick(st + t); const T0 = st + t, br = smooth(ramp(T0, 32.2, .3)), fall = clamp((T0 - 32.22) / .5), go = clamp((T0 - 30.6) / 1.62);
+    tt.snap(br); const z = -2.15 - 1.2 * go, wob = Math.sin(T0 * 5.3) * .05 * (1 - fall);
+    G.position.set(TITI - .03 + Math.sin(T0 * 3.1) * .025, .115 - .16 * br - 1.5 * fall * fall, z - .35 * fall); G.rotation.set(-.55 * fall, 0, wob + .75 * fall);
+    bh.spin(-(T0 - 30.6) * (6 - 3 * fall)); ride(hz, bh, T0); hz.parts.head.rotation.x = .15 - .3 * fall;
+    const up = smooth(ramp(T0, 32.2, .25)); if (up > 0) { hz.parts.armL.rotation.x = hz.parts.armR.rotation.x = -.9 - 1.2 * up; hz.parts.armL.rotation.z = -.5 * up; hz.parts.armR.rotation.z = .5 * up; hz.parts.legL.rotation.x = -.45 - .5 * up; }
+    G.visible = G.position.y > -1.3;
+    const sk = clamp((T0 - 32.62) / .9); sp.forEach(d => { d.visible = sk > 0 && sk < 1; const [a, v, c] = d.o; d.position.set(TITI + a * sk * .5, -.1 + v * sk - 4.9 * sk * sk * .7, -3.55 + c * sk * .5); });
+    const sh = Math.max(0, 1 - Math.abs(T0 - 32.27) * 6) * .06; K.dolly(cam, k, [TITI + 4.6, 1.3, -.4], [TITI + 4.0, 1.2, -.9], [TITI, .45 - .3 * go, -2.5 - .9 * go]); cam.position.x += Math.sin(t * 90) * sh; cam.position.y += Math.cos(t * 77) * sh; } };
 } }));
-// 12. "I saw him fall."
+// 12. "I saw him fall." — the red bike's wheel turning as it goes under, his hand
 S(st => ({ caption: '"Aku nampak dia jatuh."', filter: SEPIA, setup() {
   const scene = riverScene('dusk'), cam = K.camera(40), ak = abahKecil(), tt = titi(scene); tt.snap(1); scene.add(ak); ak.position.set(TITI + .5, 0, -.65); ak.rotation.y = PI - .25;
   const rings = [0, 1, 2].map(i => { const m = new T.Mesh(new T.RingGeometry(.2, .26, 40), new T.MeshBasicMaterial({ color: 0xf2f2ee, transparent: true, depthWrite: false })); m.rotation.x = -PI / 2; scene.add(m); return m; });
   const hand = new T.Group(); hand.add(cyl(.035, .03, .3, 0xe8e8e0, 0, 0, 0, 12)); hand.add(K.mesh(new T.SphereGeometry(.045, 16, 12), K.mat(0xc98d64), 0, .17, 0)); scene.add(hand);
+  const W = new T.Group(), bk = redBike3(); W.add(bk); scene.add(W); W.rotation.y = PI / 2 + .6;
   return { scene, camera: cam, update(t, k) { scene.tick(st + t); rings.forEach((m, i) => { const q = ((t + i * .55) * .5) % 1; m.position.set(TITI, -.105, -3.4); m.scale.setScalar(.5 + q * 4); m.material.opacity = .55 * (1 - q); });
-    const h = smooth(ramp(t, .3, .4)) * (1 - smooth(ramp(t, 1.0, .6))); hand.position.set(TITI + .05, -.3 + .35 * h, -3.35); hand.rotation.z = Math.sin(t * 8) * .3; hand.visible = h > .02;
+    const sink = smooth(clamp(t / 1.9)); W.position.set(TITI + .1, -.42 - .32 * sink, -4.0); bk.rotation.set(.25, 0, -1.1 - .1 * sink); bk.spin(-t * 3.2 * (1 - .5 * sink));
+    const h = smooth(ramp(t, .3, .4)) * (1 - smooth(ramp(t, 1.0, .6))); hand.position.set(TITI - .2, -.3 + .35 * h, -3.3); hand.rotation.z = Math.sin(t * 8) * .3; hand.visible = h > .02;
     P.reset(ak); ak.parts.head.rotation.x = .25; ak.parts.armL.rotation.x = ak.parts.armR.rotation.x = -.5; ak.parts.armL.rotation.z = -.3; ak.parts.armR.rotation.z = .3; P.brows(ak, -.7);
     K.dolly(cam, k, [TITI + 2.0, 1.7, 1.3], [TITI + 1.8, 1.6, 1.0], [TITI - .1, .2, -3.0]); } };
 } }));
