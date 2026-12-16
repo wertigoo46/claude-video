@@ -1481,6 +1481,13 @@ function ride(p, bk, t, pedal = 1) {
   p.parts.armL.rotation.x = p.parts.armR.rotation.x = -.9; p.parts.torso.rotation.x = .12;
   const off = new T.Vector3(-.1, 0, 0).applyAxisAngle(new T.Vector3(0, 1, 0), bk.rotation.y); p.position.add(off);
 }
+/** after ride(): lean forward from the hips (a rad) and put both hands on the grips. Update the bike's parents' matrices first. */
+function rideLean(p, bk, a = .38, s = .7, hands = true) {
+  const ry = p.rotation.y, h = .82 * s; p.rotation.order = 'YXZ'; p.rotation.x = a; p.parts.torso.rotation.x = 0;
+  p.position.x -= Math.sin(ry) * h * Math.sin(a); p.position.z -= Math.cos(ry) * h * Math.sin(a); p.position.y += h * (1 - Math.cos(a));
+  p.parts.legL.rotation.x -= a; p.parts.legR.rotation.x -= a;
+  if (hands) { bk.updateMatrixWorld(true); reach(p, 'armL', bk.localToWorld(V3(.31, .71, -.14))); reach(p, 'armR', bk.localToWorld(V3(.31, .71, .14))); }
+}
 // ================= set dressing & life (added for the "lebih hidup" pass) =================
 function addLife(scene, f) { const prev = scene.life; scene.life = prev ? t => { prev(t); f(t); } : f; }
 const M4 = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(s, s, s));
@@ -2246,15 +2253,15 @@ S(st => ({ caption: '"Malam Ogos tu, aku dengan Hafiz<br>lumba basikal ke sungai
     P.talk(ak, 0); const fl = (Math.sin(t * 29) > .93 ? .7 : 1); document.getElementById('c').style.filter = SEPIA + ` brightness(${fl})`;
     K.dolly(cam, k, [x - 1.2, 1.1, 6.2], [x + .3, 1.05, 5.8], [x + .5, .8, 2.5]); cam.lookAt(x + .6, .75, 2.4); } };
 } }));
-// 10. "I dared him to cross the titi." — Hafiz holds his red bike at the head of the titi
+// 10. "I dared him to cross the titi." — Hafiz sits on his red bike (on its kickstand) at the head of the titi
 S(st => ({ caption: '"Aku yang cabar dia<br>lintas titi."', filter: SEPIA, setup() {
-  const scene = riverScene('dusk'), cam = K.camera(44), hz = hafiz(), ak = abahKecil(), bh = redBike3(); titi(scene); scene.add(hz, ak, bh);
-  bh.position.set(TITI - .05, 0, -.1); bh.rotation.set(0, PI / 2, 0); hz.position.set(TITI - .52, 0, .05); hz.rotation.y = PI - .15;
-  ak.position.set(TITI + .95, 0, .55); ak.rotation.y = Math.atan2(TITI - .2 - ak.position.x, -1.4 - ak.position.z);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.tick(T0); P.reset(hz); P.reset(ak); P.idle(hz, t, 0); P.idle(ak, t + 1, 0);
-    bh.updateMatrixWorld(true); reach(hz, 'armL', bh.localToWorld(V3(.32, .7, -.15))); reach(hz, 'armR', bh.localToWorld(V3(-.1, .62, .03)));
+  const scene = riverScene('dusk'), cam = K.camera(44), hz = hafiz(), ak = abahKecil(), bh = redBike3(); titi(scene); scene.add(ak);
+  const G = new T.Group(), R = new T.Group(); G.add(R); R.add(bh, hz); scene.add(G); G.position.set(TITI - .1, 0, -.1); G.rotation.y = PI / 2; R.rotation.x = -.1; bh.rotation.set(0, 0, 0);
+  ak.position.set(TITI + .55, 0, 1.25); ak.rotation.y = Math.atan2(TITI - .2 - ak.position.x, -1.4 - ak.position.z);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.tick(T0); P.reset(ak); P.idle(ak, t + 1, 0);
+    ride(hz, bh, 0, 0); hz.position.x -= .06; hz.parts.legR.rotation.x = -.75; hz.parts.legL.rotation.x = -.3; G.updateMatrixWorld(true); rideLean(hz, bh, .48);
     ak.parts.armR.rotation.x = -1.4 * smooth(ramp(t, .2, .5)); ak.parts.armR.rotation.z = .2; ak.parts.head.rotation.y = .15; P.brows(ak, .2); if (talking(T0, 28.9, 30.5)) P.talk(ak, T0);
-    hz.parts.head.rotation.y = -.55 + .45 * smooth(ramp(t, 1.0, .5)); hz.parts.head.rotation.x = -.05;
+    hz.parts.head.rotation.y = -.75 + .7 * smooth(ramp(t, 1.0, .5)); hz.parts.head.rotation.x = -.05 + Math.sin(t * 1.3) * .02;
     K.dolly(cam, k, [TITI - 3.4, 1.55, -2.6], [TITI - 3.0, 1.5, -2.25], [TITI + .3, .8, .25]); } };
 } }));
 // 11. "The titi broke." — he rides out onto the log, it snaps, he goes down with the bike
@@ -2264,7 +2271,7 @@ S(st => ({ caption: '"Titi tu patah."', filter: SEPIA, setup() {
   return { scene, camera: cam, update(t, k) { scene.tick(st + t); const T0 = st + t, br = smooth(ramp(T0, 32.2, .3)), fall = clamp((T0 - 32.22) / .5), go = clamp((T0 - 30.6) / 1.62);
     tt.snap(br); const z = -2.15 - 1.2 * go, wob = Math.sin(T0 * 5.3) * .05 * (1 - fall);
     G.position.set(TITI - .03 + Math.sin(T0 * 3.1) * .025, .115 - .16 * br - 1.5 * fall * fall, z - .35 * fall); G.rotation.set(-.55 * fall, 0, wob + .75 * fall);
-    bh.spin(-(T0 - 30.6) * (6 - 3 * fall)); ride(hz, bh, T0); hz.parts.head.rotation.x = .15 - .3 * fall;
+    bh.spin(-(T0 - 30.6) * (6 - 3 * fall)); ride(hz, bh, T0); hz.position.z += .06; G.updateMatrixWorld(true); rideLean(hz, bh, .5, .7, T0 < 32.2); hz.parts.head.rotation.x = -.15 - .2 * fall;
     const up = smooth(ramp(T0, 32.2, .25)); if (up > 0) { hz.parts.armL.rotation.x = hz.parts.armR.rotation.x = -.9 - 1.2 * up; hz.parts.armL.rotation.z = -.5 * up; hz.parts.armR.rotation.z = .5 * up; hz.parts.legL.rotation.x = -.45 - .5 * up; }
     G.visible = G.position.y > -1.3;
     const sk = clamp((T0 - 32.62) / .9); sp.forEach(d => { d.visible = sk > 0 && sk < 1; const [a, v, c] = d.o; d.position.set(TITI + a * sk * .5, -.1 + v * sk - 4.9 * sk * sk * .7, -3.55 + c * sk * .5); });
@@ -2284,11 +2291,11 @@ S(st => ({ caption: '"Aku nampak dia jatuh."', filter: SEPIA, setup() {
 } }));
 // 13. "And I… ran."
 S(st => ({ caption: '"Dan aku… lari."', filter: SEPIA, setup() {
-  const scene = riverScene('dusk'), cam = K.camera(42), ak = abahKecil(), tt = titi(scene), ba = boyBike(); ba.scale.setScalar(1.15); tt.snap(1); scene.add(ak, ba); ba.position.set(TITI + 1.6, 0, 1.2); ba.rotation.set(0, .4, 1.45); ba.position.y = .05;
+  const scene = riverScene('dusk'), cam = K.camera(42), ak = abahKecil(), tt = titi(scene), ba = boyBike(); ba.scale.setScalar(1.15); tt.snap(1); scene.add(ak, ba); ba.position.set(TITI + 2.2, 0, .5); ba.rotation.set(1.3, 1.25, 0, 'YXZ'); ba.position.y = .03;
   return { scene, camera: cam, update(t, k) { scene.tick(st + t); const tr = smooth(ramp(t, 0, .4)), u = clamp((t - .35) / 1.6);
     P.reset(ak); ak.position.set(lerp(TITI + .5, TITI + 2.6, u), 0, lerp(-.65, 3.6, u)); ak.rotation.y = lerp(PI - .25, .45, tr); K.walk(ak, t * 14, .75 * smooth(ramp(t, .3, .3))); ak.parts.torso.rotation.x = .2 * tr; P.brows(ak, -.6);
     const fl = (Math.sin(t * 37) > .9 ? .6 : 1) * (1 - smooth(ramp(t, 1.6, .35)) * .5); document.getElementById('c').style.filter = SEPIA + ` brightness(${fl})`;
-    K.dolly(cam, k, [TITI + 3.4, 1.0, 5.4], [TITI + 3.2, 1.0, 5.2], [TITI + 1.5, .9, 1.2]); } };
+    K.dolly(cam, k, [TITI + 3.4, 1.75, 5.4], [TITI + 3.2, 1.7, 5.2], [TITI + 1.4, .75, 1.0]); } };
 } }));
 // 14. Abah bowed his head a long time
 S(st => ({ caption: 'Abah tunduk lama.', setup() {
