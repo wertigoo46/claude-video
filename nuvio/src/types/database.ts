@@ -173,6 +173,47 @@ export type PlanItemInput = {
 };
 
 /** A food in the library: built-in (owner_id null) or the user's own. Values are per serving. */
+/** One food inside a planned meal, with its values when the plan was saved. */
+export type MealPlanIngredient = {
+  food_id: string;
+  name: string;
+  servings: number;
+  serving_label: string;
+  serving_grams: number | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+};
+
+export type MealPlanRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  goal_type: GoalType;
+  calorie_target: number;
+  protein_g: number;
+  preferences: { days?: number; snacks?: boolean; diet?: string; carbs_g?: number; fat_g?: number; seed?: number };
+  source: ContentSource;
+  is_saved: boolean;
+  created_at: string;
+};
+
+export type MealPlanItemRow = {
+  id: string;
+  meal_plan_id: string;
+  day_index: number;
+  meal_type: MealType;
+  position: number;
+  name: string;
+  ingredients: MealPlanIngredient[];
+  serving_description: string | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+};
+
 /** A food the user starred for quick logging (built-in or their own). */
 export type FavouriteFoodRow = { user_id: string; food_id: string; created_at: string };
 
@@ -301,6 +342,18 @@ export type Database = {
         Update: Partial<Pick<FoodRow, 'name' | 'brand' | 'serving_label' | 'serving_grams' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'>>;
         Relationships: [];
       };
+      meal_plans: {
+        Row: MealPlanRow;
+        Insert: never;
+        Update: Partial<Pick<MealPlanRow, 'name'>>;
+        Relationships: [];
+      };
+      meal_plan_items: {
+        Row: MealPlanItemRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       favourite_foods: {
         Row: FavouriteFoodRow;
         Insert: Pick<FavouriteFoodRow, 'user_id' | 'food_id'>;
@@ -355,6 +408,14 @@ export type Database = {
         }[];
       };
       has_premium: { Args: Record<string, never>; Returns: boolean };
+      save_meal_plan: {
+        Args: {
+          p_name: string;
+          p_preferences: MealPlanRow['preferences'];
+          p_meals: { day_index: number; meal_type: MealType; position: number; name: string; foods: { food_id: string; servings: number }[] }[];
+        };
+        Returns: string;
+      };
       require_premium: { Args: Record<string, never>; Returns: undefined };
       search_foods: { Args: { p_query: string; p_limit?: number }; Returns: FoodRow[] };
       copy_meal: {

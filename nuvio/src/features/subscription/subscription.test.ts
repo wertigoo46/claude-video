@@ -66,7 +66,7 @@ describe('feature lists', () => {
 
   it('marks Premium features that are not built yet as coming', () => {
     expect(PREMIUM_FEATURES.length).toBeGreaterThan(0);
-    expect(PREMIUM_FEATURES.filter((f) => f.available)).toHaveLength(0);
+    expect(PREMIUM_FEATURES.filter((f) => f.available).map((f) => f.title)).toEqual(['Meal planner']);
   });
 });
 

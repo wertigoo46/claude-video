@@ -81,7 +81,7 @@ export const FREE_FEATURES: readonly PlanFeature[] = [
 export const PREMIUM_FEATURES: readonly PlanFeature[] = [
   { icon: 'dumbbell', title: 'Personalized workout plans', text: 'A program from your goal, experience, training days and equipment.', available: false },
   { icon: 'trend', title: 'Progression suggestions', text: 'When to add weight or reps, based on the sets you log.', available: false },
-  { icon: 'nutrition', title: 'Meal planner', text: 'Day plans from the food database that fit your calorie and macro targets. Save as many as you like.', available: false },
+  { icon: 'nutrition', title: 'Meal planner', text: 'Day plans from the food database that fit your calorie and macro targets. Save as many as you like.', available: true },
   { icon: 'progress', title: 'Advanced analytics', text: 'Workout, nutrition and body trends over 3 months, 1 year and all time.', available: false },
   { icon: 'calendar', title: 'Reports', text: 'Weekly and monthly summaries of your training and eating.', available: false },
 ];

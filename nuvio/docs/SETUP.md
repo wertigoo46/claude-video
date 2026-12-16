@@ -86,6 +86,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
      one the tests check)
    - `20261218000000_subscriptions.sql` (Phase 6: Free / Premium status and the Premium checks)
    - `20261219000000_favourite_foods.sql` (Phase 6: favourite foods)
+   - `20261220000000_meal_planner.sql` (Phase 7: saving Premium meal plans)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.

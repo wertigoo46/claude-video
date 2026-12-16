@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
-import { UpcomingFeature } from '@/components/dev/UpcomingFeature';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
@@ -130,13 +130,16 @@ export default function NutritionScreen() {
 
       <EstimateNote />
 
-      <UpcomingFeature
-        phase={7}
-        icon="sparkle"
-        title="Meal planner · Premium"
-        description="Day plans built from the NUVIO food database to fit your calorie and macro targets. Swap any food and save as many plans as you like."
-        items={['Uses your own calorie, protein, carb and fat targets', 'Every meal can be logged to the diary in one tap']}
-      />
+      <SectionTitle>Plan ahead</SectionTitle>
+      <Card padding="sm">
+        <ListRow
+          title="Meal plans"
+          subtitle="Plans that fit your targets"
+          icon="calendar"
+          trailing={<Badge label="Premium" tone="accent" icon="crown" />}
+          onPress={() => router.push('/meal-plans')}
+        />
+      </Card>
     </Screen>
   );
 }

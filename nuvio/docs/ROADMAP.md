@@ -202,14 +202,47 @@ user's own data and the built-in exercise and food libraries.
 
 ## 🔜 Phase 7: Premium features (no AI, no paid APIs)
 
-- Personalised workout plans from goal, experience, training days and equipment, using the
-  exercise library, plus progression suggestions from the user's logged sets
-- Meal planner: day plans from the food database that fit the user's calorie and macro targets,
-  swap foods, unlimited saved plans and meal collections, log to the diary in one tap
-- Advanced workout, nutrition and body transformation analytics: long-range charts (3 months,
-  1 year, all time), consistency, comparisons and reports. Too little data is shown as such
-- When Premium ends: saved plans stay viewable, generated workout plans stay usable, analytics
-  lock and reopen on resubscribe. Nothing is deleted
+### ✅ 7.1 Meal planner
+
+- **Plans from the built-in food library** (33 everyday foods in 32 meal templates: Malaysian
+  plates, home cooking, simple staples). Rule-based in the app (`features/mealplan/generate.ts`):
+  each meal's portions are tuned in realistic steps (e.g. half servings, at most 4 eggs, at most
+  1.5 plates) so the day lands close to the user's own calorie, protein, carb and fat targets.
+  Tested: every day within ±8% of the calorie target and protein no more than 15% under
+- **Options:** 1, 3 or 7 days; 3 meals or 3 meals + snack; Everything, No beef, No seafood or
+  Vegetarian. "Generate another" gives a different plan; **Swap** replaces one meal with the
+  next-best option for that day (it cycles through every option)
+- **Save as many plans as you like** with a name. Saving goes through `save_meal_plan()`: the app
+  sends only food ids and servings, and the database checks Premium, reads each food (only
+  built-in or the user's own) and computes every value itself, all in one step
+- **Plan view:** day by day, totals against the targets, each meal with its foods and amounts.
+  **Log a meal or a whole day to today's diary** in one tap (entries can be edited there).
+  Delete a plan (food already logged stays in the diary)
+- **Nutrition tab → Plan ahead → Meal plans** (marked Premium)
+- **Free accounts** see what the planner does and the way to Premium; no plan can be made
+- **When Premium ends:** saved plans stay listed, readable and loggable, and can be deleted; new
+  plans and changes need Premium again (checked on the server)
+- Values are labelled as typical estimates, not medical advice
+- Verified: `npm run check` (127 unit tests, incl. 12 planner tests: templates use real library
+  foods, targets met, diets respected, realistic portions, same seed gives the same plan, swap),
+  `npm run test:db` (new `mealplanner.test.sql`, 19 tests: Free can't save, values computed on
+  the server, bad input rejected without half-saved plans, isolation between users, plans kept
+  after Premium ends), iOS / Android / web bundles, and a browser run (29 checks: Free locked,
+  create / swap / 3-day plan / save, log a meal and a day, Premium ended, a second user sees
+  nothing, delete)
+- **Needs from you:** run `20261220000000_meal_planner.sql` (SETUP.md, step 4)
+
+### 🔜 7.2 Personalised workout plans and progression
+
+- Workout plans from goal, experience, training days and equipment, using the exercise library,
+  plus progression suggestions from the user's logged sets. Generated plans stay usable when
+  Premium ends
+
+### ⏳ 7.3 Advanced analytics and reports
+
+- Long-range workout, nutrition and body charts (3 months, 1 year, all time), consistency,
+  comparisons and reports. Too little data is shown as such. They lock when Premium ends and
+  reopen on resubscribe. Nothing is deleted
 
 ## ⏳ Phase 8: Real payments
 

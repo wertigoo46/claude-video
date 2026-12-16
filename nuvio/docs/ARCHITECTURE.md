@@ -65,8 +65,7 @@ What this means for the build:
 │ (Deno, server-side secrets)  │───────▶│  tables + RLS + views + triggers       │
 │  analyze-food                │        │ Supabase Auth (email, Apple, Google)  │
 │  generate-workout            │        │ Supabase Storage (private buckets)    │
-│  generate-meal-plan          │        └───────────────────────────────────────┘
-│  store-webhook (IAP)         │
+│  store-webhook (IAP)         │        └───────────────────────────────────────┘
 └──────────────┬───────────────┘
                │ ANTHROPIC_API_KEY (server secret only)
                ▼
@@ -128,6 +127,7 @@ nuvio/
     │   ├── log-weight.tsx    Log or update today's weight
     │   ├── premium.tsx       Free vs Premium, the user's plan (no purchases until Phase 8)
     │   ├── history/          All weigh-ins · nutrition history (from the Progress tab)
+    │   ├── meal-plans/       Premium meal planner: saved plans · new plan · plan view (log to diary)
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
@@ -140,7 +140,7 @@ nuvio/
     │   ├── icons/            SVG icon set + NUVIO logo
     │   └── navigation/       Custom bottom tab bar
     ├── features/             Feature modules (Phase 2+): hooks, API calls, feature components
-    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/
+    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/  mealplan/
     │   │   (workout/demo: start / end pictures of the 43 built-in exercises, bundled from
     │   │    assets/exercises; source sheets and crop script in design/exercise-art)
     ├── lib/                  Supabase client, env, formatting, pure helpers
@@ -186,7 +186,7 @@ profiles ──1:N── fitness_goals (one active)          subscriptions (1 pe
 | `foods` | Food database | Built-in + user foods. Trigram index for fast fuzzy search |
 | `food_diary_entries` | What the user ate, per meal and day | Macros are snapshotted. Totals come from the `daily_nutrition` view |
 | `food_scans` | Every AI analysis (unused while the scanner is paused) | Users can read their own. Only the server writes them |
-| `meal_plans` / `meal_plan_items` | Generated or saved meal plans | Ingredients stored as JSON |
+| `meal_plans` / `meal_plan_items` | Saved Premium meal plans | Built in the app from the food library (rule-based). Saved only through `save_meal_plan()`, which checks Premium and computes every value from `foods`. Ingredients stored as JSON |
 | `weight_logs`, `body_measurements`, `progress_photos` | Progress tracking | One row per user per day for weight and measurements |
 | `subscriptions` | Plan and status mirrored from the stores | Users can **read** only. Written by the store webhook with the service role |
 | `ai_usage` | One row per AI call | Used for quotas. Users can read their own usage |
