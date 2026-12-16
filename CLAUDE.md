@@ -42,7 +42,9 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 - Props for What If sets: `studio3d/whatif.js` (snowfall, snowy/blueHour sets, houses with lit windows, lamp posts,
   KL twin towers + KL tower, Malaysian flag, clock hall, fan, thermometer, shop, veg stall, durian/palm/paddy,
   mosquito, sun, flood water, up arrow, fish, frog, larva, swallow bird, bat, dragonfly, fireflies, moon,
-  kampung house on stilts, coconut tree, mosquito coil, lotion, electric racket). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
+  kampung house on stilts, coconut tree, mosquito coil, lotion, electric racket, night skyline with switchable
+  windows, star dome + milky way, phone (battery/WiFi screen), fridge, aircond, candle, flats with roof tank + pump,
+  sink, pot on gas stove, hand fan, water jug). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
 

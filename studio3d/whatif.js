@@ -441,5 +441,145 @@
     g.add(box(.05 * s, .03 * s, .02 * s, 0xe8333a, 0, .3 * s, .035 * s)); return g;
   }
 
-  Object.assign(K, { fish, frog, larva, bird, bat, dragonfly, fireflies, moon, kampungHouse, coconutTree, mosquitoCoil, lotion, racket, lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
+  // ---------- blackout / night city (episode 3) ----------
+  let winCanvas = null;
+  function windowsCanvas() {
+    if (winCanvas) return winCanvas;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'), r = rng(31);
+    g.fillStyle = '#000'; g.fillRect(0, 0, 128, 256);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { const on = r() > .3; g.fillStyle = on ? `rgba(255,${200 + Math.floor(r() * 40)},${120 + Math.floor(r() * 60)},1)` : 'rgba(30,30,40,1)'; g.fillRect(6 + x * 20, 6 + y * 16, 12, 9); }
+    return (winCanvas = c);
+  }
+  /** Night skyline of window-lit towers. .blds[i].material.emissiveIntensity switches each tower; .lights(fn(i,b)) helper. */
+  function skyline({ count = 40, w = 90, d = 30, z = -40, hMin = 6, hMax = 26, seed = 5, color = 0x2a3042 } = {}) {
+    const g = new THREE.Group(), r = rng(seed); g.blds = [];
+    for (let i = 0; i < count; i++) {
+      const bw = 2 + r() * 3, bd = 2 + r() * 3, bh = hMin + r() * (hMax - hMin), x = (r() - .5) * w, zz = z - r() * d;
+      const tx = new THREE.CanvasTexture(windowsCanvas()); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(Math.max(1, Math.round(bw / 2.5)), Math.max(1, Math.round(bh / 9))); tx.offset.set(r(), r()); tx.colorSpace = THREE.SRGBColorSpace;
+      const m = mat(color, { emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 1.2, roughness: .7 });
+      const b = mesh(new THREE.BoxGeometry(bw, bh, bd), m, x, bh / 2, zz); b.castShadow = false; b.x0 = x; g.add(b); g.blds.push(b);
+    }
+    g.lights = fn => g.blds.forEach((b, i) => b.material.emissiveIntensity = 1.2 * fn(i, b));
+    return g;
+  }
+  /** Star dome with a milky-way band. .update(t) twinkles. */
+  function starDome({ count = 3500, radius = 160, seed = 9, band = .45, size = 5, milky = true } = {}) {
+    const r = rng(seed), pos = new Float32Array(count * 3), col = new Float32Array(count * 3), base = [];
+    const tilt = new THREE.Matrix4().makeRotationZ(.5).multiply(new THREE.Matrix4().makeRotationX(.35));
+    for (let i = 0; i < count; i++) {
+      let v; if (r() < band) { const a = r() * 6.28; v = new THREE.Vector3(Math.cos(a), (r() - .5) * .22, Math.sin(a)).applyMatrix4(tilt); } else v = new THREE.Vector3(r() - .5, r() * .9 + .02, r() - .5);
+      v.normalize(); if (v.y < -.05) v.y = -v.y; v.multiplyScalar(radius); pos.set([v.x, v.y, v.z], i * 3); base.push([.35 + r() * .65, r() * 6.28, 1 + r() * 3, r() > .85]);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, map: glowTex(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    pts.frustumCulled = false; pts.fade = 1;
+    const big = []; for (let i = 0; i < 60; i++) { const v = new THREE.Vector3(r() - .5, r() * .8 + .1, r() - .5).normalize().multiplyScalar(radius * .97); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sp.position.copy(v); sp.base = .5 + r() * .5; sp.ph = r() * 6; sp.scale.setScalar(radius * (.012 + r() * .012)); pts.add(sp); big.push(sp); }
+    const neb = []; if (milky) for (let i = 0; i < 46; i++) { const a = i / 46 * 6.28; const v = new THREE.Vector3(Math.cos(a), (r() - .5) * .08, Math.sin(a)).applyMatrix4(tilt).normalize(); if (v.y < .02) continue; v.multiplyScalar(radius * .95); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: [0x8a7fff, 0x6fa8ff, 0xc89fff][i % 3], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sp.position.copy(v); sp.scale.setScalar(radius * (.22 + r() * .18)); sp.base = .07 + r() * .06; pts.add(sp); neb.push(sp); }
+    pts.update = t => { base.forEach(([b, ph, sp, warm], i) => { const k = pts.fade * b * (.75 + .25 * Math.sin(t * sp + ph)); col[i * 3] = k; col[i * 3 + 1] = k * (warm ? .85 : .95); col[i * 3 + 2] = k * (warm ? .7 : 1); }); geo.attributes.color.needsUpdate = true; big.forEach(sp => sp.material.opacity = Math.min(1, pts.fade) * sp.base * (.7 + .3 * Math.sin(t * 2 + sp.ph))); neb.forEach(sp => sp.material.opacity = Math.min(1, pts.fade) * sp.base); };
+    pts.update(0); return pts;
+  }
+  /** Smartphone with a lit screen: battery % and WiFi status. .light = torch SpotLight (off by default) */
+  function phone({ battery = 10, wifi = false } = {}) {
+    const g = new THREE.Group();
+    g.add(box(.36, .72, .04, 0x16161c, 0, 0, 0, { roughness: .3, metalness: .3 }));
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
+    const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#1d2a4a'); gr.addColorStop(1, '#3a2a4a'); x.fillStyle = gr; x.fillRect(0, 0, 256, 512);
+    const red = battery <= 20; x.strokeStyle = '#fff'; x.lineWidth = 8; x.strokeRect(58, 120, 120, 60); x.fillStyle = '#fff'; x.fillRect(178, 138, 12, 24);
+    x.fillStyle = red ? '#ff3a30' : '#5fe07a'; x.fillRect(66, 128, Math.max(8, 104 * battery / 100), 44);
+    x.font = '900 64px Inter, Arial'; x.textAlign = 'center'; x.fillStyle = red ? '#ff5a4a' : '#fff'; x.fillText(battery + '%', 128, 260);
+    x.strokeStyle = wifi ? '#fff' : '#8a8f9a'; x.lineWidth = 10; x.lineCap = 'round';
+    [70, 48, 26].forEach(rr => { x.beginPath(); x.arc(128, 410, rr, -Math.PI * .78, -Math.PI * .22); x.stroke(); }); x.fillStyle = x.strokeStyle; x.beginPath(); x.arc(128, 404, 7, 0, 7); x.fill();
+    if (!wifi) { x.strokeStyle = '#ff3a30'; x.lineWidth = 12; x.beginPath(); x.moveTo(78, 330); x.lineTo(178, 430); x.stroke(); }
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(.32, .64), new THREE.MeshBasicMaterial({ map: tx })); sc.position.z = .021; g.add(sc);
+    const glow = new THREE.PointLight(0x9fb8ff, 1.2, 1.6, 2); glow.position.z = .25; g.add(glow);
+    return g;
+  }
+  /** Fridge; .door rotates (0 shut .. ~1.9 open). .puddle shows melt water. */
+  function fridge() {
+    const g = new THREE.Group(), w = 0xf2f4f6;
+    g.add(box(.9, 1.9, .75, w, 0, .95, 0));
+    g.add(box(.82, 1.8, .02, 0x9aa2ab, 0, .95, .37));
+    [.45, .9, 1.35].forEach(y => g.add(box(.78, .02, .6, 0xdfe6ec, 0, y, .05, { transparent: true, opacity: .8 })));
+    [[-.2, .5, 0xe8333a], [.15, .52, 0x7fbf4a], [-.1, .98, 0xf2efe6], [.2, 1.0, 0xffc23a], [0, 1.43, 0x3fa0d8]].forEach(([x, y, c]) => g.add(box(.18, .16, .16, c, x, y, .1)));
+    const door = new THREE.Group(); door.position.set(-.45, .95, .38); g.add(door);
+    door.add(box(.9, 1.9, .06, w, .45, 0, 0), box(.04, .4, .05, 0xbfc4ca, .82, .3, .05));
+    g.door = door;
+    const pud = mesh(new THREE.CircleGeometry(.6, 40), mat(0x8fc4e6, { transparent: true, opacity: .55, roughness: .05 }), .2, .01, .8); pud.rotation.x = -Math.PI / 2; g.add(pud); g.puddle = pud;
+    return g;
+  }
+  /** Wall air-conditioner (split unit). .on(k) lights the LED. */
+  function aircond() {
+    const g = new THREE.Group();
+    g.add(box(1.4, .42, .3, 0xf6f6f2, 0, 0, 0));
+    for (let i = 0; i < 4; i++) g.add(box(1.25, .015, .02, 0xc9ccd0, 0, -.12 - i * .025, .15));
+    const led = ball(.018, 0x2a2a2a, .58, .1, .155, 0, { emissive: 0x3fe07a, emissiveIntensity: 0 }); g.add(led);
+    g.on = k => led.material.emissiveIntensity = 2 * k;
+    return g;
+  }
+  let candleN = 0;
+  /** Candle with a flickering flame, glow and warm point light. .update(t) */
+  function candle(h = .3, intensity = 2.2, color = 0xffb060) {
+    const g = new THREE.Group();
+    g.add(cyl(.05, .055, h, 0xf6efe0, 0, h / 2, 0, 16), cyl(.004, .004, .04, 0x2a2a2a, 0, h + .02, 0, 6));
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); fl.scale.set(1, 2.2, 1); fl.position.y = h + .06; g.add(fl);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffa040, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.y = h + .06; s.scale.setScalar(.45); g.add(s);
+    const pl = new THREE.PointLight(color, intensity, 4, 1.6); pl.position.y = h + .12; g.add(pl);
+    const ph = (candleN++ * 2.39) % 6.28;
+    g.update = t => { const f = .85 + .15 * Math.sin(t * 13 + ph) * Math.sin(t * 7.3 + ph * 2); pl.intensity = intensity * f; fl.scale.set(1, 2.2 * f, 1); s.scale.setScalar(.45 * f); };
+    return g;
+  }
+  /** Low-cost flat block (rumah flat) with balconies and a rooftop water tank + pump. */
+  function flats({ floors = 10, w = 12, d = 5, color = 0xd8cfc0, accent = 0x6f8fb0, lit = 0 } = {}) {
+    const g = new THREE.Group(), fh = 1.2, H = floors * fh;
+    g.add(box(w, H, d, color, 0, H / 2, 0));
+    for (let f = 0; f < floors; f++) {
+      g.add(box(w + .1, .12, .9, 0xbfb6a6, 0, f * fh + .06, d / 2 + .4));
+      for (let i = 0; i < 6; i++) { const x = -w / 2 + 1 + i * (w - 2) / 5; g.add(box(1.1, .7, .04, lit ? 0xffc27a : 0x3a4050, x, f * fh + .65, d / 2 + .02, lit ? { emissive: 0xffc27a, emissiveIntensity: lit } : undefined)); g.add(box(.06, .5, .06, accent, x + .7, f * fh + .4, d / 2 + .82)); }
+      g.add(box(w + .1, .04, .04, accent, 0, f * fh + .62, d / 2 + .84));
+    }
+    const tk = new THREE.Group(); tk.position.set(w / 2 - 2, H, 0); g.add(tk);
+    tk.add(box(2.2, .9, .2, 0x8a8f96, 0, .45, -.8), box(2.2, .9, .2, 0x8a8f96, 0, .45, .8));
+    tk.add(cyl(1.0, 1.0, 1.8, 0x3f7ab8, 0, 1.8, 0, 24)); tk.add(cyl(1.02, 1.02, .1, 0x2f5f90, 0, 2.7, 0, 24));
+    const pump = box(.7, .5, .5, 0x4a8a4a, -1.8, .25, .4); tk.add(pump); tk.add(cyl(.06, .06, 1.6, 0x9aa2ab, -1.8, .95, .4, 8));
+    g.tank = tk; g.pump = pump; g.H = H; return g;
+  }
+  /** Kitchen sink with a tap; .drip(t, flow) shows a falling drop while flow > 0. */
+  function sink() {
+    const g = new THREE.Group();
+    g.add(box(1.6, .9, .7, 0xe6dcc8, 0, .45, 0), box(1.66, .06, .76, 0x8a8f96, 0, .93, 0, { metalness: .4, roughness: .3 }));
+    g.add(box(.7, .05, .45, 0x6a7078, 0, .9, .02, { metalness: .6, roughness: .25 }));
+    g.add(cyl(.03, .03, .35, 0xc9ccd0, 0, 1.1, -.25, 12, { metalness: .8, roughness: .2 }));
+    const spout = cyl(.025, .025, .25, 0xc9ccd0, 0, 1.27, -.15, 12, { metalness: .8, roughness: .2 }); spout.rotation.x = Math.PI / 2; g.add(spout);
+    const knob = box(.14, .03, .04, 0xc9ccd0, 0, 1.3, -.28, { metalness: .8, roughness: .2 }); g.add(knob); g.knob = knob;
+    const drop = mesh(new THREE.SphereGeometry(.018, 12, 10), mat(0x8fc4e6, { transparent: true, opacity: .85, roughness: .05 }), 0, 1.24, -.03); drop.scale.y = 1.4; g.add(drop);
+    g.drip = (t, flow) => { const u = (t * 1.3) % 1; drop.visible = flow > 0; drop.position.y = 1.24 - u * u * .32; drop.material.opacity = .85 * flow; };
+    return g;
+  }
+  /** Big pot on a gas camp stove with fire and steam. .update(t) */
+  function potStove() {
+    const g = new THREE.Group();
+    g.add(box(.6, .14, .5, 0x2a2a30, 0, .07, 0), cyl(.12, .14, .05, 0x1a1a1a, 0, .17, 0, 20));
+    const fire = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, f = new THREE.Mesh(new THREE.ConeGeometry(.025, .09, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x3f8fff : 0xffa040, transparent: true, opacity: .9 })); f.position.set(Math.cos(a) * .1, .23, Math.sin(a) * .1); g.add(f); fire.push(f); }
+    g.add(cyl(.32, .28, .42, 0x9aa2ab, 0, .48, 0, 28, { metalness: .7, roughness: .3 }), cyl(.34, .34, .03, 0x7a8088, 0, .7, 0, 28, { metalness: .7, roughness: .3 }));
+    [-1, 1].forEach(s => g.add(box(.12, .04, .05, 0x2a2a30, s * .38, .62, 0)));
+    const st = []; for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xeeeeee, transparent: true, opacity: .3, depthWrite: false })); g.add(sp); st.push(sp); }
+    const pl = new THREE.PointLight(0xff8a3a, 1.5, 2.5, 1.6); pl.position.y = .25; g.add(pl);
+    g.update = t => { fire.forEach((f, i) => f.scale.y = .8 + .4 * Math.abs(Math.sin(t * 15 + i))); st.forEach((s, i) => { const u = (t * .35 + i / 6) % 1; s.position.set(Math.sin(u * 7 + i) * .1, .75 + u * .9, Math.cos(u * 5 + i) * .08); s.material.opacity = .3 * Math.sin(u * Math.PI); s.scale.setScalar(.2 + u * .45); }); pl.intensity = 1.3 + .3 * Math.sin(t * 17); };
+    return g;
+  }
+  /** Folding paper hand fan (kipas tangan). */
+  function handFan(colors = ['#ff7a1a', '#ffd0a0']) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+    for (let i = 0; i < 12; i++) { x.fillStyle = colors[i % 2]; x.beginPath(); x.moveTo(128, 128); x.arc(128, 128, 128, Math.PI + i * Math.PI / 12, Math.PI + (i + 1) * Math.PI / 12); x.fill(); }
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+    const g = new THREE.Group(); const f = new THREE.Mesh(new THREE.CircleGeometry(.28, 32, 0, Math.PI), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .8 }));
+    g.add(f); g.add(box(.025, .2, .02, 0x6b4a2f, 0, -.08, 0)); return g;
+  }
+  /** Blue water container (tong air). */
+  function waterJug(color = 0x3f8fd8) {
+    const g = new THREE.Group(); g.add(cyl(.2, .2, .5, color, 0, .25, 0, 24, { roughness: .35, transparent: true, opacity: .9 }), cyl(.07, .07, .06, 0xffffff, 0, .53, 0, 16), box(.18, .04, .04, color, 0, .62, 0)); return g;
+  }
+
+  Object.assign(K, { skyline, starDome, phone, fridge, aircond, candle, flats, sink, potStove, handFan, waterJug, fish, frog, larva, bird, bat, dragonfly, fireflies, moon, kampungHouse, coconutTree, mosquitoCoil, lotion, racket, lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
 })();
