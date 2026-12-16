@@ -13,6 +13,8 @@ import { Text } from '@/components/ui/Text';
 import { friendlyError } from '@/features/auth/errors';
 import { useProfile } from '@/features/profile/api';
 import { parseNumber, type UnitSystem } from '@/features/profile/units';
+import { ProgressionNote, useProgression } from '@/features/program/components';
+import { suggestedSet, type Suggestion } from '@/features/program/progression';
 import {
   useDeleteSession,
   useDeleteSet,
@@ -101,6 +103,7 @@ function LiveWorkout({ bundle }: { bundle: SessionBundle }) {
   const grouped = setsByExercise(sets);
   const previous = usePreviousSets(order, session.id);
   const prevMap = previous.data ? previousSets(previous.data, session.id) : new Map<string, WorkoutSetRow[]>();
+  const progression = useProgression([...targets.values()], exercises.map, units, session.id);
 
   const setExercises = useSetSessionExercises();
   const finish = useFinishSession();
@@ -188,6 +191,7 @@ function LiveWorkout({ bundle }: { bundle: SessionBundle }) {
             logged={grouped.get(exerciseId) ?? []}
             previous={prevMap.get(exerciseId) ?? []}
             target={targets.get(exerciseId)}
+            progression={progression.suggestions.get(exerciseId)}
             units={units}
             onLogged={(restSeconds) => startRest(restSeconds)}
             onRemove={() => void removeExercise(exerciseId)}
@@ -276,6 +280,8 @@ type BlockProps = {
   logged: WorkoutSetRow[];
   previous: WorkoutSetRow[];
   target: WorkoutPlanExerciseRow | undefined;
+  /** Premium: what to do this time, from earlier workouts. */
+  progression: Suggestion | undefined;
   units: UnitSystem;
   onLogged: (restSeconds: number) => void;
   onRemove: () => void;
@@ -284,7 +290,7 @@ type BlockProps = {
 
 type Inputs = Record<number, { weight: string; reps: string }>;
 
-function ExerciseBlock({ sessionId, exerciseId, exercise, logged, previous, target, units, onLogged, onRemove, onOpen }: BlockProps) {
+function ExerciseBlock({ sessionId, exerciseId, exercise, logged, previous, target, progression, units, onLogged, onRemove, onOpen }: BlockProps) {
   const logSet = useLogSet();
   const deleteSet = useDeleteSet();
   const [extraRows, setExtraRows] = useState(0);
@@ -299,11 +305,20 @@ function ExerciseBlock({ sessionId, exerciseId, exercise, logged, previous, targ
   // Bodyweight exercises may be logged without a weight; others need one (typed or suggested).
   const bodyweight = exercise?.equipment === 'bodyweight';
 
+  const planned = progression ? suggestedSet(progression) : null;
+
   /**
-   * What an empty row will save: the same set last workout, else this workout's previous set,
-   * else last workout's final set, else the plan's target.
+   * What an empty row will save. With a progression suggestion (Premium): this workout's
+   * previous set if one is logged, else the suggested weight and reps. Otherwise: the same set
+   * last workout, else this workout's previous set, else last workout's final set, else the
+   * plan's target.
    */
   const suggestion = (row: number) => {
+    if (planned) {
+      const earlierToday = [...logged].filter((s) => s.set_index < row).pop();
+      if (earlierToday) return { weightKg: Number(earlierToday.weight_kg), reps: earlierToday.reps };
+      return planned;
+    }
     const prev = previous[row];
     if (prev) return { weightKg: Number(prev.weight_kg), reps: prev.reps };
     const earlier = [...logged].filter((s) => s.set_index < row).pop() ?? previous[previous.length - 1];
@@ -360,6 +375,7 @@ function ExerciseBlock({ sessionId, exerciseId, exercise, logged, previous, targ
         </Pressable>
         <IconButton icon="trash" label={`Remove ${name} from this workout`} onPress={onRemove} />
       </View>
+      {progression && target ? <ProgressionNote suggestion={progression} target={target} units={units} /> : null}
 
       <View style={[styles.row, styles.headRow]}>
         <Text variant="caption" color="textMuted" style={styles.colSet}>

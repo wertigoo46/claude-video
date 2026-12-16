@@ -105,7 +105,7 @@ export function useCreateExercise() {
 
 export type PlanWithItems = WorkoutPlanRow & { items: WorkoutPlanExerciseRow[] };
 
-async function itemsFor(planIds: string[]): Promise<Map<string, WorkoutPlanExerciseRow[]>> {
+export async function itemsFor(planIds: string[]): Promise<Map<string, WorkoutPlanExerciseRow[]>> {
   const map = new Map<string, WorkoutPlanExerciseRow[]>();
   if (planIds.length === 0) return map;
   const { data, error } = await getSupabase()
@@ -146,7 +146,8 @@ export function usePlans() {
       const items = await itemsFor(data.map((p) => p.id));
       const withItems = data.map((p): PlanWithItems => ({ ...p, items: items.get(p.id) ?? [] }));
       return {
-        mine: withItems.filter((p) => p.user_id !== null),
+        // Days of a training programme are shown with their programme, not here.
+        mine: withItems.filter((p) => p.user_id !== null && p.program_id === null),
         templates: withItems.filter((p) => p.user_id === null).sort(templateOrder),
       };
     },

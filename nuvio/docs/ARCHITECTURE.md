@@ -64,8 +64,8 @@ What this means for the build:
 │ Supabase Edge Functions      │        │ Supabase Postgres                      │
 │ (Deno, server-side secrets)  │───────▶│  tables + RLS + views + triggers       │
 │  analyze-food                │        │ Supabase Auth (email, Apple, Google)  │
-│  generate-workout            │        │ Supabase Storage (private buckets)    │
-│  store-webhook (IAP)         │        └───────────────────────────────────────┘
+│  store-webhook (IAP)         │        │ Supabase Storage (private buckets)    │
+│                              │        └───────────────────────────────────────┘
 └──────────────┬───────────────┘
                │ ANTHROPIC_API_KEY (server secret only)
                ▼
@@ -128,6 +128,7 @@ nuvio/
     │   ├── premium.tsx       Free vs Premium, the user's plan (no purchases until Phase 8)
     │   ├── history/          All weigh-ins · nutrition history (from the Progress tab)
     │   ├── meal-plans/       Premium meal planner: saved plans · new plan · plan view (log to diary)
+    │   ├── programs/         Premium training programmes: list · builder · programme view
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
@@ -140,7 +141,7 @@ nuvio/
     │   ├── icons/            SVG icon set + NUVIO logo
     │   └── navigation/       Custom bottom tab bar
     ├── features/             Feature modules (Phase 2+): hooks, API calls, feature components
-    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/  mealplan/
+    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/  mealplan/  program/
     │   │   (workout/demo: start / end pictures of the 43 built-in exercises, bundled from
     │   │    assets/exercises; source sheets and crop script in design/exercise-art)
     ├── lib/                  Supabase client, env, formatting, pure helpers
@@ -182,6 +183,7 @@ profiles ──1:N── fitness_goals (one active)          subscriptions (1 pe
 | `fitness_goals` | Goal (lose / maintain / gain), target weight, activity, experience, kcal and macro targets | At most one active goal per user (partial unique index). `targets_source` = calculated or custom |
 | `exercises` | Exercise library | `owner_id IS NULL` = built-in library, readable by everyone signed in. Users can add their own |
 | `workout_plans` / `workout_plan_exercises` | Templates (Push / Pull / Legs / Full body) and user or generated (Premium) plans | Built-in templates have `user_id IS NULL` |
+| `training_programs` | Premium weekly programmes | Built in the app from the exercise library (rule-based). Saved only through `save_training_program()`; each day is a `workout_plans` row with `program_id` and `program_day`. Insert needs Premium (policy) |
 | `workout_sessions` / `workout_sets` | A performed workout and each set | Sets copy reps and weight. Volume and PRs are computed from these |
 | `foods` | Food database | Built-in + user foods. Trigram index for fast fuzzy search |
 | `food_diary_entries` | What the user ate, per meal and day | Macros are snapshotted. Totals come from the `daily_nutrition` view |

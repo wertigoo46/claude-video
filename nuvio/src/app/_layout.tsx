@@ -72,6 +72,7 @@ function RootNavigator() {
         <Stack.Screen name="premium" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="history" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="meal-plans" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="programs" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !onboarded}>
         <Stack.Screen name="onboarding" />

@@ -232,13 +232,49 @@ user's own data and the built-in exercise and food libraries.
   nothing, delete)
 - **Needs from you:** run `20261220000000_meal_planner.sql` (SETUP.md, step 4)
 
-### 🔜 7.2 Personalised workout plans and progression
+### ✅ 7.2 Personalised programmes and progression suggestions
 
-- Workout plans from goal, experience, training days and equipment, using the exercise library,
-  plus progression suggestions from the user's logged sets. Generated plans stay usable when
-  Premium ends
+- **Programme builder** (`features/program/generate.ts`, rule-based, no AI): from the user's
+  goal and experience (their saved goal) plus training days a week (2 to 6), time per workout
+  (30, 45, 60 or 75 min) and equipment (full gym, dumbbells, bodyweight). Splits: 2 days full
+  body A/B; 3 days full body A/B/C for beginners, push / pull / legs otherwise; 4 days upper /
+  lower; 5 days upper / lower + push / pull / legs; 6 days push / pull / legs twice (bodyweight
+  uses full body and upper / lower days). Each day fills movement slots (squat, hinge, press,
+  row, ...) with library exercises the equipment allows until the time is used up; "B" days
+  use different exercises. Sets, reps and rest follow the goal and experience (e.g. heavy
+  barbell lifts 5–8 reps for experienced lifters building muscle, accessories 10–15).
+  **Swap** any exercise for another of the same movement; a suggested week (e.g. Mon · Wed · Fri)
+- **Save:** `save_training_program()` checks Premium (and the table's insert policy checks it
+  again) and writes the programme and every day at once. **Each day becomes an ordinary
+  workout plan**, so it starts, edits and tracks like any plan
+- **Programme view:** goal, schedule and equipment, the next day to train (moves on after each
+  finished workout of the programme), the week, the days, delete (workouts already done stay in
+  the history)
+- **Progression suggestions** (`features/program/progression.ts`) on every plan and in the live
+  workout, from the user's own logged sets ("double progression"): every planned set reached the
+  top of the rep range → add weight (step by equipment and muscle, in kg or lb); two workouts in
+  a row under the range at the same weight → about 10% lighter; otherwise keep the weight and
+  aim for one more rep; bodyweight at the top of the range → make it harder; nothing logged →
+  says so. In the live workout the suggested weight and reps are pre-filled. Worked out on the
+  phone from data the user already owns; nothing new is stored
+- **Workout tab → Programmes** (marked Premium for Free accounts). Programme days are listed
+  with their programme, not again under My plans
+- **Free accounts** see what programmes and suggestions do and the way to Premium
+- **When Premium ends:** programmes stay, and their days can still be trained, edited and
+  deleted; building a new programme and suggestions need Premium again
+- Programmes and suggestions are labelled as general guidance, not medical advice
+- Verified: `npm run check` (145 unit tests, incl. 18 for programmes: every combination of goal,
+  experience, equipment, days and time builds full days within the time, equipment respected,
+  splits, sets / reps rules, swap, and every progression rule incl. pounds), `npm run test:db`
+  (new `programs.test.sql`, 27 tests: Free can't save even around the function, one plan per
+  day, validation without half-saved programmes, isolation between users, trainable and
+  editable after Premium ends, delete keeps history), iOS / Android / web bundles, and a
+  browser run (34 checks: Free locked and no suggestions, Premium suggestions from real sets
+  and pre-filled weights, build / swap / rebuild / save, train day 1 → next is day 2, Premium
+  ended, a second user sees nothing, delete)
+- **Needs from you:** run `20261221000000_training_programs.sql` (SETUP.md, step 4)
 
-### ⏳ 7.3 Advanced analytics and reports
+### 🔜 7.3 Advanced analytics and reports
 
 - Long-range workout, nutrition and body charts (3 months, 1 year, all time), consistency,
   comparisons and reports. Too little data is shown as such. They lock when Premium ends and

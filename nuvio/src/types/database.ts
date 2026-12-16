@@ -131,8 +131,26 @@ export type WorkoutPlanRow = {
   split_type: SplitType;
   source: ContentSource;
   archived_at: string | null;
+  /** Set when the plan is a day of a Premium training programme. */
+  program_id: string | null;
+  program_day: number | null;
   created_at: string;
   updated_at: string;
+};
+
+export type ProgramEquipmentChoice = 'gym' | 'dumbbells' | 'bodyweight';
+
+/** A Premium training programme: its days are workout_plans with this program_id. */
+export type TrainingProgramRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  goal_type: GoalType;
+  experience_level: ExperienceLevel;
+  days_per_week: number;
+  session_minutes: number;
+  equipment: ProgramEquipmentChoice;
+  created_at: string;
 };
 
 export type WorkoutPlanExerciseRow = {
@@ -322,6 +340,12 @@ export type Database = {
         Update: Partial<Pick<WorkoutPlanRow, 'archived_at'>>;
         Relationships: [];
       };
+      training_programs: {
+        Row: TrainingProgramRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       workout_plan_exercises: {
         Row: WorkoutPlanExerciseRow;
         Insert: never;
@@ -408,6 +432,14 @@ export type Database = {
         }[];
       };
       has_premium: { Args: Record<string, never>; Returns: boolean };
+      save_training_program: {
+        Args: {
+          p_name: string;
+          p_settings: { session_minutes: number; equipment: ProgramEquipmentChoice };
+          p_days: { name: string; split_type: SplitType; items: { exercise_id: string; target_sets: number; rep_min: number; rep_max: number; rest_seconds: number }[] }[];
+        };
+        Returns: string;
+      };
       save_meal_plan: {
         Args: {
           p_name: string;

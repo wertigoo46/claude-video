@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { UpcomingFeature } from '@/components/dev/UpcomingFeature';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Feedback';
@@ -11,6 +11,8 @@ import { Skeleton } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { friendlyError } from '@/features/auth/errors';
 import { useProfile } from '@/features/profile/api';
+import { nextDayIndex, usePrograms } from '@/features/program/api';
+import { usePlan } from '@/features/subscription/api';
 import { useActiveSession, useExerciseMap, useHistory, usePlans } from '@/features/workout/api';
 import { CardError, PlanCard, useStartWorkout } from '@/features/workout/components';
 import { formatMinutes, formatVolume, minutesBetween } from '@/features/workout/derive';
@@ -25,8 +27,10 @@ export default function WorkoutScreen() {
   const exercises = useExerciseMap();
   const units = useProfile().data?.profile.unit_system ?? 'metric';
   const start = useStartWorkout();
+  const programs = usePrograms();
+  const premium = usePlan().state?.kind === 'premium';
 
-  const refreshing = active.isRefetching || plans.isRefetching || history.isRefetching;
+  const refreshing = active.isRefetching || plans.isRefetching || history.isRefetching || programs.isRefetching;
 
   return (
     <Screen
@@ -36,6 +40,7 @@ export default function WorkoutScreen() {
         void plans.refetch();
         void history.refetch();
         void exercises.refetch();
+        void programs.refetch();
       }}
     >
       <ScreenHeader title="Workout" subtitle="Plans, workouts and history" />
@@ -62,6 +67,45 @@ export default function WorkoutScreen() {
             <View style={styles.gapTop}>
               <Notice message={friendlyError(start.error)} />
             </View>
+          ) : null}
+        </Card>
+      )}
+
+      <SectionTitle
+        right={
+          premium && programs.data && programs.data.length > 0 ? (
+            <Button label="New" icon="plus" variant="ghost" size="md" fullWidth={false} onPress={() => router.push('/programs/new')} />
+          ) : undefined
+        }
+      >
+        Programmes
+      </SectionTitle>
+      {programs.isError ? (
+        <CardError error={programs.error} onRetry={programs.refetch} />
+      ) : programs.isPending ? (
+        <Skeleton height={64} rounded={20} />
+      ) : (
+        <Card padding="sm">
+          {programs.data.map((p) => {
+            const next = p.days[nextDayIndex(p)];
+            return (
+              <ListRow
+                key={p.id}
+                icon="calendar"
+                title={p.name}
+                subtitle={`${p.days.length} days a week${next ? ` · Next: ${next.name}` : ''}`}
+                onPress={() => router.push({ pathname: '/programs/[id]', params: { id: p.id } })}
+              />
+            );
+          })}
+          {programs.data.length === 0 ? (
+            <ListRow
+              icon="sparkle"
+              title="Programmes"
+              subtitle="A weekly plan from your goal and schedule"
+              trailing={<Badge label="Premium" tone="accent" icon="crown" />}
+              onPress={() => router.push(premium ? '/programs/new' : '/programs')}
+            />
           ) : null}
         </Card>
       )}
@@ -141,13 +185,6 @@ export default function WorkoutScreen() {
         />
       </Card>
 
-      <UpcomingFeature
-        phase={7}
-        icon="sparkle"
-        title="Personalized plans · Premium"
-        description="A program built from your goal, experience, training days and equipment, using the NUVIO exercise library."
-        items={['Progression suggestions from the sets you log', 'Advanced workout analytics']}
-      />
     </Screen>
   );
 }
