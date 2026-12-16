@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/theme';
 
-import { barHeights } from './geometry';
+import { barHeights, labelGroups } from './geometry';
 
 type Bar = { label: string; value: number };
 
@@ -14,10 +14,12 @@ type BarChartProps = {
   highlightIndex?: number;
   /** Optional target drawn as a dashed line. */
   target?: number;
+  /** Label only every n-th bar (counted from the first), for charts with many bars. Default 1. */
+  labelEvery?: number;
   accessibilityLabel: string;
 };
 
-export function BarChart({ data, height = 120, highlightIndex, target, accessibilityLabel }: BarChartProps) {
+export function BarChart({ data, height = 120, highlightIndex, target, labelEvery = 1, accessibilityLabel }: BarChartProps) {
   const max = Math.max(target ?? 0, ...data.map((d) => d.value));
   const heights = barHeights(
     data.map((d) => d.value),
@@ -31,7 +33,7 @@ export function BarChart({ data, height = 120, highlightIndex, target, accessibi
       <View style={[styles.plot, { height }]}>
         {targetY !== null ? <View style={[styles.target, { top: targetY }]} /> : null}
         {data.map((d, i) => (
-          <View key={d.label} style={styles.column}>
+          <View key={i} style={styles.column}>
             <View
               style={[
                 styles.bar,
@@ -42,13 +44,31 @@ export function BarChart({ data, height = 120, highlightIndex, target, accessibi
           </View>
         ))}
       </View>
-      <View style={styles.labels}>
-        {data.map((d, i) => (
-          <Text key={d.label} variant="caption" color={i === highlightIndex ? 'accentLight' : 'textMuted'} style={styles.label}>
-            {d.label}
-          </Text>
-        ))}
-      </View>
+      {labelEvery > 1 ? (
+        // Groups of `labelEvery` bars counted back from the newest, each labelled under its last
+        // bar (so the newest bar always has a label). A short leftover group stays unlabelled.
+        <View style={styles.labels}>
+          {labelGroups(data.length, labelEvery).map(({ last, size }) => (
+            <Text
+              key={last}
+              variant="caption"
+              color={last === highlightIndex ? 'accentLight' : 'textMuted'}
+              numberOfLines={1}
+              style={[styles.groupLabel, { flex: size }]}
+            >
+              {size * 2 >= labelEvery ? data[last]!.label : ''}
+            </Text>
+          ))}
+        </View>
+      ) : (
+        <View style={styles.labels}>
+          {data.map((d, i) => (
+            <Text key={i} variant="caption" color={i === highlightIndex ? 'accentLight' : 'textMuted'} style={styles.label}>
+              {d.label}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -67,4 +87,5 @@ const styles = StyleSheet.create({
   },
   labels: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   label: { flex: 1, textAlign: 'center' },
+  groupLabel: { textAlign: 'right' },
 });

@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { UpcomingFeature } from '@/components/dev/UpcomingFeature';
 import { BarChart } from '@/components/charts/BarChart';
 import { LineChart } from '@/components/charts/LineChart';
 import { Badge } from '@/components/ui/Badge';
@@ -16,6 +15,7 @@ import { useProfile } from '@/features/profile/api';
 import { goalTargets } from '@/features/profile/forms';
 import { formatWeight, type UnitSystem } from '@/features/profile/units';
 import { useNutritionDays, useTrainingSince, useWeightLog } from '@/features/progress/api';
+import { usePlan } from '@/features/subscription/api';
 import { calorieBars, nutritionSummary, OVERVIEW_DAYS, trainingSummary, windowRange } from '@/features/progress/derive';
 import { CardError } from '@/features/workout/components';
 import { formatMinutes, formatVolume } from '@/features/workout/derive';
@@ -23,8 +23,11 @@ import { formatInt } from '@/lib/format';
 import { spacing } from '@/theme';
 import type { FitnessGoalRow, WorkoutSessionRow, WorkoutSetRow } from '@/types/database';
 
-/** Free overview of the last 30 days, with links to the full history lists. */
+/** Free overview of the last 30 days, with links to the full history lists and the Premium trends and reports. */
 export default function ProgressScreen() {
+  const router = useRouter();
+  const plan = usePlan();
+  const premium = plan.state?.kind === 'premium';
   const today = new Date();
   const range = windowRange(today);
   const { data: bundle } = useProfile();
@@ -55,13 +58,23 @@ export default function ProgressScreen() {
       <SectionTitle>Nutrition</SectionTitle>
       <NutritionSection query={nutrition} goal={goal} today={today} range={range} />
 
-      <UpcomingFeature
-        phase={7}
-        icon="trend"
-        title="Long-range trends · Premium"
-        description="Weight, training and nutrition over 3 months, 1 year and all time, with consistency, comparisons and weekly and monthly reports."
-        items={['Built from what you log, never estimated from nothing', 'Everything above stays free']}
-      />
+      <SectionTitle>Long-range trends</SectionTitle>
+      <Card padding="sm">
+        <ListRow
+          icon="trend"
+          title="Trends"
+          subtitle="3 months, 1 year and all time"
+          trailing={premium ? undefined : <Badge label="Premium" tone="accent" icon="crown" />}
+          onPress={() => router.push('/analytics')}
+        />
+        <ListRow
+          icon="calendar"
+          title="Reports"
+          subtitle="Weekly and monthly summaries"
+          trailing={premium ? undefined : <Badge label="Premium" tone="accent" icon="crown" />}
+          onPress={() => router.push('/analytics/reports')}
+        />
+      </Card>
     </Screen>
   );
 }

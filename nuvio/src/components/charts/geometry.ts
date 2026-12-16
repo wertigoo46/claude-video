@@ -53,3 +53,10 @@ export function barHeights(values: readonly number[], height: number, max?: numb
   if (top <= 0) return values.map(() => 0);
   return values.map((v) => Math.max(0, Math.min(1, v / top)) * height);
 }
+
+/** Bar groups for sparse labels, oldest first: the index of each group's last bar and its size. */
+export function labelGroups(count: number, every: number): { last: number; size: number }[] {
+  const groups: { last: number; size: number }[] = [];
+  for (let last = count - 1; last >= 0; last -= every) groups.unshift({ last, size: Math.min(every, last + 1) });
+  return groups;
+}

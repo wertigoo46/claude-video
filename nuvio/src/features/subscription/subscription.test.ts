@@ -64,9 +64,15 @@ describe('feature lists', () => {
     expect(text).not.toMatch(/\bAI\b|scan/i);
   });
 
-  it('marks Premium features that are not built yet as coming', () => {
+  it('lists every Premium feature as built (Phase 7 complete)', () => {
     expect(PREMIUM_FEATURES.length).toBeGreaterThan(0);
-    expect(PREMIUM_FEATURES.filter((f) => f.available).map((f) => f.title)).toEqual(['Personalised programmes', 'Progression suggestions', 'Meal planner']);
+    expect(PREMIUM_FEATURES.filter((f) => f.available).map((f) => f.title)).toEqual([
+      'Personalised programmes',
+      'Progression suggestions',
+      'Meal planner',
+      'Advanced analytics',
+      'Reports',
+    ]);
   });
 });
 

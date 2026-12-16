@@ -1,7 +1,7 @@
 /**
  * Pure calculations for the Progress tab (Free): the last 30 days of weight, training and
  * eating, and the full weight and nutrition history lists. Dates are the device's local
- * calendar dates, like the diary and weight log. Longer ranges are Premium (Phase 7).
+ * calendar dates, like the diary and weight log. Longer ranges are Premium (features/analytics).
  */
 import { addDays, sessionMinutes } from '@/features/dashboard/derive';
 import { totalVolume } from '@/features/workout/derive';

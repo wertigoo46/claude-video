@@ -88,6 +88,7 @@ Supabase is NUVIO's backend: the database, logins and photo storage.
    - `20261219000000_favourite_foods.sql` (Phase 6: favourite foods)
    - `20261220000000_meal_planner.sql` (Phase 7: saving Premium meal plans)
    - `20261221000000_training_programs.sql` (Phase 7: Premium training programmes)
+   - `20261222000000_analytics.sql` (Phase 7: Premium trends and reports)
 
    Each should say "Success. No rows returned". If it says something "already exists", that file
    was run before: skip it.

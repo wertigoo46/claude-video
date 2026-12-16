@@ -129,6 +129,7 @@ nuvio/
     │   ├── history/          All weigh-ins · nutrition history (from the Progress tab)
     │   ├── meal-plans/       Premium meal planner: saved plans · new plan · plan view (log to diary)
     │   ├── programs/         Premium training programmes: list · builder · programme view
+    │   ├── analytics/        Premium trends (3 months · 1 year · all time) · reports list · one report
     │   ├── training/         Plans (view, edit) · exercise library + detail · custom exercise ·
     │   │                     live workout (session/[id]) · history (list, summary)
     │   ├── food/             Add food (search, recent, my foods) · log/[id] · entry/[id] ·
@@ -141,7 +142,7 @@ nuvio/
     │   ├── icons/            SVG icon set + NUVIO logo
     │   └── navigation/       Custom bottom tab bar
     ├── features/             Feature modules (Phase 2+): hooks, API calls, feature components
-    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/  mealplan/  program/
+    │   ├── auth/  profile/  dashboard/  workout/  nutrition/  progress/  subscription/  mealplan/  program/  analytics/
     │   │   (workout/demo: start / end pictures of the 43 built-in exercises, bundled from
     │   │    assets/exercises; source sheets and crop script in design/exercise-art)
     ├── lib/                  Supabase client, env, formatting, pure helpers
@@ -190,6 +191,7 @@ profiles ──1:N── fitness_goals (one active)          subscriptions (1 pe
 | `food_scans` | Every AI analysis (unused while the scanner is paused) | Users can read their own. Only the server writes them |
 | `meal_plans` / `meal_plan_items` | Saved Premium meal plans | Built in the app from the food library (rule-based). Saved only through `save_meal_plan()`, which checks Premium and computes every value from `foods`. Ingredients stored as JSON |
 | `weight_logs`, `body_measurements`, `progress_photos` | Progress tracking | One row per user per day for weight and measurements |
+| (functions) `analytics_series()`, `analytics_lifts()` | Premium trends and reports | Read-only sums over the user's own sessions, sets, diary and weigh-ins, in the profile's time zone. SECURITY INVOKER (RLS applies) and they call `require_premium()` first. Nothing is stored |
 | `subscriptions` | Plan and status mirrored from the stores | Users can **read** only. Written by the store webhook with the service role |
 | `ai_usage` | One row per AI call | Used for quotas. Users can read their own usage |
 | `reports.*` views | AI cost per month and per user, from the tokens stored on `food_scans` | Not exposed through the API; SQL Editor only |

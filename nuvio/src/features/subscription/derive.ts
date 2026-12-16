@@ -76,14 +76,14 @@ export const FREE_FEATURES: readonly PlanFeature[] = [
 
 /**
  * What Premium adds, built from the user's own data and the built-in libraries (no paid AI).
- * `available` flips to true as each feature ships (Phase 7).
+ * `available` is true once a feature ships; all of them have since Phase 7.
  */
 export const PREMIUM_FEATURES: readonly PlanFeature[] = [
   { icon: 'dumbbell', title: 'Personalised programmes', text: 'A weekly programme from your goal, experience, training days, session length and equipment.', available: true },
   { icon: 'trend', title: 'Progression suggestions', text: 'When to add weight or reps, based on the sets you log.', available: true },
   { icon: 'nutrition', title: 'Meal planner', text: 'Day plans from the food database that fit your calorie and macro targets. Save as many as you like.', available: true },
-  { icon: 'progress', title: 'Advanced analytics', text: 'Workout, nutrition and body trends over 3 months, 1 year and all time.', available: false },
-  { icon: 'calendar', title: 'Reports', text: 'Weekly and monthly summaries of your training and eating.', available: false },
+  { icon: 'progress', title: 'Advanced analytics', text: 'Workout, nutrition and body trends over 3 months, 1 year and all time.', available: true },
+  { icon: 'calendar', title: 'Reports', text: 'Weekly and monthly summaries of your training and eating.', available: true },
 ];
 
 /** True for the server's "this needs Premium" error (SQLSTATE NV403 from require_premium()). */

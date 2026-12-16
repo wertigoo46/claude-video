@@ -1,4 +1,4 @@
-import { barHeights, linePoints, progressFraction, ringGeometry, toPath } from './geometry';
+import { barHeights, labelGroups, linePoints, progressFraction, ringGeometry, toPath } from './geometry';
 
 describe('progressFraction', () => {
   it('returns the share of the target reached', () => {
@@ -74,5 +74,18 @@ describe('barHeights', () => {
   });
   it('returns zeros when everything is zero', () => {
     expect(barHeights([0, 0], 100)).toEqual([0, 0]);
+  });
+});
+
+describe('labelGroups', () => {
+  it('counts groups back from the newest bar', () => {
+    expect(labelGroups(13, 4)).toEqual([
+      { last: 0, size: 1 },
+      { last: 4, size: 4 },
+      { last: 8, size: 4 },
+      { last: 12, size: 4 },
+    ]);
+    expect(labelGroups(12, 2).map((g) => g.last)).toEqual([1, 3, 5, 7, 9, 11]);
+    expect(labelGroups(3, 4)).toEqual([{ last: 2, size: 3 }]);
   });
 });

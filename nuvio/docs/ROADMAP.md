@@ -200,7 +200,7 @@ user's own data and the built-in exercise and food libraries.
   both history screens and starring / un-starring a food, plus a second user who sees none of it
 - **Needs from you:** run `20261219000000_favourite_foods.sql` (SETUP.md, step 4)
 
-## 🔜 Phase 7: Premium features (no AI, no paid APIs)
+## ✅ Phase 7: Premium features (no AI, no paid APIs)
 
 ### ✅ 7.1 Meal planner
 
@@ -274,11 +274,41 @@ user's own data and the built-in exercise and food libraries.
   ended, a second user sees nothing, delete)
 - **Needs from you:** run `20261221000000_training_programs.sql` (SETUP.md, step 4)
 
-### 🔜 7.3 Advanced analytics and reports
+### ✅ 7.3 Advanced analytics and reports
 
-- Long-range workout, nutrition and body charts (3 months, 1 year, all time), consistency,
-  comparisons and reports. Too little data is shown as such. They lock when Premium ends and
-  reopen on resubscribe. Nothing is deleted
+- **Worked out on the server** from the user's own rows: `analytics_series()` adds up workouts,
+  active days, working sets, volume, minutes, food days, average kcal and protein, days near the
+  calorie target, days that hit protein and weigh-ins per week, month, quarter or year (in the
+  profile's time zone); `analytics_lifts()` gives each exercise's sets, volume and estimated
+  1-rep max (Epley) at the start, the end and its best, plus the best before the period. Both
+  check Premium themselves (NV403) and only read the signed-in user's data. Nothing new is stored
+- **Trends** (Progress tab → Long-range trends → Trends): 3 months (13 weeks), 1 year (12 months)
+  or all time. Training: workouts and rate per week, consistency (weeks with a workout), current
+  streak, time, sets, volume, a bar chart per week / month / quarter / year, and the change vs the
+  13 weeks or 12 months before. Strength: estimated 1RM trend of the most-trained exercises.
+  Muscle balance: working sets per main muscle. Nutrition: average kcal against the target,
+  protein, days that hit protein and days within 10% of the target, a chart. Body weight: trend
+  line, change, rate per week, distance to the target weight
+- **Reports** (Progress tab → Reports): the last 12 weeks or months, each with a one-line summary;
+  a report shows the period against the one before, personal records (a higher estimated 1RM than
+  anything logged before), top exercises, eating against the targets and body weight
+- **Too little data is shown as such** ("Nothing logged", "weigh in during two different weeks
+  ...", "do an exercise twice ..."): nothing is estimated without the user's data. Estimated
+  1RMs and food values are labelled as estimates
+- **Free accounts** keep the 30-day overview and every history list; Trends and Reports show
+  what they do and the way to Premium, and the app makes no analytics request
+- **When Premium ends:** Trends and Reports lock (the server refuses too); nothing is deleted and
+  everything opens again on resubscribe
+- Verified: `npm run check` (163 unit tests, incl. 17 for analytics: ranges, buckets, labels,
+  report windows, summaries weighted by logged days, consistency and streak, weight trend,
+  comparisons, strength trends, muscle balance, personal records), `npm run test:db` (new
+  `analytics.test.sql`, 29 tests: totals and averages checked by hand, warm-ups left out, the
+  user's time zone, week / month / quarter / year / all time, bad input, Free and signed-out
+  refused, isolation, locked after Premium ends and open again on resubscribe), iOS / Android /
+  web bundles, and a browser run (31 checks: Free locked with no requests, 3 months / 1 year /
+  all time figures, strength trend, weekly and monthly reports with a PR, empty and bad links,
+  Premium ended, resubscribed, a second user sees nothing)
+- **Needs from you:** run `20261222000000_analytics.sql` (SETUP.md, step 4)
 
 ## ⏳ Phase 8: Real payments
 

@@ -449,6 +449,44 @@ export type Database = {
         Returns: string;
       };
       require_premium: { Args: Record<string, never>; Returns: undefined };
+      analytics_series: {
+        Args: { p_bucket: 'week' | 'month' | 'quarter' | 'year'; p_from?: string | null; p_to?: string | null };
+        Returns: {
+          period_start: string;
+          workouts: number;
+          active_days: number;
+          sets: number;
+          volume_kg: number;
+          minutes: number;
+          nutrition_days: number;
+          avg_calories: number | null;
+          avg_protein_g: number | null;
+          days_near_target: number;
+          days_protein_hit: number;
+          weigh_ins: number;
+          avg_weight_kg: number | null;
+          last_weight_kg: number | null;
+        }[];
+      };
+      analytics_lifts: {
+        Args: { p_from?: string | null; p_to?: string | null };
+        Returns: {
+          exercise_id: string;
+          name: string;
+          primary_muscle: MuscleGroup;
+          equipment: Equipment;
+          workouts: number;
+          sets: number;
+          volume_kg: number;
+          first_e1rm: number;
+          last_e1rm: number;
+          best_e1rm: number;
+          best_weight_kg: number;
+          best_reps: number;
+          best_on: string;
+          previous_best_e1rm: number | null;
+        }[];
+      };
       search_foods: { Args: { p_query: string; p_limit?: number }; Returns: FoodRow[] };
       copy_meal: {
         Args: { p_from_date: string; p_from_meal: MealType; p_to_date: string; p_to_meal: MealType };
