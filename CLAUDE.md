@@ -29,3 +29,28 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 5. `tools/youtube_encode.sh videos3d/<slug>/out/render.mp4 "<Title>" "videos3d/<slug>/<Title>.mp4" videos3d/<slug>/voice.wav`
    → 1440p H.264 (YouTube gives 1440p uploads its better codec), CRF 21 (~65–70 MB per 4 min),
    AAC 192k, title metadata. Send the file to the user. Videos are not committed.
+
+## Malay TikTok mystery/horror series (Basikal Merah, Bilik Atas, …): hook formula
+The user wants this for every future script, so viewers can't scroll away. Write each script like this:
+1. **Cold open (0–4 s):** start with the episode's most shocking line, before the series title.
+   Use a secret, a contradiction or an impossible detail.
+   Say "<Siri>. Episod N." only after that line.
+2. **Answer last episode's cliffhanger fast (by ~15 s).** Each answer opens a bigger question.
+3. **Re-hook every 5–8 s.** End each beat on an open loop. Examples:
+   - "Tapi tu bukan rahsia paling besar."
+   - "Ada orang sampai dulu."
+   - A promised line ("Dia cakap satu ayat… yang buat aku meremang") that pays off a few seconds later.
+   - A callback twist to an earlier episode.
+   - A fake ending followed by "Tapi malam tadi…".
+4. **Line style:** short lines, in the pattern tease → pause → reveal. Ellipses mark the voice pauses, which are the cut points.
+5. **Ending:**
+   - Series episode: end on a question cliffhanger.
+   - Final episode: give closure, then one last chill, then a comment question ("Kalau kau jadi…?").
+6. **Length:** about 150–185 words (~1:30–1:50).
+7. **Delivery:** put the script in a ```text block, then add a short hook timeline. Stop and wait for the voiceover.
+
+In the video, support the hooks:
+- The first frame is the hook visual, not a title card.
+- Put on-screen text of the hook line in the first second.
+- Hard cut on every re-hook line, with a soft hit (never harsh).
+- Music tension rises toward each reveal and drops to near silence just before the big ones.
