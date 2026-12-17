@@ -4,6 +4,7 @@
 (function () {
   const K = window.KAZ, THREE = K.THREE, { mat, mesh, box, cyl, ball, clamp, lerp, ramp, smooth } = K;
   const SKIN = 0xd59b72, YELLOW = 0xffd320, ORANGE = 0xff4f1f, INK = 0x16161c, SHORTS = 0x2a2b33;
+  const PI = Math.PI;
 
   // Dizzo logo drawn on a canvas (sync, no image loading): yellow tile, barbell, "dizzo".
   function logoCanvas(size = 256) {
@@ -175,5 +176,154 @@
     return sc;
   }
 
-  Object.assign(K, { dizzo, D, dumbbell, barbell, bench, rack, gym, logoCanvas, YELLOW, ORANGE });
+
+  // =====================================================================
+  // HD Dizzo Guy: smooth, high-poly, textured. Same joint names and sizes as dizzo(),
+  // so every D.* pose works on both. Use K.dizzo({ hd: true }).
+  // =====================================================================
+  const texCache = {};
+  /** canvas texture: kind 'skin' | 'fabric' | 'knit' ; returns { map, bump } */
+  function surface(kind, base) {
+    const key = kind + base; if (texCache[key]) return texCache[key];
+    const N = 512, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+    const cm = mk(), cb = mk(), m = cm.getContext('2d'), b = cb.getContext('2d'), r = K.rng(kind.length * 977 + base);
+    const col = new THREE.Color(base), hex = '#' + col.getHexString();
+    m.fillStyle = hex; m.fillRect(0, 0, N, N); b.fillStyle = '#808080'; b.fillRect(0, 0, N, N);
+    if (kind === 'skin') {            // soft blotches + pores
+      for (let i = 0; i < 900; i++) {
+        const x = r() * N, y = r() * N, rad = 6 + r() * 26, a = r() * .05;
+        m.fillStyle = r() < .5 ? `rgba(120,40,20,${a})` : `rgba(255,220,190,${a})`; m.beginPath(); m.arc(x, y, rad, 0, 7); m.fill();
+      }
+      for (let i = 0; i < 9000; i++) { const v = 100 + r() * 60 | 0; b.fillStyle = `rgb(${v},${v},${v})`; b.fillRect(r() * N, r() * N, 1.5, 1.5); }
+    } else {                          // woven cotton (fabric) or ribbed knit
+      const step = kind === 'knit' ? 10 : 4;
+      for (let y = 0; y < N; y += step) { b.fillStyle = `rgba(0,0,0,${kind === 'knit' ? .35 : .18})`; b.fillRect(0, y, N, step / 2); }
+      if (kind === 'fabric') for (let x = 0; x < N; x += step) { b.fillStyle = 'rgba(255,255,255,.12)'; b.fillRect(x, 0, step / 2, N); }
+      for (let i = 0; i < 2500; i++) { const a = r() * .06; m.fillStyle = r() < .5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`; m.fillRect(r() * N, r() * N, 2 + r() * 6, 1 + r() * 2); }
+    }
+    const map = new THREE.CanvasTexture(cm), bump = new THREE.CanvasTexture(cb);
+    map.colorSpace = THREE.SRGBColorSpace;
+    [map, bump].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(kind === 'skin' ? 1 : 3, kind === 'skin' ? 1 : 3); t.anisotropy = 8; });
+    return (texCache[key] = { map, bump });
+  }
+  function hdMat(kind, color, o = {}) {
+    if (kind === 'plain') return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .6, metalness: 0 }, o));
+    const t = surface(kind, color);
+    const base = { map: t.map, bumpMap: t.bump, bumpScale: kind === 'skin' ? .6 : 1.2, roughness: kind === 'skin' ? .55 : .92, metalness: 0 };
+    if (kind === 'skin') return new THREE.MeshPhysicalMaterial(Object.assign(base, { sheen: .35, sheenColor: 0xffc9a8, sheenRoughness: .6, clearcoat: .08, clearcoatRoughness: .6 }, o));
+    return new THREE.MeshStandardMaterial(Object.assign(base, o));
+  }
+  const sh = o => { o.castShadow = o.receiveShadow = true; return o; };
+  /** lathe body part hanging down from y=0: pts = [[radius, y], ...] (y <= 0) */
+  const lathe = (pts, m, seg = 40) => { const q = pts[0][1] > pts[pts.length - 1][1] ? pts.slice().reverse() : pts;   // bottom->top = outward normals
+    return sh(new THREE.Mesh(new THREE.LatheGeometry(q.map(([r, y]) => new THREE.Vector2(r, y)), seg), m)); };
+  const sph = (r, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = sh(new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), m)); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; };
+  const cap = (r, len, m, x = 0, y = 0, z = 0) => { const o = sh(new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 10, 24), m)); o.position.set(x, y, z); return o; };
+  const tube = (rt, rb, h, m, x = 0, y = 0, z = 0) => { const o = sh(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 40), m)); o.position.set(x, y, z); return o; };
+
+  function dizzoHD({ shirt = YELLOW, shorts = SHORTS, skin = SKIN } = {}) {
+    const g = new THREE.Group(), p = {};
+    const S = hdMat('skin', skin), T = hdMat('fabric', shirt), B = hdMat('fabric', shorts), RIB = hdMat('knit', shirt === YELLOW ? 0xe8bd10 : shirt);
+    const BAND = hdMat('knit', INK), SHOE = hdMat('plain', 0xf4f4f2, { roughness: .45 }), SOLE = hdMat('plain', INK, { roughness: .8 });
+    // ---- legs: hip -> thigh (shorts) -> knee ball -> calf -> trainer
+    [['L', -.15], ['R', .15]].forEach(([s, x]) => {
+      const hip = new THREE.Group(); hip.position.set(x, .9, 0);
+      hip.add(sph(.15, B, 0, 0, 0, 1, .8, 1));
+      hip.add(lathe([[0, .02], [.15, 0], [.158, -.12], [.152, -.26], [.14, -.3], [0, -.3]], B));            // shorts leg
+      const thigh = lathe([[0, -.18], [.13, -.2], [.128, -.3], [.112, -.4], [.095, -.47], [0, -.48]], S); thigh.scale.z = 1.05; hip.add(thigh);
+      const quad = sph(.06, S, 0, -.33, .045, 1, 1.5, .55); hip.add(quad);                                      // teardrop quad
+      const knee = new THREE.Group(); knee.position.y = -.46;
+      knee.add(sph(.09, S));                                                                                  // knee joint
+      knee.add(lathe([[0, 0], [.088, -.02], [.1, -.12], [.092, -.2], [.07, -.32], [.062, -.38], [0, -.39]], S));
+      knee.add(sph(.055, S, 0, -.13, -.03, 1, 1.6, .7));                                                    // calf
+      knee.add(tube(.07, .072, .06, BAND, 0, -.37, 0));                                                        // sock
+      const shoe = cap(.075, .17, SHOE, 0, -.425, .06); shoe.rotation.x = PI / 2; shoe.scale.set(1.1, 1, .62); knee.add(shoe);
+      const sole = cap(.079, .18, SOLE, 0, -.462, .06); sole.rotation.x = PI / 2; sole.scale.set(1.14, 1, .22); knee.add(sole);
+      hip.add(knee); g.add(hip); p['leg' + s] = hip; p['knee' + s] = knee;
+    });
+    g.add(sph(.27, B, 0, .93, 0, 1, .42, .78));                                                                // pelvis
+    // ---- torso: V-taper lathe, pecs, hem rib, logo
+    const torso = new THREE.Group(); torso.position.y = 1.04; g.add(torso); p.torso = torso;
+    const chest = lathe([[0, -.02], [.25, -.02], [.262, .1], [.31, .28], [.375, .46], [.38, .54], [.33, .62], [.18, .67], [0, .68]], T);
+    chest.scale.z = .62; torso.add(chest);
+    [-1, 1].forEach(m => torso.add(sph(.15, T, .105 * m, .45, .17, 1.12, .58, .36)));
+    torso.add(tube(.262, .255, .07, RIB, 0, .02, 0)).scale.z = .66;
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(.09, .09), logoMat()); badge.position.set(-.13, .48, .246); badge.rotation.y = -.15; torso.add(badge);
+    // traps + neck
+    torso.add(sph(.16, S, 0, .6, -.03, 1.15, .34, .7));
+    torso.add(tube(.105, .125, .18, S, 0, .7, 0));
+    // ---- arms: shoulder -> sleeve -> upper arm + biceps -> elbow ball -> forearm -> band -> fist
+    [['L', -1], ['R', 1]].forEach(([s, m]) => {
+      const shd = new THREE.Group(); shd.position.set(.4 * m, .58, 0);
+      shd.add(sph(.128, T, 0, -.03, 0, 1, .85, .92));                                                            // deltoid in sleeve
+      shd.add(lathe([[0, -.02], [.128, -.04], [.13, -.14], [.122, -.21], [0, -.215]], T));                         // sleeve
+      shd.add(lathe([[0, -.15], [.105, -.16], [.11, -.24], [.095, -.33], [.078, -.39], [0, -.4]], S));          // upper arm
+      shd.add(sph(.068, S, 0, -.24, .04, 1, 1.5, .9));                                                       // biceps
+      shd.add(sph(.062, S, 0, -.25, -.035, 1, 1.5, .8));                                                        // triceps
+      const el = new THREE.Group(); el.position.y = -.38;
+      el.add(sph(.078, S));                                                                                    // elbow joint
+      el.add(lathe([[0, 0], [.08, -.02], [.092, -.09], [.075, -.2], [.06, -.29], [0, -.3]], S));
+      el.add(tube(.068, .068, .07, BAND, 0, -.3, 0));
+      el.add(sph(.075, S, 0, -.38, .005, .95, 1.1, 1));                                                       // fist
+      const th = cap(.022, .05, S, .05 * -m, -.36, .055); th.rotation.z = .5 * m; el.add(th);                // thumb
+      shd.add(el); torso.add(shd); p['arm' + s] = shd; p['elbow' + s] = el; p['hand' + s] = el;
+    });
+    // ---- head: smooth bald skull, ears, nose, ink eyes and brows, mouth, cap with logo
+    const head = new THREE.Group(); head.position.y = .7; torso.add(head); p.head = head;
+    head.add(sph(.22, S, 0, .24, 0, 1.02, 1.12, 1.04));
+    head.add(sph(.1, S, 0, .12, .07, 1.3, .7, 1.2));                                                           // jaw
+    [-1, 1].forEach(m => head.add(sph(.05, S, .218 * m, .23, -.005, .45, 1, .8)));                             // ears
+    head.add(sph(.03, S, 0, .2, .225, .9, 1.25, 1));                                                           // nose
+    const ink = new THREE.MeshStandardMaterial({ color: 0x14110f, roughness: .3 });
+    p.eyes = [-.075, .075].map(x => { const e = sh(new THREE.Mesh(new THREE.SphereGeometry(.024, 20, 14), ink)); e.position.set(x, .255, .205); head.add(e); return e; });
+    p.eyes.forEach(e => { const hl = new THREE.Mesh(new THREE.SphereGeometry(.007, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); hl.position.set(.008, .008, .02); e.add(hl); });
+    const brow = x => { const o = cap(.012, .07, ink, x, .305, .208); o.rotation.z = PI / 2; return o; };
+    p.browL = brow(-.075); p.browR = brow(.075); head.add(p.browL, p.browR);
+    p.mouth = new THREE.Group(); p.mouth.position.set(0, .125, .218); head.add(p.mouth);
+    const lip = cap(.011, .075, new THREE.MeshStandardMaterial({ color: 0x3a1410, roughness: .5 })); lip.rotation.z = PI / 2; lip.scale.z = .6; p.mouth.add(lip);
+    const capG = new THREE.Group(); capG.position.set(0, .3, -.005); capG.rotation.x = -.12; head.add(capG); p.cap = capG;
+    const capM = hdMat('fabric', INK, { roughness: .8 });
+    const dome = sh(new THREE.Mesh(new THREE.SphereGeometry(.235, 48, 24, 0, PI * 2, 0, PI * .5), capM)); dome.scale.set(1, .78, 1.05); capG.add(dome);
+    capG.add(tube(.237, .237, .035, hdMat('knit', 0x24242c), 0, .005, 0)).scale.z = 1.05;
+    const brim = sh(new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .02, 40, 1, false, -PI / 2, PI), capM)); brim.position.set(0, -.005, .16); brim.scale.set(1.08, 1, 1.45); brim.rotation.x = .22; capG.add(brim);
+    capG.add(sph(.022, capM, 0, .185, 0));
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(.13, .13), logoMat()); lg.position.set(0, .1, .216); lg.rotation.x = -.42; capG.add(lg);
+    g.parts = p; g.baseY = 0; g.hd = true;
+    p.armL.rotation.z = -.12; p.armR.rotation.z = .12;
+    return g;
+  }
+
+  // ---------- extra movement: knees + elbows ----------
+  /** natural standing life: soft knees, weight shift, relaxed elbows (call after D.reset / before talk) */
+  D.alive = (g, t, amt = 1) => {
+    const p = g.parts, w = Math.sin(t * .9), b = Math.sin(t * 2.1);
+    const kL = (.1 + .07 * Math.max(0, w)) * amt, kR = (.1 + .07 * Math.max(0, -w)) * amt;
+    p.legL.rotation.x -= kL * .5; p.kneeL.rotation.x += kL; p.legR.rotation.x -= kR * .5; p.kneeR.rotation.x += kR;
+    p.torso.rotation.z += w * .025 * amt; p.torso.position.y = 1.04 + b * .006 - .012 * amt;
+    p.elbowL.rotation.x -= (.22 + .05 * b) * amt; p.elbowR.rotation.x -= (.22 - .05 * b) * amt;
+    g.position.y = g.baseY - .01 * amt;
+  };
+  /** talking hand gestures driven by the voice envelope (K.ENV) around absolute time T */
+  D.gesture = (g, T, amt = 1, env) => {
+    if (env === undefined) env = K.ENV;
+    let e = 0;
+    if (env) { const i = Math.round(T * 30); for (let j = -6; j <= 6; j++) e += env[clamp(i + j, 0, env.length - 1)] || 0; e /= 13; }
+    else e = .5 + .3 * Math.sin(T * 2.3);
+    const p = g.parts, a = Math.sin(T * 1.7), c = Math.sin(T * 2.6 + 1.3);
+    p.armR.rotation.x -= (.35 + .25 * e + .12 * a) * amt; p.elbowR.rotation.x -= (.7 + .8 * e + .25 * c) * amt; p.armR.rotation.z += .12 * amt;
+    p.armL.rotation.x -= (.25 + .2 * e - .1 * a) * amt; p.elbowL.rotation.x -= (.55 + .6 * e - .2 * c) * amt; p.armL.rotation.z -= .1 * amt;
+    p.head.rotation.x += (e - .5) * .08 * amt; p.head.rotation.z += a * .03 * amt;
+  };
+  /** walk cycle with knee and elbow bend; phase = t * speed (about 6 for a stroll) */
+  D.walk = (g, phase, amp = 1) => {
+    const p = g.parts, s = Math.sin(phase), c = Math.cos(phase);
+    p.legL.rotation.x = -.45 * s * amp; p.legR.rotation.x = .45 * s * amp;
+    p.kneeL.rotation.x = Math.max(0, c) * .9 * amp + .08; p.kneeR.rotation.x = Math.max(0, -c) * .9 * amp + .08;
+    p.armL.rotation.x = .4 * s * amp; p.armR.rotation.x = -.4 * s * amp;
+    p.elbowL.rotation.x = -(.35 + .25 * Math.max(0, -s)) * amp; p.elbowR.rotation.x = -(.35 + .25 * Math.max(0, s)) * amp;
+    p.torso.rotation.y = .08 * s * amp; p.torso.position.y = 1.04 + Math.abs(c) * .03 * amp;
+    g.position.y = g.baseY + Math.abs(c) * .03 * amp - .02;
+  };
+
+  Object.assign(K, { dizzo: (o = {}) => o.hd ? dizzoHD(o) : dizzo(o), dizzoHD, D, dumbbell, barbell, bench, rack, gym, logoCanvas, YELLOW, ORANGE });
 })();
