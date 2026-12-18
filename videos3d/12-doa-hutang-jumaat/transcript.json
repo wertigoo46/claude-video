@@ -1,0 +1,857 @@
+[
+ {
+  "text": "Hutan",
+  "start": 0.0,
+  "end": 0.42
+ },
+ {
+  "text": "kau",
+  "start": 0.42,
+  "end": 0.84
+ },
+ {
+  "text": "setinggi",
+  "start": 0.84,
+  "end": 1.62
+ },
+ {
+  "text": "gunung",
+  "start": 1.62,
+  "end": 2.24
+ },
+ {
+  "text": "pun,",
+  "start": 2.24,
+  "end": 2.56
+ },
+ {
+  "text": "Allah",
+  "start": 3.04,
+  "end": 3.46
+ },
+ {
+  "text": "boleh",
+  "start": 3.46,
+  "end": 4.36
+ },
+ {
+  "text": "lunaskan.",
+  "start": 4.36,
+  "end": 5.1
+ },
+ {
+  "text": "Dan",
+  "start": 5.96,
+  "end": 6.3
+ },
+ {
+  "text": "doanya",
+  "start": 6.3,
+  "end": 6.8
+ },
+ {
+  "text": "cuma",
+  "start": 6.8,
+  "end": 7.74
+ },
+ {
+  "text": "satu",
+  "start": 7.74,
+  "end": 8.14
+ },
+ {
+  "text": "ayat.",
+  "start": 8.14,
+  "end": 8.48
+ },
+ {
+  "text": "Satu",
+  "start": 9.48,
+  "end": 10.0
+ },
+ {
+  "text": "hari,",
+  "start": 10.0,
+  "end": 10.3
+ },
+ {
+  "text": "seorang",
+  "start": 10.82,
+  "end": 11.18
+ },
+ {
+  "text": "hamba",
+  "start": 11.18,
+  "end": 11.62
+ },
+ {
+  "text": "datang",
+  "start": 11.62,
+  "end": 11.9
+ },
+ {
+  "text": "jumpa",
+  "start": 11.9,
+  "end": 12.22
+ },
+ {
+  "text": "Saydina",
+  "start": 12.22,
+  "end": 12.52
+ },
+ {
+  "text": "Ali.",
+  "start": 12.52,
+  "end": 12.78
+ },
+ {
+  "text": "Dia",
+  "start": 13.42,
+  "end": 13.62
+ },
+ {
+  "text": "buntu.",
+  "start": 13.62,
+  "end": 14.08
+ },
+ {
+  "text": "Tak",
+  "start": 15.0,
+  "end": 15.16
+ },
+ {
+  "text": "mampu",
+  "start": 15.16,
+  "end": 15.66
+ },
+ {
+  "text": "bayar",
+  "start": 15.66,
+  "end": 16.04
+ },
+ {
+  "text": "wang",
+  "start": 16.04,
+  "end": 16.22
+ },
+ {
+  "text": "tebusan",
+  "start": 16.22,
+  "end": 16.78
+ },
+ {
+  "text": "untuk",
+  "start": 16.78,
+  "end": 17.0
+ },
+ {
+  "text": "merdekaikan",
+  "start": 17.0,
+  "end": 17.78
+ },
+ {
+  "text": "dirinya.",
+  "start": 17.78,
+  "end": 18.14
+ },
+ {
+  "text": "Saydina",
+  "start": 18.82,
+  "end": 19.6
+ },
+ {
+  "text": "Ali",
+  "start": 19.6,
+  "end": 19.74
+ },
+ {
+  "text": "jawab,",
+  "start": 19.74,
+  "end": 20.04
+ },
+ {
+  "text": "mau",
+  "start": 20.96,
+  "end": 21.28
+ },
+ {
+  "text": "tak",
+  "start": 21.28,
+  "end": 21.44
+ },
+ {
+  "text": "aku",
+  "start": 21.44,
+  "end": 22.16
+ },
+ {
+  "text": "ajar",
+  "start": 22.16,
+  "end": 22.58
+ },
+ {
+  "text": "kau",
+  "start": 22.58,
+  "end": 22.84
+ },
+ {
+  "text": "kalimah",
+  "start": 22.84,
+  "end": 23.26
+ },
+ {
+  "text": "yang",
+  "start": 23.26,
+  "end": 23.44
+ },
+ {
+  "text": "Rasulullah",
+  "start": 23.44,
+  "end": 23.98
+ },
+ {
+  "text": "ajar",
+  "start": 23.98,
+  "end": 24.42
+ },
+ {
+  "text": "kepada",
+  "start": 24.42,
+  "end": 24.7
+ },
+ {
+  "text": "ku?",
+  "start": 24.7,
+  "end": 24.94
+ },
+ {
+  "text": "Kalau",
+  "start": 25.84,
+  "end": 26.1
+ },
+ {
+  "text": "kau",
+  "start": 26.1,
+  "end": 26.32
+ },
+ {
+  "text": "ada",
+  "start": 26.32,
+  "end": 26.48
+ },
+ {
+  "text": "hutang",
+  "start": 26.48,
+  "end": 26.94
+ },
+ {
+  "text": "sebesar",
+  "start": 26.94,
+  "end": 27.4
+ },
+ {
+  "text": "gunung",
+  "start": 27.4,
+  "end": 27.96
+ },
+ {
+  "text": "sekalipun,",
+  "start": 27.96,
+  "end": 28.52
+ },
+ {
+  "text": "Allah",
+  "start": 28.52,
+  "end": 29.54
+ },
+ {
+  "text": "akan",
+  "start": 29.54,
+  "end": 30.02
+ },
+ {
+  "text": "lunaskan",
+  "start": 30.02,
+  "end": 30.76
+ },
+ {
+  "text": "untuk",
+  "start": 30.76,
+  "end": 30.94
+ },
+ {
+  "text": "kau.",
+  "start": 30.94,
+  "end": 31.2
+ },
+ {
+  "text": "Kalimah",
+  "start": 32.06,
+  "end": 32.96
+ },
+ {
+  "text": "apa?",
+  "start": 32.96,
+  "end": 33.16
+ },
+ {
+  "text": "Ini",
+  "start": 33.98,
+  "end": 34.32
+ },
+ {
+  "text": "dia.",
+  "start": 34.32,
+  "end": 34.5
+ },
+ {
+  "text": "Allahumma",
+  "start": 36.02,
+  "end": 36.66
+ },
+ {
+  "text": "kifini",
+  "start": 36.66,
+  "end": 37.14
+ },
+ {
+  "text": "bihala",
+  "start": 37.14,
+  "end": 38.2
+ },
+ {
+  "text": "likahan",
+  "start": 38.2,
+  "end": 38.7
+ },
+ {
+  "text": "haramik.",
+  "start": 38.7,
+  "end": 39.5
+ },
+ {
+  "text": "Wa",
+  "start": 40.2,
+  "end": 40.36
+ },
+ {
+  "text": "agh",
+  "start": 40.36,
+  "end": 40.62
+ },
+ {
+  "text": "ni",
+  "start": 40.62,
+  "end": 40.76
+ },
+ {
+  "text": "ni,",
+  "start": 40.76,
+  "end": 40.98
+ },
+ {
+  "text": "bifad",
+  "start": 41.56,
+  "end": 41.92
+ },
+ {
+  "text": "likah",
+  "start": 41.92,
+  "end": 42.42
+ },
+ {
+  "text": "amman",
+  "start": 42.42,
+  "end": 42.92
+ },
+ {
+  "text": "siwak.",
+  "start": 42.92,
+  "end": 43.48
+ },
+ {
+  "text": "Maksudnya,",
+  "start": 44.52,
+  "end": 45.5
+ },
+ {
+  "text": "Ya",
+  "start": 46.48,
+  "end": 46.64
+ },
+ {
+  "text": "Allah,",
+  "start": 46.64,
+  "end": 46.96
+ },
+ {
+  "text": "cukupkanlah",
+  "start": 47.64,
+  "end": 48.52
+ },
+ {
+  "text": "aku",
+  "start": 48.52,
+  "end": 48.84
+ },
+ {
+  "text": "dengan",
+  "start": 48.84,
+  "end": 49.06
+ },
+ {
+  "text": "yang",
+  "start": 49.06,
+  "end": 49.3
+ },
+ {
+  "text": "halal",
+  "start": 49.3,
+  "end": 49.9
+ },
+ {
+  "text": "daripadamu.",
+  "start": 49.9,
+  "end": 50.54
+ },
+ {
+  "text": "Sampai",
+  "start": 51.1,
+  "end": 51.56
+ },
+ {
+  "text": "aku",
+  "start": 51.56,
+  "end": 51.84
+ },
+ {
+  "text": "tak",
+  "start": 51.84,
+  "end": 52.02
+ },
+ {
+  "text": "perlukan",
+  "start": 52.02,
+  "end": 52.6
+ },
+ {
+  "text": "yang",
+  "start": 52.6,
+  "end": 52.82
+ },
+ {
+  "text": "haram.",
+  "start": 52.82,
+  "end": 53.18
+ },
+ {
+  "text": "Dan",
+  "start": 54.0,
+  "end": 54.36
+ },
+ {
+  "text": "kayakanlah",
+  "start": 54.36,
+  "end": 55.04
+ },
+ {
+  "text": "aku",
+  "start": 55.04,
+  "end": 55.38
+ },
+ {
+  "text": "dengan",
+  "start": 55.38,
+  "end": 55.58
+ },
+ {
+  "text": "kurniamu.",
+  "start": 55.58,
+  "end": 56.26
+ },
+ {
+  "text": "Sampai",
+  "start": 56.92,
+  "end": 57.32
+ },
+ {
+  "text": "aku",
+  "start": 57.32,
+  "end": 57.54
+ },
+ {
+  "text": "tak",
+  "start": 57.54,
+  "end": 57.72
+ },
+ {
+  "text": "bergantung",
+  "start": 57.72,
+  "end": 58.36
+ },
+ {
+  "text": "pada",
+  "start": 58.36,
+  "end": 58.6
+ },
+ {
+  "text": "sesiapa",
+  "start": 58.6,
+  "end": 59.32
+ },
+ {
+  "text": "selainmu.",
+  "start": 59.32,
+  "end": 60.04
+ },
+ {
+  "text": "Rewayat",
+  "start": 60.58,
+  "end": 61.2
+ },
+ {
+  "text": "Imam",
+  "start": 61.2,
+  "end": 61.54
+ },
+ {
+  "text": "al",
+  "start": 61.54,
+  "end": 61.8
+ },
+ {
+  "text": "-Trimizi.",
+  "start": 61.8,
+  "end": 62.18
+ },
+ {
+  "text": "Tapi",
+  "start": 63.44,
+  "end": 63.84
+ },
+ {
+  "text": "ada",
+  "start": 63.84,
+  "end": 63.98
+ },
+ {
+  "text": "satu",
+  "start": 63.98,
+  "end": 64.18
+ },
+ {
+  "text": "perkara,",
+  "start": 64.18,
+  "end": 64.48
+ },
+ {
+  "text": "yang",
+  "start": 65.02,
+  "end": 65.48
+ },
+ {
+  "text": "ramai",
+  "start": 65.48,
+  "end": 65.78
+ },
+ {
+  "text": "terlepas.",
+  "start": 65.78,
+  "end": 66.22
+ },
+ {
+  "text": "Dua",
+  "start": 67.46,
+  "end": 67.82
+ },
+ {
+  "text": "ni,",
+  "start": 67.82,
+  "end": 68.1
+ },
+ {
+  "text": "bukan",
+  "start": 68.7,
+  "end": 69.0
+ },
+ {
+  "text": "pengganti",
+  "start": 69.0,
+  "end": 69.54
+ },
+ {
+  "text": "usaha.",
+  "start": 69.54,
+  "end": 69.92
+ },
+ {
+  "text": "Ia",
+  "start": 70.96,
+  "end": 71.16
+ },
+ {
+  "text": "minta",
+  "start": 71.16,
+  "end": 71.34
+ },
+ {
+  "text": "dua",
+  "start": 71.34,
+  "end": 71.62
+ },
+ {
+  "text": "benda,",
+  "start": 71.62,
+  "end": 71.9
+ },
+ {
+  "text": "reski",
+  "start": 72.62,
+  "end": 73.14
+ },
+ {
+  "text": "yang",
+  "start": 73.14,
+  "end": 73.32
+ },
+ {
+  "text": "halal",
+  "start": 73.32,
+  "end": 73.72
+ },
+ {
+  "text": "dan",
+  "start": 74.1,
+  "end": 74.5
+ },
+ {
+  "text": "hati",
+  "start": 74.5,
+  "end": 75.06
+ },
+ {
+  "text": "yang",
+  "start": 75.06,
+  "end": 75.24
+ },
+ {
+  "text": "bergantung",
+  "start": 75.24,
+  "end": 75.78
+ },
+ {
+  "text": "pada",
+  "start": 75.78,
+  "end": 76.02
+ },
+ {
+  "text": "Allah",
+  "start": 76.02,
+  "end": 76.5
+ },
+ {
+  "text": "sahaja.",
+  "start": 76.5,
+  "end": 77.08
+ },
+ {
+  "text": "Dan",
+  "start": 78.42,
+  "end": 78.84
+ },
+ {
+  "text": "hari",
+  "start": 78.84,
+  "end": 79.08
+ },
+ {
+  "text": "ni,",
+  "start": 79.08,
+  "end": 79.28
+ },
+ {
+  "text": "hari",
+  "start": 79.84,
+  "end": 80.02
+ },
+ {
+  "text": "jumat.",
+  "start": 80.02,
+  "end": 80.28
+ },
+ {
+  "text": "Ada",
+  "start": 81.02,
+  "end": 81.36
+ },
+ {
+  "text": "satu",
+  "start": 81.36,
+  "end": 81.84
+ },
+ {
+  "text": "saat",
+  "start": 81.84,
+  "end": 82.08
+ },
+ {
+  "text": "mustajab",
+  "start": 82.08,
+  "end": 82.66
+ },
+ {
+  "text": "hari",
+  "start": 82.66,
+  "end": 82.84
+ },
+ {
+  "text": "ni.",
+  "start": 82.84,
+  "end": 83.02
+ },
+ {
+  "text": "Ramai",
+  "start": 83.68,
+  "end": 84.02
+ },
+ {
+  "text": "ulama",
+  "start": 84.02,
+  "end": 84.26
+ },
+ {
+  "text": "kata",
+  "start": 84.26,
+  "end": 84.6
+ },
+ {
+  "text": "dihujung",
+  "start": 84.6,
+  "end": 85.52
+ },
+ {
+  "text": "waktu",
+  "start": 85.52,
+  "end": 85.74
+ },
+ {
+  "text": "asar.",
+  "start": 85.74,
+  "end": 86.2
+ },
+ {
+  "text": "Amalkan",
+  "start": 87.24,
+  "end": 87.92
+ },
+ {
+  "text": "doa",
+  "start": 87.92,
+  "end": 88.14
+ },
+ {
+  "text": "ni",
+  "start": 88.14,
+  "end": 88.24
+ },
+ {
+  "text": "dan",
+  "start": 88.68,
+  "end": 89.02
+ },
+ {
+  "text": "pasam",
+  "start": 89.02,
+  "end": 89.48
+ },
+ {
+  "text": "niat",
+  "start": 89.48,
+  "end": 89.78
+ },
+ {
+  "text": "untuk",
+  "start": 89.78,
+  "end": 89.98
+ },
+ {
+  "text": "langsaikan",
+  "start": 89.98,
+  "end": 90.66
+ },
+ {
+  "text": "setiap",
+  "start": 90.66,
+  "end": 91.24
+ },
+ {
+  "text": "scene.",
+  "start": 91.24,
+  "end": 91.48
+ },
+ {
+  "text": "Tulis",
+  "start": 92.42,
+  "end": 93.1
+ },
+ {
+  "text": "amin",
+  "start": 93.1,
+  "end": 93.36
+ },
+ {
+  "text": "di",
+  "start": 93.36,
+  "end": 93.46
+ },
+ {
+  "text": "komen.",
+  "start": 93.46,
+  "end": 93.64
+ },
+ {
+  "text": "Dan",
+  "start": 94.28,
+  "end": 94.64
+ },
+ {
+  "text": "kongsi",
+  "start": 94.64,
+  "end": 95.36
+ },
+ {
+  "text": "dengan",
+  "start": 95.36,
+  "end": 95.56
+ },
+ {
+  "text": "kawan",
+  "start": 95.56,
+  "end": 95.9
+ },
+ {
+  "text": "yang",
+  "start": 95.9,
+  "end": 96.04
+ },
+ {
+  "text": "sedang",
+  "start": 96.04,
+  "end": 96.34
+ },
+ {
+  "text": "diuji",
+  "start": 96.34,
+  "end": 96.76
+ },
+ {
+  "text": "dengan",
+  "start": 96.76,
+  "end": 96.96
+ },
+ {
+  "text": "hutang.",
+  "start": 96.96,
+  "end": 97.3
+ }
+]
