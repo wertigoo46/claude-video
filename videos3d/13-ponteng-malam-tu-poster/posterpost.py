@@ -42,7 +42,7 @@ def top(d):
     d.line([(x - 120, Y_E + 21), (x - 26, Y_E + 21)], fill=(255, 60, 50, 230), width=4); d.line([(x + tw + 26, Y_E + 21), (x + tw + 120, Y_E + 21)], fill=(255, 60, 50, 230), width=4)
     run(d, X1, Y_T, L1, ft_, (242, 244, 250, 255), 6); run(d, X2, Y_T2, L2, ft_, (232, 36, 30, 255), 6)
 img = Image.alpha_composite(img, layer(top))
-TAG, BOX = 'Bilik tu kosong… siapa yang buka lampu?', 'PETANG NI · JUMAAT 18 DIS · 6 PETANG'
+TAG, BOX = 'Bilik tu kosong… siapa yang buka lampu?', 'MALAM NI · JUMAAT 18 DIS · 8 MALAM'
 Y_G, Y_X = 1414, 1500
 img = Image.alpha_composite(img, layer(lambda d: ctext(d, Y_G + 5, TAG, ftag, (0, 0, 0, 235))).filter(ImageFilter.GaussianBlur(6)))
 def bottom(d):
