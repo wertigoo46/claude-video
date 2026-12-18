@@ -162,7 +162,7 @@ function plaidMat() {
 function pakcik() {
   const p = K.person({ shirt: 0x2f8f7f, pants: 0xc98d64, skin: 0xc98d64, hair: 0xd8d8d8 });
   p.parts.head.add(cyl(.215, .225, .15, 0x15151a, 0, .47, -.01, 14));            // kopiah
-  p.parts.head.add(box(.12, .03, .03, 0xd8d8d8, 0, .17, .235));                  // misai putih
+  { const ms = K.mesh(new T.CapsuleGeometry(.013, .1, 6, 16), K.mat(0xd8d8d8, { roughness: .9 }), 0, .153, .226); ms.rotation.z = PI / 2; ms.scale.z = .7; p.parts.head.add(ms); }                  // misai putih
   p.add(box(.5, .3, .34, 0xf6f6f6, 0, .74, 0));                                   // seluar dalam putih
   [[-.12, .05], [.1, -.06], [0, .1]].forEach(([x, y]) => p.add(box(.07, .07, .01, 0xff6a8a, x, .74 + y, .175)));  // corak hati
   const sr = new T.Group(); sr.position.y = .88; p.add(sr);
@@ -225,8 +225,8 @@ function guy() {
   return g;
 }
 const P = {
-  reset(g) { const p = g.parts; ['legL', 'legR', 'armL', 'armR', 'head'].forEach(n => p[n].rotation.set(0, 0, 0)); p.torso.rotation.set(0, 0, 0); g.position.y = g.baseY; P.brows(g, 0); },
-  idle(g, t, look = .2) { const p = g.parts; g.position.y = g.baseY + Math.sin(t * 2.2) * .008; p.head.rotation.y += Math.sin(t * .8) * look; p.armL.rotation.z = -.06 + Math.sin(t * 2.2) * .02; p.armR.rotation.z = .06 - Math.sin(t * 2.2) * .02;
+  reset(g) { const p = g.parts; ['legL', 'legR', 'armL', 'armR', 'head'].forEach(n => p[n].rotation.set(0, 0, 0)); p.torso.rotation.set(0, 0, 0); g.position.y = g.baseY; P.brows(g, 0); const ao = g.armOut ? g.armOut() : 0; p.armL.rotation.z = -ao; p.armR.rotation.z = ao; },
+  idle(g, t, look = .2) { const p = g.parts; g.position.y = g.baseY + Math.sin(t * 2.2) * .008; p.head.rotation.y += Math.sin(t * .8) * look; const ao = g.armOut ? g.armOut() : 0; p.armL.rotation.z = -.06 - ao + Math.sin(t * 2.2) * .02; p.armR.rotation.z = .06 + ao - Math.sin(t * 2.2) * .02;
     const b = (t + .4) % 3.3 < .13 ? .1 : 1; p.eyes.forEach(e => e.scale.y = b); },
   talk(g, T0) { const env = K.ENV, o = env ? env[clamp(Math.round(T0 * 30), 0, env.length - 1)] || 0 : 0; g.parts.mouth.scale.set(1 - o * .2, 1 + o * 6, 1); },
   brows(g, a) { const p = g.parts; p.browL.rotation.z = -a * .35; p.browR.rotation.z = a * .35; },
@@ -852,7 +852,7 @@ function nursery() {
 // ================= Episod Akhir builders =================
 /** Abah with three neat lower-body modes: 'stand' (sarong tube + legs), 'sit' (on a bed edge: sarong drapes to the floor),
  *  'sila' (cross-legged on the floor). Legs are hidden when sitting, so nothing pokes through the cloth. */
-function fixKopiah(p) { p.parts.head.children.filter(o => o.geometry && o.geometry.type === 'CylinderGeometry' && o.geometry.parameters.radiusTop === .215).forEach(o => { o.position.y = .49; o.scale.y = 1.25; }); return p; }
+function fixKopiah(p) { p.parts.head.children.filter(o => o.geometry && o.geometry.type === 'CylinderGeometry' && o.geometry.parameters.radiusTop === .215).forEach(o => { o.geometry = new T.CylinderGeometry(.226, .238, .15, 48); o.position.y = .49; o.scale.y = 1.25; }); return p; }
 /** clothing trims: collar, button placket, cuffs (attached to the right parts so they move with the body) */
 function trim(p, { collar = 0xffffff, mandarin = false, placket = null, buttons = null, cuff = null, hem = null } = {}) {
   if (mandarin) p.add(K.mesh(new T.CylinderGeometry(.118, .128, .07, 18, 1, true), K.mat(collar, { side: T.DoubleSide }), 0, 1.455, 0));
@@ -900,8 +900,9 @@ function abahN() {
   p.mode('stand'); return p;
 }
 function abahSit(p, t) { p.mode('sit'); K.idle(p, t); p.position.y = p.baseY; p.parts.armL.rotation.x = p.parts.armR.rotation.x = -1.0; p.parts.armL.rotation.z = .1; p.parts.armR.rotation.z = -.1; }
+function restKnee(p, arm) { const s = arm === 'armL' ? -1 : 1; p.updateMatrixWorld(true); reach(p, arm, p.localToWorld(V3(s * .2, 1.115, .4))); }
 function abahSila(p, t, raise = 1) { p.mode('sila'); P.reset(p); p.position.y = p.baseY + Math.sin(t * 1.6) * .004;
-  const r = smooth(raise); p.parts.armL.rotation.x = p.parts.armR.rotation.x = lerp(-.55, -1.25, r); p.parts.armL.rotation.z = lerp(.15, .32, r); p.parts.armR.rotation.z = -lerp(.15, .32, r); }
+  const r = smooth(raise); p.parts.armL.rotation.x = p.parts.armR.rotation.x = lerp(p.restA || -.55, -1.25, r); p.parts.armL.rotation.z = lerp(.15, .32, r); p.parts.armR.rotation.z = -lerp(.15, .32, r); }
 const adam = () => trim(lad(0x8a2a3a, 0x5a5040, .82), { collar: 0x6a1a28, placket: 0x7a2232, buttons: 0xf2e6d0, cuff: 0x6a1a28 });
 /** prayer mat with a mihrab arch */
 function sejadah() {
@@ -997,7 +998,7 @@ function wideSign(text, w, h, bg = '#1f5a3a', color = '#ffffff') {
 /** Abah dressed to go out: trousers, shoes, kopiah, misai */
 function abahDay() {
   const p = browsOn(K.person({ shirt: 0x2f8f7f, pants: 0x34343c, skin: 0xc98d64, hair: 0xd8d8d8 }));
-  p.parts.head.add(cyl(.215, .225, .15, 0x15151a, 0, .47, -.01, 14)); p.parts.head.add(box(.12, .03, .03, 0xd8d8d8, 0, .17, .235));
+  p.parts.head.add(cyl(.215, .225, .15, 0x15151a, 0, .47, -.01, 14)); { const ms = K.mesh(new T.CapsuleGeometry(.013, .1, 6, 16), K.mat(0xd8d8d8, { roughness: .9 }), 0, .153, .226); ms.rotation.z = PI / 2; ms.scale.z = .7; p.parts.head.add(ms); }
   trim(p, { collar: 0x24786a, mandarin: true, buttons: 0xe8c56a, cuff: 0x24786a }); return fixKopiah(p);
 }
 const adikDay = () => trim(lad(0x4a8ad0, 0x2a3350, .82), { collar: 0xffffff, cuff: 0x3a74b8 });
@@ -2256,7 +2257,7 @@ function goldDust(scene, n, c, sz, col = 0xffd890, size = .035, seed = 3) {
 
 // ---------- the man (a father in debt): abahN recoloured to a navy baju melayu ----------
 function pakDin() {
-  const p = abahN();
+  const p = abahN(); p.armOut = () => p.sarong.visible ? .2 : 0; p.parts.head.children[2].receiveShadow = false;
   p.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0x2f8f7f) { o.material = o.material.clone(); o.material.color.set(0x34507a); } });
   return p;
 }
@@ -2272,12 +2273,15 @@ function hamba() {
   addC(robe, K.mesh(new T.TorusGeometry(.395, .012, 8, 48), K.mat(0x9a8462), 0, -.675, 0)).rotation.x = PI / 2;
   const sash = K.mesh(new T.TorusGeometry(.275, .035, 10, 40), K.mat(0x6a4a2a), 0, 1.0, 0); sash.rotation.x = PI / 2; sash.scale.set(1, .62, 1); p.add(sash);
   const h = p.parts.head, cl = K.mat(0xe6dccb, { roughness: .95 });
-  const cap = K.mesh(new T.SphereGeometry(.262, 40, 20, 0, 2 * PI, 0, PI * .5), cl, 0, .3, -.01); cap.scale.set(1, .9, 1); h.add(cap);
-  const wrap = K.mesh(new T.TorusGeometry(.245, .05, 14, 48), cl, 0, .36, -.01); wrap.rotation.x = PI / 2 + .12; h.add(wrap);
-  const tail = box(.12, .3, .03, 0xe6dccb, 0, .2, -.27); tail.rotation.x = .15; h.add(tail);
-  const beard = K.mesh(new T.SphereGeometry(.15, 32, 20), K.mat(0x15110e), 0, .06, .1); beard.scale.set(1.25, .75, .95); h.add(beard);
-  p.parts.mouth.position.z = .25; p.parts.mouth.position.y = .14;
-  p.robe = robe; p.setSit = s => { robe.visible = !s; }; return p;
+  h.children[2].scale.set(.9, 1.0, .9); h.children[2].position.y = .25; h.children[1].scale.set(.95, .9, .95); h.children[1].position.set(0, .24, -.02);          // hair cap tucked inside the skull (kept visible: the pose hook reads it)
+  const dome = K.mesh(new T.SphereGeometry(.262, 48, 24, 0, 2 * PI, 0, PI * .5), cl, 0, .4, -.012); dome.scale.set(1, .62, 1); h.add(dome);
+  [[.40, .262, .052, -.08, 0], [.455, .25, .05, -.02, .05], [.505, .215, .046, -.12, -.04]].forEach(([y, R, tb, dl, rz]) => {
+    const w = K.mesh(new T.TorusGeometry(R, tb, 18, 64), cl, 0, y, -.012); w.rotation.set(PI / 2 + dl, 0, rz); h.add(w); });
+  const knot = K.mesh(new T.SphereGeometry(.05, 24, 16), cl, 0, .42, -.268); knot.scale.set(1.3, .8, .5); h.add(knot);
+  const bm = K.mat(0x0d0a08, { side: T.DoubleSide, roughness: 1, metalness: 0 });
+  const beard = K.mesh(new T.SphereGeometry(.256, 64, 32, PI / 2 - 1.35, 2.7, 2.08, PI * .9 - 2.08), bm, 0, .24, .004); beard.scale.set(1, 1.12, 1); beard.receiveShadow = false; h.add(beard);
+  p.parts.mouth.position.z = .229; p.parts.mouth.position.y = .14;
+  p.robe = robe; p.armOut = () => robe.visible ? .24 : 0; p.setSit = s => { robe.visible = !s; }; return p;
 }
 function walkP(p, ph, a = .3) { const q = p.parts, s = Math.sin(ph) * a; q.legL.rotation.x = s; q.legR.rotation.x = -s; q.armL.rotation.x = -s * .8; q.armR.rotation.x = s * .8; p.position.y = p.baseY + Math.abs(Math.cos(ph)) * .02; }
 
@@ -2471,12 +2475,12 @@ function listTex() {
     t.needsUpdate = true; };
   t.draw(0); return t;
 }
-const MANP = [0, 0, -1.75];   // the man sits sila here, facing -z
+const MANP = [0, 0, -1.6];   // the man sits sila here, facing -z
 function rumah() {
   const scene = room3({ lights: .5, mat: true }); scene.rh.visible = false;
   scene.traverse(o => { if (o.isGroup && Math.abs(o.position.x + .18) < .01 && Math.abs(o.position.y - 1.2) < .01) o.visible = false; });   // the teddy on the shelf
-  const tb = new T.Group(); tb.position.set(0, 0, -2.1); scene.add(tb);                                // low meja jepun over his lap (legs outside his knees)
-  tb.add(box(1.24, .04, .5, 0x6a4428, 0, .3, 0)); for (const [x, z] of [[-.57, -.21], [.57, -.21], [-.57, .21], [.57, .21]]) tb.add(box(.04, .28, .04, 0x5a3820, x, .14, z));
+  const tb = new T.Group(); tb.position.set(0, .16, -2.1); scene.add(tb);                                // low meja jepun over his lap (legs outside his knees)
+  tb.add(box(1.24, .04, .5, 0x6a4428, 0, .3, 0)); for (const [x, z] of [[-.57, -.21], [.57, -.21], [-.57, .21], [.57, .21]]) tb.add(box(.04, .44, .04, 0x5a3820, x, .06, z));
   const papers = []; [['BIL TNB', '#1f5aa8', -.24, -.06, .3], ['NOTIS', '#c0302a', .02, -.1, -.2], ['KAD KREDIT', '#2a2a4a', .24, -.02, .15], ['BIL AIR', '#1f8a9a', -.05, .1, -.05]].forEach(([tt, col, x, z, ry], i) => {
     const m = new T.Mesh(new T.PlaneGeometry(.17, .225), new T.MeshStandardMaterial({ map: billTex(tt, col, i + 2), roughness: .8 })); m.rotation.set(-PI / 2, 0, ry + PI); m.position.set(x, .323 + i * .002, z); tb.add(m); papers.push(m); });
   const fly = new T.Mesh(new T.PlaneGeometry(.17, .225), new T.MeshStandardMaterial({ map: flyerTex(), roughness: .8 })); fly.rotation.set(-PI / 2, 0, PI - .15); fly.position.set(.2, .332, .1); tb.add(fly);
@@ -2506,8 +2510,11 @@ function gerai() {
   const hd = K.sign('HALAL', .5, .2, { bg: '#1f7a3a', color: '#ffffff', font: '900 70px Inter, Arial' }); hd.position.set(.95, .2, .556); G.add(hd);
   // stove + wok + ingredients
   G.add(box(.5, .12, .4, 0x3a3a3e, -.35, 1.0, .2)); const wok = K.mesh(new T.SphereGeometry(.26, 48, 16, 0, 2 * PI, PI * .62, PI * .38), K.mat(0x2a2a2a, { metalness: .6, roughness: .4, side: T.DoubleSide }), 0, 0, 0);
-  const wokG = new T.Group(); wokG.position.set(-.35, 1.31, .2); G.add(wokG); wokG.add(wok); wok.position.y = .02; const rice = K.mesh(new T.SphereGeometry(.2, 32, 12, 0, 2 * PI, 0, PI * .2), K.mat(0xd8a84a), 0, -.17, 0); rice.scale.y = .6; wokG.add(rice);
-  const hdl = cyl(.015, .015, .25, 0x2a2a2a, -.32, .03, 0, 10); hdl.rotation.z = PI / 2; wokG.add(hdl);
+  const wokG = new T.Group(); wokG.position.set(-.35, 1.31, .2); G.add(wokG); wokG.add(wok); wok.position.y = .02; const rice = K.mesh(new T.SphereGeometry(1, 40, 20), K.mat(0xd8a84a, { roughness: .9 }), 0, -.15, 0); rice.scale.set(.175, .045, .175); wokG.add(rice);
+  const hdv = V3(-Math.SQRT1_2 * Math.cos(.28), Math.sin(.28), -Math.SQRT1_2 * Math.cos(.28)), hb = V3(-Math.SQRT1_2 * .232, -.082, -Math.SQRT1_2 * .232);
+  const hdl = cyl(.016, .016, .2, 0x2a2a2a, 0, 0, 0, 16); hdl.position.copy(hb).addScaledVector(hdv, .1); hdl.quaternion.setFromUnitVectors(V3(0, 1, 0), hdv); wokG.add(hdl);
+  const grip = cyl(.024, .024, .14, 0x5a3a22, 0, 0, 0, 20, { roughness: .8 }); grip.position.copy(hb).addScaledVector(hdv, .26); grip.quaternion.copy(hdl.quaternion); wokG.add(grip);
+  wokG.hb = hb; wokG.hd = hdv;
   const flame = glowSprite(.35, '120,170,255', .8); flame.position.set(-.35, 1.08, .2); G.add(flame);
   [[.35, .1, 0xd8c8a0], [.55, .1, 0xc83a2a], [.75, .1, 0x5a9a3a], [.45, .33, 0xf0d070], [.68, .33, 0xe8e0d0]].forEach(([x, z, c]) => { G.add(cyl(.08, .07, .1, 0xd8d8dc, x, .99, z, 24)); G.add(K.mesh(new T.SphereGeometry(.065, 20, 10, 0, 2 * PI, 0, PI / 2), K.mat(c), x, 1.03, z)); });
   for (let i = 0; i < 4; i++) G.add(cyl(.03, .035, .22, [0x8a2a1a, 0x2a1a0a, 0xd8a83a, 0x1a6a2a][i], 1.0 + (i % 2) * .08, 1.05, .05 + Math.floor(i / 2) * .1, 16));
@@ -2612,7 +2619,7 @@ S(st => ({ caption: 'Dia buntu…', setup() {
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setCap(T0 < 14.85 ? 'Dia buntu…' : 'Tak mampu bayar wang tebusan<br>untuk merdekakan dirinya.');
     P.reset(h); h.position.y = h.baseY; K.sit(h); h.parts.torso.rotation.x = .12; h.parts.head.rotation.x = .5 + Math.sin(T0 * .8) * .03;
     h.updateMatrixWorld(true); const hd = h.parts.head.getWorldPosition(V3(0, 0, 0)), f = fwd(h.rotation.y), sd = side(h.rotation.y);
-    reach(h, 'armL', hd.clone().addScaledVector(f, .2).addScaledVector(sd, -.1).add(V3(0, .1, 0))); reach(h, 'armR', hd.clone().addScaledVector(f, .2).addScaledVector(sd, .1).add(V3(0, .1, 0)));
+    reach(h, 'armL', h.parts.head.localToWorld(V3(-.27, .3, .13))); reach(h, 'armR', h.parts.head.localToWorld(V3(.27, .3, .13)));
     K.dolly(cam, k, [1.05, 1.5, -1.0], [.85, 1.4, -1.4], [bx + .2, .8, -4.0]); } };
 } }));
 // 5. "Saidina Ali answered… 'Shall I teach you words the Messenger of Allah taught me?'" — the lit doorway, from behind the slave
@@ -2646,7 +2653,7 @@ S(st => ({ caption: "Allahummakfini bihalalika 'an haramik,", setup() {
 } }));
 // 9. "Meaning… O Allah, suffice me with what You made halal," — the man raises his hands on the sejadah
 S(st => ({ caption: 'Maksudnya…', setup() {
-  const scene = rumah(), cam = K.camera(40), p = pakDin(); scene.add(p); p.position.set(...MANP); p.rotation.y = PI;
+  const scene = rumah(), cam = K.camera(40), p = pakDin(); scene.add(p); p.position.set(...MANP); p.rotation.y = PI; p.restA = -1.15;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setCap(T0 < 46.35 ? 'Maksudnya…' : '"Ya Allah, cukupkanlah aku<br>dengan yang halal daripada-Mu,');
     doaPose(p, T0, smooth((T0 - 45.0) / 1.2));
     K.dolly(cam, k, [2.5, 1.4, -3.35], [2.25, 1.3, -3.25], [0, .8, -1.9]); } };
@@ -2656,7 +2663,7 @@ S(st => ({ caption: 'sampai aku tak perlukan<br>yang haram.', setup() {
   const scene = rumah(), cam = K.camera(46), p = pakDin(); scene.add(p); p.position.set(...MANP); p.rotation.y = PI; p.mode('sila');
   return { scene, camera: cam, update(t, k) { P.reset(p); p.mode('sila'); p.position.y = p.baseY; p.parts.head.rotation.x = .55;
     const u = smooth((t - .5) / 1.3), f = scene.fly; f.position.set(.2 + .04 * u, .332, .1 - .36 * u); f.rotation.z = PI - .15 + .8 * u;
-    const hp = scene.tb.localToWorld(V3(.2 + .02 * Math.min(u, .5), .36, .14 - .4 * Math.min(u, .45))); reach(p, 'armL', hp);
+    const hp = scene.tb.localToWorld(V3(.2 + .02 * Math.min(u, .5), .36, .14 - .4 * Math.min(u, .45))); reach(p, 'armL', hp); restKnee(p, 'armR');
     K.dolly(cam, k, [1.45, 1.95, -3.72], [1.3, 1.85, -3.6], [.1, .55, -2.0]); } };
 } }));
 // 11. "And enrich me with Your bounty, so I depend on none but You." — the mountain dissolves into light at dawn
@@ -2674,33 +2681,37 @@ S(st => ({ caption: 'Riwayat Imam at-Tirmizi.', setup() {
 } }));
 // 13. "But there's one thing… most people miss." — the man looks up from his doa
 S(st => ({ caption: 'Tapi ada satu perkara…', setup() {
-  const scene = rumah(), cam = K.camera(34), p = pakDin(); scene.add(p); p.position.set(...MANP); p.rotation.y = PI;
+  const scene = rumah(), cam = K.camera(34), p = pakDin(); scene.add(p); p.position.set(...MANP); p.rotation.y = PI; p.restA = -1.15;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setCap(T0 < 64.95 ? 'Tapi ada satu perkara…' : '…yang ramai terlepas.');
     doaPose(p, T0, 1 - smooth((T0 - 64.6) / .8), lerp(.2, -.12, smooth((T0 - 64.6) / .6))); P.brows(p, .22 * smooth((T0 - 64.7) / .4)); if (T0 > 64.7) p.parts.eyes.forEach(e => e.scale.y = 1.1);
     const hd = p.parts.head.getWorldPosition(V3(0, 0, 0)); K.dolly(cam, k, [hd.x + .5, hd.y + .3, hd.z - 1.6], [hd.x + .42, hd.y + .26, hd.z - 1.35], [hd.x, hd.y + .18, hd.z]); } };
 } }));
 // 14. "This doa is no replacement for effort." — he cooks at his night stall
 S(st => ({ caption: 'Doa ni bukan pengganti usaha.', setup() {
-  const scene = gerai(), cam = K.camera(42), p = pakDin(); scene.add(p); p.position.set(-.45, 0, -.95); p.rotation.y = 0;
+  const scene = gerai(), cam = K.camera(42), p = pakDin(); scene.add(p); p.position.set(-.45, 0, -1.1); p.rotation.y = 0;
   const ap = box(.46, .6, .02, 0xf2f2ee, 0, .95, .17); p.add(ap);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(p); p.parts.head.rotation.x = .35; const w = scene.wokG;
-    w.position.y = 1.31 + Math.max(0, Math.sin(T0 * 7)) * .03; w.rotation.z = Math.sin(T0 * 7) * .06;
-    scene.G.updateMatrixWorld(true); const wp = w.getWorldPosition(V3(0, 0, 0));
-    reach(p, 'armL', wp.clone().add(V3(-.33, .05, 0))); reach(p, 'armR', wp.clone().add(V3(.1 + Math.sin(T0 * 9) * .05, .2, .05)));
+  const sud = new T.Group(); scene.add(sud); const sh = cyl(.012, .012, .36, 0x8a5a32, 0, 0, 0, 12); sud.add(sh); sh.position.y = .18;
+  const bl = K.mesh(new T.BoxGeometry(.1, .085, .008, 1, 1, 1), K.mat(0x9a9aa2, { metalness: .7, roughness: .35 }), 0, -.035, 0); sud.add(bl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(p); p.parts.head.rotation.x = .38; const w = scene.wokG;
+    w.position.y = 1.31 + Math.max(0, Math.sin(T0 * 7)) * .025; w.rotation.z = Math.sin(T0 * 7) * .04;
+    scene.G.updateMatrixWorld(true); const gp = w.localToWorld(w.hb.clone().addScaledVector(w.hd, .26)), wp = w.getWorldPosition(V3(0, 0, 0));
+    reach(p, 'armL', gp);
+    const bp = wp.clone().add(V3(.04 + Math.sin(T0 * 6) * .07, -.12, -.02 + Math.cos(T0 * 6) * .05)), dv = V3(-.11, 1.32, -.7).sub(bp).normalize(), hp = bp.clone().addScaledVector(dv, .3);
+    sud.position.copy(bp); sud.quaternion.setFromUnitVectors(V3(0, 1, 0), dv); reach(p, 'armR', hp);
     K.dolly(cam, k, [1.6, 1.55, 2.9], [1.2, 1.5, 2.4], [-.2, 1.25, -.5]); } };
 } }));
 // 15. "It asks for two things… halal provision, and a heart that depends on Allah alone." — counting the day's money, then looking up
 S(st => ({ caption: 'Ia minta dua benda…', setup() {
-  const scene = gerai(), cam = K.camera(40), p = pakDin(); scene.add(p); p.position.set(.3, 0, -.95); p.rotation.y = .3;
+  const scene = gerai(), cam = K.camera(40), p = pakDin(); scene.add(p); p.position.set(.3, 0, -1.12); p.rotation.y = .3;
   const ap = box(.46, .6, .02, 0xf2f2ee, 0, .95, .17); p.add(ap);
   const notes = []; for (let i = 0; i < 4; i++) { const nt = note50(); nt.scale.setScalar(.55); scene.add(nt); notes.push(nt); }
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setCap(T0 < 72.5 ? 'Ia minta dua benda…' : T0 < 74.0 ? 'rezeki yang halal,' : 'dan hati yang bergantung<br>pada Allah saja.');
     setT(chip('① REZEKI YANG HALAL', smooth((T0 - 72.6) / .4), 11) + chip('② HATI BERGANTUNG PADA ALLAH', smooth((T0 - 74.1) / .4), 17), 1 - smooth((t - 6.9) / .35));
     P.reset(p); const up = smooth((T0 - 74.3) / 1.0); p.parts.head.rotation.x = lerp(.45, -.5, up); P.brows(p, .3 * up);
-    p.updateMatrixWorld(true); const f = fwd(p.rotation.y), sd = side(p.rotation.y), c0 = p.position.clone().add(V3(0, 1.12, 0)).addScaledVector(f, .3);
-    const hl = c0.clone().addScaledVector(sd, -.08), hr = c0.clone().addScaledVector(sd, .1).add(V3(0, .02, 0)); reach(p, 'armL', hl); reach(p, 'armR', hr);
+    p.updateMatrixWorld(true); const f = fwd(p.rotation.y), sd = side(p.rotation.y), c0 = p.position.clone().add(V3(0, 1.22, 0)).addScaledVector(f, .4);
+    const hl = c0.clone().addScaledVector(sd, -.1), hr = c0.clone().addScaledVector(sd, .12).add(V3(0, .02, 0)); reach(p, 'armL', hl); reach(p, 'armR', hr);
     notes.forEach((nt, i) => { nt.position.copy(hl).add(V3(0, .1, 0)).addScaledVector(f, .02 + i * .003).addScaledVector(sd, (i - 1.5) * .02); nt.rotation.set(0, p.rotation.y, (i - 1.5) * .22 + .3); });
-    K.dolly(cam, k, [1.9, 1.75, 2.5], [1.6, 1.7, 2.0], [.3, 1.4, -1.0]); } };
+    K.dolly(cam, k, [1.25, 1.7, 2.6], [1.1, 1.65, 2.15], [.3, 1.3, -1.1]); } };
 } }));
 // 16. "And today… is Friday." — the kampung surau in golden afternoon light
 S(st => ({ caption: 'Dan hari ni…<br>hari Jumaat.', title: hookT('JUMAAT', 'SPECIAL JUMAAT', 14), setup() {
@@ -2726,7 +2737,7 @@ S(st => ({ caption: 'Amalkan doa ni, dan pasang niat<br>untuk langsaikan setiap 
     const lx = -.1 + (74 + 400 * ku) / 512 * .2 - .1 + .1, ly = .265 * (.5 - (190 + row * 80 - 14) / 680);
     const tip = bk.localToWorld(V3(-.1 + (74 + 400 * ku) / 512 * .2, ly, .002));
     const pen = scene.pen; pen.rotation.set(.5, 0, .25); const upv = V3(0, 1, 0).applyEuler(pen.rotation); pen.position.copy(tip).addScaledVector(upv, .078);
-    reach(p, 'armR', tip.clone().addScaledVector(upv, .1));
+    reach(p, 'armR', tip.clone().addScaledVector(upv, .1)); restKnee(p, 'armL');
     K.dolly(cam, k, [-1.45, 1.95, -3.72], [-1.3, 1.85, -3.6], [-.1, .55, -2.0]); } };
 } }));
 // 19. "Write 'Amin' in the comments… share with a friend tested by debt." — dawn, the hill is gone; he walks into the sunrise
