@@ -44,7 +44,10 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
   mosquito, sun, flood water, up arrow, fish, frog, larva, swallow bird, bat, dragonfly, fireflies, moon,
   kampung house on stilts, coconut tree, mosquito coil, lotion, electric racket, night skyline with switchable
   windows, star dome + milky way, phone (battery/WiFi screen), fridge, aircond, candle, flats with roof tank + pump,
-  sink, pot on gas stove, hand fan, water jug). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
+  sink, pot on gas stove, hand fan, water jug; mamak set: shoplot row with roller shutters, `mamakShop` (fluorescent tubes,
+  lauk counter, roti station, wall TV with live football, ceiling fans), plastic chairs/stools, mamak table, teh tarik +
+  pour stream + puddle, roti canai, maggi goreng, nasi lemak, steam, conbini, bread pack, motorbike + helmet, scarf,
+  group-chat phone, wall clock, auto-fitting `fitSign`). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
 
