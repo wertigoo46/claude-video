@@ -64,9 +64,9 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 4. **Ending**: a clean cinematic shot (e.g. blue hour, warm lamps, lit windows, layered snow/particles, slow
    orbit, Dizzo waving). NO logo board / follow button at the end.
 5. **Music**: always `assets/music/Kevin MacLeod - Aces High.mp3` (the user's fixed background track for every
-   video, no need to ask; a different track only if they upload one). Mix under the voice: music `volume=-8dB`, sidechain ducking
+   video, no need to ask; a different track only if they upload one). Mix under the voice: voice levelled first (`highpass 70, loudnorm I=-15 LRA=7`), music `volume=-9.5dB`, sidechain ducking
    (threshold .04, ratio 3, attack 30, release 400), fade in 1 s / out 1.7 s, `loudnorm I=-14 TP=-1.5`
-   → music sits ~5 dB under the voice (−16 dB was too quiet). All of this plus the TikTok encode is one command:
+   → voice clearly on top (−8 dB with an unlevelled voice was too quiet a voice; −16 dB music was too quiet). All of this plus the TikTok encode is one command:
    `tools/tiktok_encode.sh videos3d/<slug>/out/render.mp4 videos3d/<slug>/voice.wav <music.mp3> "<Title>" videos3d/<slug>`
    → `<Title>.mp4`: 1080x1920, 30 fps CFR, H.264 High@4.2, 2-pass ~10 Mbps (max 14), yuv420p bt709,
    AAC 256k 48 kHz, faststart (TikTok's upload standard, least re-compression). render.js already writes a

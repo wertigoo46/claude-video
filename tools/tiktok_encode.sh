@@ -2,6 +2,7 @@
 # TikTok upload master: mixes voice + background music (standard What If levels) and encodes
 # 1080x1920, 30 fps CFR, H.264 High@4.2, 2-pass ~10 Mbps (max 14), yuv420p bt709, AAC 256k 48 kHz, faststart.
 # TikTok always re-encodes; a clean, high-bitrate standard-format source gives the least visible loss.
+# Voice is levelled first (loudnorm -15 LUFS, LRA 7) so it sits clearly above the music (-9.5 dB, ducked).
 # Usage: tools/tiktok_encode.sh <render.mp4> <voice.wav> <music.mp3|-> "<Title>" <out-dir>
 #   -> "<out-dir>/<Title>.mp4"
 set -euo pipefail
@@ -15,8 +16,8 @@ fo=$(python3 -c "print(max(0, $dur - 1.7))")
 
 if [ "$music" != "-" ]; then
   ffmpeg -y -v error -i "$voice" -stream_loop -1 -i "$music" -filter_complex \
-    "[0:a]apad,atrim=0:$dur,asplit[v][sc];
-     [1:a]atrim=0:$dur,asetpts=N/SR/TB,volume=-8dB,afade=t=in:d=1.0,afade=t=out:st=$fo:d=1.7[m];
+    "[0:a]highpass=f=70,loudnorm=I=-15:TP=-2:LRA=7,aresample=48000,apad,atrim=0:$dur,asplit[v][sc];
+     [1:a]atrim=0:$dur,asetpts=N/SR/TB,volume=-9.5dB,afade=t=in:d=1.0,afade=t=out:st=$fo:d=1.7[m];
      [m][sc]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=400[md];
      [v][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" \
     -c:a pcm_s16le "$tmp/mix.wav"
