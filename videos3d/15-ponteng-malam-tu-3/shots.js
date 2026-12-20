@@ -2649,7 +2649,7 @@ const trio = (scene) => { const ak = akuBoy(), hk = hakimBoy(), zl = zulBoy(); s
 
 // ================= Episod 3 helpers =================
 // the three face the front wall; a light behind them throws four shadows on it
-const TRIO3 = [[.1, 1.5], [.6, 1.55], [1.1, 1.5]], SLX = .6, SF = 1.714, SHWZ = 2.985;
+const TRIO3 = [[.1, 1.5], [.6, 1.55], [1.1, 1.5]], SLX = .6, SF = 1.714, SHWZ = 2.95;
 const shX = (x) => SLX + (x - SLX) * SF;
 function silTex(type) { const W = 1.2, H = 2.7, S = 300; return canvasTex(W * S, H * S, (c) => {
   const X = (x) => (x + W / 2) * S, Y = (y) => (H - y) * S; c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 14;
@@ -2664,26 +2664,45 @@ function silTex(type) { const W = 1.2, H = 2.7, S = 300; return canvasTex(W * S,
   if (type === 'a') { c.beginPath(); c.ellipse(X(.05), Y(hc + r - .02), .2 * S, .11 * S, -.35, 0, 2 * PI); c.fill(); }
   if (type === 'z') for (let a = .15; a < PI - .1; a += .3) { c.beginPath(); c.arc(X(Math.cos(a) * r * 1.02), Y(hc + Math.sin(a) * r * 1.02), .1 * S, 0, 2 * PI); c.fill(); }
   if (type === 'h') { c.fillRect(X(-r - .05), Y(hc + .03), .08 * S, .03 * S); c.fillRect(X(r - .03), Y(hc + .03), .08 * S, .03 * S); } }); }
+// the fourth shadow: a tall, thin, adult figure (not one of the boys); its head is redrawn every frame as it turns
+const GW = 1.2, GH = 3.0, GS = 300;
+function ghostBody(c) { const W = GW, H = GH, S = GS;
+  const X = (x) => (x + W / 2) * S, Y = (y) => (H - y) * S; c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 12;
+  c.beginPath(); c.moveTo(X(-.08), Y(2.2)); c.lineTo(X(-.09), Y(2.1)); c.bezierCurveTo(X(-.2), Y(2.02), X(-.36), Y(1.99), X(-.39), Y(1.86));
+  c.bezierCurveTo(X(-.43), Y(1.6), X(-.42), Y(1.2), X(-.4), Y(.62)); c.quadraticCurveTo(X(-.37), Y(.54), X(-.33), Y(.62)); c.lineTo(X(-.3), Y(1.35));
+  c.lineTo(X(-.27), Y(1.0)); c.lineTo(X(-.25), Y(0)); c.lineTo(X(-.06), Y(0)); c.lineTo(X(-.02), Y(.95)); c.lineTo(X(.02), Y(.95)); c.lineTo(X(.06), Y(0)); c.lineTo(X(.25), Y(0)); c.lineTo(X(.27), Y(1.0)); c.lineTo(X(.3), Y(1.35));
+  c.lineTo(X(.33), Y(.62)); c.quadraticCurveTo(X(.37), Y(.54), X(.4), Y(.62)); c.bezierCurveTo(X(.42), Y(1.2), X(.43), Y(1.6), X(.39), Y(1.86));
+  c.bezierCurveTo(X(.36), Y(1.99), X(.2), Y(2.02), X(.09), Y(2.1)); c.lineTo(X(.08), Y(2.2)); c.closePath(); c.fill(); }
+function ghostHead(c, th) { const S = GS, cx = GW / 2 * S, cy = (GH - 2.35) * S; c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 10;
+  const s = Math.sin(th), cb = Math.abs(Math.cos(th)), E = (x, y, rx, ry) => { c.beginPath(); c.ellipse(cx + x * S, cy + y * S, Math.max(.5, rx * S), Math.max(.5, ry * S), 0, 0, 2 * PI); c.fill(); };
+  c.fillRect(cx - (.085 + .02 * s) * S, cy + .1 * S, .17 * S, .2 * S);                       // neck
+  E(-.025 * s, -.015, .158 + .025 * s, .2);                                               // skull (longer front-to-back in profile)
+  E(.05 * s, .1, .12, .105);                                                              // jaw
+  for (const sx of [-1, 1]) E(sx * (.158 + .012 * cb), .02, .03 * cb, .05 * cb);           // ears, only facing to/away from the wall
+  if (s > .02) { c.beginPath(); c.moveTo(cx + .13 * s * S, cy - .055 * S); c.lineTo(cx + .225 * s * S, cy + .045 * S); c.lineTo(cx + .2 * s * S, cy + .065 * S); c.lineTo(cx + .13 * s * S, cy + .07 * S); c.closePath(); c.fill();   // nose
+    E(.15 * s, -.07, .04 * s, .03); E(.16 * s, .115, .035 * s, .025); E(.14 * s, .17, .04 * s, .03); E(.11 * s, .2, .05 * s, .04); }   // brow, lips, chin
+}
 function shadowWall(scene, I = 14) {
   const sp = new T.SpotLight(0xdfe6ff, 0, 9, .62, .65, 1.2); sp.position.set(SLX, 1.0, -.6); sp.target.position.set(1.05, 1.35, 3.0); scene.add(sp, sp.target);
   const mat = (tex) => new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: .9, depthWrite: false, color: 0x040509, fog: false });
   const mk = (type, x, sc = 1) => { const m = new T.Mesh(new T.PlaneGeometry(1.2, 2.7), mat(silTex(type))); m.scale.setScalar(sc); m.position.set(x, 1.35 * sc, SHWZ); m.rotation.y = PI; scene.add(m); return m; };
   const sils = [mk('a', shX(TRIO3[0][0])), mk('h', shX(TRIO3[1][0])), mk('z', shX(TRIO3[2][0]), 1.08)];
-  const GX = 2.32, ghost = mk('g', GX, 1.04);
-  const hg = new T.Group(); hg.position.set(GX, 2.2, SHWZ - .002); hg.rotation.y = PI; scene.add(hg);
-  const disc = new T.Mesh(new T.CircleGeometry(.31, 48), new T.MeshBasicMaterial({ color: 0x040509, transparent: true, opacity: .9, depthWrite: false })); disc.renderOrder = 5; hg.add(disc);
-  const nose = new T.Mesh(new T.ShapeGeometry(new T.Shape([new T.Vector2(0, .06), new T.Vector2(.1, -.03), new T.Vector2(0, -.07)])), disc.material); nose.position.set(-.28, .0, 0); nose.renderOrder = 5; hg.add(nose);
-  const chin = new T.Mesh(new T.CircleGeometry(.12, 24), disc.material); chin.position.set(-.18, -.2, 0); chin.renderOrder = 5; hg.add(chin);
-  const eyes = []; for (const sx of [-1, 1]) { const e = new T.Mesh(new T.CircleGeometry(.026, 20), new T.MeshBasicMaterial({ color: 0xf4f8ff, transparent: true, opacity: 0, depthWrite: false })); e.position.set(sx * .085, .03, .003); e.renderOrder = 7; e.material.depthTest = false; hg.add(e);
-    const h = glowSprite(.22, '190,215,255', 0); h.position.set(sx * .085, .03, .01); h.renderOrder = 8; h.material.depthTest = false; hg.add(h); eyes.push([e, h]); }
-  const glow = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshBasicMaterial({ color: 0xc8d4ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); glow.scale.set(2.3, 1.5, 1); glow.position.set(1.05, 1.45, SHWZ + .004); glow.rotation.y = PI; scene.add(glow);
+  const GX = 2.42, hc = document.createElement('canvas'); hc.width = GW * GS; hc.height = GH * GS; const hctx = hc.getContext('2d'); const htex = new T.CanvasTexture(hc); htex.anisotropy = 8;
+  const ghost = new T.Mesh(new T.PlaneGeometry(GW, GH), mat(htex)); ghost.position.set(GX, GH / 2, SHWZ - .001); ghost.rotation.y = PI; scene.add(ghost); const head = ghost;
+  let lastTh = -1;
+  const eyes = []; for (const sx of [-1, 1]) { const e = new T.Mesh(new T.CircleGeometry(.018, 20), new T.MeshBasicMaterial({ color: 0xf4f8ff, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); e.position.set(GX - sx * .062, 2.27, SHWZ - .004); e.rotation.y = PI; e.renderOrder = 7; scene.add(e);
+    const h = glowSprite(.16, '190,215,255', 0); h.position.set(GX - sx * .062, 2.27, SHWZ - .01); h.renderOrder = 8; h.material.depthTest = false; scene.add(h); eyes.push([e, h]); }
+  const glow = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshBasicMaterial({ color: 0xc8d4ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); glow.scale.set(2.3, 1.5, 1); glow.position.set(1.05, 1.45, SHWZ + .006); glow.rotation.y = PI; scene.add(glow);
+  // turn 0..1: back of the head → profile (held a beat) → facing the room
   const f = (on, turn = 0, eye = 0, T0 = 0) => { sp.intensity = I * on; glow.material.opacity = .05 * on;
-    sils.forEach((m, i) => { m.material.opacity = .9 * on; m.position.x = shX(TRIO3[i][0]) + .015 * Math.sin(T0 * .9 + i * 2); });
-    ghost.material.opacity = disc.material.opacity = .9 * on; ghost.visible = hg.visible = on > .02;
-    const s = Math.sin(turn * PI); nose.scale.x = chin.scale.x = s; nose.visible = chin.visible = s > .03; nose.position.x = -.28 - .02 * s; chin.position.x = -.12 - .06 * s;
+    sils.forEach((m, i) => { m.material.opacity = .9 * on; m.position.x = shX(TRIO3[i][0]) + .006 * Math.sin(T0 * .7 + i * 2); });
+    ghost.material.opacity = head.material.opacity = .92 * on; ghost.visible = head.visible = on > .02;
+    const th = Math.round(turn * PI * 200) / 200; if (th !== lastTh) { hctx.clearRect(0, 0, hc.width, hc.height); ghostBody(hctx); ghostHead(hctx, th); htex.needsUpdate = true; lastTh = th; }
     eyes.forEach(([e, h]) => { e.material.opacity = eye * on; h.material.opacity = .85 * eye * on; }); };
   f.sp = sp; return f;
 }
+// turn timeline: 0 → .5 (profile) by p1, hold, → 1 by p3
+const turnAt = (T0, a, b, c, d) => .5 * smooth((T0 - a) / (b - a)) + .5 * smooth((T0 - c) / (d - c));
 const trioWall = (scene) => { const ps = trio(scene); ps.forEach((p, i) => { p.position.set(TRIO3[i][0], 0, TRIO3[i][1]); p.rotation.y = 0; }); return ps; };
 function flatPhone(scene, tex, pos, ry = 0) { const g = new T.Group(); g.position.copy(pos); g.rotation.y = ry; scene.add(g); const ph = new T.Group(); ph.rotation.x = -PI / 2; g.add(ph);
   ph.add(box(.076, .152, .011, 0x111116, 0, 0, 0, { metalness: .5, roughness: .35 })); const scr = new T.Mesh(new T.PlaneGeometry(.068, .136), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.z = .0058; ph.add(scr);
@@ -2722,13 +2741,13 @@ S(st => ({ caption: 'Ponteng Malam Tu.<br>Episod 3.', setup() {
 } }));
 // 2. Hakim lets go of the knob, looking back over his shoulder
 S(st => ({ caption: 'Hakim lepaskan tombol pintu.', setup() {
-  const scene = bilik(), cam = K.camera(44), dr = doorRig(scene); const hk = hakimBoy(); scene.add(hk); hk.position.set(-1.28, 0, 2.48); hk.rotation.y = .3;
+  const scene = bilik(), cam = K.camera(44), dr = doorRig(scene); const hk = hakimBoy(); scene.add(hk); hk.position.set(-1.74, 0, 2.47); hk.rotation.y = -.1;
   const fill = new T.PointLight(0xdfe6ff, 1.4, 3.2, 1.5); fill.position.set(-.3, 1.7, 1.6); scene.add(fill);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; dr(1, 1, T0);
-    const g = smooth((T0 - 10.5) / .6), back = smooth((T0 - 10.8) / .9); hk.position.z = 2.48 - .32 * back;
-    P.reset(hk); P.brows(hk, -.65); hk.parts.head.rotation.y = .85 * smooth((T0 - 9.7) / .5); hk.updateMatrixWorld(true);
-    const rest = hk.localToWorld(V3(-.26, .82, .12)); reach(hk, 'armR', dr.knobPt.clone().lerp(rest, g));
-    K.dolly(cam, k, [.35, 1.62, .75], [.15, 1.58, .95], [-1.3, 1.32, 2.6]); } };
+    const g = smooth((T0 - 10.5) / .6), back = smooth((T0 - 10.8) / .9); hk.position.z = 2.47 - .16 * back;
+    P.reset(hk); P.brows(hk, -.65); hk.parts.head.rotation.y = .9 * smooth((T0 - 9.7) / .5); hk.updateMatrixWorld(true);
+    const rest = hk.localToWorld(V3(.27, .82, .1)); reach(hk, 'armR', V3(-1.45, .99, 2.835).lerp(rest, g));
+    K.dolly(cam, k, [.25, 1.62, 1.05], [.12, 1.58, 1.2], [-1.58, 1.2, 2.62]); } };
 } }));
 // 3. "Aku suluh katil Faris." — over his shoulder, the beam swings to the lump on Faris's bed
 S(st => ({ caption: 'Aku suluh katil Faris.', setup() {
@@ -2785,7 +2804,7 @@ S(st => ({ caption: 'Aku tak berani jawab.', setup() {
   const tex = screenTex(INCOMING), ph = heldPhone(scene, ak, tex);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Aku tak berani jawab.'], [29.9, 'Sebab Faris…'], [31.55, 'Sebab Faris… sepatutnya<br>ada kat luar pintu.']]); dr(1, 1, T0);
     P.reset(ak); P.brows(ak, -.6); const lk = smooth((T0 - 31.6) / .7); ak.parts.head.rotation.y = lerp(0, 1.1, lk); ak.parts.head.rotation.x = lerp(.3, 0, lk); ak.updateMatrixWorld(true);
-    ph(T0, ak.localToWorld(V3(0, 1.62, .3)), 1, V3(.04, 1.12, .36)); ph.glow.intensity = 1.6 + .8 * Math.max(0, Math.sin(T0 * 9));
+    ph(T0, ak.localToWorld(V3(0, 1.62, .3)), 1, V3(.1, 1.2, .47)); ph.glow.intensity = 1.6 + .8 * Math.max(0, Math.sin(T0 * 9));
     [hk, zl].forEach(p => { P.reset(p); P.brows(p, -.6); p.parts.head.rotation.y = p === hk ? .6 * lk : -.6 * lk; });
     K.dolly(cam, k, [-.7, 1.55, -.35], [-.75, 1.5, -.05], [-.95, 1.3, 1.9]); } };
 } }));
@@ -2814,14 +2833,14 @@ S(st => ({ caption: 'Tulisan Faris.', setup() {
 } }));
 // 13. "Kami kira. Aku. Hakim. Zul. Bertiga."
 S(st => ({ caption: 'Kami kira.', setup() {
-  const scene = bilik(), cam = K.camera(52); const [ak, hk, zl] = trio(scene); ak.position.set(.45, 0, .3); hk.position.set(0, 0, .42); zl.position.set(-.45, 0, .3);
+  const scene = bilik(), cam = K.camera(56); const [ak, hk, zl] = trio(scene); ak.position.set(.56, 0, .3); hk.position.set(0, 0, .42); zl.position.set(-.58, 0, .3);
   const fill = new T.PointLight(0xdfe6ff, 3.0, 4.5, 1.5); fill.position.set(0, 1.6, -1.2); scene.add(fill);
-  const tl = [50.45, 51.7, 52.15], names = ['AKU', 'HAKIM', 'ZUL'], X = [21, 50, 79];
+  const tl = [50.45, 51.7, 52.15], names = ['AKU', 'HAKIM', 'ZUL'], X = [20, 50, 81];
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Kami kira.'], [50.45, 'Aku.'], [51.7, 'Aku. Hakim.'], [52.15, 'Aku. Hakim. Zul.'], [53.95, 'Bertiga.']]);
     [ak, hk, zl].forEach((p, i) => { p.rotation.y = PI + [-.12, 0, .12][i]; P.reset(p); P.idle(p, T0 + i, 0); P.brows(p, -.55); });
-    let h = ''; for (let i = 0; i < 3; i++) { const o = smooth((T0 - tl[i]) / .25); if (o > .01) h += nameTag(names[i], o, X[i], 27); }
+    let h = ''; for (let i = 0; i < 3; i++) { const o = smooth((T0 - tl[i]) / .25); if (o > .01) h += nameTag(names[i], o, X[i], 31); }
     if (T0 > 54.0) h += chip('3 ORANG', smooth((T0 - 54.0) / .25), 13, '#f2c66a'); setT(h, 1);
-    K.dolly(cam, k, [0, 1.5, -2.45], [0, 1.48, -2.2], [0, 1.3, .35]); } };
+    K.dolly(cam, k, [0, 1.5, -2.75], [0, 1.48, -2.5], [0, 1.3, .35]); } };
 } }));
 // 14. "Tapi bila aku suluh dinding… bayang kami… ada empat."
 S(st => ({ caption: 'Tapi bila aku suluh dinding…', setup() {
@@ -2844,10 +2863,10 @@ S(st => ({ caption: 'Macam gelas teh tarik kelima…', filter: 'grayscale(.8) se
 S(st => ({ caption: 'Dan bayang keempat tu…', setup() {
   const scene = bilik(), cam = K.camera(50), sw = shadowWall(scene), ps = trioWall(scene);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Dan bayang keempat tu…'], [66.1, 'perlahan-lahan…'], [67.6, 'pusing kepala…'], [69.4, 'tengok kami.']]);
-    const turn = smooth((T0 - 66.3) / 2.6), eye = smooth((T0 - 69.4) / .08); sw(1, turn, eye, T0);
+    const turn = turnAt(T0, 66.2, 67.5, 68.0, 69.3), eye = smooth((T0 - 69.42) / .08); sw(1, turn, eye, T0);
     ps.forEach(p => { P.reset(p); P.brows(p, -.6); });
     const jolt = T0 > 69.4 ? Math.exp(-(T0 - 69.4) * 6) : 0; const kk = T0 > 69.4 ? 1 : k;
-    K.dolly(cam, kk, [1.5, 1.7, .5], [2.05, 1.95, 1.75], [2.3, 2.0, 3.0]); cam.position.x += .03 * jolt * Math.sin(T0 * 70); } };
+    K.dolly(cam, kk, [1.75, 1.8, .7], [2.05, 1.98, 1.45], [2.3, 2.02, 3.0]); cam.position.x += .03 * jolt * Math.sin(T0 * 70); } };
 } }));
 // 17. "Kalau kami cuma bertiga…" — from the wall: their faces, backlit, staring
 S(st => ({ caption: 'Kalau kami cuma bertiga…', setup() {
@@ -2864,5 +2883,5 @@ S(st => ({ caption: 'Bayang tu…', setup() {
     sw(1, 1, 1, T0); ps.forEach(p => { P.reset(p); P.brows(p, -.6); });
     setT(hookT('BAYANG SIAPA?', 'BERSAMBUNG', 11, '#ff6a5a'), smooth((T0 - 75.4) / .4));
     document.getElementById('c').style.filter = `brightness(${1 - .85 * smooth((t - 4.2) / .9)})`;
-    K.dolly(cam, k, [1.45, 1.65, .2], [2.2, 2.05, 2.05], [2.32, 2.15, 3.0]); } };
+    K.dolly(cam, k, [1.6, 1.75, .2], [2.32, 2.2, 2.15], [2.42, 2.26, 3.0]); } };
 } }));
