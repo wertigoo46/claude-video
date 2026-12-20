@@ -51,6 +51,7 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('[shots.js error]', e.message); });
+  page.on('console', m => { if (/^(pounder|dbg)/.test(m.text())) console.log('[page]', m.text()); });
   await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}`);
   await page.waitForFunction('window.KAZ_READY===true', null, { timeout: 30000 }).catch(() => die('page did not load: ' + (errors[0] || 'unknown error')));
   await page.evaluate(() => document.fonts.ready);

@@ -47,7 +47,11 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
   sink, pot on gas stove, hand fan, water jug; mamak set: shoplot row with roller shutters, `mamakShop` (fluorescent tubes,
   lauk counter, roti station, wall TV with live football, ceiling fans), plastic chairs/stools, mamak table, teh tarik +
   pour stream + puddle, roti canai, maggi goreng, nasi lemak, steam, conbini, bread pack, motorbike + helmet, scarf,
-  group-chat phone, wall clock, auto-fitting `fitSign`). Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
+  group-chat phone, wall clock, auto-fitting `fitSign`; ayam gepuk set: `lumpy()` organic noise mesh, `ayamGepukSet` (rattan plate,
+  banana leaf, rice + shallots, smashed chicken + sambal, tempe, tauhu, ulam, lime, sambal/soup bowls, teh o ais limau), `lesung`,
+  `warung` (SET A–D menu), `chili`, labelled `milkCarton`, `conbini({ milkEmpty, aisle })` with fridge wall, `shelfUnit`, `stockShop`
+  (stocked open shoplot), `toiletBlock`, `chickenStall`, `kopitiamSet`, `newsTV`, `calendar`; street life: `powerPole` + `wire`,
+  `cloud`, `pottedPlant`, `busStop`). `dizzoHD({ longSleeves })`; `personHD` with a tudung wears long sleeves automatically. Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
 

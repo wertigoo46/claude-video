@@ -261,7 +261,7 @@
   const PANTS = [0x2c3a5a, 0x3a3a42, 0x5a4a3a, 0x1f2a44], HAIRS = [0x16110d, 0x2a1d14, 0x4a3324], HIJABS = [0xe9d8c4, 0x2f4f7a, 0xc96a7a, 0x6a8f6a, 0x3a3a48, 0xd9c26a];
   /** Smooth townsperson. o: shirt, pants, skin, hair, longHair, hijab (colour or null) */
   function personHD(o = {}) {
-    o = Object.assign({ pants: PANTS[0] }, o);
+    o = Object.assign({ pants: PANTS[0] }, o); if (o.hijab && o.longSleeves === undefined) o.longSleeves = true;   // tudung = baju lengan panjang
     const g = K.dizzoHD(Object.assign({ dizzoCap: false, badge: false, watch: false, shirt: SHIRTS[0], shorts: o.pants, shoes: 0x2a2a30, soles: 0xeeeeee }, o));
     g.scale.setScalar(o.scale || .94); return g;
   }
@@ -754,17 +754,6 @@
     g.update = t => { fans.forEach(f => f.update(t)); tv.update(t); };
     g.lights(lit); return g;
   }
-  /** Bright 24-hour convenience store (generic, no brand). */
-  function conbini({ w = 6 } = {}) {
-    const g = shoplot({ w, color: 0xf4f4f4, sign: 'KEDAI 24 JAM', signBg: '#e8333a', signColor: '#ffffff', shutter: 0, trim: 0xe8333a, upLit: .3, seed: 11 });
-    const it = g.interior, r = rng(12);
-    it.add(box(w - .5, 3, .05, 0xdff2ff, 0, 1.6, 0, { transparent: true, opacity: .25, roughness: .05 }));
-    [-1.6, 0, 1.6].forEach(x => { it.add(box(1.1, 1.8, .5, 0xe6e8ea, x, 1, -3)); for (let s = 0; s < 4; s++) for (let i = 0; i < 4; i++) it.add(box(.2, .26, .3, [0xffc23a, 0x3fa0d8, 0x7fbf4a, 0xe8333a, 0xff7a1a, 0xd9668f][Math.floor(r() * 6)], x - .38 + i * .25, .35 + s * .45, -2.75)); });
-    [-1.5, 1.5].forEach(x => { const tb = box(2.2, .06, .12, 0xffffff, x, 3.5, -2, { emissive: 0xffffff, emissiveIntensity: 2 }); it.add(tb); });
-    const p = new THREE.PointLight(0xf4f8ff, 9, 10, 1.2); p.position.set(0, 3, -1.5); it.add(p);
-    const p2 = new THREE.PointLight(0xf4f8ff, 4, 6, 1.4); p2.position.set(0, 2.6, 2.2); it.add(p2);
-    return g;
-  }
   /** Packet of bread (roti kedai). */
   function breadPack(color = 0xffd84a) {
     const g = new THREE.Group(); const b = ball(.1, 0xd99a4a, 0, .07, 0); b.scale.set(1.6, .75, 1); g.add(b);
@@ -832,54 +821,96 @@
 
 
   // ---------- ayam gepuk (What If #5) ----------
-  /** Smashed fried chicken: flattened golden piece with crispy bits. */
-  function ayamGepuk(s = 1) {
-    const g = new THREE.Group(), r = rng(71), gold = 0xc9862e;
-    const b = ball(.13, gold, 0, .04, 0); b.scale.set(1.25, .38, 1); g.add(b);
-    for (let i = 0; i < 16; i++) { const a = r() * 6.28, rr = .04 + r() * .11; const c = ball(.02 + r() * .025, r() > .5 ? 0xd9963a : 0xa8641e, Math.cos(a) * rr * 1.2, .06 + r() * .02, Math.sin(a) * rr * .85); c.scale.y = .6; g.add(c); }
-    const bone = cyl(.012, .016, .12, 0xf2e6d0, .16, .05, 0, 10); bone.rotation.z = Math.PI / 2 - .2; g.add(bone);
+  /** Organic lumpy mesh: sphere displaced by smooth noise, with vertex-colour variation. */
+  function lumpy(r, { seg = 48, amp = .15, freq = 3, seed = 1, color = 0xffffff, vary = .15, sx = 1, sy = 1, sz = 1, rough = .6, flatBottom = false } = {}) {
+    const geo = new THREE.SphereGeometry(r, seg, Math.round(seg * .66)), P = geo.attributes.position, R = rng(seed), ph = Array.from({ length: 9 }, () => R() * 6.28);
+    const c0 = new THREE.Color(color), col = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i) / r, y = P.getY(i) / r, z = P.getZ(i) / r;
+      const n = Math.sin(x * freq + ph[0]) * Math.sin(y * freq + ph[1]) * Math.sin(z * freq + ph[2]) + .5 * Math.sin(x * freq * 2.3 + ph[3]) * Math.sin(y * freq * 2.1 + ph[4]) * Math.sin(z * freq * 2.2 + ph[5]) + .25 * Math.sin(x * freq * 5 + ph[6]) * Math.sin(y * freq * 5.3 + ph[7]) * Math.sin(z * freq * 4.7 + ph[8]);
+      const d = 1 + amp * n; let yy = y * d * sy; if (flatBottom && yy < 0) yy *= .15;
+      P.setXYZ(i, x * d * r * sx, yy * r, z * d * r * sz);
+      const k = 1 + vary * n * 1.6; col[i * 3] = clamp(c0.r * k); col[i * 3 + 1] = clamp(c0.g * k); col[i * 3 + 2] = clamp(c0.b * k);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+    return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough }));
+  }
+  const texCache = {};
+  const ctex = (key, w, h, draw) => texCache[key] || (texCache[key] = canvasTex(w, h, draw));
+  const rattanTex = () => ctex('rattan', 256, 256, x => { x.fillStyle = '#b8864a'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { x.fillStyle = (i + j) % 2 ? '#a5753c' : '#c99a5a'; x.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); }
+    x.strokeStyle = 'rgba(80,50,20,.5)'; x.lineWidth = 2; x.beginPath(); for (let r = 20; r < 128; r += 16) { x.moveTo(128 + r, 128); x.arc(128, 128, r, 0, 7); } x.stroke(); });
+  const leafTex = () => ctex('leaf', 256, 256, x => { const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, '#4f9a3a'); g.addColorStop(1, '#2f7a2a'); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 127, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(200,240,170,.28)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 128); x.lineTo(256, 128); x.stroke(); x.lineWidth = 1.5; for (let i = -6; i <= 6; i++) { x.beginPath(); x.moveTo(128 + i * 18, 128); x.lineTo(128 + i * 18 + 40, 0); x.moveTo(128 + i * 18, 128); x.lineTo(128 + i * 18 + 40, 256); x.stroke(); } });
+  const tempeTex = () => ctex('tempe', 128, 128, x => { x.fillStyle = '#d9b26a'; x.fillRect(0, 0, 128, 128); const r = rng(5); for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(${150 + r() * 50},${100 + r() * 40},40,.8)`; x.beginPath(); x.ellipse(r() * 128, r() * 128, 4 + r() * 3, 3 + r() * 2, r() * 3, 0, 7); x.fill(); } x.strokeStyle = '#a8742a'; x.lineWidth = 8; x.strokeRect(0, 0, 128, 128); });
+  const cucTex = () => ctex('cuc', 128, 128, x => { x.fillStyle = '#2f6a2a'; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); x.fillStyle = '#c8e8a0'; x.beginPath(); x.arc(64, 64, 55, 0, 7); x.fill(); x.fillStyle = '#e6f4c8'; x.beginPath(); x.arc(64, 64, 26, 0, 7); x.fill();
+    x.fillStyle = '#f4f8e0'; for (let i = 0; i < 9; i++) { const a = i * .7; x.beginPath(); x.ellipse(64 + Math.cos(a) * 15, 64 + Math.sin(a) * 15, 4, 2.5, a, 0, 7); x.fill(); } });
+  const flatDisc = (r, tex, y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshStandardMaterial({ map: tex, roughness: .7 })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
+  /** Smashed fried chicken: craggy golden piece, crumbs, bone end. */
+  function ayamGepuk(s = 1, seed = 1) {
+    const g = new THREE.Group();
+    const b = lumpy(.13, { seg: 72, amp: .13, freq: 3.2, seed: 70 + seed, color: 0xc0741f, vary: .4, sx: 1.25, sy: .58, sz: 1.0, rough: .5, flatBottom: true }); b.position.y = .018; g.add(b);
+    const r = rng(90 + seed);
+    for (let i = 0; i < 16; i++) { const a = r() * 6.28, rr = Math.sqrt(r()) * .11; const c = lumpy(.011 + r() * .01, { seg: 12, amp: .35, freq: 5, seed: i + seed * 20, color: r() > .5 ? 0xcf8530 : 0xa85c1a, vary: .3, sy: .55, rough: .45 }); const x = Math.cos(a) * rr * 1.2, z = Math.sin(a) * rr; c.position.set(x, .016 + .072 * Math.sqrt(Math.max(0, 1 - (rr / .13) ** 2)), z); g.add(c); }
+    for (let i = 0; i < 10; i++) { const a = r() * 6.28, rr = .15 + r() * .04; const c = lumpy(.012 + r() * .01, { seg: 10, amp: .3, freq: 5, seed: 300 + i + seed, color: 0xc07a28, vary: .3, sy: .6 }); c.position.set(Math.cos(a) * rr * 1.15, .01, Math.sin(a) * rr * .85); g.add(c); }
+    const bone = cyl(.008, .011, .07, 0xead8b8, .18, .03, .02, 10); bone.rotation.z = Math.PI / 2 - .25; g.add(bone); const kn = ball(.013, 0xead8b8, .215, .04, .02); kn.scale.set(1, .8, 1.3); g.add(kn);
     g.scale.setScalar(s); return g;
   }
-  /** Red sambal blob with seeds. */
-  function sambal(s = 1, color = 0xc8241a) {
-    const g = new THREE.Group(); const m = ball(.07, color, 0, .02, 0, 0, { roughness: .25 }); m.scale.y = .45; g.add(m);
-    const r = rng(73); for (let i = 0; i < 10; i++) { const a = r() * 6.28, rr = r() * .05; g.add(ball(.006, 0xf2d27a, Math.cos(a) * rr, .045, Math.sin(a) * rr)); }
+  /** Sambal smeared on top of the chicken: glossy red with seeds and chilli bits. */
+  function sambal(s = 1, color = 0xd0361a) {
+    const g = new THREE.Group(); const m = lumpy(.072, { seg: 48, amp: .16, freq: 3.3, seed: 31, color, vary: .22, sx: 1.2, sy: .36, sz: .95, rough: .18, flatBottom: true }); g.add(m);
+    const r = rng(73); for (let i = 0; i < 10; i++) { const a = r() * 6.28, rr = r() * .05; const bit = lumpy(.006 + r() * .004, { seg: 8, amp: .3, freq: 4, seed: 400 + i, color: i % 3 ? 0x8a1a0e : 0xe8642a, vary: .2, sy: .6, rough: .2 }); bit.position.set(Math.cos(a) * rr * 1.1, .022 + r() * .003, Math.sin(a) * rr * .8); g.add(bit); }
+    for (let i = 0; i < 8; i++) { const a = r() * 6.28, rr = r() * .05; const sd = ball(.0045, 0xf2d27a, Math.cos(a) * rr, .024, Math.sin(a) * rr * .8); sd.scale.set(1, .5, 1.4); g.add(sd); }
     g.scale.setScalar(s); return g;
   }
-  /** Red chilli with green stem. */
-  function chili(s = 1) {
-    const g = new THREE.Group(); const c = mesh(new THREE.ConeGeometry(.03, .22, 16), mat(0xd8201a, { roughness: .3 }), 0, 0, 0); c.rotation.z = Math.PI / 2 + .25; g.add(c);
-    const st = cyl(.008, .01, .05, 0x3f8f3a, .12, .02, 0, 8); st.rotation.z = -.8; g.add(st); g.scale.setScalar(s); return g;
+  /** Bent glossy red chilli with a green stem. */
+  function chili(s = 1, color = 0xd8201a) {
+    const geo = new THREE.ConeGeometry(.032, .24, 20, 12); const P = geo.attributes.position;
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i), u = (y + .12) / .24; P.setX(i, P.getX(i) + (1 - u) * (1 - u) * .07); } geo.computeVertexNormals();
+    const g = new THREE.Group(), c = new THREE.Mesh(geo, mat(color, { roughness: .2 })); c.rotation.z = Math.PI; g.add(c);
+    const st = cyl(.007, .012, .05, 0x3f8f3a, 0, -.135, 0, 8); g.add(st); g.add(ball(.02, 0x3f8f3a, 0, -.115, 0)); g.children[2].scale.y = .4;
+    g.scale.setScalar(s); return g;
   }
-  /** Ayam gepuk set: rattan plate + paper, rice with steam, smashed chicken, sambal, tempe, tauhu, ulam, sambal bowl, iced drink.
+  /** Ayam gepuk set on a rattan plate lined with banana leaf: moulded rice with fried shallots, smashed chicken with sambal on top,
+      tempe, tauhu, cucumber and cabbage ulam, lime, sambal and soup bowls, iced lime tea.
       .parts {rice, chicken, sambal, extras, drink, steam} ; .update(t) */
   function ayamGepukSet(s = 1, { drink = true } = {}) {
     const g = new THREE.Group();
-    g.add(cyl(.3, .26, .03, 0xb88a4a, 0, .015, 0, 32, { roughness: .8 }));
-    const rim = mesh(new THREE.TorusGeometry(.29, .015, 8, 40), mat(0x9a6a32)); rim.rotation.x = Math.PI / 2; rim.position.y = .03; g.add(rim);
-    const paper = new THREE.Mesh(new THREE.CircleGeometry(.24, 6), mat(0xf4ecd8, { roughness: .9 })); paper.rotation.x = -Math.PI / 2; paper.rotation.z = .3; paper.position.y = .032; g.add(paper);
-    const rice = new THREE.Group(); const rd = ball(.08, 0xfbfaf4, -.1, .06, -.05); rd.scale.y = .8; rice.add(rd); g.add(rice);
-    const chicken = ayamGepuk(1); chicken.position.set(.07, .035, .02); chicken.rotation.y = .4; g.add(chicken);
-    const sm = sambal(1.1); sm.position.set(.1, .07, .02); g.add(sm);
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(.3, .27, .03, 48), [new THREE.MeshStandardMaterial({ color: 0x9a6a32, roughness: .8 }), new THREE.MeshStandardMaterial({ map: rattanTex(), roughness: .8 }), new THREE.MeshStandardMaterial({ color: 0x8a5a2a })]); plate.position.y = .015; g.add(plate);
+    const rim = mesh(new THREE.TorusGeometry(.295, .016, 10, 48), mat(0x8a5a28, { roughness: .8 })); rim.rotation.x = Math.PI / 2; rim.position.y = .032; g.add(rim);
+    g.add(flatDisc(.26, leafTex(), .033));
+    const rice = new THREE.Group(); const rd = lumpy(.075, { seg: 56, amp: .035, freq: 22, seed: 4, color: 0xfbfaf4, vary: .06, sy: .78, rough: .85, flatBottom: true }); rd.position.set(-.13, .036, -.075); rice.add(rd);
+    const r = rng(41); for (let i = 0; i < 14; i++) { const a = r() * 6.28, rr = r() * .045; rice.add(box(.008, .002, .006, 0x9a5a22, -.13 + Math.cos(a) * rr, .036 + .055 * Math.sqrt(1 - (rr / .075) ** 2) + .002, -.075 + Math.sin(a) * rr)); }
+    g.add(rice);
+    const chicken = ayamGepuk(.78); chicken.position.set(.075, .034, .035); chicken.rotation.y = .35; g.add(chicken);
+    const sm = sambal(.95); sm.position.set(.07, .078, .035); sm.rotation.y = .3; g.add(sm);
     const extras = new THREE.Group(); g.add(extras);
-    extras.add(box(.07, .03, .05, 0xc8a050, -.12, .05, .12), box(.06, .03, .06, 0xe8d8a8, -.03, .05, .15));        // tempe + tauhu
-    [[.17, -.12], [.2, -.06]].forEach(([x, z]) => { const c = cyl(.03, .03, .01, 0x7fbf4a, x, .04, z, 16); c.rotation.x = .2; extras.add(c); });
-    const cab = ball(.05, 0xb8e08a, .15, .045, .14); cab.scale.y = .35; extras.add(cab);
-    const bw = new THREE.Group(); bw.add(cyl(.04, .03, .03, 0xf2efe6, 0, .015, 0, 16), cyl(.036, .036, .006, 0xb8281f, 0, .03, 0, 16)); bw.position.set(-.02, .03, -.17); extras.add(bw);
-    const st = steam(5); st.position.set(-.1, .12, -.05); g.add(st);
+    const tempe = new THREE.Mesh(new THREE.BoxGeometry(.075, .018, .05), [mat(0xb8822e), mat(0xb8822e), new THREE.MeshStandardMaterial({ map: tempeTex(), roughness: .8 }), mat(0xb8822e), mat(0xb8822e), mat(0xb8822e)]);
+    [0, 1].forEach(i => { const t = tempe.clone(); t.position.set(-.15 + i * .025, .046 + i * .012, .1 + i * .01); t.rotation.set(0, .3 - i * .2, i * .12); extras.add(t); });
+    const tau = lumpy(.03, { seg: 16, amp: .08, freq: 6, seed: 8, color: 0xd9a24a, vary: .25, sx: 1.1, sy: .85, rough: .6 }); tau.position.set(-.06, .058, .15); tau.scale.set(1, 1, 1); extras.add(tau);
+    [[.16, -.13, 0], [.19, -.09, .3], [.21, -.05, .6]].forEach(([x, z, a]) => { const c = new THREE.Group(); c.add(cyl(.026, .026, .008, 0x2f6a2a, 0, 0, 0, 20)); const top = flatDisc(.025, cucTex(), .0045); c.add(top); c.position.set(x, .044 + a * .01, z); c.rotation.set(.25, a, 0); extras.add(c); });
+    const cab = lumpy(.042, { seg: 24, amp: .2, freq: 6, seed: 12, color: 0xb0dc88, vary: .25, sy: .3, rough: .6 }); cab.position.set(.17, .045, .12); extras.add(cab);
+    const lime = new THREE.Group(); const lh = mesh(new THREE.SphereGeometry(.022, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x6abf3a, { roughness: .4 })); lime.add(lh); const lf = flatDisc(.021, ctex('lime', 64, 64, x => { x.fillStyle = '#d8f0a0'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#b8e070'; x.lineWidth = 3; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(32, 32); x.lineTo(32 + Math.cos(i * .785) * 30, 32 + Math.sin(i * .785) * 30); x.stroke(); } }), .0005); lime.add(lf); lime.rotation.x = Math.PI; lime.position.set(.21, .058, .04); extras.add(lime);
+    const bw = new THREE.Group(); bw.add(cyl(.04, .03, .03, 0xf2efe6, 0, .015, 0, 20), lumpy(.034, { seg: 16, amp: .15, freq: 6, seed: 3, color: 0xb8281f, vary: .2, sy: .25, rough: .25 })); bw.children[1].position.y = .028; bw.position.set(-.02, .03, -.19); extras.add(bw);
+    const soup = new THREE.Group(); soup.add(cyl(.055, .04, .045, 0xf2efe6, 0, .022, 0, 24), cyl(.05, .05, .004, 0xe8c070, 0, .04, 0, 24, { roughness: .1, transparent: true, opacity: .9 }));
+    [[.01, .01], [-.015, -.01], [.02, -.015]].forEach(([x, z]) => soup.add(box(.012, .003, .012, 0x4f9a3a, x, .043, z))); soup.position.set(-.33, 0, .12); extras.add(soup);
+    const st = steam(5); st.position.set(-.13, .12, -.075); g.add(st);
     let dr = null;
-    if (drink) { dr = new THREE.Group(); dr.add(cyl(.05, .042, .18, 0xffffff, 0, .09, 0, 16, { transparent: true, opacity: .3, roughness: .05 }), cyl(.046, .04, .15, 0xb85a2a, 0, .08, 0, 16, { transparent: true, opacity: .85 }));
-      [[-.015, .13, .01], [.016, .11, -.012]].forEach(([x, y, z]) => dr.add(box(.025, .025, .025, 0xeef8ff, x, y, z, { transparent: true, opacity: .7 }))); dr.add(cyl(.004, .004, .25, 0xe8333a, .02, .2, 0, 6)); dr.children[dr.children.length - 1].rotation.z = .15;
-      dr.position.set(.38, 0, -.1); g.add(dr); }
+    if (drink) { dr = new THREE.Group(); dr.add(cyl(.05, .042, .18, 0xffffff, 0, .09, 0, 24, { transparent: true, opacity: .25, roughness: .05 }), cyl(.046, .039, .15, 0xb8642a, 0, .08, 0, 24, { transparent: true, opacity: .8, roughness: .1 }));
+      [[-.015, .14, .01], [.016, .125, -.012], [0, .15, -.018]].forEach(([x, y, z]) => dr.add(box(.026, .026, .026, 0xf4fbff, x, y, z, { transparent: true, opacity: .6, roughness: .05 })));
+      const sl = cyl(.028, .028, .006, 0x8fd04a, .045, .178, 0, 20); sl.rotation.z = Math.PI / 2 - .3; dr.add(sl); const straw = cyl(.004, .004, .25, 0xe8333a, .015, .2, 0, 8); straw.rotation.z = .15; dr.add(straw);
+      dr.position.set(.4, 0, -.12); g.add(dr); }
     g.parts = { rice, chicken, sambal: sm, extras, drink: dr, steam: st };
     g.update = t => st.update(t); g.scale.setScalar(s); return g;
   }
-  /** Stone mortar (lesung) with pestle (.pestle) and a chicken piece inside. */
+  /** Granite mortar (lesung) with a chicken piece inside; .pestle is a separate group (origin at its bottom). */
   function lesung(s = 1) {
     const g = new THREE.Group(), stone = 0x5a5a60;
-    g.add(cyl(.28, .22, .2, stone, 0, .1, 0, 24, { roughness: .9 }), cyl(.22, .22, .02, 0x3a3a40, 0, .2, 0, 24));
-    const ck = ayamGepuk(.9); ck.position.y = .19; g.add(ck); g.chicken = ck;
-    const p = new THREE.Group(); const pb = cyl(.05, .07, .32, stone, 0, .16, 0, 16, { roughness: .9 }); p.add(pb); p.position.set(.05, .22, 0); g.add(p); g.pestle = p;
+    const bowlM = lumpy(.25, { seg: 40, amp: .03, freq: 8, seed: 2, color: stone, vary: .25, sy: .45, rough: .9 }); bowlM.position.y = .1; g.add(bowlM);
+    g.add(cyl(.2, .2, .02, 0x3a3a40, 0, .205, 0, 32));
+    const ck = ayamGepuk(.85, 3); ck.position.y = .2; g.add(ck); g.chicken = ck;
+    const sm = sambal(.7); sm.position.y = .235; g.add(sm); g.sambal = sm;
+    const p = new THREE.Group(); const pb = lumpy(.06, { seg: 20, amp: .04, freq: 6, seed: 5, color: stone, vary: .2, sy: 2.6, rough: .9 }); pb.position.y = .16; p.add(pb); g.pestle = p; p.scale.setScalar(s);
     g.scale.setScalar(s); return g;
   }
   let fireTex = null;
@@ -892,7 +923,7 @@
     g.update = (t, k = 1) => { ps.forEach(sp => { const [ph, off, sp2] = sp.o, u = (t * sp2 * 1.4 + off) % 1; sp.position.set(Math.sin(ph + t * 3) * w * (1 - u) * .6, u * h, Math.cos(ph + t * 2) * w * .3 * (1 - u)); sp.scale.setScalar((.12 + (1 - u) * .14) * k); sp.material.opacity = Math.sin(u * Math.PI) * k; sp.visible = k > .02; }); pl.intensity = 2 * k + Math.sin(t * 30) * .3 * k; };
     g.update(0); return g;
   }
-  /** Open-front warung with canopy, counter, banner and SET A-D menu (D highlighted). .update(t) */
+  /** Open-front warung with canopy, counter, wok, chicken trays, lesung, banner and SET A-D menu (D highlighted). .update(t) */
   function warung({ name = 'AYAM GEPUK', w = 5, color = 0xff7a1a } = {}) {
     const g = new THREE.Group();
     g.add(box(w, .1, 3, 0x9a958c, 0, .05, -1));
@@ -902,36 +933,50 @@
     const bn = fitSign(name, w * .8, .55, { bg: '#c8241a', color: '#ffe14a' }); bn.position.set(0, 3.2, .7); g.add(bn); g.banner = bn;
     g.add(box(w - .6, .95, .7, 0xe8e2d4, 0, .5, -1.6), box(w - .5, .06, .8, 0xc9ced4, 0, 1.0, -1.6, { metalness: .5, roughness: .3 }));
     const fr = new THREE.Group(); fr.add(box(1, .5, .6, 0x2a2a30, 0, .25, 0), cyl(.32, .3, .12, 0x6a6a72, 0, .56, 0, 20, { metalness: .5 })); fr.position.set(-w / 2 + 1, 1.0, -1.6); g.add(fr);
-    const oil = cyl(.29, .29, .02, 0xd8a030, -w / 2 + 1, 1.62, -1.6, 20, { roughness: .1, metalness: .2 }); g.add(oil);
-    const ls = lesung(1); ls.position.set(.3, 1.03, -1.55); g.add(ls); g.lesung = ls;
-    for (let i = 0; i < 5; i++) { const c = ayamGepuk(.9); c.position.set(-.5 + i * .18, 1.06, -1.85); c.rotation.y = i; g.add(c); }
+    g.add(cyl(.29, .29, .02, 0xd8a030, -w / 2 + 1, 1.62, -1.6, 20, { roughness: .1, metalness: .2 }));
+    const ls = lesung(1); ls.position.set(.35, 1.03, -1.55); g.add(ls); g.lesung = ls; ls.pestle.position.set(.43, 1.31, -1.55); ls.pestle.rotation.z = .45; g.add(ls.pestle);
+    const tray = box(1.0, .03, .45, 0xc9ced4, -.55, 1.045, -1.78, { metalness: .5, roughness: .3 }); g.add(tray);
+    for (let i = 0; i < 5; i++) { const c = ayamGepuk(.85, i + 5); c.position.set(-.95 + i * .2, 1.06, -1.8 + (i % 2) * .08); c.rotation.y = i; g.add(c); }
+    const rc = new THREE.Group(); rc.add(cyl(.2, .2, .32, 0xe8e2d4, 0, .16, 0, 24, { metalness: .3 }), cyl(.21, .21, .04, 0xc9ced4, 0, .34, 0, 24, { metalness: .5 })); rc.position.set(1.4, 1.03, -1.75); g.add(rc);
     const menu = canvasTex(512, 384, x => { x.fillStyle = '#16161c'; x.fillRect(0, 0, 512, 384); x.font = '900 46px Inter, Arial'; x.textAlign = 'left';
       ['A', 'B', 'C', 'D'].forEach((s, i) => { const y = 70 + i * 86, hi = s === 'D'; if (hi) { x.fillStyle = '#ffe14a'; x.fillRect(14, y - 50, 484, 74); }
         x.fillStyle = hi ? '#16161c' : '#ffffff'; x.fillText('SET ' + s, 34, y); x.font = '700 30px Inter, Arial'; x.fillText(['AYAM + NASI', 'AYAM + TEMPE', 'AYAM + TAUHU', 'SEMUA SEKALI!'][i], 210, y - 4); x.font = '900 46px Inter, Arial'; }); });
     const mb = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshBasicMaterial({ map: menu })); mb.position.set(w / 2 - 1.1, 2.0, -2.45); g.add(mb);
     g.add(box(w, 2.6, .1, 0xf2e6d0, 0, 1.35, -2.52));
-    const bulbs = []; for (let i = 0; i < 3; i++) { const b = ball(.07, 0xfff2c0, -1.4 + i * 1.4, 2.6, -.9, 0, { emissive: 0xffe2a0, emissiveIntensity: 1.5 }); g.add(b); bulbs.push(b); }
+    [-1.6, -.6].forEach(x => { const sg = new THREE.Mesh(new THREE.PlaneGeometry(.5, .35), mat(0xffffff)); sg.position.set(x, 2.1, -2.46); g.add(sg); });
+    for (let i = 0; i < 3; i++) { const b = ball(.07, 0xfff2c0, -1.4 + i * 1.4, 2.6, -.9, 0, { emissive: 0xffe2a0, emissiveIntensity: 1.5 }); g.add(b); g.add(cyl(.005, .005, .2, 0x2a2a30, -1.4 + i * 1.4, 2.72, -.9, 6)); }
     const pl = new THREE.PointLight(0xffd8a0, 4, 7, 1.4); pl.position.set(0, 2.4, -.6); g.add(pl);
-    g.update = t => { ls.pestle.position.y = .22 + Math.abs(Math.sin(t * 7)) * .18; };
+    g.update = t => { };
     return g;
   }
-  /** Public toilet block with TANDAS sign and two doors. */
+  /** Public toilet block: tiled walls, TANDAS AWAM sign, doors, 20 SEN counter, mop and bucket. */
   function toiletBlock({ w = 4.4 } = {}) {
     const g = new THREE.Group();
+    const tile = ctex('ttile', 128, 128, x => { x.fillStyle = '#e8eef2'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#b8c4cc'; x.lineWidth = 2; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16, 128); x.moveTo(0, i * 16); x.lineTo(128, i * 16); x.stroke(); } });
+    tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(4, 2);
     g.add(box(w, 2.8, 2.4, 0xd8e0e6, 0, 1.4, -1.2), box(w + .3, .2, 2.7, 0x2f6fd0, 0, 2.9, -1.2));
-    const s = fitSign('TANDAS', 2.0, .5, { bg: '#2f6fd0', color: '#ffffff' }); s.position.set(0, 2.45, .02); g.add(s);
-    [[-1, 'LELAKI', '#3a6fe8'], [1, 'WANITA', '#e8336a']].forEach(([sx, t, c]) => { g.add(box(.9, 1.9, .05, 0x8a9aa8, sx * 1.05, .95, .02)); const l = fitSign(t, .8, .22, { bg: c, color: '#ffffff' }); l.position.set(sx * 1.05, 1.75, .06); g.add(l); });
+    const tw = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.2), new THREE.MeshStandardMaterial({ map: tile, roughness: .3 })); tw.position.set(0, .6, .005); g.add(tw);
+    const s = fitSign('TANDAS AWAM', 2.6, .5, { bg: '#2f6fd0', color: '#ffffff' }); s.position.set(0, 2.45, .02); g.add(s);
+    [[-1, 'LELAKI', '#3a6fe8'], [1, 'WANITA', '#e8336a']].forEach(([sx, t, c]) => { g.add(box(.9, 1.9, .05, 0x8a9aa8, sx * 1.4, .95, .03), cyl(.025, .025, .1, 0xbfc4ca, sx * 1.4 - sx * .35, 1.0, .07, 8)); const l = fitSign(t, .8, .22, { bg: c, color: '#ffffff' }); l.position.set(sx * 1.4, 1.75, .06); g.add(l); });
+    const ct = new THREE.Group(); ct.add(box(.7, .8, .45, 0x8a5a32, 0, .4, 0), box(.75, .04, .5, 0xd8d0c0, 0, .82, 0)); const pay = fitSign('BAYARAN 20 SEN', .7, .2, { bg: '#ffd84a', color: '#16161c' }); pay.position.set(0, .55, .23); ct.add(pay);
+    ct.add(box(.18, .1, .14, 0x3a3a48, .15, .89, 0)); ct.position.set(0, 0, .78); g.add(ct); g.counter = ct;
+    const bk = new THREE.Group(); bk.add(cyl(.14, .11, .26, 0x2f8fd8, 0, .13, 0, 20), cyl(.012, .012, 1.2, 0xc8a070, .06, .6, 0, 8)); bk.children[1].rotation.z = .15; bk.position.set(w / 2 - .3, 0, .35); g.add(bk);
+    const pot = new THREE.Group(); pot.add(cyl(.16, .12, .3, 0xb5523b, 0, .15, 0, 20), lumpy(.22, { seg: 20, amp: .3, freq: 5, seed: 6, color: 0x3f8f3a, vary: .3, rough: .7 })); pot.children[1].position.y = .45; pot.position.set(-w / 2 + .3, 0, .35); g.add(pot);
     return g;
   }
-  /** Market chicken stall with a price board; .price(n) redraws it. */
+  /** Market chicken stall: raw pieces on ice, whole chickens hanging, scale, price board (.price(n)). */
   function chickenStall() {
     const g = new THREE.Group(), t = K.table({ w: 2.6, d: 1.1, h: .9, color: 0x9aa2ab }); g.add(t);
-    g.add(box(2.6, .03, 1.1, 0xf4f4f4, 0, .92, 0));
-    const r = rng(81); for (let i = 0; i < 14; i++) { const c = ball(.09, 0xf2c8a8, -1.05 + (i % 7) * .35, .98, -.25 + Math.floor(i / 7) * .4); c.scale.set(1.3, .6, 1); c.rotation.y = r() * 3; g.add(c); }
+    g.add(box(2.5, .05, 1.0, 0xe8f4fa, 0, .925, 0, { roughness: .2 }));
+    for (let i = 0; i < 14; i++) { const c = lumpy(.085, { seg: 20, amp: .2, freq: 4, seed: 100 + i, color: 0xf2c0a0, vary: .25, sx: 1.3, sy: .55, rough: .35, flatBottom: true }); c.position.set(-1.0 + (i % 7) * .32, .96, -.25 + Math.floor(i / 7) * .4); c.rotation.y = i; g.add(c); }
     [-1.2, 1.2].forEach(x => g.add(cyl(.03, .03, 2.2, 0x6b4a2f, x, 1.1, -.5, 8)));
-    const roof = box(2.8, .08, 1.6, 0x2f8f5a, 0, 2.2, -.2); roof.rotation.x = -.12; g.add(roof);
+    g.add(cyl(.02, .02, 2.4, 0xbfc4ca, 0, 2.05, -.45, 8)); g.children[g.children.length - 1].rotation.z = Math.PI / 2;
+    for (let i = 0; i < 4; i++) { const hg = new THREE.Group(); hg.add(cyl(.004, .004, .2, 0xbfc4ca, 0, -.1, 0, 6)); const wc = lumpy(.13, { seg: 24, amp: .12, freq: 3, seed: 140 + i, color: 0xf6d2b8, vary: .15, sy: 1.25, sz: .85, rough: .35 }); wc.position.y = -.32; hg.add(wc); hg.position.set(-.9 + i * .6, 2.05, -.45); g.add(hg); }
+    const roof = box(2.8, .08, 1.6, 0x2f8f5a, 0, 2.3, -.2); roof.rotation.x = -.12; g.add(roof);
+    const sc = new THREE.Group(); sc.add(box(.3, .12, .26, 0xe8e8ea, 0, .06, 0), box(.34, .015, .3, 0xc9ced4, 0, .13, 0, { metalness: .5 }), cyl(.07, .07, .02, 0xffffff, 0, .06, .135, 20)); sc.children[2].rotation.x = Math.PI / 2; sc.position.set(1.05, .93, .3); g.add(sc);
     const tx = canvasTex(512, 256, () => { }), x = tx.canvas.getContext('2d');
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .65), new THREE.MeshBasicMaterial({ map: tx })); board.position.set(0, 1.65, .3); g.add(board);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .65), new THREE.MeshBasicMaterial({ map: tx })); board.position.set(0, 1.5, .35); g.add(board);
+    g.add(cyl(.012, .012, .6, 0x6b4a2f, -.6, 1.2, .34, 6), cyl(.012, .012, .6, 0x6b4a2f, .6, 1.2, .34, 6));
     g.price = n => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 512, 256); x.strokeStyle = '#16161c'; x.lineWidth = 10; x.strokeRect(5, 5, 502, 246);
       x.fillStyle = '#16161c'; x.font = '800 44px Inter, Arial'; x.textAlign = 'center'; x.fillText('AYAM / KG', 256, 70); x.fillStyle = n > 12 ? '#e8333a' : '#16161c'; x.font = '900 120px Inter, Arial'; x.fillText('RM' + n.toFixed(0), 256, 205); tx.needsUpdate = true; };
     g.price(10); return g;
@@ -944,7 +989,7 @@
       x.fillStyle = '#e8333a'; x.fillRect(0, 228, 640, 70); x.fillStyle = '#fff'; x.font = '900 40px Inter, Arial'; x.textAlign = 'center'; let f = 40; while (x.measureText(headline).width > 600) { f -= 2; x.font = `900 ${f}px Inter, Arial`; } x.fillText(headline, 320, 277);
       x.fillStyle = '#ffd84a'; x.fillRect(20, 190, 210, 38); x.fillStyle = '#16161c'; x.font = '800 22px Inter, Arial'; x.fillText(sub, 125, 217);
       x.fillStyle = '#0c1020'; x.fillRect(0, 298, 640, 70); x.fillStyle = '#cfd8e8'; x.font = '600 22px Inter, Arial'; x.fillText('SARAPAN WAJIB • BERKUAT KUASA ESOK • SEMUA RAKYAT', 320, 342);
-      x.fillStyle = 'rgba(255,255,255,.15)'; x.beginPath(); x.arc(320, 105, 70, 0, 7); x.fill(); x.fillStyle = '#ffd84a'; x.font = '900 64px Inter, Arial'; x.fillText('!', 320, 128); });
+      x.fillStyle = '#f6efdc'; x.beginPath(); x.ellipse(320, 110, 120, 60, 0, 0, 7); x.fill(); x.fillStyle = '#c27a2c'; x.beginPath(); x.ellipse(340, 108, 60, 34, 0, 0, 7); x.fill(); x.fillStyle = '#c8281a'; x.beginPath(); x.ellipse(340, 100, 28, 14, 0, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(270, 108, 34, 26, 0, 0, 7); x.fill(); });
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(w * .94, h * .9), new THREE.MeshBasicMaterial({ map: tx })); scr.position.z = .032; g.add(scr);
     const pl = new THREE.PointLight(0x8fb4ff, 3, 4, 1.6); pl.position.z = .8; g.add(pl);
     return g;
@@ -956,21 +1001,96 @@
     const f = new THREE.Mesh(new THREE.PlaneGeometry(.58, .72), new THREE.MeshBasicMaterial({ map: tx })); f.position.z = .012; g.add(f);
     [-.15, .15].forEach(x => g.add(cyl(.015, .015, .06, 0x8a8f96, x, .38, 0, 8))); return g;
   }
-  /** Kopitiam breakfast: roti bakar kaya, half-boiled eggs, kopi. */
+  /** Kopitiam breakfast: roti bakar with kaya and butter, half-boiled eggs with soy sauce, kopi with saucer and spoon. */
   function kopitiamSet(s = 1) {
-    const g = new THREE.Group(); g.add(cyl(.2, .17, .02, 0xf2efe6, 0, .01, 0, 24));
-    [0, 1].forEach(i => { const t = new THREE.Group(); t.add(box(.16, .025, .12, 0xd9a050, 0, 0, 0), box(.15, .012, .11, 0x7fa040, 0, .018, 0)); t.position.set(-.04 + i * .02, .035 + i * .04, i * .02); t.rotation.y = i * .3; g.add(t); });
-    const bw = new THREE.Group(); bw.add(cyl(.07, .05, .06, 0xf2efe6, 0, .03, 0, 16), cyl(.062, .062, .01, 0xfff8e0, 0, .055, 0, 16), ball(.022, 0xffb21a, .01, .062, 0)); bw.children[2].scale.y = .5; bw.position.set(.28, 0, -.05); g.add(bw);
-    const cup = new THREE.Group(); cup.add(cyl(.06, .045, .1, 0xf2efe6, 0, .05, 0, 16), cyl(.056, .056, .01, 0x5a3418, 0, .095, 0, 16), cyl(.1, .08, .012, 0xf2efe6, 0, .006, 0, 16)); cup.position.set(.05, 0, -.3); g.add(cup);
+    const g = new THREE.Group(); g.add(cyl(.2, .17, .02, 0xf2efe6, 0, .01, 0, 32));
+    [0, 1].forEach(i => { const t = new THREE.Group(); t.add(box(.17, .022, .13, 0xc98a3a, 0, 0, 0), box(.165, .008, .125, 0x8fae3a, 0, .015, 0), box(.165, .022, .125, 0xd99a4a, 0, .03, 0), box(.05, .012, .1, 0xffe27a, .02, .047, 0)); t.position.set(-.02, .03 + i * .06, i * .015); t.rotation.y = i * .35; g.add(t); });
+    const eg = new THREE.Group(); eg.add(cyl(.075, .05, .06, 0xf2efe6, 0, .03, 0, 24), cyl(.068, .068, .01, 0xf6f2e2, 0, .056, 0, 24, { roughness: .15 }));
+    const y1 = ball(.024, 0xffb21a, .015, .062, .01, 0, { roughness: .2 }); y1.scale.y = .5; const y2 = ball(.022, 0xffb21a, -.02, .062, -.015, 0, { roughness: .2 }); y2.scale.y = .5; eg.add(y1, y2);
+    const soy = cyl(.03, .03, .003, 0x3a1a08, .02, .063, -.03, 16, { roughness: .1 }); eg.add(soy); eg.position.set(.3, 0, .04); g.add(eg);
+    const cup = new THREE.Group(); cup.add(cyl(.1, .08, .012, 0xf2efe6, 0, .006, 0, 32), cyl(.06, .045, .1, 0xf2efe6, 0, .062, 0, 24), cyl(.056, .056, .01, 0x5a3418, 0, .108, 0, 24, { roughness: .2 }), cyl(.04, .04, .002, 0xc8a070, 0, .114, 0, 24));
+    const hd = mesh(new THREE.TorusGeometry(.03, .008, 8, 20, Math.PI), mat(0xf2efe6), .065, .065, 0); hd.rotation.z = -Math.PI / 2; cup.add(hd);
+    const sp = box(.11, .006, .015, 0xbfc4ca, .05, .016, .06, { metalness: .7, roughness: .2 }); sp.rotation.y = .5; cup.add(sp); cup.position.set(-.32, 0, .02); g.add(cup);
     g.scale.setScalar(s); return g;
   }
-  /** Milk carton. */
-  function milkCarton(s = 1, color = 0x3fa0d8) {
-    const g = new THREE.Group(); g.add(box(.1, .2, .1, 0xffffff, 0, .1, 0), box(.102, .08, .102, color, 0, .08, 0));
-    const roof = box(.1, .05, .072, 0xffffff, 0, .22, 0); roof.rotation.x = Math.PI / 4; g.add(roof); g.scale.setScalar(s); return g;
+  /** Fresh-milk carton with a printed label (generic, no brand). */
+  function milkCarton(s = 1, color = '#2f6fd0') {
+    const lab = ctex('milk' + color, 128, 256, x => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 256); x.fillStyle = color; x.fillRect(0, 0, 128, 70); x.fillRect(0, 230, 128, 26);
+      x.fillStyle = '#16161c'; [[30, 150, 14], [90, 175, 18], [60, 205, 10], [100, 130, 9]].forEach(([a, b, r]) => { x.beginPath(); x.ellipse(a, b, r, r * .7, .3, 0, 7); x.fill(); });
+      x.fillStyle = '#ffffff'; x.font = '900 34px Inter, Arial'; x.textAlign = 'center'; x.fillText('SUSU', 64, 46); x.fillStyle = color; x.font = '800 20px Inter, Arial'; x.fillText('SEGAR', 64, 98); x.font = '700 16px Inter, Arial'; x.fillText('1 LITER', 64, 120); x.fillStyle = '#fff'; x.font = '700 14px Inter, Arial'; x.fillText('LEMBU TULEN', 64, 248); });
+    const g = new THREE.Group(), lm = new THREE.MeshStandardMaterial({ map: lab, roughness: .6 }), wm = mat(0xffffff);
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(.1, .2, .1), [lm, lm, wm, wm, lm, lm])); g.children[0].position.y = .1;
+    const r1 = box(.1, .06, .073, 0xffffff, 0, .218, .018); r1.rotation.x = -.6; const r2 = box(.1, .06, .073, 0xffffff, 0, .218, -.018); r2.rotation.x = .6; g.add(r1, r2, box(.1, .03, .012, 0xffffff, 0, .255, 0), cyl(.012, .012, .015, new THREE.Color(color).getHex(), 0, .235, .03, 12));
+    g.scale.setScalar(s); return g;
   }
-
-  Object.assign(K, { ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton });
-  Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, conbini, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });
+  /** Bottle with cap and label band; small can; chips bag. Used to stock shelves. */
+  const bottle = (c, h = .26) => { const g = new THREE.Group(); g.add(cyl(.045, .045, h * .7, c, 0, h * .35, 0, 16, { transparent: true, opacity: .85, roughness: .15 }), cyl(.025, .045, h * .2, c, 0, h * .8, 0, 16, { transparent: true, opacity: .85, roughness: .15 }), cyl(.02, .02, .03, 0xf2f2f2, 0, h * .92, 0, 12), cyl(.047, .047, h * .25, 0xffffff, 0, h * .35, 0, 16)); return g; };
+  const can = c => { const g = new THREE.Group(); g.add(cyl(.035, .035, .12, c, 0, .06, 0, 16, { metalness: .5, roughness: .3 }), cyl(.03, .03, .005, 0xbfc4ca, 0, .122, 0, 16, { metalness: .7 })); return g; };
+  const chips = c => { const m = lumpy(.08, { seg: 16, amp: .08, freq: 3, seed: (c % 97) + 1, color: c, vary: .1, sx: 1, sy: 1.4, sz: .45, rough: .3 }); m.position.y = .11; const g = new THREE.Group(); g.add(m); return g; };
+  /** Shelf unit stocked with products. */
+  function shelfUnit({ w = 1.1, h = 1.8, seed = 1, rows = 4 } = {}) {
+    const g = new THREE.Group(), r = rng(seed), C = [0xe8333a, 0x3fa0d8, 0x7fbf4a, 0xffc23a, 0xff7a1a, 0xd9668f, 0x7a4fc2, 0x2fa3b0];
+    g.add(box(w, h, .05, 0xe6e8ea, 0, h / 2, -.22)); [-1, 1].forEach(sx => g.add(box(.04, h, .45, 0xd8dade, sx * w / 2, h / 2, 0)));
+    for (let s = 0; s < rows; s++) { const y = .1 + s * (h - .15) / rows; g.add(box(w, .03, .45, 0xf2f2f4, 0, y, 0)); const kind = Math.floor(r() * 3);
+      for (let i = 0; i < 6; i++) { const c = C[Math.floor(r() * C.length)], p = kind === 0 ? bottle(c) : kind === 1 ? can(c) : chips(c); p.position.set(-w / 2 + .1 + i * (w - .2) / 5, y + .015, (r() - .5) * .1); p.scale.setScalar(.85); g.add(p); } }
+    return g;
+  }
+  /** Bright 24-hour convenience store (generic, no brand): glass front, stocked shelves, drinks fridge wall (milk shelf can be empty), counter. */
+  function conbini({ w = 6, milkEmpty = false, aisle = true } = {}) {
+    const g = shoplot({ w, color: 0xf4f4f4, sign: 'KEDAI 24 JAM', signBg: '#e8333a', signColor: '#ffffff', shutter: 0, trim: 0xe8333a, upLit: .3, seed: 11 });
+    const it = g.interior;
+    it.add(box(w - .5, 3, .05, 0xdff2ff, 0, 1.6, 0, { transparent: true, opacity: .18, roughness: .05 }));
+    if (aisle) [-1.5, 0, 1.5].forEach((x, i) => { const s = shelfUnit({ w: 1.2, h: 1.7, seed: 20 + i }); s.position.set(x, .12, -2.6); it.add(s); });
+    else [-1, 1].forEach((sx, i) => (sx < 0 ? [-1.6, -3.0] : [-2.35, -3.75]).forEach((z, j) => { const s = shelfUnit({ w: 1.25, h: 1.8, seed: 30 + i * 2 + j, rows: 5 }); s.position.set(sx * (w / 2 - .45), .12, z); s.rotation.y = -sx * Math.PI / 2; it.add(s); }));
+    const fw = new THREE.Group(); fw.add(box(w - .8, 2.2, .1, 0x2a2e34, 0, 1.1, -.25), box(w - .8, .1, .6, 0x2a2e34, 0, 2.25, 0), box(w - .8, .12, .6, 0x2a2e34, 0, .06, 0)); for (let s = 0; s < 4; s++) fw.add(box(w - .9, .02, .5, 0xdfe4ea, 0, .24 + s * .5, 0)); fw.add(box(w - .9, .04, .04, 0xf4f8ff, 0, 2.15, .2, { emissive: 0xf4f8ff, emissiveIntensity: 2 })); const r = rng(14), C = [0xe8333a, 0x3fa0d8, 0x7fbf4a, 0xffc23a, 0xff7a1a];
+    for (let d = 0; d < 4; d++) { const x0 = -(w - .8) / 2 + .1 + d * ((w - 1) / 4); fw.add(box((w - 1) / 4 - .06, 2.0, .02, 0xdff2ff, x0 + (w - 1) / 8, 1.1, .31, { transparent: true, opacity: .25, emissive: 0xe8f4ff, emissiveIntensity: .25 }));
+      for (let s = 0; s < 4; s++) for (let i = 0; i < 4; i++) { const milkShelf = s === 2; if (milkShelf && milkEmpty) continue; const p = milkShelf ? milkCarton(.8) : bottle(C[Math.floor(r() * 5)], .24); p.position.set(x0 + .08 + i * .2, .25 + s * .5, 0); fw.add(p); } }
+    const fl = new THREE.PointLight(0xeef6ff, 2.5, 3, 1.5); fl.position.set(0, 1.3, .8); fw.add(fl);
+    fw.position.set(0, .12, -5.4); it.add(fw); g.fridgeWall = fw;
+    if (milkEmpty) { for (let d = 0; d < 4; d++) { const t = fitSign('HABIS', .5, .16, { bg: '#e8333a', color: '#ffffff' }); t.position.set(-(w - .8) / 2 + .1 + d * ((w - 1) / 4) + .38, 1.47, -5.06); t.rotation.z = (d % 2 ? .06 : -.05); it.add(t); }
+      const big = fitSign('SUSU HABIS!', 2.4, .5, { bg: '#e8333a', color: '#ffffff' }); big.position.set(0, 2.98, -5.1); it.add(big); g.habis = big; }
+    const ctr = new THREE.Group(); ctr.add(box(1.4, 1, .6, 0xd8d0c0, 0, .5, 0), box(1.45, .04, .65, 0x6a6a72, 0, 1.02, 0), box(.3, .25, .25, 0x2a2a30, .3, 1.16, 0)); ctr.position.set(w / 2 - 1.2, .12, -1.0); it.add(ctr);
+    [-1.5, 1.5].forEach(x => { const tb = box(2.2, .06, .12, 0xffffff, x, 3.5, -2, { emissive: 0xffffff, emissiveIntensity: 2 }); it.add(tb); });
+    const p = new THREE.PointLight(0xf4f8ff, 9, 10, 1.2); p.position.set(0, 3, -1.5); it.add(p);
+    const p2 = new THREE.PointLight(0xf4f8ff, 4, 6, 1.4); p2.position.set(0, 2.6, 2.2); it.add(p2);
+    return g;
+  }
+  /** Stock an open shoplot interior (kedai runcit / kopi / farmasi / generic) and light it. */
+  function stockShop(lot, kind = 'runcit', seed = 1) {
+    const it = lot.interior, w = lot.w;
+    if (kind === 'kopi') { [[-1.4, -2], [1.2, -2.4], [-.2, -4]].forEach(([x, z], i) => { const tb = mamakTable(); tb.position.set(x, .12, z); it.add(tb); [-.55, .55].forEach(dx => { const ch = plasticChair([0xd8333a, 0x2f6fd0, 0x3f9a6a][i]); ch.position.set(x + dx, .12, z); ch.rotation.y = dx > 0 ? -Math.PI / 2 : Math.PI / 2; it.add(ch); }); }); it.add(box(2.4, 1, .6, 0xc9ced4, 0, .62, -5.3, { metalness: .4 })); }
+    else { const n = Math.max(2, Math.floor((w - 1) / 1.3)); for (let i = 0; i < n; i++) { const s = shelfUnit({ w: 1.15, h: 1.9, seed: seed * 10 + i, rows: 5 }); s.position.set(-w / 2 + 1 + i * 1.3, .12, -5.3); it.add(s); }
+      const s2 = shelfUnit({ w: 1.1, h: 1.4, seed: seed * 10 + 9, rows: 3 }); s2.position.set(0, .12, -2.8); it.add(s2);
+      if (kind === 'farmasi') { const cr = new THREE.Group(); cr.add(box(.5, .16, .05, 0x2fbf5a, 0, 0, 0, { emissive: 0x2fbf5a, emissiveIntensity: .8 }), box(.16, .5, .05, 0x2fbf5a, 0, 0, 0, { emissive: 0x2fbf5a, emissiveIntensity: .8 })); cr.position.set(w / 2 - .3, 3.0, 2.3); cr.rotation.y = Math.PI / 2; lot.add(cr); } }
+    const p = new THREE.PointLight(0xfff4e0, 5, 8, 1.3); p.position.set(0, 3.0, -2.5); it.add(p);
+    [-1, 1].forEach(sx => it.add(box(1.2, .05, .08, 0xffffff, sx * 1.2, 3.52, -2.5, { emissive: 0xffffff, emissiveIntensity: 1.6 })));
+    return lot;
+  }
+  /** Concrete electricity pole with crossarm (TNB style, generic). */
+  function powerPole(h = 7.5) { const g = new THREE.Group(); g.add(cyl(.09, .13, h, 0xb8b4aa, 0, h / 2, 0, 12), box(1.3, .1, .1, 0x8a8f96, 0, h - .4, 0)); [-.55, 0, .55].forEach(x => g.add(cyl(.03, .03, .12, 0xe8e8e8, x, h - .3, 0, 8))); g.top = h - .25; return g; }
+  /** Sagging wire between two points. */
+  function wire(a, b, sag = .5, color = 0x1a1a1e) { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new THREE.Vector3().lerpVectors(a, b, u).add(new THREE.Vector3(0, -Math.sin(u * Math.PI) * sag, 0))); } return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .012, 6), mat(color)); }
+  let cloudTex = null;
+  /** Soft cumulus cloud made of sprites. */
+  function cloud(s = 1, seed = 1) {
+    cloudTex = cloudTex || canvasTex(128, 128, x => { const gr = x.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.6, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
+    const g = new THREE.Group(), r = rng(seed); for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: .9 })); sp.position.set((r() - .5) * 8 * s, (r() - .3) * 1.6 * s, (r() - .5) * 2 * s); sp.scale.setScalar((3 + r() * 3) * s); g.add(sp); }
+    return g;
+  }
+  /** Potted plant (pasu bunga). */
+  function pottedPlant(s = 1, seed = 1, flower = null) {
+    const g = new THREE.Group(); g.add(cyl(.18, .13, .32, 0xb5523b, 0, .16, 0, 20), cyl(.17, .17, .02, 0x4a3022, 0, .31, 0, 20));
+    const lf = lumpy(.24, { seg: 24, amp: .35, freq: 4.5, seed: seed + 60, color: 0x3f8f3a, vary: .35, sy: 1.1, rough: .7 }); lf.position.y = .52; g.add(lf);
+    if (flower) { const r = rng(seed); for (let i = 0; i < 6; i++) { const a = r() * 6.28; g.add(ball(.035, flower, Math.cos(a) * .2, .55 + r() * .2, Math.sin(a) * .2)); } }
+    g.scale.setScalar(s); return g;
+  }
+  /** Bus stop shelter with a sign. */
+  function busStop() {
+    const g = new THREE.Group(); [-1.1, 1.1].forEach(x => g.add(cyl(.04, .04, 2.4, 0x8a8f96, x, 1.2, -.4, 10)));
+    g.add(box(2.6, .08, 1.2, 0x2f6fd0, 0, 2.45, -.1), box(2.2, .6, .03, 0xdff2ff, 0, 1.4, -.55, { transparent: true, opacity: .35 }), box(2.0, .06, .35, 0x8a8f96, 0, .5, -.35));
+    const s = fitSign('HENTIAN BAS', 1.4, .3, { bg: '#2f6fd0', color: '#ffffff' }); s.position.set(0, 2.2, .52); g.add(s); return g;
+  }
+  Object.assign(K, { lumpy, ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton, bottle, can, chips, shelfUnit, conbini, stockShop, powerPole, wire, cloud, pottedPlant, busStop });
+  Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });
   Object.assign(K, { skyline, starDome, phone, fridge, aircond, candle, flats, sink, potStove, handFan, waterJug, fish, frog, larva, bird, bat, dragonfly, fireflies, moon, kampungHouse, coconutTree, mosquitoCoil, lotion, racket, lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
 })();

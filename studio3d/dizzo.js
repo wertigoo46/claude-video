@@ -197,7 +197,7 @@
   /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
       Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
       opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
-  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0x16161c, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3', dizzoCap = true, badge = true, hair = 0x2a1d14, longHair = false, hijab = null } = {}) {
+  function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0x16161c, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3', dizzoCap = true, badge = true, hair = 0x2a1d14, longHair = false, hijab = null, longSleeves = false } = {}) {
     if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
     const sm = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .58, metalness: 0 }, o));
@@ -231,9 +231,10 @@
       const sh = new THREE.Group(); sh.position.set(.275 * m, .55, 0);
       sh.add(put(new THREE.SphereGeometry(.094, 32, 20), sm(shirt), 0, -.01, 0));
       sh.add(put(new THREE.CylinderGeometry(.087, .079, .17, 40), sm(shirt), 0, -.085, 0));
-      sh.add(cap(.058, .26, skin, 0, -.2, 0));
+      sh.add(cap(longSleeves ? .066 : .058, .26, longSleeves ? shirt : skin, 0, -.2, 0));
       const el = new THREE.Group(); el.position.y = -.38;
-      el.add(cap(.052, .24, skin, 0, -.15, 0));
+      el.add(cap(longSleeves ? .06 : .052, .24, longSleeves ? shirt : skin, 0, -.15, 0));
+      if (longSleeves) { const cuff = put(new THREE.TorusGeometry(.056, .012, 10, 32), sm(new THREE.Color(shirt).multiplyScalar(.82).getHex()), 0, -.285, 0); cuff.rotation.x = Math.PI / 2; el.add(cuff); }
       const hand = new THREE.Group(); hand.position.y = -.34; el.add(hand);
       hand.add(put(new THREE.SphereGeometry(.064, 40, 28), sm(skin), 0, 0, 0));   // simple round hand, no fingers
       if (watch && s === 'L') {   // black watch on the left wrist, face on the outside of the wrist
