@@ -103,7 +103,7 @@
     g.update(0); return g;
   }
   /** Long colonial-style hall with arches and a clock tower (generic, not a copy of a real building). */
-  function clockHall() {
+  function clockHall({ snow = true } = {}) {
     const g = new THREE.Group(), brick = 0xb5603a, cream = 0xf0e2c6, copper = 0x3f8f7a;
     g.add(box(22, 5, 4, brick, 0, 2.5, 0), box(22.4, .4, 4.4, cream, 0, 5.1, 0), box(22.4, .35, 4.4, cream, 0, 1.6, 0));
     for (let i = -9; i <= 9; i += 2) g.add(box(.9, 1.6, .1, 0x3a2a24, i, 3.3, 2.02), box(1.1, .2, .12, cream, i, 4.2, 2.03));
@@ -111,9 +111,9 @@
     const face = cyl(.9, .9, .1, 0xfaf6ee, 0, 9.4, 2.15, 32); face.rotation.x = Math.PI / 2; g.add(face);
     const hand = box(.08, .7, .04, 0x16161c, 0, 9.6, 2.22); g.add(hand);
     const dome = mesh(new THREE.SphereGeometry(1.9, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(copper), 0, 11.3, .4); dome.scale.y = 1.3; g.add(dome);
-    g.add(mesh(new THREE.SphereGeometry(1.95, 32, 16, 0, Math.PI * 2, 0, Math.PI / 4), mat(SNOW), 0, 11.3, .4));
-    [-8, 8].forEach(x => { const d = mesh(new THREE.SphereGeometry(1.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(copper), x, 5.3, 0); g.add(d); g.add(box(2.2, .25, 2.2, SNOW, x, 5.35, 0)); });
-    g.add(box(22.2, .25, 4.2, SNOW, 0, 5.4, 0));
+    if (snow) g.add(mesh(new THREE.SphereGeometry(1.95, 32, 16, 0, Math.PI * 2, 0, Math.PI / 4), mat(SNOW), 0, 11.3, .4));
+    [-8, 8].forEach(x => { const d = mesh(new THREE.SphereGeometry(1.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(copper), x, 5.3, 0); g.add(d); if (snow) g.add(box(2.2, .25, 2.2, SNOW, x, 5.35, 0)); });
+    if (snow) g.add(box(22.2, .25, 4.2, SNOW, 0, 5.4, 0));
     return g;
   }
 
@@ -1090,6 +1090,86 @@
     g.add(box(2.6, .08, 1.2, 0x2f6fd0, 0, 2.45, -.1), box(2.2, .6, .03, 0xdff2ff, 0, 1.4, -.55, { transparent: true, opacity: .35 }), box(2.0, .06, .35, 0x8a8f96, 0, .5, -.35));
     const s = fitSign('HENTIAN BAS', 1.4, .3, { bg: '#2f6fd0', color: '#ffffff' }); s.position.set(0, 2.2, .52); g.add(s); return g;
   }
+  // ---------- nasi hilang (What If #6) ----------
+  /** Rice cooker: white body, hinged lid (.open(k) 0..1), steel inner pot, panel light. .rice (hidden when empty). */
+  function riceCooker(s = 1, { rice = false } = {}) {
+    const g = new THREE.Group();
+    const body = mesh(new THREE.CylinderGeometry(.21, .19, .24, 32, 1, true), mat(0xf4f2ee, { roughness: .35, side: THREE.DoubleSide })); body.position.y = .12; g.add(body, ring(.165, .21, 0xd8d4cc, .241));
+    g.add(box(.12, .07, .02, 0x2a2a30, 0, .14, .2), box(.03, .015, .005, 0xff7a1a, -.03, .15, .212, { emissive: 0xff7a1a, emissiveIntensity: 1.5 }), box(.03, .015, .005, 0x7fe08a, .03, .15, .212, { emissive: 0x7fe08a, emissiveIntensity: 1.5 }));
+    const pot = mesh(new THREE.TorusGeometry(.165, .008, 8, 40), mat(0xc9ced4, { metalness: .7, roughness: .25 })); pot.rotation.x = Math.PI / 2; pot.position.y = .245; g.add(pot);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(.165, .155, .16, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xb8bec6, metalness: .7, roughness: .3, side: THREE.DoubleSide })); inner.position.y = .17; g.add(inner);
+    g.add(cyl(.155, .155, .005, 0x8a9098, 0, .095, 0, 32, { metalness: .6, roughness: .3 }));
+    const rc = lumpy(.15, { seg: 40, amp: .04, freq: 20, seed: 9, color: 0xfbfaf4, vary: .06, sy: .45, rough: .85 }); rc.position.y = .2; rc.visible = rice; g.add(rc); g.rice = rc;
+    const lid = new THREE.Group(); lid.position.set(0, .25, -.2); g.add(lid);
+    const dome = mesh(new THREE.SphereGeometry(.215, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xf4f2ee, { roughness: .35, side: THREE.DoubleSide })); dome.scale.y = .38; dome.position.z = .2; lid.add(dome);
+    lid.add(cyl(.05, .05, .025, 0xd8d4cc, 0, .08, .2, 16), box(.1, .025, .04, 0x9aa0a8, 0, .03, .39));
+    g.lid = lid; g.open = k => { lid.rotation.x = -1.7 * k; };
+    g.scale.setScalar(s); return g;
+  }
+  const weaveTex = () => ctex('weave', 256, 256, x => { x.fillStyle = '#d8b070'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { x.fillStyle = (i + j) % 2 ? '#c49a58' : '#e6c488'; x.fillRect(i * 16, j * 16, 16, 8); x.fillStyle = (i + j) % 2 ? '#e6c488' : '#b88a48'; x.fillRect(i * 16, j * 16 + 8, 16, 8); }
+    [[40, '#c8241a'], [90, '#1f7a3a'], [140, '#2f4f9a']].forEach(([y, c]) => { x.fillStyle = c; x.fillRect(0, y, 256, 12); }); });
+  /** Woven food cover (tudung saji) with coloured bands and a knob. */
+  function tudungSaji(s = 1) {
+    const g = new THREE.Group(), t = weaveTex(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1);
+    const c = mesh(new THREE.SphereGeometry(.5, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: .85, side: THREE.DoubleSide })); c.scale.y = .78; g.add(c);
+    const rim = mesh(new THREE.TorusGeometry(.5, .022, 10, 48), mat(0xc8241a)); rim.rotation.x = Math.PI / 2; g.add(rim);
+    g.add(cyl(.05, .07, .07, 0xc8241a, 0, .41, 0, 16), ball(.045, 0xe0b23a, 0, .46, 0));
+    g.scale.setScalar(s); return g;
+  }
+  /** Plate of steaming white rice (a generous mound) on a white plate. .steam .update(t) */
+  function ricePlate(s = 1) {
+    const g = new THREE.Group(); g.add(cyl(.26, .2, .03, 0xffffff, 0, .015, 0, 40, { roughness: .2 }));
+    const rim = mesh(new THREE.TorusGeometry(.25, .012, 10, 48), mat(0xffffff, { roughness: .2 })); rim.rotation.x = Math.PI / 2; rim.position.y = .03; g.add(rim);
+    g.add(ring(.235, .245, 0x2f6fd0, .032));
+    const rc = lumpy(.15, { seg: 64, amp: .04, freq: 24, seed: 21, color: 0xfdfcf6, vary: .05, sy: .62, rough: .8, flatBottom: true }); rc.position.y = .032; g.add(rc); g.rice = rc;
+    const st = steam(7); st.position.y = .12; st.scale.setScalar(1.6); g.add(st); g.steam = st;
+    g.update = t => st.update(t); g.scale.setScalar(s); return g;
+  }
+  const ring = (r0, r1, c, y) => { const m = mesh(new THREE.RingGeometry(r0, r1, 48), mat(c, { side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
+  /** Nasi lemak on banana leaf: sambal, half egg, cucumber, peanuts, ikan bilis; rice optional. */
+  function nasiLemakPlate(s = 1, { rice = true } = {}) {
+    const g = new THREE.Group(); g.add(cyl(.26, .21, .025, 0xf2efe6, 0, .013, 0, 40, { roughness: .3 }));
+    const leaf = new THREE.Mesh(new THREE.CircleGeometry(.23, 40), new THREE.MeshStandardMaterial({ map: leafTex(), roughness: .6 })); leaf.rotation.x = -Math.PI / 2; leaf.position.y = .027; g.add(leaf);
+    if (rice) { const rc = lumpy(.09, { seg: 48, amp: .035, freq: 22, seed: 5, color: 0xfbfaf4, vary: .06, sy: .7, rough: .85, flatBottom: true }); rc.position.set(-.05, .028, -.02); g.add(rc); g.rice = rc; }
+    else { const pr = ring(.06, .085, 0xe8e2d0, .029); pr.position.set(-.05, .029, -.02); g.add(pr); }
+    const sm = sambal(.85, 0xb8281f); sm.position.set(.09, .028, -.07); g.add(sm);
+    const eh = mesh(new THREE.SphereGeometry(.045, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xffffff, { roughness: .4 })); eh.scale.y = .8; eh.position.set(.1, .029, .07); g.add(eh); const yk2 = ball(.022, 0xffb21a, .1, .066, .07, 0, { roughness: .25 }); yk2.scale.y = .35; g.add(yk2);
+    [[-.12, .1], [-.08, .14], [-.03, .16]].forEach(([x, z], i) => { const c = new THREE.Group(); c.add(cyl(.024, .024, .008, 0x2f6a2a, 0, 0, 0, 20)); const top = new THREE.Mesh(new THREE.CircleGeometry(.022, 24), new THREE.MeshStandardMaterial({ map: cucTex() })); top.rotation.x = -Math.PI / 2; top.position.y = .0045; c.add(top); c.position.set(x, .033 + i * .002, z); c.rotation.z = .1; g.add(c); });
+    const r = rng(17); for (let i = 0; i < 14; i++) { const p = ball(.009, 0xc98a4a, .02 + r() * .06, .035, .1 + r() * .05); p.scale.set(1, .7, 1.3); g.add(p); }
+    for (let i = 0; i < 10; i++) { const f = box(.03, .006, .008, 0x8a5a2a, .14 + r() * .05, .034, -.01 + r() * .06); f.rotation.y = r() * 3; g.add(f); }
+    g.scale.setScalar(s); return g;
+  }
+  /** Potato (lumpy brown). */
+  const potato = (s = 1, seed = 1) => { const m = lumpy(.05, { seg: 16, amp: .18, freq: 3, seed: seed + 200, color: 0xb88a52, vary: .25, sx: 1.3, sy: .85, rough: .9 }); m.scale.multiplyScalar(s); return m; };
+  /** Potato stall with crates and a price board .price(n) */
+  function potatoStall() {
+    const g = new THREE.Group(), t = K.table({ w: 2.6, d: 1.1, h: .85, color: 0x8a5a32 }); g.add(t);
+    [-.85, 0, .85].forEach((x, k) => { g.add(box(.78, .22, .9, 0xc9a06a, x, .96, 0)); const r = rng(30 + k); for (let i = 0; i < 18; i++) { const p = potato(.9 + r() * .3, k * 20 + i); p.position.set(x - .3 + (i % 6) * .12 + (r() - .5) * .03, 1.1 + Math.floor(i / 6) * .03, -.3 + Math.floor(i / 6) * .28); p.rotation.y = r() * 3; g.add(p); } });
+    const roof = box(3.0, .08, 1.6, 0x2f6fd0, 0, 2.4, -.2); roof.rotation.x = -.12; g.add(roof); [-1.35, 1.35].forEach(x => g.add(cyl(.03, .03, 2.4, 0x6b4a2f, x, 1.2, -.75, 8), cyl(.03, .03, 2.2, 0x6b4a2f, x, 1.1, .55, 8)));
+    const tx = canvasTex(512, 256, () => { }), x = tx.canvas.getContext('2d');
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .65), new THREE.MeshBasicMaterial({ map: tx })); board.position.set(0, 1.62, .45); g.add(board);
+    g.add(cyl(.012, .012, .5, 0x6b4a2f, -.6, 1.3, .44, 6), cyl(.012, .012, .5, 0x6b4a2f, .6, 1.3, .44, 6));
+    g.price = n => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 512, 256); x.strokeStyle = '#16161c'; x.lineWidth = 10; x.strokeRect(5, 5, 502, 246);
+      x.fillStyle = '#16161c'; x.font = '800 44px Inter, Arial'; x.textAlign = 'center'; x.fillText('KENTANG / KG', 256, 70); x.fillStyle = n > 6 ? '#e8333a' : '#16161c'; x.font = '900 120px Inter, Arial'; x.fillText('RM' + n.toFixed(0), 256, 205); tx.needsUpdate = true; };
+    g.price(4); return g;
+  }
+  /** Bread shelf: full of bread packs or empty with HABIS tags. */
+  function breadShelf({ empty = false, w = 1.6 } = {}) {
+    const g = new THREE.Group(); g.add(box(w, 1.8, .05, 0xe6e8ea, 0, .9, -.22)); [-1, 1].forEach(sx => g.add(box(.04, 1.8, .45, 0xd8dade, sx * w / 2, .9, 0)));
+    for (let s = 0; s < 4; s++) { const y = .1 + s * .43; g.add(box(w, .03, .45, 0xf2f2f4, 0, y, 0));
+      if (!empty) for (let i = 0; i < 4; i++) { const b = breadPack([0xffd84a, 0x3fa0d8, 0xe8333a][(s + i) % 3]); b.position.set(-w / 2 + .22 + i * (w - .44) / 3, y + .015, 0); b.rotation.y = Math.PI / 2; b.scale.setScalar(.95); g.add(b); }
+      else if (s % 2 === 0) { const t = fitSign('HABIS', .42, .13, { bg: '#e8333a', color: '#ffffff' }); t.position.set((s - 1.5) * .2, y + .1, .23); t.rotation.z = s ? .06 : -.06; g.add(t); } }
+    const lab = fitSign('ROTI', w * .8, .22, { bg: '#ff7a1a', color: '#ffffff' }); lab.position.set(0, 1.92, -.2); g.add(lab);
+    return g;
+  }
+  /** Kopiah (white skullcap) on a person's head. */
+  function kopiah(p, color = 0xffffff) { const k = cyl(.205, .215, .12, color, 0, .4, 0, 32, { roughness: .8 }); p.parts.head.add(k); return p; }
+  /** Simple raised pedestal / stage with a cloth. */
+  function pedestal(h = 1, r = .7) { const g = new THREE.Group(); g.add(cyl(r, r * 1.08, h, 0xf2efe6, 0, h / 2, 0, 40, { roughness: .5 }), cyl(r + .04, r + .04, .05, 0xe0b23a, 0, h, 0, 40, { metalness: .6, roughness: .3 }), cyl(r * 1.15, r * 1.2, .08, 0xd8d0c0, 0, .04, 0, 40)); g.top = h + .025; return g; }
+  /** Light shaft (additive cone) for reveal moments. */
+  function lightBeam(h = 8, r = 1.2, color = 0xffe8a0) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .25, r, h, 32, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.position.y = h / 2; const g = new THREE.Group(); g.add(m); g.set = k => { m.material.opacity = .22 * k; g.visible = k > .01; }; return g; }
+  Object.assign(K, { riceCooker, tudungSaji, ricePlate, nasiLemakPlate, potato, potatoStall, breadShelf, kopiah, pedestal, lightBeam });
   Object.assign(K, { lumpy, ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton, bottle, can, chips, shelfUnit, conbini, stockShop, powerPole, wire, cloud, pottedPlant, busStop });
   Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });
   Object.assign(K, { skyline, starDome, phone, fridge, aircond, candle, flats, sink, potStove, handFan, waterJug, fish, frog, larva, bird, bat, dragonfly, fireflies, moon, kampungHouse, coconutTree, mosquitoCoil, lotion, racket, lampPost, litWindows, blueHour, personHD, crowdHD, SNOW, snowfall, snowy, snowHouse, snowTree, snowman, twinTowers, klTower, flag, flagCanvas, clockHall, standFan, thermometer, shop, vegStall, durianTree, oilPalm, paddy, mosquito, sun, water, upArrow });
