@@ -72,6 +72,7 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    - Last line/visual loops back to the first shot so the video replays seamlessly.
    Visuals: a new shot or punch-in every 2–3 s, no static shot over 4 s, the HUD value as a live
    mystery (e.g. "?" until the reveal).
+   Reference script with this structure: `videos3d/06-nasi-hilang/script.md` (use it as the model).
 3. **Voice** → `python3 tools/transcribe.py <audio> videos3d/<NN-slug>/` → `shots.js` at 1080x1920:
    ~15–17 shots cut on voice pauses, captions verbatim from the script (max 2 lines), HUD with a live value
    (e.g. SUHU) + STATUS, rich detailed sets full of props and extras (video must look full and alive),
