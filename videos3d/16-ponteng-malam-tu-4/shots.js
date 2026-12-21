@@ -2830,7 +2830,7 @@ S(st => ({ caption: 'Faris berdiri kat situ.', setup() {
   const fl = new T.PointLight(0xdfe6ff, 1.8, 3, 1.5); fl.position.set(-1.4, 1.6, 2.2); scene.add(fl);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Faris berdiri kat situ.'], [33.45, 'Pucat.'], [35.15, 'Pucat. Menggigil.']]);
     P.reset(fr); P.brows(fr, -.7); fr.parts.mouth.scale.set(.85, 1.6, 1); const sh = T0 > 35.1 ? 1 : .35; fr.position.x = -1.8 + Math.sin(T0 * 47) * .006 * sh; fr.parts.head.rotation.z = Math.sin(T0 * 39) * .025 * sh;
-    fr.updateMatrixWorld(true); for (const [a, sx] of [['armL', 1], ['armR', -1]]) reach(fr, a, fr.localToWorld(V3(sx * .12, 1.12, .2)));
+    fr.updateMatrixWorld(true); for (const [a, sx] of [['armL', -1], ['armR', 1]]) reach(fr, a, fr.localToWorld(V3(sx * .1 + Math.sin(T0 * 53 + sx) * .004 * sh, 1.0, .36)));
     if (T0 > 33.5) setT(chip(T0 > 35.15 ? 'PUCAT · MENGGIGIL' : 'PUCAT', 1, 13, '#ffffff'), 1);
     K.dolly(cam, k, [-1.35, 1.45, .6], [-1.45, 1.5, 1.05], [-1.8, 1.45, 3.3]); } };
 } }));
