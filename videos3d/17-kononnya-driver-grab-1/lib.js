@@ -87,7 +87,8 @@ function aina() {
   p.ring = ring; p.HC = HC; return p;
 }
 /** a smug / sly face: k 0..1 */
-function smirk(p, k, side = 1) { const q = p.parts; q.mouth.rotation.z = side * .32 * k; q.mouth.position.x = side * .02 * k; q.mouth.scale.x *= 1 + .25 * k;
+{ const _r = P.reset; P.reset = g => { _r(g); const m = g.parts.mouth; if (!m) return; const b = m.userData.base || (m.userData.base = { s: m.scale.clone(), x: m.position.x, z: m.rotation.z }); m.scale.copy(b.s); m.position.x = b.x; m.rotation.z = b.z; }; }
+function smirk(p, k, side = 1) { const q = p.parts; q.mouth.rotation.z = side * .32 * k; q.mouth.position.x = side * .02 * k; const m = q.mouth, u = m.userData; let sx = m.scale.x; if (u.smW !== undefined && Math.abs(sx - u.smW) < 1e-9) sx = u.smB; u.smB = sx; m.scale.x = u.smW = sx * (1 + .25 * k); // idempotent: never compounds frame to frame
   q.eyes.forEach(e => e.scale.y = 1 - .38 * k); (side > 0 ? q.browL : q.browR).rotation.z += side * .25 * k * (side > 0 ? -1 : 1); }
 /** reunion guests: batik shirts, kurung + tudung, all different */
 function batikTex(a, b, c) { return canvasTex(256, 256, (g) => { g.fillStyle = a; g.fillRect(0, 0, 256, 256); const r = rng(a.length * 7 + b.length); g.strokeStyle = b; g.lineWidth = 6;
