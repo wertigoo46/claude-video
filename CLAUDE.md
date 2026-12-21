@@ -60,6 +60,18 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    relevance, comment bait, 3D visual, risk; recommend top 3). Malay audience, casual BM.
 2. **Script**: ≤ 50 s (≈ 110–120 words), one copy-paste code block, hook in the first 3 s, an open loop,
    rise/fall of emotion, ending question for comments + "follow Dizzo untuk What If seterusnya". Then STOP.
+   **Retention (no-scroll) structure — every script, the viewer must keep wondering until the end:**
+   - 0–2 s: start mid-action with a shocking line or visual, no intro and no "hai korang".
+   - 2–5 s: plant the BIG open loop (a mystery promised for the end, e.g. "tapi hari ke-7, benda paling
+     pelik jadi…") and show a mystery visual (covered object, silhouette, HUD value "?"); pay it off
+     only in the last ~8 s.
+   - Every 5–7 s a micro-loop: each beat ends on a turn ("tapi…", "yang ni lagi teruk…", "dan masa
+     tu lah…") and escalates bigger than the last; a visible progress device (Hari 1 → 7, counter) so
+     viewers want to see the final number.
+   - Payoff = a twist, not just more of the same; then the comment question and follow line, short.
+   - Last line/visual loops back to the first shot so the video replays seamlessly.
+   Visuals: a new shot or punch-in every 2–3 s, no static shot over 4 s, the HUD value as a live
+   mystery (e.g. "?" until the reveal).
 3. **Voice** → `python3 tools/transcribe.py <audio> videos3d/<NN-slug>/` → `shots.js` at 1080x1920:
    ~15–17 shots cut on voice pauses, captions verbatim from the script (max 2 lines), HUD with a live value
    (e.g. SUHU) + STATUS, rich detailed sets full of props and extras (video must look full and alive),
