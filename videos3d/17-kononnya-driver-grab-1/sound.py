@@ -298,7 +298,7 @@ def hall(a, b, g=1.):   # ballroom: low crowd murmur + clinks of cutlery
     d = b - a; put(lp(murmur(d), 2200) * 1.2, a, g)
     t = a + .5
     while t < b - .5: put(clink(2200 + rng.random() * 1500) * .25, t, g * .5, rng.uniform(-.7, .7)); t += rng.uniform(.9, 2.4)
-# ---- real recorded laughter (FSD50K clips, CC0 / CC-BY; see CREDITS.txt) ----
+# ---- real recorded laughter (FSD50K / Freesound clips, all CC0; see CREDITS.txt) ----
 import subprocess
 from functools import lru_cache
 @lru_cache(None)
@@ -307,8 +307,8 @@ def _smp(name):
     return hp(np.frombuffer(raw, np.float32).astype(np.float64), 90)
 def smp(name, rms=.08):
     x = _smp(name); loud = x[np.abs(x) > np.abs(x).max() * .1]; return x * rms / np.sqrt((loud ** 2).mean() + 1e-12)
-CROWD = ['60773', '60774', '60775', '60776', '60777', '60778', '60783', '60799', '60800', '150968', '262981', '124028', '124025']
-GROUP = ['166046', '166047', '166050', '166051', '166052', '166053', '166049', '242231']
+CROWD = ['262979', '262980', '262981', '262982', '262983', '138112', '324894', '333400', '266829', '403058']
+GROUP = ['399089', '431141', '333403', '242231', '324894']
 def chain(names, d, seed, xf=.35):
     r = np.random.default_rng(seed); out = np.zeros(int(d * SR)); i = 0; order = list(r.permutation(names))
     while i < len(out):
@@ -319,9 +319,9 @@ def crowdlaugh(a, b, g=1., n=0, fin=.15, fout=1.2):   # a hall full of people la
     d = b - a; e = env(int(d * SR), fin, fout)
     put(chain(CROWD, d, int(a * 10)) * e, a, g * .9, -.35); put(chain(CROWD, d, int(a * 10) + 7) * e, a + .12, g * .8, .35)
     put(chain(GROUP, d, int(a * 10) + 3) * e, a + .05, g * .7, .1)
-def manlaugh(at, g=1., which='180297'): put(smp(which, .12), at, g, -.1)       # Firdaus: a mocking "ha ha ha"
+def manlaugh(at, g=1., which='166138'): put(smp(which, .12), at, g, -.1)       # Firdaus: a mocking "ha ha ha"
 def womanlaugh(at, g=1.):                                                       # Aina: the loudest laugh in the room
-    x = np.concatenate([smp('92388', .12), np.zeros(int(.05 * SR)), smp('169806', .12), np.zeros(int(.05 * SR)), smp('242688', .11)]); put(x, at, g, .15)
+    x = np.concatenate([smp('242688', .12), np.zeros(int(.05 * SR)), smp('433921', .12), np.zeros(int(.05 * SR)), smp('244184', .11)]); put(x, at, g, .15)
 def carpetstep(): tt = t_(.14); return lp(noise(.14), 500) * np.exp(-tt * 35) * .2
 def shoestep(): tt = t_(.12); return (bp(noise(.12), 600, 4000) * .6 + lp(noise(.12), 300)) * np.exp(-tt * 45) * .3
 def chirp2(): tt = t_(.11); b = np.sin(2 * np.pi * 2600 * tt) * env(len(tt), .005, .02) * .2; return np.concatenate([b, np.zeros(int(.07 * SR)), b])
@@ -336,7 +336,7 @@ def chairturn(d=1.5): tt = t_(d); return creak(d, 140) * .9 + bp(noise(d), 200, 
 def aircon(a, b, g=1.): d = b - a; tt = t_(d); put((lp(noise(d), 350) * .03 + np.sin(2 * np.pi * 100 * tt) * .006) * env(len(tt), .3, .3), a, g)
 
 # ---- 0–12.6 COLD OPEN: the ballroom laughs at him
-hall(0, 12.6, .9); crowdlaugh(.2, 2.2, .55, fout=.9); crowdlaugh(4.85, 7.6, 1.0, fout=1.0); manlaugh(4.95, .9); put(hit(.5), .03, 1); put(whoosh(), 8.25, .6); put(hit(.35), 8.72, 1)
+hall(0, 12.6, .9); crowdlaugh(.2, 2.2, .55, fout=.9); crowdlaugh(4.85, 7.6, 1.0, fout=1.0); manlaugh(4.95, .9, '345305'); put(hit(.5), .03, 1); put(whoosh(), 8.25, .6); put(hit(.35), 8.72, 1)
 # ---- 12.6–20.6 title: the hotel at night
 night_bed(12.6, 20.6, .6); put(whoosh(), 13.3, .8); put(boom(), 13.9, .8); put(hit(.4), 17.2, 1)
 # ---- 20.6–29.3 the old Myvi pulls in under the canopy
@@ -350,7 +350,7 @@ hall(44.5, 52.7, .6); put(swish(), 44.8, .7); put(chime(), 50.85, .7)
 # ---- 52.7–60.3 the cheap watch / the smile
 hall(52.7, 60.3, .5); clock_bed(53.0, 55.6, .8); put(verb(sting(), .8), 58.4, .35)
 # ---- 60.3–71.2 the key toss
-hall(60.3, 78.9, .7); put(swish(), 61.6, 1.0); put(jingle(), 62.25, .9); manlaugh(67.45, 1.1, '166138'); crowdlaugh(67.6, 69.6, .55, fout=1.0); put(jingle(), 69.6, .4)
+hall(60.3, 78.9, .7); put(swish(), 61.6, 1.0); put(jingle(), 62.25, .9); manlaugh(67.45, 1.1, '190627'); crowdlaugh(67.6, 69.6, .55, fout=1.0); put(jingle(), 69.6, .4)
 # ---- 71.2–78.9 he walks out
 steps(71.4, 78.6, .53, .6, 0., carpetstep); put(hit(.3), 76.8, 1)
 # ---- 78.9–95.3 the car park: the phone
