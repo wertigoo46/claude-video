@@ -2562,7 +2562,7 @@ function sleepIn(scene, nm) {
 }
 
 // ================= Episod 2 helpers =================
-const B = [0, 2];
+const B = [0, 1, 2, 3, 4];
 let n = 0;
 const S = f => { const i = n++, st = B[i], d = f(st), su = d.setup;
   d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; setT('', 0); u && u(t, k); L.scene && L.scene.life && L.scene.life(st + t); }; return L; };
@@ -3173,15 +3173,43 @@ const incomingTex = () => screenTex((g, T0) => { bgGrad(g, '#1a2230', '#0a0e16')
   const p = .5 + .5 * Math.sin(T0 * 7); phoneIcon(g, 160, 960, 62, '#e8483a'); phoneIcon(g, 440, 960, 62 + 8 * p, '#2fbf5a'); g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '500 28px Inter, Arial'; g.fillText('Tolak', 160, 1060); g.fillText('Jawab', 440, 1060); g.textAlign = 'left'; });
 
 
-// ---------- IG story poster, Episod 1: the hotel car park at night — Haziq beside the black BMW, key raised, the indicators flashing amber ----------
+// ---------- IG story poster, Episod 1 — movie-poster layers (composited by moviepost.py) ----------
+// shots 0–2: characters on a keyable green backdrop with cinematic orange key / teal rim light; shot 3: the car park plate
+function studio() {
+  const scene = new T.Scene(); scene.background = new T.Color(0x00ff00);
+  scene.add(new T.AmbientLight(0x6a7890, .35));
+  const key = new T.DirectionalLight(0xffe4cc, 2.0); key.position.set(3, 2.5, 4); scene.add(key);
+  const rim = new T.DirectionalLight(0x40c8ff, 3.2); rim.position.set(-4, 2.2, -2.5); scene.add(rim);
+  const rim2 = new T.DirectionalLight(0xff8a40, 1.6); rim2.position.set(4, 1.5, -3); scene.add(rim2);
+  return scene;
+}
+// 0. Haziq, the hero: 3/4 face, calm smirk, the BMW key raised beside his cheek
 S(st => ({ caption: '', setup() {
-  const scene = hotelLuar(), cam = K.camera(42), h = haziq(), b = bmw5(), key = bmwKey(2.1); scene.add(h, b, key);
-  b.position.set(10.15, 0, 3.3); b.rotation.y = -.3; at(h, 11.2, 9.2, -.12);
-  [-1, 1].forEach(sx => { const l = new T.PointLight(0xffa030, 7, 4, 1.5); l.position.set(sx * .85, .9, 3.0); b.add(l);
-    b.add(box(.06, .05, .2, 0xff9a20, sx * .85, .74, 2.86, { emissive: 0xff8a10, emissiveIntensity: 3 })); });
-  const fill = new T.PointLight(0xffe0b0, 5, 5, 1.6); fill.position.set(11.8, 2.2, 10.4); scene.add(fill);
-  return { scene, camera: cam, update(t, k) {
-    P.reset(h); smirk(h, .7, -1); P.brows(h, .22); h.parts.head.rotation.set(-.03, -.08, .03);
-    holdObj(h, 'armL', LW(h, -.22, 1.5, .36), key, V3(0, .09, .03)); key.rotation.set(-.08, h.rotation.y - .2, .12);
-    camTo(cam, [10.75, 1.3, 14.4], [10.6, 1.42, 6.6]); } };
+  const scene = studio(), cam = K.camera(24), h = haziq(), key = bmwKey(2.0); scene.add(h, key); at(h, 0, 0, .38);
+  return { scene, camera: cam, update() {
+    P.reset(h); smirk(h, 1.0, 1); P.brows(h, .3); h.parts.head.rotation.set(.04, -.22, .03); h.parts.eyes.forEach(e => e.scale.y = .72);
+    holdObj(h, 'armR', LW(h, .26, 1.55, .3), key, V3(0, .09, .03)); key.rotation.set(-.05, h.rotation.y - .1, -.15);
+    camTo(cam, [.55, 1.62, 4.1], [.08, 1.5, 0]); } };
+} }));
+// 1. Firdaus: smug, chin up, laughing down at someone
+S(st => ({ caption: '', setup() {
+  const scene = studio(), cam = K.camera(24), f = firdaus(); scene.add(f); at(f, 0, 0, .45);
+  return { scene, camera: cam, update() {
+    P.reset(f); smirk(f, .9, -1); P.brows(f, .35); f.parts.head.rotation.set(-.14, .05, -.04); f.parts.eyes.forEach(e => e.scale.y = .6);
+    camTo(cam, [.2, 1.55, 3.9], [0, 1.55, 0]); } };
+} }));
+// 2. Aina: the arrogant beauty, looking down her nose
+S(st => ({ caption: '', setup() {
+  const scene = studio(), cam = K.camera(24), a = aina(); scene.add(a); at(a, 0, 0, -.45);
+  return { scene, camera: cam, update() {
+    P.reset(a); smirk(a, .6, 1); a.parts.head.rotation.set(-.12, -.08, .06); a.parts.eyes.forEach(e => e.scale.y = .62);
+    camTo(cam, [-.2, 1.5, 3.8], [0, 1.47, 0]); } };
+} }));
+// 3. the plate: hotel car park at night — the old Myvi and the black BMW side by side, headlights on, low angle
+S(st => ({ caption: '', setup() {
+  const scene = hotelLuar(), cam = K.camera(42), b = bmw5(), m = myvi(); scene.add(b, m);
+  b.position.set(11.6, 0, 3.4); b.rotation.y = -.42; m.position.set(8.2, 0, 4.3); m.rotation.y = .38;
+  [-1, 1].forEach(sx => { const l = new T.PointLight(0xfff0d0, 6, 5, 1.5); l.position.set(sx * .75, .75, 3.2); b.add(l); });
+  const back = new T.PointLight(0xff9a40, 30, 18, 1.6); back.position.set(10, 4.5, -1); scene.add(back);
+  return { scene, camera: cam, update() { camTo(cam, [10.0, .8, 14.6], [9.95, 1.75, 4.5]); } };
 } }));
