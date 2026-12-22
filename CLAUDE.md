@@ -50,7 +50,7 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
   group-chat phone, wall clock, auto-fitting `fitSign`; ayam gepuk set: `lumpy()` organic noise mesh, `ayamGepukSet` (rattan plate,
   banana leaf, rice + shallots, smashed chicken + sambal, tempe, tauhu, ulam, lime, sambal/soup bowls, teh o ais limau), `lesung`,
   `warung` (SET A–D menu), `chili`, labelled `milkCarton`, `conbini({ milkEmpty, aisle })` with fridge wall, `shelfUnit`, `stockShop`
-  (stocked open shoplot), `toiletBlock`, `chickenStall`, `kopitiamSet`, `newsTV`, `calendar`; nasi set: `riceCooker` (`.open(k)`), `tudungSaji`, `ricePlate`, `nasiLemakPlate({ rice })`, `potatoStall` (`.price(n)`), `breadShelf({ empty })`, `kopiah`, `pedestal`, `lightBeam`; `clockHall({ snow })`; street life: `powerPole` + `wire`,
+  (stocked open shoplot), `toiletBlock`, `chickenStall`, `kopitiamSet`, `newsTV`, `calendar`; nasi set: `riceCooker` (`.open(k)`), `tudungSaji`, `ricePlate`, `nasiLemakPlate({ rice })`, `potatoStall` (`.price(n)`), `breadShelf({ empty })`, `kopiah`, `pedestal`, `lightBeam`; `clockHall({ snow })`; cicak set: `cicak(s)` (house gecko; `.update(t,{crawl,sway,look})`, `.tongue(k,len)`, `.blink(k)`, detachable `.tail`/`.tailJ`; on a wall: rotation (-PI/2,0,PI) head up, (PI/2,0,0) head down), `penyapu` (stick broom), `bus`, `cicakPoop`; street life: `powerPole` + `wire`,
   `cloud`, `pottedPlant`, `busStop`). `dizzoHD({ longSleeves })`; `personHD` with a tudung wears long sleeves automatically. Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.

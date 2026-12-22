@@ -1169,6 +1169,77 @@
   function pedestal(h = 1, r = .7) { const g = new THREE.Group(); g.add(cyl(r, r * 1.08, h, 0xf2efe6, 0, h / 2, 0, 40, { roughness: .5 }), cyl(r + .04, r + .04, .05, 0xe0b23a, 0, h, 0, 40, { metalness: .6, roughness: .3 }), cyl(r * 1.15, r * 1.2, .08, 0xd8d0c0, 0, .04, 0, 40)); g.top = h + .025; return g; }
   /** Light shaft (additive cone) for reveal moments. */
   function lightBeam(h = 8, r = 1.2, color = 0xffe8a0) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .25, r, h, 32, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.position.y = h / 2; const g = new THREE.Group(); g.add(m); g.set = k => { m.material.opacity = .22 * k; g.visible = k > .01; }; return g; }
+  // ---------- cicak (What If #7) ----------
+  /** House gecko, head toward +z, belly on y=0. Length ≈ 1.05·s. .update(t, { crawl, sway, look }) .tongue(k) .blink(k)
+   *  .tail (root group, can be re-parented to drop it). onWall: rotation.set(-PI/2, 0, PI) clings to a wall facing +z, head up. */
+  function cicak(s = 1, { color = 0xd9c4a2, spots = 0xa88a64, belly = 0xf0e2c8, seed = 4 } = {}) {
+    const g = new THREE.Group(), r = rng(seed), skin = mat(color, { roughness: .55 }), dark = mat(spots, { roughness: .6 });
+    const body = mesh(new THREE.SphereGeometry(1, 32, 20), skin, 0, .065, 0); body.scale.set(.12, .065, .25); g.add(body);
+    const bl = mesh(new THREE.SphereGeometry(1, 24, 12), mat(belly, { roughness: .6 }), 0, .045, 0); bl.scale.set(.105, .04, .22); g.add(bl);
+    for (let i = 0; i < 16; i++) { const x = (r() - .5) * .15, z = (r() - .5) * .36, q = 1 - (x / .12) ** 2 - (z / .25) ** 2; if (q < .15) continue; const sp = mesh(new THREE.SphereGeometry(1, 10, 6), dark, x, .065 + .065 * Math.sqrt(q) - .003, z); sp.scale.set(.011 + r() * .008, .004, .014 + r() * .008); g.add(sp); }
+    const head = new THREE.Group(); head.position.set(0, .07, .22); g.add(head); g.head = head;
+    const hd = mesh(new THREE.SphereGeometry(1, 32, 20), skin, 0, 0, .07); hd.scale.set(.085, .052, .115); head.add(hd);
+    const neck = mesh(new THREE.SphereGeometry(1, 20, 12), skin, 0, -.005, 0); neck.scale.set(.08, .05, .07); head.add(neck);
+    head.add(mesh(new THREE.BoxGeometry(.13, .004, .004), mat(0x6a4a34), 0, -.018, .11));
+    g.eyes = [-1, 1].map(m => { const e = new THREE.Group(); e.position.set(.058 * m, .03, .1); head.add(e);
+      e.add(mesh(new THREE.SphereGeometry(.034, 24, 16), mat(color, { roughness: .5 })));
+      const iris = mesh(new THREE.SphereGeometry(.03, 24, 16), mat(0xc89a3a, { roughness: .15 }), .008 * m, .003, .006); e.add(iris);
+      const pu = mesh(new THREE.BoxGeometry(.006, .036, .006), mat(0x111111, { roughness: .1 }), .034 * m, .003, .012); pu.rotation.y = .6 * m; e.add(pu);
+      e.add(mesh(new THREE.SphereGeometry(.007, 10, 8), mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: .6 }), .03 * m, .016, .022));
+      const lid = mesh(new THREE.SphereGeometry(.036, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), skin); lid.scale.y = .05; e.add(lid); e.lid = lid; return e; });
+    const tg = new THREE.Group(); tg.position.set(0, -.016, .17); head.add(tg);
+    const tongue = mesh(new THREE.CylinderGeometry(.008, .01, 1, 10), mat(0xe86a8a, { roughness: .3 })); tongue.rotation.x = Math.PI / 2; tg.add(tongue);
+    const tip = mesh(new THREE.SphereGeometry(.018, 14, 10), mat(0xe86a8a, { roughness: .3 })); tg.add(tip); tg.visible = false;
+    g.tongue = (k, len = .5) => { tg.visible = k > .01; const L = Math.max(.001, k * len); tongue.scale.y = L; tongue.position.z = L / 2; tip.position.z = L; };
+    g.blink = k => g.eyes.forEach(e => { e.lid.scale.y = .05 + k * .95; });
+    // legs: shoulder → elbow (sideways) → foot with five round toe pads
+    const tube = (pts, rad) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 12, rad, 8, false), skin);
+    g.legs = [[.08, .12, 1], [-.08, .12, 1], [.075, -.13, -1], [-.075, -.13, -1]].map(([x, z, f], i) => {
+      const m = Math.sign(x), L = new THREE.Group(); L.position.set(x, .06, z); g.add(L);
+      L.add(tube([[-.02 * m, 0, 0], [.08 * m, .018, .015 * f], [.125 * m, -.02, .05 * f], [.135 * m, -.052, .075 * f]], .018));
+      L.add(mesh(new THREE.SphereGeometry(.02, 12, 8), skin, .08 * m, .018, .015 * f));
+      const fx = .135 * m, fz = .075 * f, base = Math.atan2(.7 * m, f);
+      const ft = mesh(new THREE.SphereGeometry(.02, 12, 8), skin, fx, -.054, fz); ft.scale.y = .5; L.add(ft);
+      for (let j = 0; j < 5; j++) { const a = base + (j - 2) * .5, tl = .05, ex = fx + Math.sin(a) * tl, ez = fz + Math.cos(a) * tl;
+        L.add(tube([[fx, -.056, fz], [(fx + ex) / 2, -.057, (fz + ez) / 2], [ex, -.058, ez]], .006));
+        const pad = mesh(new THREE.SphereGeometry(.012, 10, 8), skin, ex, -.058, ez); pad.scale.y = .45; L.add(pad); }
+      L.phase = i % 3 === 0 ? 0 : Math.PI; L.m = m; L.f = f; return L; });
+    // tail: tapered chain of segments
+    const tail = new THREE.Group(); tail.position.set(0, .06, -.23); g.add(tail); g.tail = tail; g.tailJ = [];
+    let par = tail; const N = 11;
+    for (let i = 0; i < N; i++) { const rr = lerp(.05, .008, i / (N - 1)), j = new THREE.Group(); if (i) j.position.z = -.055; par.add(j);
+      const sg = mesh(new THREE.SphereGeometry(1, 16, 10), i % 2 ? skin : mat(new THREE.Color(color).lerp(new THREE.Color(spots), .35).getHex(), { roughness: .55 }), 0, 0, -.03); sg.scale.set(rr, rr * .8, .04); j.add(sg); g.tailJ.push(j); par = j; }
+    g.update = (t, { crawl = 0, sway = 1, look = 0 } = {}) => {
+      g.tailJ.forEach((j, i) => { j.rotation.y = Math.sin(t * 3 - i * .55) * .12 * sway; });
+      g.legs.forEach(L => { const c = Math.sin(t * 9 + L.phase) * crawl; L.rotation.y = c * .4 * -L.m; L.position.y = .06 + Math.max(0, Math.cos(t * 9 + L.phase)) * .02 * crawl; });
+      body.rotation.y = Math.sin(t * 9) * .06 * crawl; head.rotation.y = look + Math.sin(t * 9) * -.05 * crawl;
+    };
+    g.update(0); g.scale.setScalar(s); return g;
+  }
+  /** Penyapu lidi: bundle of coconut-leaf ribs tied at the top (grip at origin, sticks fan down to -y ≈ .95·s). */
+  function penyapu(s = 1, seed = 2) {
+    const g = new THREE.Group(), r = rng(seed), m = mat(0xc8a25a, { roughness: .8 });
+    for (let i = 0; i < 46; i++) { const a = r() * Math.PI * 2, sp = r() * .14, L = .85 + r() * .15, st = mesh(new THREE.CylinderGeometry(.003, .004, L, 4), m);
+      const ex = Math.cos(a) * sp, ez = Math.sin(a) * sp * .5; st.position.set(ex / 2, -L / 2 + .12, ez / 2); st.rotation.set(-Math.atan2(ez, L), 0, Math.atan2(ex, L)); g.add(st); }
+    g.add(cyl(.028, .028, .07, 0xc8241a, 0, .02, 0, 12)); g.scale.setScalar(s); return g;
+  }
+  /** City bus (length 11 along z, front at +z), generic livery. */
+  function bus(color = 0xe8eef2, stripe = 0xd8333a) {
+    const g = new THREE.Group();
+    g.add(box(2.5, 2.7, 11, color, 0, 1.75, 0, { roughness: .4 }), box(2.52, .35, 11.02, stripe, 0, 1.05, 0), box(2.52, .12, 11.02, 0x2f6fd0, 0, 1.32, 0));
+    g.add(box(2.54, .85, 9.4, 0x2a3440, 0, 2.35, -.6, { roughness: .15, metalness: .3 }), box(2.3, 1.2, .06, 0x2a3440, 0, 2.2, 5.5, { roughness: .15, metalness: .3 }));
+    g.add(box(1.6, .3, .05, 0x111111, 0, 2.95, 5.52), box(2.4, .3, .1, 0x3a3a40, 0, .55, 5.5));
+    [[-.95], [.95]].forEach(([x]) => g.add(box(.3, .16, .04, 0xfff2c0, x, .85, 5.53, { emissive: 0xfff2c0, emissiveIntensity: .8 })));
+    [[-1.2, 3.6], [1.2, 3.6], [-1.2, -3.4], [1.2, -3.4]].forEach(([x, z]) => { const w = cyl(.5, .5, .3, 0x1a1a1a, x, .5, z, 20); w.rotation.z = Math.PI / 2; g.add(w); });
+    return g;
+  }
+  /** Gecko dropping: dark pellet with a white tip. */
+  function cicakPoop(s = 1) {
+    const g = new THREE.Group(); const p = lumpy(.5, { seg: 32, amp: .06, freq: 6, seed: 3, color: 0x3a2a1e, vary: .08, sx: .7, sy: .7, sz: 1.3, rough: .7 }); g.add(p);
+    const w = lumpy(.36, { seg: 24, amp: .05, freq: 6, seed: 5, color: 0xf2efe6, vary: .04, rough: .6 }); w.position.z = .62; g.add(w);
+    g.scale.setScalar(s); return g;
+  }
+  Object.assign(K, { cicak, penyapu, bus, cicakPoop });
   Object.assign(K, { riceCooker, tudungSaji, ricePlate, nasiLemakPlate, potato, potatoStall, breadShelf, kopiah, pedestal, lightBeam });
   Object.assign(K, { lumpy, ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton, bottle, can, chips, shelfUnit, conbini, stockShop, powerPole, wire, cloud, pottedPlant, busStop });
   Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });

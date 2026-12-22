@@ -1,0 +1,657 @@
+[
+ {
+  "text": "Hohoh,",
+  "start": 0.0,
+  "end": 0.62
+ },
+ {
+  "text": "pagi",
+  "start": 0.7,
+  "end": 1.1
+ },
+ {
+  "text": "ni",
+  "start": 1.1,
+  "end": 1.24
+ },
+ {
+  "text": "kau",
+  "start": 1.24,
+  "end": 1.46
+ },
+ {
+  "text": "bangun,",
+  "start": 1.46,
+  "end": 1.8
+ },
+ {
+  "text": "dengar",
+  "start": 2.02,
+  "end": 2.4
+ },
+ {
+  "text": "bunyi",
+  "start": 2.4,
+  "end": 2.68
+ },
+ {
+  "text": "cik",
+  "start": 2.68,
+  "end": 2.96
+ },
+ {
+  "text": "cik",
+  "start": 2.96,
+  "end": 3.22
+ },
+ {
+  "text": "cik",
+  "start": 3.22,
+  "end": 3.48
+ },
+ {
+  "text": "kuat",
+  "start": 3.48,
+  "end": 4.14
+ },
+ {
+  "text": "sampai",
+  "start": 4.14,
+  "end": 4.6
+ },
+ {
+  "text": "tingkat",
+  "start": 4.6,
+  "end": 5.14
+ },
+ {
+  "text": "bergegah.",
+  "start": 5.14,
+  "end": 5.72
+ },
+ {
+  "text": "Hohoh,",
+  "start": 6.1,
+  "end": 6.66
+ },
+ {
+  "text": "cicak",
+  "start": 6.68,
+  "end": 7.08
+ },
+ {
+  "text": "satu",
+  "start": 7.08,
+  "end": 7.34
+ },
+ {
+  "text": "Malaysia",
+  "start": 7.34,
+  "end": 7.62
+ },
+ {
+  "text": "dah",
+  "start": 7.62,
+  "end": 7.86
+ },
+ {
+  "text": "jadi",
+  "start": 7.86,
+  "end": 8.08
+ },
+ {
+  "text": "sebesar",
+  "start": 8.08,
+  "end": 8.5
+ },
+ {
+  "text": "dinosaur.",
+  "start": 8.5,
+  "end": 9.18
+ },
+ {
+  "text": "Ha",
+  "start": 9.78,
+  "end": 9.92
+ },
+ {
+  "text": "ha,",
+  "start": 9.92,
+  "end": 10.08
+ },
+ {
+  "text": "dan",
+  "start": 10.26,
+  "end": 10.44
+ },
+ {
+  "text": "hari",
+  "start": 10.44,
+  "end": 10.64
+ },
+ {
+  "text": "ke",
+  "start": 10.64,
+  "end": 10.76
+ },
+ {
+  "text": "tujuh",
+  "start": 10.76,
+  "end": 10.92
+ },
+ {
+  "text": "nanti,",
+  "start": 10.92,
+  "end": 11.2
+ },
+ {
+  "text": "kau",
+  "start": 11.44,
+  "end": 11.58
+ },
+ {
+  "text": "akan",
+  "start": 11.58,
+  "end": 11.74
+ },
+ {
+  "text": "tahu",
+  "start": 11.74,
+  "end": 11.96
+ },
+ {
+  "text": "kenapa",
+  "start": 11.96,
+  "end": 12.52
+ },
+ {
+  "text": "dia",
+  "start": 12.52,
+  "end": 12.7
+ },
+ {
+  "text": "datang.",
+  "start": 12.7,
+  "end": 13.02
+ },
+ {
+  "text": "Jawapan",
+  "start": 13.46,
+  "end": 13.94
+ },
+ {
+  "text": "dia",
+  "start": 13.94,
+  "end": 14.06
+ },
+ {
+  "text": "paling",
+  "start": 14.06,
+  "end": 14.48
+ },
+ {
+  "text": "tak",
+  "start": 14.48,
+  "end": 14.7
+ },
+ {
+  "text": "masuk",
+  "start": 14.7,
+  "end": 14.88
+ },
+ {
+  "text": "akal.",
+  "start": 14.88,
+  "end": 15.16
+ },
+ {
+  "text": "Hari",
+  "start": 15.86,
+  "end": 16.14
+ },
+ {
+  "text": "pertama,",
+  "start": 16.14,
+  "end": 16.42
+ },
+ {
+  "text": "cicak",
+  "start": 16.92,
+  "end": 17.3
+ },
+ {
+  "text": "sebesar",
+  "start": 17.3,
+  "end": 17.74
+ },
+ {
+  "text": "kucing",
+  "start": 17.74,
+  "end": 18.08
+ },
+ {
+  "text": "kat",
+  "start": 18.08,
+  "end": 18.24
+ },
+ {
+  "text": "dini",
+  "start": 18.24,
+  "end": 18.46
+ },
+ {
+  "text": "dapur.",
+  "start": 18.46,
+  "end": 18.8
+ },
+ {
+  "text": "Hohoh,",
+  "start": 19.08,
+  "end": 19.52
+ },
+ {
+  "text": "mak",
+  "start": 19.62,
+  "end": 19.76
+ },
+ {
+  "text": "kau",
+  "start": 19.76,
+  "end": 19.96
+ },
+ {
+  "text": "dah",
+  "start": 19.96,
+  "end": 20.06
+ },
+ {
+  "text": "pegang",
+  "start": 20.06,
+  "end": 20.26
+ },
+ {
+  "text": "menyapu.",
+  "start": 20.26,
+  "end": 20.68
+ },
+ {
+  "text": "Tapi",
+  "start": 21.28,
+  "end": 21.64
+ },
+ {
+  "text": "hari",
+  "start": 21.64,
+  "end": 21.84
+ },
+ {
+  "text": "ketiga,",
+  "start": 21.84,
+  "end": 22.18
+ },
+ {
+  "text": "cicak",
+  "start": 22.6,
+  "end": 22.94
+ },
+ {
+  "text": "sebesar",
+  "start": 22.94,
+  "end": 23.36
+ },
+ {
+  "text": "bas",
+  "start": 23.36,
+  "end": 23.76
+ },
+ {
+  "text": "panjat",
+  "start": 23.76,
+  "end": 24.38
+ },
+ {
+  "text": "KLCC.",
+  "start": 24.38,
+  "end": 24.96
+ },
+ {
+  "text": "Eko",
+  "start": 25.5,
+  "end": 26.06
+ },
+ {
+  "text": "dia",
+  "start": 26.06,
+  "end": 26.2
+ },
+ {
+  "text": "putus,",
+  "start": 26.2,
+  "end": 26.56
+ },
+ {
+  "text": "jatuh",
+  "start": 26.94,
+  "end": 27.22
+ },
+ {
+  "text": "atas",
+  "start": 27.22,
+  "end": 27.44
+ },
+ {
+  "text": "jalan.",
+  "start": 27.44,
+  "end": 27.66
+ },
+ {
+  "text": "Jam",
+  "start": 28.02,
+  "end": 28.42
+ },
+ {
+  "text": "satu",
+  "start": 28.42,
+  "end": 28.7
+ },
+ {
+  "text": "KL.",
+  "start": 28.7,
+  "end": 28.96
+ },
+ {
+  "text": "Hari",
+  "start": 30.4,
+  "end": 31.0
+ },
+ {
+  "text": "ke",
+  "start": 31.0,
+  "end": 31.14
+ },
+ {
+  "text": "lima",
+  "start": 31.14,
+  "end": 31.44
+ },
+ {
+  "text": "lagi",
+  "start": 31.44,
+  "end": 31.7
+ },
+ {
+  "text": "teruk,",
+  "start": 31.7,
+  "end": 31.98
+ },
+ {
+  "text": "tahi",
+  "start": 32.22,
+  "end": 32.7
+ },
+ {
+  "text": "cicak",
+  "start": 32.7,
+  "end": 33.16
+ },
+ {
+  "text": "jatuh",
+  "start": 33.16,
+  "end": 33.52
+ },
+ {
+  "text": "dari",
+  "start": 33.52,
+  "end": 33.66
+ },
+ {
+  "text": "langit",
+  "start": 33.66,
+  "end": 34.02
+ },
+ {
+  "text": "sebesar",
+  "start": 34.02,
+  "end": 34.64
+ },
+ {
+  "text": "sebuah",
+  "start": 34.64,
+  "end": 34.96
+ },
+ {
+  "text": "kereta.",
+  "start": 34.96,
+  "end": 35.34
+ },
+ {
+  "text": "Pohas,",
+  "start": 35.88,
+  "end": 36.48
+ },
+ {
+  "text": "dan",
+  "start": 36.78,
+  "end": 36.94
+ },
+ {
+  "text": "hari",
+  "start": 36.94,
+  "end": 37.14
+ },
+ {
+  "text": "ketujuh,",
+  "start": 37.14,
+  "end": 37.5
+ },
+ {
+  "text": "semua",
+  "start": 37.78,
+  "end": 38.02
+ },
+ {
+  "text": "cicak",
+  "start": 38.02,
+  "end": 38.46
+ },
+ {
+  "text": "turun",
+  "start": 38.46,
+  "end": 38.78
+ },
+ {
+  "text": "serentak.",
+  "start": 38.78,
+  "end": 39.4
+ },
+ {
+  "text": "Rupanya",
+  "start": 39.94,
+  "end": 40.4
+ },
+ {
+  "text": "dia",
+  "start": 40.4,
+  "end": 41.06
+ },
+ {
+  "text": "cuma",
+  "start": 41.06,
+  "end": 41.26
+ },
+ {
+  "text": "nak",
+  "start": 41.26,
+  "end": 41.44
+ },
+ {
+  "text": "makan",
+  "start": 41.44,
+  "end": 41.66
+ },
+ {
+  "text": "nyamuk.",
+  "start": 41.66,
+  "end": 42.04
+ },
+ {
+  "text": "Ha",
+  "start": 42.72,
+  "end": 43.0
+ },
+ {
+  "text": "ha,",
+  "start": 43.0,
+  "end": 43.24
+ },
+ {
+  "text": "Malaysia",
+  "start": 43.52,
+  "end": 43.86
+ },
+ {
+  "text": "terus",
+  "start": 43.86,
+  "end": 44.32
+ },
+ {
+  "text": "dari",
+  "start": 44.32,
+  "end": 44.56
+ },
+ {
+  "text": "nyamuk,",
+  "start": 44.56,
+  "end": 44.92
+ },
+ {
+  "text": "dengis",
+  "start": 45.08,
+  "end": 45.58
+ },
+ {
+  "text": "si",
+  "start": 45.58,
+  "end": 45.76
+ },
+ {
+  "text": "far.",
+  "start": 45.76,
+  "end": 45.94
+ },
+ {
+  "text": "Ha",
+  "start": 46.5,
+  "end": 46.5
+ },
+ {
+  "text": "ha,",
+  "start": 46.5,
+  "end": 46.78
+ },
+ {
+  "text": "kalau",
+  "start": 47.22,
+  "end": 47.6
+ },
+ {
+  "text": "cicak",
+  "start": 47.6,
+  "end": 47.86
+ },
+ {
+  "text": "dinosaur",
+  "start": 47.86,
+  "end": 48.1
+ },
+ {
+  "text": "masuk",
+  "start": 48.1,
+  "end": 48.4
+ },
+ {
+  "text": "rumah",
+  "start": 48.4,
+  "end": 48.58
+ },
+ {
+  "text": "kau,",
+  "start": 48.58,
+  "end": 48.8
+ },
+ {
+  "text": "kau",
+  "start": 48.84,
+  "end": 48.92
+ },
+ {
+  "text": "nak",
+  "start": 48.92,
+  "end": 49.0
+ },
+ {
+  "text": "buat",
+  "start": 49.0,
+  "end": 49.14
+ },
+ {
+  "text": "apa?",
+  "start": 49.14,
+  "end": 49.32
+ },
+ {
+  "text": "Coment",
+  "start": 49.7,
+  "end": 50.06
+ },
+ {
+  "text": "kat",
+  "start": 50.06,
+  "end": 50.18
+ },
+ {
+  "text": "bawah.",
+  "start": 50.18,
+  "end": 50.42
+ },
+ {
+  "text": "Folodizo",
+  "start": 50.72,
+  "end": 51.24
+ },
+ {
+  "text": "untuk",
+  "start": 51.24,
+  "end": 51.5
+ },
+ {
+  "text": "what",
+  "start": 51.5,
+  "end": 51.74
+ },
+ {
+  "text": "ifs",
+  "start": 51.74,
+  "end": 52.0
+ },
+ {
+  "text": "seterusnya.",
+  "start": 52.0,
+  "end": 52.4
+ },
+ {
+  "text": "Cic,",
+  "start": 52.4,
+  "end": 53.14
+ },
+ {
+  "text": "cic,",
+  "start": 53.46,
+  "end": 53.78
+ },
+ {
+  "text": "cic.",
+  "start": 53.96,
+  "end": 54.14
+ }
+]
