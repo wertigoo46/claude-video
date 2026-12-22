@@ -213,10 +213,10 @@
       hip.add(cap(.083, .38, legC, 0, -.23, 0));
       hip.add(lathe([[0, -.3], [.112, -.3], [.118, -.2], [.122, -.05], [.12, .03], [0, .04]], shorts));
       const knee = new THREE.Group(); knee.position.y = -.46;
-      knee.add(cap(.07, .34, legC, 0, -.2, 0));
-      const shoe = put(new THREE.CapsuleGeometry(.075, .16, 10, 28), sm(shoes, { roughness: .45 }), 0, -.415, .055); shoe.rotation.x = Math.PI / 2; shoe.scale.set(1.05, 1, .72); knee.add(shoe);
-      const sole = put(new THREE.CapsuleGeometry(.078, .17, 6, 28), sm(soles, { roughness: .8 }), 0, -.45, .055); sole.rotation.x = Math.PI / 2; sole.scale.set(1.08, 1, .3); knee.add(sole);
-      const lace = put(new THREE.SphereGeometry(.04, 20, 12), sm(0x16161c), 0, -.37, .1); lace.scale.set(1, .35, 1.2); knee.add(lace);
+      knee.add(cap(.07, .30, legC, 0, -.18, 0));
+      const shoe = put(new THREE.CapsuleGeometry(.075, .16, 10, 28), sm(shoes, { roughness: .45 }), 0, -.38, .055); shoe.rotation.x = Math.PI / 2; shoe.scale.set(1.05, 1, .72); knee.add(shoe);
+      const sole = put(new THREE.CapsuleGeometry(.078, .17, 6, 28), sm(soles, { roughness: .8 }), 0, -.415, .055); sole.rotation.x = Math.PI / 2; sole.scale.set(1.08, 1, .3); knee.add(sole);
+      const lace = put(new THREE.SphereGeometry(.04, 20, 12), sm(0x16161c), 0, -.335, .1); lace.scale.set(1, .35, 1.2); knee.add(lace);
       hip.add(knee); g.add(hip); p['leg' + s] = hip; p['knee' + s] = knee;
     });
     // pelvis (shorts) + relaxed torso, no taper/pecs

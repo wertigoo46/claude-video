@@ -1,0 +1,597 @@
+[
+ {
+  "text": "Kau",
+  "start": 0.0,
+  "end": 0.88
+ },
+ {
+  "text": "buka",
+  "start": 0.88,
+  "end": 1.1
+ },
+ {
+  "text": "pipe",
+  "start": 1.1,
+  "end": 1.42
+ },
+ {
+  "text": "nak",
+  "start": 1.42,
+  "end": 1.56
+ },
+ {
+  "text": "gosok",
+  "start": 1.56,
+  "end": 1.9
+ },
+ {
+  "text": "gigi",
+  "start": 1.9,
+  "end": 2.32
+ },
+ {
+  "text": "yang",
+  "start": 2.32,
+  "end": 2.76
+ },
+ {
+  "text": "keluar",
+  "start": 2.76,
+  "end": 3.06
+ },
+ {
+  "text": "T",
+  "start": 3.06,
+  "end": 3.72
+ },
+ {
+  "text": "-tarik!",
+  "start": 3.72,
+  "end": 4.36
+ },
+ {
+  "text": "Panas!",
+  "start": 5.18,
+  "end": 5.9
+ },
+ {
+  "text": "Bubuih!",
+  "start": 6.18,
+  "end": 6.74
+ },
+ {
+  "text": "Satu",
+  "start": 7.12,
+  "end": 7.62
+ },
+ {
+  "text": "Malaysia",
+  "start": 7.62,
+  "end": 7.98
+ },
+ {
+  "text": "sama!",
+  "start": 7.98,
+  "end": 8.4
+ },
+ {
+  "text": "Dan",
+  "start": 8.96,
+  "end": 9.22
+ },
+ {
+  "text": "hari",
+  "start": 9.22,
+  "end": 9.52
+ },
+ {
+  "text": "ke",
+  "start": 9.52,
+  "end": 9.66
+ },
+ {
+  "text": "tujuh",
+  "start": 9.66,
+  "end": 9.94
+ },
+ {
+  "text": "nanti,",
+  "start": 9.94,
+  "end": 10.3
+ },
+ {
+  "text": "pipe",
+  "start": 10.68,
+  "end": 10.88
+ },
+ {
+  "text": "bilik",
+  "start": 10.88,
+  "end": 11.22
+ },
+ {
+  "text": "air",
+  "start": 11.22,
+  "end": 11.52
+ },
+ {
+  "text": "pula",
+  "start": 11.52,
+  "end": 11.82
+ },
+ {
+  "text": "keluar",
+  "start": 11.82,
+  "end": 12.12
+ },
+ {
+  "text": "benda",
+  "start": 12.12,
+  "end": 12.54
+ },
+ {
+  "text": "lain",
+  "start": 12.54,
+  "end": 12.92
+ },
+ {
+  "text": "yang",
+  "start": 12.92,
+  "end": 13.52
+ },
+ {
+  "text": "tu",
+  "start": 13.52,
+  "end": 13.8
+ },
+ {
+  "text": "paling",
+  "start": 13.8,
+  "end": 14.5
+ },
+ {
+  "text": "tak",
+  "start": 14.5,
+  "end": 14.8
+ },
+ {
+  "text": "dijangka.",
+  "start": 14.8,
+  "end": 15.26
+ },
+ {
+  "text": "Hari",
+  "start": 15.82,
+  "end": 16.54
+ },
+ {
+  "text": "pertama,",
+  "start": 16.54,
+  "end": 16.82
+ },
+ {
+  "text": "semua",
+  "start": 17.16,
+  "end": 17.28
+ },
+ {
+  "text": "orang",
+  "start": 17.28,
+  "end": 17.42
+ },
+ {
+  "text": "suka.",
+  "start": 17.42,
+  "end": 17.66
+ },
+ {
+  "text": "Mandi",
+  "start": 18.58,
+  "end": 19.0
+ },
+ {
+  "text": "pun",
+  "start": 19.0,
+  "end": 19.1
+ },
+ {
+  "text": "bawa",
+  "start": 19.1,
+  "end": 19.26
+ },
+ {
+  "text": "T",
+  "start": 19.26,
+  "end": 19.38
+ },
+ {
+  "text": "-tarik.",
+  "start": 19.38,
+  "end": 19.74
+ },
+ {
+  "text": "Mama",
+  "start": 20.02,
+  "end": 20.42
+ },
+ {
+  "text": "sampai",
+  "start": 20.42,
+  "end": 20.8
+ },
+ {
+  "text": "tutup",
+  "start": 20.8,
+  "end": 21.08
+ },
+ {
+  "text": "kedai.",
+  "start": 21.08,
+  "end": 21.48
+ },
+ {
+  "text": "Tapi",
+  "start": 22.0,
+  "end": 22.36
+ },
+ {
+  "text": "hari",
+  "start": 22.36,
+  "end": 22.56
+ },
+ {
+  "text": "ke",
+  "start": 22.56,
+  "end": 22.66
+ },
+ {
+  "text": "tiga,",
+  "start": 22.66,
+  "end": 22.92
+ },
+ {
+  "text": "semua",
+  "start": 23.58,
+  "end": 23.84
+ },
+ {
+  "text": "satu",
+  "start": 23.84,
+  "end": 24.28
+ },
+ {
+  "text": "taman",
+  "start": 24.28,
+  "end": 24.62
+ },
+ {
+  "text": "serbu",
+  "start": 24.62,
+  "end": 25.44
+ },
+ {
+  "text": "mah.",
+  "start": 25.44,
+  "end": 25.78
+ },
+ {
+  "text": "Tila",
+  "start": 26.3,
+  "end": 26.62
+ },
+ {
+  "text": "meleken",
+  "start": 26.62,
+  "end": 27.16
+ },
+ {
+  "text": "rambut",
+  "start": 27.16,
+  "end": 27.84
+ },
+ {
+  "text": "keras",
+  "start": 27.84,
+  "end": 28.16
+ },
+ {
+  "text": "macam",
+  "start": 28.16,
+  "end": 28.34
+ },
+ {
+  "text": "penyapu.",
+  "start": 28.34,
+  "end": 28.86
+ },
+ {
+  "text": "Hari",
+  "start": 29.48,
+  "end": 30.1
+ },
+ {
+  "text": "ke",
+  "start": 30.1,
+  "end": 30.24
+ },
+ {
+  "text": "lima,",
+  "start": 30.24,
+  "end": 30.52
+ },
+ {
+  "text": "lagi",
+  "start": 30.72,
+  "end": 30.9
+ },
+ {
+  "text": "tengok.",
+  "start": 30.9,
+  "end": 31.58
+ },
+ {
+  "text": "Gigi",
+  "start": 31.58,
+  "end": 32.06
+ },
+ {
+  "text": "satu",
+  "start": 32.06,
+  "end": 32.24
+ },
+ {
+  "text": "Malaysia",
+  "start": 32.24,
+  "end": 32.48
+ },
+ {
+  "text": "mula",
+  "start": 32.48,
+  "end": 32.8
+ },
+ {
+  "text": "rosak.",
+  "start": 32.8,
+  "end": 33.24
+ },
+ {
+  "text": "Doktor",
+  "start": 33.54,
+  "end": 33.94
+ },
+ {
+  "text": "gigi",
+  "start": 33.94,
+  "end": 34.16
+ },
+ {
+  "text": "jadi",
+  "start": 34.16,
+  "end": 34.3
+ },
+ {
+  "text": "orang",
+  "start": 34.3,
+  "end": 34.48
+ },
+ {
+  "text": "paling",
+  "start": 34.48,
+  "end": 34.96
+ },
+ {
+  "text": "kaya.",
+  "start": 34.96,
+  "end": 35.36
+ },
+ {
+  "text": "Dan",
+  "start": 35.86,
+  "end": 36.44
+ },
+ {
+  "text": "hari",
+  "start": 36.44,
+  "end": 36.68
+ },
+ {
+  "text": "ke",
+  "start": 36.68,
+  "end": 36.8
+ },
+ {
+  "text": "tujuh,",
+  "start": 36.8,
+  "end": 37.08
+ },
+ {
+  "text": "pipe",
+  "start": 37.68,
+  "end": 37.94
+ },
+ {
+  "text": "bilik",
+  "start": 37.94,
+  "end": 38.34
+ },
+ {
+  "text": "air",
+  "start": 38.34,
+  "end": 38.5
+ },
+ {
+  "text": "keluar",
+  "start": 38.5,
+  "end": 38.78
+ },
+ {
+  "text": "air",
+  "start": 38.78,
+  "end": 39.92
+ },
+ {
+  "text": "kosong.",
+  "start": 39.92,
+  "end": 40.66
+ },
+ {
+  "text": "Satu",
+  "start": 41.42,
+  "end": 42.04
+ },
+ {
+  "text": "Malaysia",
+  "start": 42.04,
+  "end": 42.26
+ },
+ {
+  "text": "menangis",
+  "start": 42.26,
+  "end": 42.98
+ },
+ {
+  "text": "gembira.",
+  "start": 42.98,
+  "end": 43.4
+ },
+ {
+  "text": "Kalau",
+  "start": 44.22,
+  "end": 44.66
+ },
+ {
+  "text": "pipe",
+  "start": 44.66,
+  "end": 44.92
+ },
+ {
+  "text": "umur",
+  "start": 44.92,
+  "end": 45.16
+ },
+ {
+  "text": "kau",
+  "start": 45.16,
+  "end": 45.3
+ },
+ {
+  "text": "boleh",
+  "start": 45.3,
+  "end": 45.48
+ },
+ {
+  "text": "keluar",
+  "start": 45.48,
+  "end": 45.74
+ },
+ {
+  "text": "satu",
+  "start": 45.74,
+  "end": 46.18
+ },
+ {
+  "text": "air",
+  "start": 46.18,
+  "end": 46.58
+ },
+ {
+  "text": "saja,",
+  "start": 46.58,
+  "end": 46.86
+ },
+ {
+  "text": "kau",
+  "start": 47.18,
+  "end": 47.38
+ },
+ {
+  "text": "nak",
+  "start": 47.38,
+  "end": 47.46
+ },
+ {
+  "text": "air",
+  "start": 47.46,
+  "end": 47.66
+ },
+ {
+  "text": "apa?",
+  "start": 47.66,
+  "end": 47.84
+ },
+ {
+  "text": "Comment",
+  "start": 48.34,
+  "end": 48.7
+ },
+ {
+  "text": "kat",
+  "start": 48.7,
+  "end": 48.84
+ },
+ {
+  "text": "bawah.",
+  "start": 48.84,
+  "end": 49.1
+ },
+ {
+  "text": "Follow",
+  "start": 49.5,
+  "end": 49.82
+ },
+ {
+  "text": "Didizo",
+  "start": 49.82,
+  "end": 50.26
+ },
+ {
+  "text": "untuk",
+  "start": 50.26,
+  "end": 50.62
+ },
+ {
+  "text": "What",
+  "start": 50.62,
+  "end": 51.04
+ },
+ {
+  "text": "Ifs",
+  "start": 51.04,
+  "end": 51.4
+ },
+ {
+  "text": "Seterusnya.",
+  "start": 51.4,
+  "end": 51.86
+ },
+ {
+  "text": "Ssshh,",
+  "start": 52.76,
+  "end": 53.38
+ },
+ {
+  "text": "esok",
+  "start": 53.38,
+  "end": 53.62
+ },
+ {
+  "text": "pagi.",
+  "start": 53.62,
+  "end": 53.9
+ },
+ {
+  "text": "Buka",
+  "start": 54.4,
+  "end": 54.58
+ },
+ {
+  "text": "pipe",
+  "start": 54.58,
+  "end": 54.84
+ },
+ {
+  "text": "lagi.",
+  "start": 54.84,
+  "end": 55.06
+ }
+]

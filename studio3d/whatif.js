@@ -1240,6 +1240,183 @@
     g.scale.setScalar(s); return g;
   }
   Object.assign(K, { cicak, penyapu, bus, cicakPoop });
+  // ---------- teh tarik paip (What If #8) ----------
+  const TEA = 0xb26c38, FOAM = 0xf2e0c0;
+  const chrome = (o = {}) => mat(0xe4e8ec, Object.assign({ metalness: .8, roughness: .16 }, o));
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  /** Bathroom wash basin on a pedestal with a chrome tap. Origin on the floor, front +z.
+   *  g.spout (local point under the spout mouth), g.fill(k, color), g.lever (rotate .z to open). */
+  function basin() {
+    const g = new THREE.Group(), por = mat(0xf8f8f5, { roughness: .16 });
+    g.add(mesh(new THREE.LatheGeometry([[.13, 0], [.11, .1], [.095, .4], [.1, .62], [.16, .74]].map(([x, y]) => new THREE.Vector2(x, y)), 48), por));
+    const bw = new THREE.Group(); bw.scale.z = .78; g.add(bw);
+    bw.add(mesh(new THREE.LatheGeometry([[.12, .7], [.25, .73], [.33, .8], [.36, .885], [.365, .9]].map(([x, y]) => new THREE.Vector2(x, y)), 64), por));
+    bw.add(mesh(new THREE.LatheGeometry([[0, .735], [.1, .738], [.2, .76], [.27, .81], [.31, .87], [.325, .9]].map(([x, y]) => new THREE.Vector2(x, y)), 64), mat(0xf8f8f5, { roughness: .12, side: THREE.BackSide })));
+    const rim = mesh(new THREE.TorusGeometry(.345, .024, 16, 72), por, 0, .9, 0); rim.rotation.x = Math.PI / 2; bw.add(rim);
+    bw.add(cyl(.032, .032, .006, 0x9aa0a6, 0, .739, 0, 24, { metalness: .9, roughness: .2 }));
+    const liq = mesh(new THREE.CircleGeometry(1, 64), mat(TEA, { roughness: .12, metalness: .05 })); liq.rotation.x = -Math.PI / 2; liq.visible = false; bw.add(liq);
+    g.fill = (k, color = TEA) => { liq.visible = k > .01; liq.material.color.setHex(color); const y = lerp(.745, .885, k); liq.position.y = y; const r = y < .76 ? lerp(.1, .2, (y - .738) / .022) : y < .81 ? lerp(.2, .27, (y - .76) / .05) : lerp(.27, .325, (y - .81) / .09); liq.scale.setScalar(r * .98); };
+    g.liquid = liq;
+    g.add(box(.5, .14, .05, 0xf8f8f5, 0, .93, -.27, { roughness: .16 }));
+    g.add(cyl(.032, .036, .14, 0, 0, .99, -.24, 24, { metalness: .92, roughness: .14, color: 0xdde2e6 }));
+    const sp = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V3(0, 1.04, -.24), V3(0, 1.13, -.2), V3(0, 1.06, -.1)), 24, .016, 16, false), chrome()); g.add(sp);
+    g.add(mesh(new THREE.CylinderGeometry(.019, .017, .025, 20), chrome(), 0, 1.05, -.1));
+    const lever = new THREE.Group(); lever.position.set(0, 1.065, -.25); g.add(lever); g.lever = lever;
+    const lv = box(.022, .018, .12, 0, 0, .01, .05); lv.material = chrome(); lever.add(lv, mesh(new THREE.SphereGeometry(.025, 20, 14), chrome()));
+    g.spout = V3(0, 1.035, -.1);
+    return g;
+  }
+  /** Pouring stream from a to b (world points) with a wobbling surface. .set(a, b, on, t) */
+  function liquidStream(color = TEA, { r = .014, clear = false } = {}) {
+    const geo = new THREE.CylinderGeometry(r * .85, r, 1, 28, 24, true), P = geo.attributes.position, base = P.array.slice();
+    const m = new THREE.Mesh(geo, clear ? new THREE.MeshStandardMaterial({ color: 0xd8f2ff, transparent: true, opacity: .55, roughness: .02, metalness: .1, emissive: 0x3a6a8a, emissiveIntensity: .35, depthWrite: false })
+      : mat(color, { roughness: .12 })); m.castShadow = true;
+    const up = V3(0, 1, 0), d = V3(0, 0, 0);
+    m.set = (a, b, on = 1, t = 0) => { d.subVectors(b, a); const L = d.length(); m.position.addVectors(a, b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(up, d.normalize()); m.scale.set(on, Math.max(L, .001), on); m.visible = on > .02;
+      for (let i = 0; i < P.count; i++) { const y = base[i * 3 + 1], w = 1 + .16 * Math.sin(y * 38 * L - t * 34) + .08 * Math.sin(y * 91 * L - t * 51 + 1.3); P.array[i * 3] = base[i * 3] * w; P.array[i * 3 + 2] = base[i * 3 + 2] * w; }
+      P.needsUpdate = true; };
+    return m;
+  }
+  /** Froth: little bubbles on a disc of radius r (instanced). .update(t, k) */
+  function foam(r = .2, n = 260, { color = FOAM, seed = 3, size = .009 } = {}) {
+    const R = rng(seed), g = new THREE.Group(), im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), mat(color, { roughness: .35 }), n), pts = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V3(1, 1, 1), p = V3(0, 0, 0);
+    const layer = lumpy(1, { seg: 48, amp: .08, freq: 5, seed, color, vary: .06, sy: .06, rough: .55, flatBottom: true }); g.add(layer, im);
+    for (let i = 0; i < n; i++) { const a = R() * 6.283, rr = Math.pow(R(), .7) * r * .92; pts.push([Math.cos(a) * rr, Math.sin(a) * rr, size * (.4 + R() * 1.1), R() * 6.28]); }
+    im.castShadow = false; im.receiveShadow = true;
+    g.update = (t, k = 1) => { layer.scale.set(r * .62 * k, r * 1.4 * k, r * .62 * k); layer.rotation.y = t * .2; pts.forEach(([x, z, sz, ph], i) => { const kk = clamp(k * 1.5 - (Math.hypot(x, z) / r) * .9); const sc = sz * kk * (1 + .15 * Math.sin(t * 7 + ph)); p.set(x * k, r * .05 * k + sc * .3, z * k); s.set(sc, sc * .85, sc); M.compose(p, q, s); im.setMatrixAt(i, M); }); im.instanceMatrix.needsUpdate = true; g.visible = k > .01; };
+    g.update(0, 1); return g;
+  }
+  /** Splash ring + droplets where a stream lands. .update(t, on) */
+  function splash(color = TEA, s = 1) {
+    const g = new THREE.Group(), R = rng(8), ring = mesh(new THREE.TorusGeometry(.03, .006, 8, 32), mat(color, { roughness: .15 })); ring.rotation.x = Math.PI / 2; g.add(ring);
+    const dr = Array.from({ length: 10 }, () => { const b = mesh(new THREE.SphereGeometry(.006, 10, 8), mat(color, { roughness: .15 })); b.v = [(R() - .5) * .5, .4 + R() * .5, (R() - .5) * .5, R()]; g.add(b); return b; });
+    g.update = (t, on = 1) => { g.visible = on > .02; const u = (t * 2.2) % 1; ring.scale.setScalar(1 + u * 1.6); ring.material.opacity = 1; dr.forEach(b => { const v = (t * 2.6 + b.v[3]) % 1 * .35; b.position.set(b.v[0] * v, b.v[1] * v - 4.9 * v * v, b.v[2] * v); b.visible = b.position.y > -.01; }); };
+    g.scale.setScalar(s); return g;
+  }
+  /** Shower head on a wall pipe (wall at z=0, origin = wall point at floor). g.head (local point of the rose). */
+  function showerHead(h = 2.1) {
+    const g = new THREE.Group();
+    g.add(cyl(.014, .014, h - .9, 0, 0, .9 + (h - .9) / 2, .03, 16, { color: 0xdde2e6, metalness: .92, roughness: .14 }));
+    const arm = cyl(.014, .014, .3, 0, 0, h, .18, 16, { color: 0xdde2e6, metalness: .92, roughness: .14 }); arm.rotation.x = Math.PI / 2; g.add(arm);
+    const rose = cyl(.09, .05, .05, 0, 0, h - .03, .34, 32, { color: 0xdde2e6, metalness: .92, roughness: .14 }); g.add(rose);
+    g.add(cyl(.085, .085, .004, 0x8a9096, 0, h - .056, .34, 32, { metalness: .6, roughness: .3 }));
+    const mixer = box(.16, .1, .06, 0, 0, 1.1, .04); mixer.material = chrome(); g.add(mixer);
+    g.head = V3(0, h - .06, .34); return g;
+  }
+  /** Water heater box with a lamp (Malaysian bathroom). */
+  function waterHeater() { const g = new THREE.Group(); g.add(box(.3, .42, .1, 0xf4f4f2, 0, 0, 0, { roughness: .3 }), box(.1, .04, .01, 0x2a2a30, 0, .1, .055), mesh(new THREE.SphereGeometry(.012, 12, 8), mat(0xff3a2a, { emissive: 0xff3a2a, emissiveIntensity: 2 }), .08, .1, .055)); return g; }
+  /** Plastic pail with a gayung (dipper). */
+  function baldiGayung(color = 0x2f8fd8, gc = 0xe8333a) {
+    const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(.17, .14, .32, 40, 1, true), mat(color, { roughness: .4, side: THREE.DoubleSide }), 0, .16, 0), cyl(.14, .14, .01, color, 0, .005, 0, 40));
+    const rim = mesh(new THREE.TorusGeometry(.17, .012, 10, 48), mat(color, { roughness: .4 }), 0, .32, 0); rim.rotation.x = Math.PI / 2; g.add(rim);
+    g.add(cyl(.165, .165, .004, 0x9ad0ee, 0, .27, 0, 40, { roughness: .05, transparent: true, opacity: .8 }));
+    const gy = new THREE.Group(); gy.position.set(.05, .3, .02); gy.rotation.z = .5; g.add(gy);
+    gy.add(mesh(new THREE.CylinderGeometry(.075, .06, .09, 32, 1, true), mat(gc, { roughness: .4, side: THREE.DoubleSide })), cyl(.06, .06, .006, gc, 0, -.045, 0, 32));
+    const hd = cyl(.012, .014, .22, gc, .14, .0, 0, 12); hd.rotation.z = Math.PI / 2 - .25; gy.add(hd); return g;
+  }
+  /** Toothbrush (bristles at +y end) and a toothpaste tube. */
+  function toothbrush(color = 0x2f8fd8) { const g = new THREE.Group(); g.add(cyl(.007, .008, .17, color, 0, 0, 0, 12, { roughness: .3 }), box(.016, .03, .012, 0xffffff, 0, .075, .012), box(.016, .03, .004, 0x7fd0ff, 0, .075, .019)); return g; }
+  function toothpaste() { const g = new THREE.Group(); const b = cyl(.022, .022, .14, 0xffffff, 0, 0, 0, 24, { roughness: .3 }); b.rotation.z = Math.PI / 2; b.scale.set(1, 1, .55); g.add(b); const c = cyl(.012, .012, .025, 0xe8333a, -.08, 0, 0, 16); c.rotation.z = Math.PI / 2; g.add(c); const st = box(.06, .02, .001, 0xe8333a, .01, 0, .013); g.add(st); return g; }
+  /** Glass of drink; kind 'tea' (with froth), 'water', 'empty'. */
+  function drinkGlass(kind = 'water', s = 1) {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(.055, .045, .16, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .22, roughness: .03, side: THREE.DoubleSide, depthWrite: false }), 0, .08, 0));
+    g.add(cyl(.045, .045, .012, 0xffffff, 0, .006, 0, 32, { transparent: true, opacity: .45, roughness: .03 }));
+    if (kind !== 'empty') { const c = kind === 'tea' ? TEA : 0xbfe8ff; g.add(cyl(.051, .046, .12, c, 0, .072, 0, 32, kind === 'tea' ? { roughness: .15 } : { roughness: .02, transparent: true, opacity: .5 }));
+      if (kind === 'tea') g.add(cyl(.052, .052, .025, FOAM, 0, .143, 0, 32, { roughness: .7 })); }
+    g.scale.setScalar(s); return g;
+  }
+  /** Bathroom door in a frame (frame width 1, height 2.1, origin bottom centre, front +z). .open(k), light leak under/around. */
+  function bathDoor({ color = 0xd8c4a0, leak = 0 } = {}) {
+    const g = new THREE.Group(), fr = 0xf3ead8;
+    g.add(box(.08, 2.18, .14, fr, -.54, 1.09, 0), box(.08, 2.18, .14, fr, .54, 1.09, 0), box(1.16, .08, .14, fr, 0, 2.14, 0));
+    const lk = mesh(new THREE.PlaneGeometry(1, 2.1), new THREE.MeshBasicMaterial({ color: 0xfff1c8 })); lk.position.set(0, 1.05, -.06); g.add(lk); g.inside = lk;
+    const hinge = new THREE.Group(); hinge.position.set(-.5, 0, 0); g.add(hinge);
+    const dr = box(.98, 2.04, .045, color, .5, 1.075, 0, { roughness: .45 }); hinge.add(dr);
+    [[.5, 1.4], [.5, .6]].forEach(([x, y]) => hinge.add(box(.76, .66, .012, new THREE.Color(color).multiplyScalar(.9).getHex(), x, y, .028)));
+    const kn = mesh(new THREE.SphereGeometry(.035, 20, 14), chrome(), .9, 1.0, .06); hinge.add(kn, cyl(.03, .03, .03, 0, .9, 1.0, .03, 16, { color: 0xdde2e6, metalness: .9, roughness: .15 }));
+    const sign = fitSign('TANDAS', .36, .12, { bg: '#2f6fd0' }); sign.position.set(.5, 1.92, .03); hinge.add(sign);
+    const gl = mesh(new THREE.PlaneGeometry(1.0, .05), new THREE.MeshBasicMaterial({ color: 0xffd070, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.set(0, .004, .2); gl.scale.set(1, 6, 1); g.add(gl);
+    const pl = new THREE.PointLight(0xffe0a0, 0, 3, 1.6); pl.position.set(0, .3, .5); g.add(pl);
+    g.hinge = hinge; g.open = k => { hinge.rotation.y = -1.5 * k; };
+    g.leak = k => { gl.material.opacity = .75 * clamp(k); gl.visible = k > .01; pl.intensity = 3 * k; lk.material.color.setHex(0xfff1c8).multiplyScalar(.4 + .6 * clamp(k)); };
+    g.leak(leak); return g;
+  }
+  /** Ant swarm moving along a path (instanced: abdomen, thorax, head, legs). .update(t, k) k = share of ants shown */
+  function antSwarm(points, { count = 300, spread = .12, size = .012, speed = .25, seed = 5, wall = false } = {}) {
+    const curve = new THREE.CatmullRomCurve3(points), R = rng(seed), dark = mat(0x1a120e, { roughness: .35 }), parts = [[new THREE.SphereGeometry(1, 10, 8), [0, 0, -1.6], [1, .8, 1.4]], [new THREE.SphereGeometry(1, 8, 6), [0, 0, 0], [.6, .55, .7]], [new THREE.SphereGeometry(1, 8, 6), [0, .1, 1.2], [.75, .7, .75]], [new THREE.BoxGeometry(1, 1, 1), [0, -.25, -.1], [3.2, .12, .14]]];
+    const ims = parts.map(([geo]) => { const im = new THREE.InstancedMesh(geo, dark, count); im.castShadow = false; return im; });
+    const g = new THREE.Group(); ims.forEach(im => g.add(im));
+    const A = Array.from({ length: count }, () => [R(), (R() - .5) * 2, R() * 6.28, .7 + R() * .6]);
+    const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V3(0, 0, 0), tg = V3(0, 0, 0), side = V3(0, 0, 0), nrm = wall ? V3(0, 0, 1) : V3(0, 1, 0), zz = V3(0, 0, 1), sc = V3(1, 1, 1), off = V3(0, 0, 0), basis = new THREE.Matrix4();
+    g.update = (t, k = 1) => {
+      A.forEach(([u0, lat, ph, sp], i) => {
+        const u = (u0 + t * speed * sp / curve.getLength()) % 1, show = u0 < k;
+        curve.getPointAt(u, p); curve.getTangentAt(u, tg); side.crossVectors(nrm, tg).normalize();
+        const wig = Math.sin(t * 8 + ph) * .15; p.addScaledVector(side, (lat + wig * .1) * spread);
+        const fwd = tg.clone().addScaledVector(side, wig * .3).normalize(), upv = nrm, rt = V3(0, 0, 0).crossVectors(upv, fwd).normalize();
+        basis.makeBasis(rt, upv, fwd); q.setFromRotationMatrix(basis);
+        parts.forEach(([, o, s], j) => { off.set(o[0], o[1] + .9, o[2]).multiplyScalar(size).applyQuaternion(q); const legW = j === 3 ? 1 + .25 * Math.sin(t * 30 + ph) : 1; sc.set(s[0] * size * legW, s[1] * size, s[2] * size).multiplyScalar(show ? 1 : 0.0001); M.compose(off.add(p), q, sc); ims[j].setMatrixAt(i, M); });
+      });
+      ims.forEach(im => im.instanceMatrix.needsUpdate = true);
+    };
+    g.update(0, 1); return g;
+  }
+  /** Stiff spiky hair (stuck with tea) for a personHD head: add to g.parts.head. */
+  function spikyHair(color = 0x2a1d14, n = 26, seed = 4) {
+    const g = new THREE.Group(), R = rng(seed), m = mat(color, { roughness: .5 });
+    for (let i = 0; i < n; i++) { const a = R() * 6.283, el = .25 + R() * .95, L = .12 + R() * .09; const c = mesh(new THREE.ConeGeometry(.03, L, 10), m); const dir = V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el) * .9 - .05);
+      c.position.set(dir.x * .22, .24 + dir.y * .245, dir.z * .225).addScaledVector(dir, L * .4); c.quaternion.setFromUnitVectors(V3(0, 1, 0), dir.normalize()); g.add(c); }
+    return g;
+  }
+  /** Big tooth (crown + two roots). .decay(k): white → stained, cavities appear. */
+  function tooth(s = 1) {
+    const g = new THREE.Group(), en = mat(0xfbfbf6, { roughness: .2 });
+    const tg = new THREE.LatheGeometry(new THREE.SplineCurve([[0, .84], [.25, .85], [.4, .8], [.465, .66], [.47, .5], [.44, .36], [.38, .22], [.345, .1], [.33, 0], [.3, -.12], [0, -.16]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(64).map(v => new THREE.Vector2(Math.max(0, v.x), v.y)), 96);
+    const gum = lumpy(.62, { seg: 64, amp: .05, freq: 3, seed: 21, color: 0xe58a95, vary: .05, sy: .3, sz: .8, rough: .35 }); gum.position.y = .02; g.add(gum); g.gum = gum;
+    const body = mesh(tg, en); body.scale.z = .86; g.add(body);
+    [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]].forEach(([x, z]) => { const c = mesh(new THREE.SphereGeometry(.2, 32, 20), en, x, .8, z * .86); c.scale.y = .55; g.add(c); });
+    const cav = [[-.12, .9, .1, .11], [.3, .62, .28, .07], [-.34, .44, .24, .06], [.12, .38, .4, .05]].map(([x, y, z, r]) => { const c = mesh(new THREE.SphereGeometry(r, 20, 14), mat(0x2a1a10, { roughness: .8 }), x, y, z); c.scale.z = .35; c.lookAt(x * 3, y + (y > .9 ? 3 : 0), z * 3 + .3); g.add(c); return c; });
+    const c0 = new THREE.Color(0xfbfbf6), c1 = new THREE.Color(0xc0904a);
+    g.decay = k => { en.color.copy(c0).lerp(c1, k); cav.forEach((m, i) => { const v = clamp((k - .3 - i * .12) * 3); m.visible = v > .01; m.scale.set(v, v, v * .35); }); };
+    g.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
+    g.decay(0); g.scale.setScalar(s); return g;
+  }
+  /** Toothache bandage: cloth band under the chin with a knot on top (add to g.parts.head). */
+  function jawBandage(color = 0xf4f0e6) {
+    const g = new THREE.Group(), m = mat(color, { roughness: .8 });
+    const band = mesh(new THREE.TorusGeometry(.262, .026, 14, 64), m, 0, .235, .01); band.scale.set(.875, 1.0, 2.2); g.add(band);
+    [-1, 1].forEach(s => { const e = mesh(new THREE.SphereGeometry(.05, 16, 12), m, .05 * s, .505, 0); e.scale.set(1.3, .7, .6); e.rotation.z = .5 * s; g.add(e); });
+    g.add(mesh(new THREE.SphereGeometry(.032, 14, 10), m, 0, .5, 0));
+    return g;
+  }
+  /** Fire hydrant (pili bomba) with an optional water fountain. .update(t, on) */
+  function hydrant() {
+    const g = new THREE.Group(), red = mat(0xd8261e, { roughness: .4 });
+    g.add(cyl(.16, .18, .08, 0xb81e18, 0, .04, 0, 32), mesh(new THREE.CylinderGeometry(.12, .13, .6, 32), red, 0, .38, 0), mesh(new THREE.SphereGeometry(.125, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, .68, 0), cyl(.04, .05, .06, 0xb81e18, 0, .8, 0, 16));
+    [-1, 1].forEach(m => { const n = cyl(.05, .05, .12, 0xb81e18, .15 * m, .5, 0, 20); n.rotation.z = Math.PI / 2; g.add(n); g.add(cyl(.055, .055, .03, 0xd8d8d8, .21 * m, .5, 0, 20, { metalness: .6 })); g.children[g.children.length - 1].rotation.z = Math.PI / 2; });
+    const R = rng(4), drops = Array.from({ length: 120 }, () => { const b = mesh(new THREE.SphereGeometry(.015 + R() * .015, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd8f2ff, transparent: true, opacity: .7, roughness: .02, emissive: 0x3a6a8a, emissiveIntensity: .3, depthWrite: false })); b.castShadow = false; b.v = [(R() - .5) * .7, 4.5 + R() * 1.5, (R() - .5) * .7, R()]; g.add(b); return b; });
+    g.update = (t, on = 1) => drops.forEach(b => { const u = ((t * .9 + b.v[3]) % 1) * 1.3; b.position.set(b.v[0] * u, .85 + b.v[1] * u - 4.9 * u * u, b.v[2] * u); b.visible = on > .02 && b.position.y > 0; });
+    g.update(0, 0); return g;
+  }
+  /** Stack of RM50 notes. */
+  function cashStack(n = 8, seed = 2) { const g = new THREE.Group(), R = rng(seed); for (let i = 0; i < n; i++) { const b = box(.16, .012, .075, i % 2 ? 0x3aa08a : 0x2f8f7a, (R() - .5) * .01, .006 + i * .012, (R() - .5) * .01, { roughness: .7 }); b.rotation.y = (R() - .5) * .15; g.add(b); } g.add(box(.02, n * .012 + .002, .078, 0xf2e6c8, 0, n * .006, 0)); return g; }
+  /** Sparkles (twinkling star sprites) in a box. .update(t) */
+  function sparkles({ count = 40, w = 1, h = 1, d = 1, color = 0xffffff, size = .06, seed = 3 } = {}) {
+    const g = new THREE.Group(), R = rng(seed); for (let i = 0; i < count; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set((R() - .5) * w, R() * h, (R() - .5) * d); s.ph = R() * 6.28; s.sp = 2 + R() * 4; g.add(s); }
+    g.update = t => g.children.forEach(s => { const k = Math.max(0, Math.sin(t * s.sp + s.ph)); s.scale.setScalar(size * (.3 + k)); s.material.opacity = k; }); g.update(0); return g;
+  }
+  /** Image-based light for realistic reflections (chrome, porcelain, liquids): soft gradient dome + softbox panels. */
+  function envLight(scene, { top = 0xd8e8ff, bottom = 0x6a5e52, panel = 0xfff4e6, strength = 1 } = {}) {
+    const es = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 48, 24), P = geo.attributes.position, col = new Float32Array(P.count * 3), ct = new THREE.Color(top), cb = new THREE.Color(bottom), c = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const k = clamp(P.getY(i) / 10 * .5 + .5); c.copy(cb).lerp(ct, Math.pow(k, .8)).multiplyScalar(strength); col.set([c.r, c.g, c.b], i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    es.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    [[0, 9, 0, -Math.PI / 2, 0, 8, 3], [6, 4, 6, 0, -Math.PI * .75, 5, 2.2], [-7, 3, 3, 0, Math.PI * .6, 4, 1.2]].forEach(([x, y, z, rx, ry, w, i]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .6), new THREE.MeshBasicMaterial({ color: new THREE.Color(panel).multiplyScalar(i * strength), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); es.add(m); });
+    const pm = new THREE.PMREMGenerator(K.renderer); scene.environment = pm.fromScene(es, .03).texture; pm.dispose(); return scene.environment;
+  }
+  Object.assign(K, { envLight });
+  Object.assign(K, { TEA, FOAM, basin, liquidStream, foam, splash, showerHead, waterHeater, baldiGayung, toothbrush, toothpaste, drinkGlass, bathDoor, antSwarm, spikyHair, tooth, jawBandage, hydrant, cashStack, sparkles });
   Object.assign(K, { riceCooker, tudungSaji, ricePlate, nasiLemakPlate, potato, potatoStall, breadShelf, kopiah, pedestal, lightBeam });
   Object.assign(K, { lumpy, ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton, bottle, can, chips, shelfUnit, conbini, stockShop, powerPole, wire, cloud, pottedPlant, busStop });
   Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });

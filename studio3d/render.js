@@ -20,6 +20,7 @@ const [W, H] = String(flag('size', '1280x720')).split('x').map(Number);
 const FPS = +flag('fps', 30), stills = !!flag('stills', false), at = +flag('at', .6), png = !!flag('png', false);
 const only = flag('shots', null) ? String(flag('shots')).split(',').map(Number) : null;
 const audio = flag('audio', null), outName = flag('out', 'video.mp4');
+const SS = +flag('ss', 1) || 1, noconcat = !!flag('noconcat', false);   // --ss 2: supersample (film at 2x, lanczos down); --noconcat: render only --shots, no final join
 
 function die(m) { console.error('3D Kaz: ' + m); process.exit(1); }
 if (!fs.existsSync(path.join(project, 'shots.js'))) die(`no shots.js in ${project}`);
@@ -48,11 +49,11 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
   await new Promise(r => srv.listen(0, r));
   const port = srv.address().port;
   const browser = await chromium.launch({ executablePath: process.env.KAZ_CHROME || (require('fs').existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SS });
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('[shots.js error]', e.message); });
   page.on('console', m => { if (/^(pounder|dbg)/.test(m.text())) console.log('[page]', m.text()); });
-  await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}`);
+  await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}&pr=${SS}`);
   await page.waitForFunction('window.KAZ_READY===true', null, { timeout: 30000 }).catch(() => die('page did not load: ' + (errors[0] || 'unknown error')));
   await page.evaluate(() => document.fonts.ready);
   const { durs } = await page.evaluate('window.KAZ_INFO()');
@@ -77,9 +78,9 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
     const total = durs.reduce((a, b) => a + b, 0), t00 = Date.now();
     for (let s = 0; s < durs.length; s++) {
       const out = path.join(parts, `shot${pad(s)}.mp4`), tmp = path.join(parts, `shot${pad(s)}.tmp.mp4`);
-      if (only && !only.includes(s)) { if (!fs.existsSync(out)) die(`--shots given but ${out} has not been rendered yet`); continue; }
+      if (only && !only.includes(s)) { if (noconcat) continue; if (!fs.existsSync(out)) die(`--shots given but ${out} has not been rendered yet`); continue; }
       const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-        '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', String(FPS), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+        ...(SS > 1 ? ['-vf', `scale=${W}:${H}:flags=lanczos`] : []), '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', String(FPS), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       const done = new Promise(r => enc.on('exit', r)), n = Math.round(durs[s] * FPS), t0 = Date.now();
       for (let f = 0; f < n; f++) {
         await draw(s, f);
@@ -93,6 +94,7 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
       console.log(`shot ${s + 1}/${durs.length}: ${n} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }
     if (errors.length) die('shots.js threw errors during the render; fix them and render again');
+    if (noconcat) { console.log(`parts done (${((Date.now() - t00) / 1000).toFixed(0)}s)`); await browser.close(); srv.close(); return; }
     const list = path.join(parts, 'list.txt');
     fs.writeFileSync(list, durs.map((_, s) => `file 'shot${pad(s)}.mp4'`).join('\n'));
     const silent = path.join(dir, audio ? 'silent.tmp.mp4' : outName), final = path.join(dir, outName);
