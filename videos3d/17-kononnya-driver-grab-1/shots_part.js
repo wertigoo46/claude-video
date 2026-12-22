@@ -184,9 +184,9 @@ S(st => ({ caption: '"Tuan Haziq…"', setup() {
   at(h, 9.0, 7.0, .35);
   const ph = new T.Group(); scene.add(ph); ph.add(box(.076, .152, .011, 0x111116, 0, 0, 0, { metalness: .5, roughness: .35 }));
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Tuan Haziq… lembaga pengarah<br>tunggu keputusan tuan."'], [86.9, '"Calon pengurus besar baru…<br>Encik Firdaus."']]);
-    P.reset(h); h.parts.head.rotation.y = -.15; const hp = holdObj(h, 'armR', LW(h, .29, 1.58, .06), new T.Object3D());
-    ph.position.copy(LW(h, .27, 1.72, .05)); ph.rotation.set(0, h.rotation.y + PI / 2 - .25, 0); ph.rotateX(-.2);
-    holdObj(h, 'armL', LW(h, -.25, .92, .22), key, V3(0, .02, .05)); key.rotation.set(0, h.rotation.y, .2);
+    P.reset(h); h.parts.head.rotation.y = -.15; const hp = holdObj(h, 'armR', LW(h, .2, 1.56, .1), new T.Object3D());
+    ph.position.copy(hp).add(LW(h, .25, 1.66, .06).sub(LW(h, .2, 1.56, .1))); ph.rotation.set(0, h.rotation.y + PI / 2 - .75, 0); ph.rotateZ(-.2);
+    holdObj(h, 'armL', LW(h, -.2, .98, .3), key, V3(0, .02, .05)); key.rotation.set(0, h.rotation.y, .2);
     smirk(h, .5 * smooth((T0 - 89.7) / .6), 1); P.brows(h, .1 * smooth((T0 - 87.2) / .5));
     if (T0 > 87.0) setT(chip('CALON PENGURUS BESAR: FIRDAUS', smooth((T0 - 87.05) / .3), 13, '#ffd24a'), 1);
     K.dolly(cam, k, [10.3, 1.75, 9.4], [10.1, 1.72, 8.95], [9.05, 1.5, 7.0]); } };

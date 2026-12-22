@@ -1,4 +1,4 @@
-"""SFX + ambience for 17-kononnya-driver-grab-1 (Kononnya Driver Grab, Episod 1) (sfx.wav) and the score cut from the suspense track bgm1.mp3 (music.wav): drops to near silence before each reveal, a hit on it. 48 kHz stereo."""
+"""SFX + ambience for 17-kononnya-driver-grab-1 (Kononnya Driver Grab, Episod 1) (sfx.wav), with real recorded laughter (sfx_src/, CREDITS.txt), and a CC0 dramatic orchestral score (music.wav) that hushes before each reveal."""
 import numpy as np, pathlib
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
@@ -298,7 +298,30 @@ def hall(a, b, g=1.):   # ballroom: low crowd murmur + clinks of cutlery
     d = b - a; put(lp(murmur(d), 2200) * 1.2, a, g)
     t = a + .5
     while t < b - .5: put(clink(2200 + rng.random() * 1500) * .25, t, g * .5, rng.uniform(-.7, .7)); t += rng.uniform(.9, 2.4)
-def crowdlaugh(a, b, g=1., n=7): put(lp(laughs(b - a, n), 3500), a, g * .8, -.25); put(lp(laughs(b - a, n), 3500)[::-1].copy() * .7, a, g * .6, .3)
+# ---- real recorded laughter (FSD50K clips, CC0 / CC-BY; see CREDITS.txt) ----
+import subprocess
+from functools import lru_cache
+@lru_cache(None)
+def _smp(name):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(here / 'sfx_src' / f'{name}.wav'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return hp(np.frombuffer(raw, np.float32).astype(np.float64), 90)
+def smp(name, rms=.08):
+    x = _smp(name); loud = x[np.abs(x) > np.abs(x).max() * .1]; return x * rms / np.sqrt((loud ** 2).mean() + 1e-12)
+CROWD = ['60773', '60774', '60775', '60776', '60777', '60778', '60783', '60799', '60800', '150968', '262981', '124028', '124025']
+GROUP = ['166046', '166047', '166050', '166051', '166052', '166053', '166049', '242231']
+def chain(names, d, seed, xf=.35):
+    r = np.random.default_rng(seed); out = np.zeros(int(d * SR)); i = 0; order = list(r.permutation(names))
+    while i < len(out):
+        x = smp(order.pop(0) if order else r.choice(names)); n = min(len(x), len(out) - i)
+        e = env(len(x), .06, min(.5, len(x) / SR / 3))[:n]; out[i:i + n] += x[:n] * e; i += max(int(.25 * SR), n - int(xf * SR))
+    return out
+def crowdlaugh(a, b, g=1., n=0, fin=.15, fout=1.2):   # a hall full of people laughing: two theatre-crowd layers + a nearer table of friends
+    d = b - a; e = env(int(d * SR), fin, fout)
+    put(chain(CROWD, d, int(a * 10)) * e, a, g * .9, -.35); put(chain(CROWD, d, int(a * 10) + 7) * e, a + .12, g * .8, .35)
+    put(chain(GROUP, d, int(a * 10) + 3) * e, a + .05, g * .7, .1)
+def manlaugh(at, g=1., which='180297'): put(smp(which, .12), at, g, -.1)       # Firdaus: a mocking "ha ha ha"
+def womanlaugh(at, g=1.):                                                       # Aina: the loudest laugh in the room
+    x = np.concatenate([smp('92388', .12), np.zeros(int(.05 * SR)), smp('169806', .12), np.zeros(int(.05 * SR)), smp('242688', .11)]); put(x, at, g, .15)
 def carpetstep(): tt = t_(.14); return lp(noise(.14), 500) * np.exp(-tt * 35) * .2
 def shoestep(): tt = t_(.12); return (bp(noise(.12), 600, 4000) * .6 + lp(noise(.12), 300)) * np.exp(-tt * 45) * .3
 def chirp2(): tt = t_(.11); b = np.sin(2 * np.pi * 2600 * tt) * env(len(tt), .005, .02) * .2; return np.concatenate([b, np.zeros(int(.07 * SR)), b])
@@ -313,73 +336,70 @@ def chairturn(d=1.5): tt = t_(d); return creak(d, 140) * .9 + bp(noise(d), 200, 
 def aircon(a, b, g=1.): d = b - a; tt = t_(d); put((lp(noise(d), 350) * .03 + np.sin(2 * np.pi * 100 * tt) * .006) * env(len(tt), .3, .3), a, g)
 
 # ---- 0–12.6 COLD OPEN: the ballroom laughs at him
-hall(0, 12.6, .9); crowdlaugh(.4, 7.0, 1.0, 8); put(hit(.5), .03, 1); put(whoosh(), 8.25, .6); put(hit(.35), 8.72, 1)
+hall(0, 12.6, .9); crowdlaugh(.2, 2.2, .55, fout=.9); crowdlaugh(4.85, 7.6, 1.0, fout=1.0); manlaugh(4.95, .9); put(hit(.5), .03, 1); put(whoosh(), 8.25, .6); put(hit(.35), 8.72, 1)
 # ---- 12.6–20.6 title: the hotel at night
 night_bed(12.6, 20.6, .6); put(whoosh(), 13.3, .8); put(boom(), 13.9, .8); put(hit(.4), 17.2, 1)
 # ---- 20.6–29.3 the old Myvi pulls in under the canopy
 night_bed(20.6, 29.3, .6); put(engine(7.0), 20.8, .9); put(carstop(), 27.2, 1); put(click(), 27.9, .5); put(cardoor(), 28.6, .9)
 # ---- 29.3–35.6 Firdaus on the mic
-hall(29.3, 40.2, .9); put(mic(), 29.5, 1.2); crowdlaugh(33.6, 40.0, 1.3, 10)
+hall(29.3, 40.2, .9); put(mic(), 29.5, 1.2); manlaugh(34.85, 1.1); crowdlaugh(35.0, 40.6, 1.15, fin=.1, fout=1.8)
 # ---- 40.2–44.5 the hurt: crowd fades away
-put(drone(4.6, 48), 40.3, .7)
+put(drone(4.6, 48), 40.3, .35)
 # ---- 44.5–52.7 Aina
 hall(44.5, 52.7, .6); put(swish(), 44.8, .7); put(chime(), 50.85, .7)
 # ---- 52.7–60.3 the cheap watch / the smile
 hall(52.7, 60.3, .5); clock_bed(53.0, 55.6, .8); put(verb(sting(), .8), 58.4, .35)
 # ---- 60.3–71.2 the key toss
-hall(60.3, 78.9, .7); put(swish(), 61.6, 1.0); put(jingle(), 62.25, .9); crowdlaugh(66.8, 70.8, 1.0, 8); put(jingle(), 69.6, .4)
+hall(60.3, 78.9, .7); put(swish(), 61.6, 1.0); put(jingle(), 62.25, .9); manlaugh(67.45, 1.1, '166138'); crowdlaugh(67.6, 69.6, .55, fout=1.0); put(jingle(), 69.6, .4)
 # ---- 71.2–78.9 he walks out
 steps(71.4, 78.6, .53, .6, 0., carpetstep); put(hit(.3), 76.8, 1)
 # ---- 78.9–95.3 the car park: the phone
 night_bed(78.9, 95.3, .7); steps(78.95, 80.4, .5, .6, 0., pavestep)
 for t in (80.7, 81.5, 82.3): put(vibrate(), t, 1.2)
-put(ringtone(1.9), 80.7, .9); put(click(), 82.65, .5); put(drone(4.0, 44), 85.0, .6)
+put(ringtone(1.9), 80.7, .9); put(click(), 82.65, .5); put(drone(4.0, 44), 85.0, .3)
 put(subdrop(), 89.3, .8); put(click(), 93.9, .6); put(chirp2(), 94.0, 1.0); put(hit(.3), 94.0, 1)
 # ---- 95.3–108.9 the water
 hall(95.3, 108.9, .8); put(cardoor(), 95.35, .5); put(pour(1.2), 98.3, 1.6); put(splash(), 98.55, .7); put(gasp(), 99.0, .8)
-crowdlaugh(101.2, 108.6, 1.2, 9); put(hit(.3), 103.75, 1)
+manlaugh(101.15, 1.0); womanlaugh(103.3, 1.25); crowdlaugh(103.5, 108.6, .8, fout=2.0); put(hit(.3), 103.75, 1)
 # ---- 108.9–114.9 the whisper: everything drops
-put(drone(6.0, 40), 108.9, .7); heart(109.6, 114.9, 84, .5); put(verb(whisper(1.8), .7), 111.8, .35, .4)
+put(drone(6.0, 40), 108.9, .35); heart(109.6, 114.9, 84, .5); put(verb(whisper(1.8), .7), 111.8, .35, .4)
 # ---- 114.9–118.5 his face drains
-put(subdrop(), 116.9, .9); put(verb(sting(), .9), 116.95, .4); put(tinnitus(1.8), 117.1, .3)
+put(subdrop(), 116.9, .9); put(verb(sting(), .9), 116.95, .4); 
 # ---- 118.5–130.7 next morning: the boardroom
 aircon(118.5, 132.4, 1.0); put(hit(.35), 118.55, 1); put(door(), 118.9, .6); steps(119.1, 122.5, .5, .7, 0., shoestep)
 put(hit(.4), 124.2, 1); put(hit(.5), 129.2, 1); put(verb(clink(1700), .6), 129.25, .4)
 # ---- 130.7–139 his face; the chair turns. Cut. BERSAMBUNG
 heart(130.8, 134.0, 96, .55); put(chairturn(1.6), 134.1, 1.2)
-put(hit(1.0), 135.9, 1); put(subdrop(), 135.9, .9); put(verb(sting(), .9), 135.95, .45); put(tinnitus(2.4), 136.2, .25)
+put(hit(1.0), 135.9, 1); put(subdrop(), 135.9, .9); put(verb(sting(), .9), 135.95, .45); 
+for t, v in ((45.0, .45), (89.3, .6), (116.9, .6)): put(hit(v), t, 1)
 sfx = np.stack([L, R], 1); sfx /= max(1.0, np.abs(sfx).max() / .95)
 wavfile.write(here / 'sfx.wav', SR, (sfx * 32767).astype(np.int16))
 
-# ================= background score: sections cut from the suspense track (bgm1) =================
+# ================= background score: one CC0 dramatic orchestral cue (not horror) =================
 def load(f):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(here / f), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
-T1 = load('bgm1.mp3')
-M = np.zeros((N, 2))
-def seg(src, s0, s1, at, rms_db, fin=.4, fout=.6, ref=None):
+# CC0 cue (cc0-music-captioned #159/7: emotional orchestral build, strings/brass/percussion, ends on a powerful note).
+# It drops out for ~2.5 s at 80.5 and comes back big at 83.5 — offset 0.9 s so it comes back on "Tuan Haziq" (82.6).
+# Its own big ending decays to near silence by ~136: that is the hush while the chair turns; the hit lands on the cut.
+S1 = load('sfx_src/score_m159_7.wav'); OFF = .9
+M = np.zeros((N, 2)); n = min(N, len(S1) - int(OFF * SR)); M[:n] = S1[int(OFF * SR): int(OFF * SR) + n]
+M *= 10 ** (-22 / 20) / np.sqrt((M[int(20 * SR): int(80 * SR)] ** 2).mean())   # body of the cue at -22 dB RMS
+tt = np.arange(N) / SR; g = np.ones(N)
+g *= np.clip(tt / 1.5, 0, 1) ** 1.5                                              # fade in under the cold open
+for t0, depth in ((45.0, .12), (89.3, .15), (116.9, .12)):                       # hush just before each reveal, back on the hit
+    w = (tt > t0 - 1.6) & (tt < t0); g[w] *= 1 - (1 - depth) * np.clip((tt[w] - (t0 - 1.6)) / .5, 0, 1)
+    w = (tt >= t0) & (tt < t0 + .8); g[w] *= depth + (1 - depth) * ((tt[w] - t0) / .8)
+M *= g[:, None]
+def seg(src, s0, s1, at, rms_db, fin=.4, fout=.6):
     x = src[int(s0 * SR): int(s1 * SR)].copy(); n = len(x)
-    r0, r1 = ref if ref else (0, n / SR); core = x[int(r0 * SR): int(r1 * SR)]
-    x *= 10 ** (rms_db / 20) / np.sqrt((core ** 2).mean())
+    x *= 10 ** (rms_db / 20) / np.sqrt((x ** 2).mean())
     e = np.ones(n); a = int(fin * SR); b = int(fout * SR)
     if a: e[:a] = np.linspace(0, 1, a) ** 1.5
     if b: e[-b:] *= np.linspace(1, 0, b) ** 1.5
     i = int(at * SR); n = min(n, N - i); M[i:i + n] += x[:n] * e[:n, None]
-HIT = 3.44   # bgm1 50.66 → its hit lands 3.44 s in (after a near-silent dip)
-seg(T1, 0.0, 11.0, 0.0, -25, fin=.05, fout=.8)                          # cold open, tense bed
-seg(T1, 50.66, 60.0, 13.9 - HIT, -22, fin=.4, fout=1.2, ref=(3.5, 6.5)) # dip → hit on the title (13.9)
-seg(T1, 18.0, 38.0, 19.6, -26, fin=.8, fout=1.4)                        # reunion, the Myvi, Firdaus, the laugh
-seg(T1, 149.9, 160.0, 44.7, -23, fin=.2, fout=1.2, ref=(.3, 4.0))       # (silence on "bukan dia") → hit on "Aina" (45.0)
-seg(T1, 160.0, 167.0, 54.0, -26, fin=.8, fout=1.0)                      # the watch, the smile
-seg(T1, 60.0, 72.0, 59.6, -25, fin=.6, fout=1.2)                        # the key toss
-seg(T1, 18.0, 26.0, 70.8, -26, fin=.8, fout=1.2)                        # he walks out calm
-seg(T1, 98.0, 106.0, 78.4, -28, fin=.8, fout=1.5)                       # car park, the phone, quiet
-seg(T1, 50.66, 60.0, 89.3 - HIT, -21, fin=.4, fout=1.4, ref=(3.5, 6.5)) # hush → hit on "Encik Firdaus" (89.3)
-seg(T1, 114.0, 128.0, 95.2, -25, fin=.6, fout=1.4)                      # the water, the laughing
-seg(T1, 50.66, 60.0, 116.9 - HIT, -21, fin=.3, fout=1.4, ref=(3.5, 6.5))# whisper (dip) → hit on "terus pucat" (116.9)
-seg(T1, 186.0, 193.5, 120.2, -26, fin=.8, fout=1.2)                     # the boardroom
-seg(T1, 120.0, 126.0, 126.6, -25, fin=.6, fout=1.0)                     # the key on the table
-seg(T1, 50.66, 62.0, 135.9 - HIT, -20, fin=.3, fout=2.4, ref=(3.5, 6.5))# near silence while the chair turns → HIT on the cut (135.9)
+# after the cut (135.9): the cue's triumphant last bars again under "BERSAMBUNG…", fading out by 139
+seg(S1, 128.5, 132.6, 135.92, -21, fin=.05, fout=2.2)
 M = hp(M.T, 45).T; M /= max(1.0, np.abs(M).max() / .95)
 wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
 print('ok', N / SR)

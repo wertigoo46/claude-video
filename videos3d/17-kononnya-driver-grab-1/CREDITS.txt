@@ -1,0 +1,35 @@
+Kononnya Driver Grab - Episod 1: audio credits
+
+Music: "cc0-music-captioned" dataset (Hugging Face, mrfakename), shard 159 row 7 (file 220.wav),
+  described as an emotional orchestral track that builds tension and ends on a powerful note. CC0 (public domain).
+
+Laughter: Freesound clips, taken from the FSD50K dataset (Hugging Face, Fhrozen/FSD50k). Freesound sound IDs:
+  60773  "Laugh 1.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60773/
+  60774  "Laugh 10.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60774/
+  60775  "Laugh 2.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60775/
+  60776  "Laugh 3.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60776/
+  60777  "Laugh 4.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60777/
+  60778  "Laugh 5.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60778/
+  60783  "Laugh Double.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60783/
+  60799  "Laugh 15.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60799/
+  60800  "Laugh 16.mp3" by J.Zazvurek  (CC BY 3.0)  https://freesound.org/s/60800/
+  150968  "Laughing_Audience" by unchaz  (CC BY 3.0)  https://freesound.org/s/150968/
+  262981  "Audience_Laughing22.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262981/
+  124028  "big crowd laughter.wav" by Kyster  (CC BY 3.0)  https://freesound.org/s/124028/
+  124025  "big crowd a little laughter 3.wav" by Kyster  (CC BY 3.0)  https://freesound.org/s/124025/
+  166046  "group laugh2.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166046/
+  166047  "group laugh1.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166047/
+  166050  "group laugh4.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166050/
+  166051  "group laugh3.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166051/
+  166052  "group laugh8.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166052/
+  166053  "group laugh7.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166053/
+  166049  "group laugh5.wav" by Zabuhailo  (CC BY 3.0)  https://freesound.org/s/166049/
+  242231  "LongSoftChuckle1.wav" by ehohnke  (CC0)  https://freesound.org/s/242231/
+  180297  "Male laughing out loud 1" by jorickhoofd  (CC BY 3.0)  https://freesound.org/s/180297/
+  166138  "Laugh_cocky_male.wav" by Adam_N  (CC0)  https://freesound.org/s/166138/
+  92388  "CLOSE FEMALE LAUGH 029.wav" by sandyrb  (CC BY 3.0)  https://freesound.org/s/92388/
+  169806  "Female laugh 06" by missozzy  (CC BY 3.0)  https://freesound.org/s/169806/
+  242688  "laugh that was funny.wav" by Reitanna  (CC0)  https://freesound.org/s/242688/
+
+Short credit line for the TikTok caption (needed for the CC BY clips):
+  Laugh SFX: J.Zazvurek, unchaz, Kyster, Zabuhailo, jorickhoofd, sandyrb, missozzy (freesound.org, CC BY 3.0)
