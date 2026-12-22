@@ -10,7 +10,7 @@
   const canvas = document.getElementById('c'); canvas.width = W; canvas.height = H;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(+q.get('pr') || 1);   // supersampling: render.js --ss N films at N× and downscales
+  renderer.setPixelRatio(+q.get('pr') || 1); renderer.domElement.style.width = W + 'px'; renderer.domElement.style.height = H + 'px';   // supersampling: render.js --ss N films at N× and downscales
   renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
