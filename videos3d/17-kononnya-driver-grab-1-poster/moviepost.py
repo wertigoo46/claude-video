@@ -29,18 +29,18 @@ A = plate
 # ---- the two who laugh at him, smaller, up in the corners, colder and darker
 F, Ai, Hz = key(load(1)), key(load(2)), key(load(0))
 for lay in (F, Ai): lay[..., :3] = grade(lay[..., :3], .85) * .72
-side_fade = 1 - ramp(760, 960)
+side_fade = 1 - ramp(900, 1130)
 A = place(A, F, .52, -75, 162, side_fade)
 A = place(A, Ai, .52, 594, 172, side_fade)
 # ---- the hero, big and centred, warm key on his face; his body melts into the car park
 Hz[..., :3] = grade(Hz[..., :3], .95, 0)
-A = place(A, Hz, .85, 138, 214, 1 - ramp(985, 1065) ** 1.1)
-fog = np.exp(-((yy - 1070) / 75) ** 2) * (.55 + .45 * np.exp(-((xx - 540) / 600) ** 2)); A = A * (1 - .55 * fog[..., None]) + fog[..., None] * np.array([.05, .06, .09]) * .5
+A = place(A, Hz, 1.0, 70, 175, 1 - ramp(1440, 1590) ** 1.2)
+fog = np.exp(-((yy - 1560) / 90) ** 2) * (.55 + .45 * np.exp(-((xx - 540) / 600) ** 2)); A = A * (1 - .55 * fog[..., None]) + fog[..., None] * np.array([.05, .06, .09]) * .5
 # bokeh: soft out-of-focus city lights drifting behind and between them
 rb = np.random.default_rng(5); bk = np.zeros((H, W, 3), np.float32)
 for _ in range(60):
     cx, cy, r = rb.uniform(0, W), rb.uniform(300, 1250), rb.uniform(10, 42)
-    if 60 < cx < 1020 and 400 < cy < 1000: continue          # keep the faces clean
+    if (60 < cx < 1020 and 400 < cy < 1000) or (150 < cx < 930 and cy >= 1000): continue   # keep faces and the hero clean
     col = np.array([1, .72, .35]) if rb.random() < .65 else np.array([.4, .8, 1])
     x0, x1, y0, y1 = int(max(0, cx - r - 3)), int(min(W, cx + r + 3)), int(max(0, cy - r - 3)), int(min(H, cy + r + 3))
     d = np.hypot(xx[y0:y1, x0:x1] - cx, yy[y0:y1, x0:x1] - cy); disk = np.clip((r - d) / 2.5, 0, 1) * (.55 + .45 * (d / r) ** 3)
@@ -51,7 +51,7 @@ rays = np.zeros((H, W), np.float32)
 ang = np.arctan2(xx - 540, yy + 300)
 rays = (np.sin(ang * 23) * .5 + .5) ** 6 * np.exp(-((yy - 200) / 900) ** 2) * .12; A = 1 - (1 - A) * (1 - rays[..., None] * np.array([1, .85, .6]))
 A = grade(A, 1.0)
-A = A * (1 - .72 * np.exp(-((yy - 1300) / 170) ** 2))[..., None]   # dark band behind the title block
+A = A * (1 - .6 * np.exp(-((yy - 1340) / 170) ** 2) * (.6 + .4 * np.exp(-((xx - 540) / 380) ** 2)))[..., None]   # dark band behind the title block
 v = 1 - .55 * np.clip((np.hypot((xx - W / 2) / (W * .62), (yy - H * .5) / (H * .62))) ** 2.4, 0, 1); A = A * v[..., None]
 A = A * (1 - .55 * (1 - ramp(160, 330))[..., None]) * (1 - .7 * ramp(1440, 1760)[..., None])
 A = np.clip(A + np.random.default_rng(31).normal(0, .013, A.shape[:2])[..., None], 0, 1)

@@ -14,7 +14,7 @@ S(st => ({ caption: '', setup() {
   return { scene, camera: cam, update() {
     P.reset(h); smirk(h, 1.0, 1); P.brows(h, .3); h.parts.head.rotation.set(.04, -.22, .03); h.parts.eyes.forEach(e => e.scale.y = .72);
     holdObj(h, 'armR', LW(h, .26, 1.55, .3), key, V3(0, .09, .03)); key.rotation.set(-.05, h.rotation.y - .1, -.15);
-    camTo(cam, [.55, 1.62, 4.1], [.08, 1.5, 0]); } };
+    camTo(cam, [.5, 1.5, 5.3], [.08, 1.32, 0]); } };
 } }));
 // 1. Firdaus: smug, chin up, laughing down at someone
 S(st => ({ caption: '', setup() {
