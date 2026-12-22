@@ -24,6 +24,9 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 3. Write `videos3d/<NN-slug>/shots.js`. Lip-sync is automatic: render.js loads the folder's `envelope.json`
    as `K.ENV` (and `transcript.json` as `K.WORDS`), and `D.talk(g, st + t)` uses it. Don't paste the envelope.
    QC: `node studio3d/render.js videos3d/<slug> --stills --at 0.7 --size 1920x1080`.
+   Max quality: `--ss 2` (2x supersampling, lanczos down). Split a long render over processes with
+   `--shots a,b,c --noconcat`, then run once more with `--shots 0 --audio ...` to film shot 0 and join all parts.
+   dizzoHD feet sit on the floor (sole bottom y ≈ 0.002); floor decals (rugs) must be planes ≤ 0.002 high.
 4. `node studio3d/render.js videos3d/<slug> --size 1920x1080 --audio videos3d/<slug>/voice.wav --out render.mp4`
    (run in background; ~10 s render per 1 s of video).
 5. `tools/youtube_encode.sh videos3d/<slug>/out/render.mp4 "<Title>" "videos3d/<slug>/<Title>.mp4" videos3d/<slug>/voice.wav`
@@ -51,7 +54,11 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
   banana leaf, rice + shallots, smashed chicken + sambal, tempe, tauhu, ulam, lime, sambal/soup bowls, teh o ais limau), `lesung`,
   `warung` (SET A–D menu), `chili`, labelled `milkCarton`, `conbini({ milkEmpty, aisle })` with fridge wall, `shelfUnit`, `stockShop`
   (stocked open shoplot), `toiletBlock`, `chickenStall`, `kopitiamSet`, `newsTV`, `calendar`; nasi set: `riceCooker` (`.open(k)`), `tudungSaji`, `ricePlate`, `nasiLemakPlate({ rice })`, `potatoStall` (`.price(n)`), `breadShelf({ empty })`, `kopiah`, `pedestal`, `lightBeam`; `clockHall({ snow })`; cicak set: `cicak(s)` (house gecko; `.update(t,{crawl,sway,look})`, `.tongue(k,len)`, `.blink(k)`, detachable `.tail`/`.tailJ`; on a wall: rotation (-PI/2,0,PI) head up, (PI/2,0,0) head down), `penyapu` (stick broom), `bus`, `cicakPoop`; street life: `powerPole` + `wire`,
-  `cloud`, `pottedPlant`, `busStop`). `dizzoHD({ longSleeves })`; `personHD` with a tudung wears long sleeves automatically. Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
+  `cloud`, `pottedPlant`, `busStop`; teh tarik set: `envLight(scene)` (image-based reflections for chrome/porcelain/liquids), `basin` (pedestal
+  basin, chrome lever tap; `.spout`, `.lever`, `.fill(k,color)`), `liquidStream(color,{r,clear})` (wobbling pour, `.set(a,b,on,t)`), `foam(r,n)`, `splash`,
+  `showerHead(h)` (`.head`), `waterHeater`, `baldiGayung`, `toothbrush`, `toothpaste`, `drinkGlass('tea'|'water'|'empty')`, `bathDoor` (`.open(k)`,
+  `.leak(k)` light under the door), `antSwarm(points,{count,spread,size,wall})` (instanced ants walking a path), `spikyHair`, `tooth` (in a gum,
+  `.decay(k)`), `jawBandage`, `hydrant` (`.update(t,on)` spray), `cashStack`, `sparkles`). `dizzoHD({ longSleeves })`; `personHD` with a tudung wears long sleeves automatically. Every extra character is smooth too: `K.crowd()` / `K.personHD()` in HD
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
 
