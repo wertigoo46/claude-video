@@ -3891,7 +3891,7 @@ function rinaDoor(scene, r, tb, T0, a) { tb.rotation.order = 'YXZ'; const H = ha
 S(st => ({ caption: 'Setiausaha aku bukakan pintu<br>untuk dia.', setup() {
   const scene = boardroom2('day'), cam = K.camera(40), f = firdaus(), r = rina(), tb = tablet(); scene.add(f, r, tb); tb.rotation.order = 'YXZ';
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const a = lerp(.3, 1.5, ease((T0 - 96.65) / 1.3)); rinaDoor(scene, r, tb, T0, a); lookAt(r, LW(f, 0, 1.6, 0), .55); r.parts.head.rotation.x += .1 * win(T0, 97.6, 98.6, .3, .3); blink(r, T0);
-    const wk = clamp((T0 - 96.6) / 2.2), e = ease(wk), z = lerp(1.6, 5.0, wk), x = 1.74; P.reset(f); at(f, x, z); f.rotation.y = 0; life(f, T0, { look: 0 }); restArms(f, T0, .03); walkBy(f, z - 1.6, .3, 1); smirk(f, .6, -1); lookAt(f, LW(r, 0, 1.55, 0), .4 * win(T0, 97.0, 98.0, .3, .3));
+    const wk = clamp((T0 - 96.6) / 2.2), e = ease(wk), z = lerp(1.6, 5.0, wk), x = lerp(1.74, 1.86, smooth((z - 1.6) / .8)) - .14 * smooth((z - 3.7) / .5); P.reset(f); at(f, x, z); f.rotation.y = 0; life(f, T0, { look: 0 }); restArms(f, T0, .03); walkBy(f, z - 1.6, .3, 1); smirk(f, .6, -1); lookAt(f, LW(r, 0, 1.55, 0), .4 * win(T0, 97.0, 98.0, .3, .3));
     K.dolly(cam, k, [.1, 1.62, .2], [.2, 1.6, .45], [1.4, 1.3, 3.8]); camAlive(cam, T0); } };
 } }));
 // 32. "Dan senyum." — through the glass: Rina watches him go, and smiles
