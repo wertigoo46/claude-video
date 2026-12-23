@@ -59,6 +59,29 @@ const tileTex = (a, b, n = 8, grout = '#c8d0d4') => { const c = document.createE
 function plane(w, h, m, x, y, z, rx = 0, ry = 0) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.set(rx, ry, 0); p.receiveShadow = true; return p; }
 function holdIn(g, obj, side = 'R') { return grip(g, obj, side, [0, -.4, .03]); }
 
+
+// ---------- ground contact: every standing character is planted on the real surface under its feet ----------
+const _rc = new THREE.Raycaster(), _dn = new THREE.Vector3(0, -1, 0); _rc.camera = new THREE.PerspectiveCamera();
+const isChar = o => { for (let a = o; a; a = a.parent) if (a.parts) return true; return false; };
+/** top of the solid surface under (x, z), sampled over a small footprint (max), from knee height down */
+function floorAt(scene, x, z, r = .08) {
+  const key = x.toFixed(2) + ',' + z.toFixed(2) + ',' + r, C = scene.userData.fc || (scene.userData.fc = new Map());
+  if (C.has(key)) return C.get(key);
+  scene.updateMatrixWorld(true); let best = 0;
+  for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
+    _rc.set(new THREE.Vector3(x + dx, .6, z + dz), _dn); _rc.far = .7;
+    for (const h of _rc.intersectObjects(scene.children, true)) {
+      const o = h.object, m = o.material; if (!o.isMesh || o.isInstancedMesh || isChar(o) || !o.visible) continue;
+      if (m && (m.isMeshBasicMaterial || (m.transparent && m.opacity < .9) || m.depthWrite === false)) continue;
+      best = Math.max(best, h.point.y); break; }
+  }
+  C.set(key, best); return best;
+}
+/** raise every character in the scene onto the surface under it (call after its pose for the frame) */
+function plantAll(scene) { scene.children.forEach(o => { if (o.parts && !o.noPlant) o.position.y += floorAt(scene, o.position.x, o.position.z); }); }
+const plantProp = (scene, o, r = .08) => { o.position.y = floorAt(scene, o.position.x, o.position.z, r); return o; };
+{ const SHOT = K.shot; K.shot = def => SHOT(Object.assign({}, def, { setup() { const r = def.setup(); const u = r.update; r.update = (t, k) => { u(t, k); plantAll(r.scene); }; return r; } })); }
+
 // ---------- sets ----------
 /** Bathroom: tiled walls (back z -2.05, left x -1.6, right x 1.9), basin at (0,0,-1.7), mirror, shower at x 1.2, window right. */
 function bathroom({ night = false } = {}) {
@@ -130,13 +153,16 @@ function taman({ dusk = false, night = false, cars = true } = {}) {
   const sc = K.outdoor({ skyTop: night ? '#141d38' : '#6fb2ea', skyBottom: night ? '#c98a6a' : '#ffe6c0', fog: night ? 0x3a4560 : 0xf0e2c8, fogNear: 40, fogFar: 220, grass: 0x6dae4a });
   if (night) K.blueHour(sc);
   K.envLight(sc, night ? { top: 0x2a3a6a, bottom: 0x302830, strength: .2 } : { top: 0xbcd8ff, bottom: 0x6a8a4a, strength: .25 });
-  sc.add(K.road({ z: 2.2, along: 'x', length: 200, width: 5 }));
+  { const fl = (w, d, c, z, y, r = .9) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), K.mat(c, { roughness: r })); m.rotation.x = -PI / 2; m.position.set(0, y, z); m.receiveShadow = true; sc.add(m); return m; };
+    fl(220, 5, 0x3d4046, 2.2, .0012, .8); fl(220, 2, 0xc9c2b4, -1.3, .0014); fl(220, 2, 0xc9c2b4, 5.7, .0014);
+    for (let i = -27; i <= 27; i++) { const d = fl(1.6, .16, 0xf2ead6, 2.2, .0016); d.position.x = i * 4 + 2; }
+    [-.3, 4.7].forEach(z => { const g = fl(220, .12, 0x6a6a66, z, .0015); }); }   // flat taman road: asphalt, concrete verges, dashes, drain lines
   const cols = [[0xe9dcc0, 0x3f6f8f], [0xf2e6d0, 0xb5523b], [0xdfe8e0, 0x2f8f5a], [0xf0e0c8, 0x7a4fc2], [0xe6e0d2, 0x3a3a48]];
   sc.houses = [];
   for (let i = -6; i <= 6; i++) { const [w, r] = cols[(i + 6) % 5]; const h = K.house(i * 7, -6, { wall: w, roof: r }); if (night) K.litWindows(h); sc.add(h); sc.houses.push(h);
     const h2 = K.house(i * 7, 11, { wall: cols[(i + 8) % 5][0], roof: cols[(i + 8) % 5][1], rot: PI }); if (night) K.litWindows(h2); sc.add(h2);
     [-1, 1].forEach(m => sc.add(K.box(2.2, .9, .1, 0xdad2c0, i * 7 + m * 2.1, .45, -2.6), K.box(.2, 1.1, .2, 0xc8bea8, i * 7 + m * 1.0, .55, -2.6)));   // front wall with a gate opening
-    rug(sc, 1.8, 2, 0xb8b0a0, i * 7, -1.6); }   // driveway
+  }
   for (let i = -6; i <= 6; i++) sc.add(K.tree(i * 7 + 3.5, -1.9, .7, i + 20));
   const poles = [-10.5, -3.5, 3.5, 10.5].map(x => { const p = K.powerPole(7.4); p.position.set(x, 0, -.2); p.rotation.y = PI / 2; sc.add(p); return p; });
   for (let i = 0; i < poles.length - 1; i++) [-.55, 0, .55].forEach(o => sc.add(K.wire(V(poles[i].position.x, poles[i].top, -.2 - o), V(poles[i + 1].position.x, poles[i + 1].top, -.2 - o), .45)));
@@ -216,10 +242,10 @@ function bedroom() {
   const nb = [[-7, PEOPLE[0]], [0, PEOPLE[1]], [7, PEOPLE[2]], [-14, PEOPLE[3]], [14, PEOPLE[5]]].map(([x, o], i) => { const p = K.personHD(o); p.position.set(x + (i % 2 ? .6 : -.6), 0, -.95); scene.add(p); p.mug = K.tehTarik(1.2); holdIn(p, p.mug, 'R'); return p; });
   const gt = K.liquidStream(TEA, { r: .02 }), pail = K.baldiGayung(0xf2c94c, 0x2f8fd8); pail.position.set(2.2, 0, -2.05); scene.add(gt, pail);
   const tap = K.cyl(.025, .025, 1.0, 0xdde2e6, 2.2, .5, -2.4, 16, { metalness: .8, roughness: .16 }); scene.add(tap, K.box(.05, .05, .24, 0xdde2e6, 2.2, .98, -2.3, { metalness: .8, roughness: .16 }), K.cyl(.02, .018, .05, 0xdde2e6, 2.2, .94, -2.2, 16, { metalness: .8, roughness: .16 }));
-  const pfm = K.foam(.15, 120); pfm.position.set(2.2, .271, -2.05); scene.add(pfm);
+  plantProp(scene, pail, .18); const pfm = K.foam(.15, 120); pfm.position.set(2.2, pail.position.y + .271, -2.05); scene.add(pfm);
   return { scene, camera: cam, update(t, k) {
     const e = smooth(ramp(t, .2, 1.7)); cam.position.set(lerp(1.7, 0, e), lerp(1.2, 7.5, e), lerp(.6, 12, e)); cam.lookAt(lerp(2.1, 0, e), lerp(.55, 1.5, e), lerp(-2.1, -4, e));
-    gt.set(V(2.2, .915, -2.2), V(2.2, .28, -2.1), 1, t); pfm.update(t, 1);
+    gt.set(V(2.2, .915, -2.2), V(2.2, pail.position.y + .28, -2.1), 1, t); pfm.update(t, 1);
     nb.forEach((p, i) => { D.reset(p); D.idle(p, t + i, 0); holdFront(p, 'R', .9); p.parts.elbowR.rotation.x = -1.4; upright(p.mug); laugh(p, t + i, .5); });
   } }; } }); }
 
@@ -284,11 +310,11 @@ function bedroom() {
   const tt = tag(scene, 'TUTUP', 1.1, '#ffffff', '#e8333a');
   const man = K.personHD({ shirt: 0xffffff, pants: 0x2a2a30, skin: SKIN.indian, scale: .94 }); scene.add(man);
   const sign = K.fitSign('TUTUP SELAMANYA', .7, .25, { bg: '#16161c', color: '#ffd84a' }); holdIn(man, sign, 'R');
-  const chs = [[-1.8, 3.2], [1.6, 3.4]].map(([x, z]) => { const tb = K.mamakTable(); tb.position.set(x, 0, z); scene.add(tb); return tb; });
+  const chs = [[-1.8, 3.6], [1.6, 3.65]].map(([x, z]) => { const tb = K.mamakTable(); tb.position.set(x, 0, z); scene.add(tb); plantProp(scene, tb, .5); return tb; });
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [1.1, 2.1, 13.2], [.9, 2.2, 12.0], [.3, 2.5, 0]); m.update(t); m.shutter(smooth(ramp(t, .1, 1.5)) * .82);
     tt.position.set(0, 3.6 - smooth(ramp(t, .1, 1.5)) * 1.9, .3); tt.face(cam); tt.pop(pop(t, .2, .2));
-    D.reset(man); man.position.set(2.3, .021, 1.6); man.rotation.y = -.3; D.idle(man, t, 0); holdFront(man, 'R', .9); man.parts.elbowR.rotation.x = -1.0; upright(sign, -.3); man.parts.head.rotation.x = .3; D.brows(man, -1); man.parts.mouth.scale.set(1, .5, 1);
+    D.reset(man); man.position.set(2.3, 0, 1.6); man.rotation.y = -.3; D.idle(man, t, 0); holdFront(man, 'R', .9); man.parts.elbowR.rotation.x = -1.0; upright(sign, -.3); man.parts.head.rotation.x = .3; D.brows(man, -1); man.parts.mouth.scale.set(1, .5, 1);
   } }; } }); }
 
 // 10. Tapi hari ketiga… — lantai dapur: lopak teh tarik, barisan semut datang
@@ -318,7 +344,7 @@ function bedroom() {
 // 12. Tilam melekit, rambut keras macam penyapu. — abang bangun, rambut tegak, tilam berkesan teh
 { const st = at(3.2); K.shot({ dur: 3.2, value: '3', status: 'MELEKIT!', statusColor: ORANGE, caption: lines(st, [[0, 'Tilam melekit,'], [27.1, 'Tilam melekit,<br>rambut keras macam penyapu.']]), setup() {
   const scene = bedroom(), cam = K.camera(44), g = K.dizzoHD(); scene.add(g);
-  const ab = K.personHD({ shirt: 0x5f6b7a, skin: SKIN.malay, hair: 0x1a120c }); ab.parts.head.add(K.spikyHair(0x1a120c, 30, 7)); scene.add(ab);
+  const ab = K.personHD({ shirt: 0x5f6b7a, skin: SKIN.malay, hair: 0x1a120c }); ab.noPlant = true; ab.parts.head.add(K.spikyHair(0x1a120c, 30, 7)); scene.add(ab);
   const bl = K.box(1.5, .26, 1.3, 0x5f8fe0, -.9, .7, -2.2); scene.add(bl);
   [[-.3, .2, .14], [.3, -.3, .1], [.1, .5, .08], [-.45, -.4, .07]].forEach(([x, z, r]) => { const s = K.mesh(new THREE.CircleGeometry(r, 32), K.mat(0x9a6030, { roughness: .2 })); s.rotation.x = -PI / 2; s.position.set(x, .131, z); bl.add(s); });
   const ants = K.antSwarm([V(-.7, .131, -.4), V(-.2, .131, -.1), V(.4, .131, .4)], { count: 80, spread: .1, size: .01 }); bl.add(ants);
@@ -365,7 +391,7 @@ function bedroom() {
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [-1.2, 2.0, 11.0], [-1.0, 2.05, 10.0], [.4, 2.1, 1.0]);
     q.forEach((p, i) => { D.reset(p); D.idle(p, t + i, 0); reach(p, 'L', headPt(p, -.31, -.1, .07)); D.brows(p, -.9); });
-    D.reset(dr); dr.position.set(2.25, .021, 1.25); dr.rotation.y = -.35; D.idle(dr, t, 0); const fan = Math.sin(t * 8); holdFront(dr, 'R', 1); dr.parts.armR.rotation.z = .5 + fan * .15; dr.parts.elbowR.rotation.x = -1.2; upright(cash, .3, -.3); holdFront(dr, 'L', .8); dr.parts.armL.rotation.z = -.5; upright(cash2, -.2, -.3); laugh(dr, t, 1);
+    D.reset(dr); dr.position.set(2.25, 0, 1.25); dr.rotation.y = -.35; D.idle(dr, t, 0); const fan = Math.sin(t * 8); holdFront(dr, 'R', 1); dr.parts.armR.rotation.z = .5 + fan * .15; dr.parts.elbowR.rotation.x = -1.2; upright(cash, .3, -.3); holdFront(dr, 'L', .8); dr.parts.armL.rotation.z = -.5; upright(cash2, -.2, -.3); laugh(dr, t, 1);
     notes.forEach(n => { const y = 3.4 - ((t * .9 + n.p[3]) % 3.4); n.position.set(2.2 + n.p[0] * .6 + Math.sin(t * 2 + n.p[3]) * .2, y + .1, n.p[2] * .6); n.rotation.set(t * 3 + n.p[3], t, t * 2); n.visible = y > .05; });
     tth.rotation.y = t * .8;
   } }; } }); }
@@ -401,7 +427,7 @@ function bedroom() {
 // 18. Satu Malaysia menangis gembira! — pili bomba pancut air jernih, orang ramai bersorak dan menangis
 { const st = at(2.8); K.shot({ dur: 2.8, leftLabel: 'AIR KOSONG', value: '∞', status: 'GEMBIRA!', statusColor: GREEN, caption: 'Satu Malaysia menangis gembira!', setup() {
   const scene = taman({ cars: false }), cam = K.camera(46), g = K.dizzoHD(); scene.add(g);
-  const hy = K.hydrant(); hy.position.set(0, 0, -.6); scene.add(hy);
+  const hy = K.hydrant(); hy.position.set(0, 0, -.6); scene.add(hy); plantProp(scene, hy, .18);
   const POS = [[-1.3, -1.3], [1.3, -1.4], [-2.2, -.2], [2.3, -.3], [-.7, -2.0], [.8, -2.05], [-3.0, -1.2], [3.0, -1.0], [-1.7, .8], [1.9, .5], [-.8, .4, .66], [2.7, 1.0, .66]];
   const cr = POS.map(([x, z, sc], i) => { const p = K.personHD(Object.assign({}, PEOPLE[i % 7], { scale: sc || .92 })); p.position.set(x, 0, z); p.rotation.y = Math.atan2(-x, -.6 - z); p.cry = tears(p); scene.add(p); return p; });
   const gc = tears(g);
