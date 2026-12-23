@@ -3,7 +3,7 @@ import numpy as np, pathlib
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
-SR, DUR = 48000, 113.5
+SR, DUR = 48000, 111.0
 N = int(SR * DUR)
 here = pathlib.Path(__file__).parent
 rng = np.random.default_rng(13)
@@ -342,46 +342,49 @@ def heel(): tt = t_(.1); return (bp(noise(.1), 1500, 6000) * .5 + np.sin(2 * np.
 def stampthud(): tt = t_(.5); return (lp(noise(.5), 300) * 1.6 + np.sin(2 * np.pi * 70 * tt) * 1.2) * np.exp(-tt * 22) * .7 + bp(noise(.5), 1200, 4000) * np.exp(-tt * 90) * .25
 def gulp(): tt = t_(.3); return lp(np.sin(2 * np.pi * (260 - 420 * tt) * tt) * np.sin(np.pi * tt / .3) ** 2, 900) * .2
 def glassdoor(): return np.concatenate([click() * .7, np.zeros(int(.08 * SR))]) [: int(.2 * SR)]
-# ---- 0–5.5 COLD OPEN: the boardroom, he bows
-aircon(0, 37.6, 1.0); put(hit(.5), .03, 1); put(cloth(.9), .45, .8)
-# ---- 5.5–9.9 the car park, the night before
-put(whoosh(), 5.2, .55); put(hit(.3), 5.5, 1); night_bed(5.5, 9.9, .6); put(motorpass(4.0), 5.8, .5, .4); put(hit(.35), 7.3, 1)
-# ---- 9.9–14.1 title
-put(whoosh(), 10.0, .7); put(boom(), 10.5, .7); put(hit(.35), 13.0, 1)
-# ---- 14.1–19.2 the chair turns; Firdaus sees him
-put(chairturn(1.5), 14.25, 1.3); put(hit(.3), 15.9, 1); put(gasp(), 16.4, .5)
-# ---- 19.2–24.4 the mockery
-put(swish(), 20.0, .5); put(swish(), 23.3, .6)
-# ---- 24.4–31.1 the key
-put(hit(.3), 24.4, 1); put(jingle(), 24.95, .45); put(slide(1.35), 25.25, 1.4); put(clink(2600), 26.55, .3); put(hit(.25), 30.4, 1)
-# ---- 31.1–37.2 the door; his secretary
-put(glassdoor(), 31.3, 1.0); put(whoosh(), 31.4, .3); steps(31.7, 34.3, .42, 1.0, .2, heel); put(hit(.3), 32.9, 1)
-# ---- 37.2–39.1 Senyap: everything stops
-put(subdrop(), 37.6, .8); clock_bed(37.6, 39.6, .9); put(tinnitus(2.0), 37.7, .7)
-# ---- 39.1–47.7 his face drains; he begs
-aircon(39.1, 79.35, 1.0); put(verb(sting(), .8), 40.4, .35); heart(40.0, 42.6, 92, .45); put(hit(.25), 42.9, 1)
-# ---- 47.7–55.6 the file
-put(paper(), 48.3, .9); put(flip(), 48.95, .9); put(hit(.3), 51.6, 1); heart(53.9, 55.6, 100, .5); put(gulp(), 54.55, 1.0)
-# ---- 55.6–58.4 the stamp
-put(cloth(.4), 55.7, .6); put(stampthud(), 56.42, 1.3); put(hit(.65), 56.42, 1); put(hit(.25), 57.25, 1)
-# ---- 58.4–65.9 approved; he walks out happy
-put(paperslide(1.0), 60.2, .9); steps(61.95, 65.6, .5, .8, .3, shoestep); put(hit(.3), 64.4, 1)
-# ---- 65.9–75.6 flashback: the ballroom, the ring, the BMW
-put(revwhoosh(), 65.3, .6); put(hit(.35), 65.9, 1); hall(65.9, 73.5, .45); put(verb(whisper(1.0), .7), 69.9, .45, .3); put(chime(), 71.25, .6)
-put(hit(.35), 73.5, 1); night_bed(73.5, 75.6, .5)
-# ---- 75.6–79.35 the statement
-for i in range(4): put(tap(), 76.0 + .75 * i, 1.0); put(rustle(.4), 75.7, .5); put(hit(.3), 75.98, 1)
-# ---- 79.35–92.2 dusk: Aina comes alone, and locks the door
-put(hit(.6), 79.8, 1); aircon(79.35, 96.8, .8); put(glassdoor(), 83.6, .9); steps(83.95, 86.2, .4, 1.0, .25, heel); put(chairturn(1.4), 84.6, 1.0)
-put(door(), 86.35, .5); put(hit(.4), 85.94, 1); put(verb(sting(), .8), 89.35, .25); put(click(), 91.2, 1.1); put(hit(.45), 91.25, 1)
-# ---- 92.2–96.8 the threat
-put(heel(), 92.3, 1.0); put(heel(), 92.72, 1.0); put(thump(.35), 93.25, 1); put(hit(.45), 94.6, 1)
-# ---- 96.8–105.7 night: the phone
-put(hit(.4), 96.8, 1); clock_bed(96.8, 105.7, .6); put(drone(8.0, 44), 97.0, .25)
-for t in (99.0, 99.55): put(vibrate(), t, 1.4)
-put(cloth(.5), 99.85, .5); put(click(), 100.55, .4); put(hit(.35), 101.06, 1); put(siren(11.5), 102.2, 1.0); put(subdrop(), 102.45, .6)
-# ---- 105.7–113.5 who did it? cut to black
-heart(105.9, 110.3, 104, .55); put(hit(1.0), 110.38, 1); put(subdrop(), 110.38, .9); put(verb(sting(), .9), 110.42, .45)
+def clap1(): tt = t_(.14); return (bp(noise(.14), 700, 4200) * np.exp(-tt * 55) + lp(noise(.14), 400) * np.exp(-tt * 70) * .6) * .55
+# ---- 0–7.3 COLD OPEN: he bows… and laughs, in front of the secretary
+aircon(0, 94.3, 1.0); put(hit(.45), .03, 1); put(cloth(.7), 2.3, .5); put(hit(.35), 2.36, 1); put(hit(.3), 5.1, 1)
+# ---- 7.3–11.6 title
+put(whoosh(), 7.1, .65); put(boom(), 7.45, .65); put(hit(.3), 10.2, 1)
+# ---- 11.6–20.3 the chair turns; he sees the driver; three seconds of nothing
+put(chairturn(1.5), 11.75, 1.3); put(hit(.25), 13.6, 1); put(gasp(), 14.3, .45)
+put(subdrop(), 16.45, .6); clock_bed(16.4, 20.3, .9); put(tinnitus(3.6), 16.6, .6)
+# ---- 20.3–26.2 the laugh; "whose chair is this"
+put(hit(.3), 20.3, 1); put(swish(), 23.95, .5)
+# ---- 26.2–33.0 the door; the secretary; "Tuan Haziq"
+put(glassdoor(), 26.55, 1.0); put(whoosh(), 26.6, .3); steps(26.85, 29.5, .42, 1.0, .2, heel); put(hit(.25), 29.95, 1); put(hit(.3), 32.15, 1)
+# ---- 33.0–38.1 waiting for the fear… it does not come
+heart(33.2, 36.0, 88, .45); put(hit(.5), 36.05, 1); put(verb(sting(), .8), 36.6, .3)
+# ---- 38.1–44.5 the slow clap; "lakonan bagus"
+for i in range(4): put(clap1(), 38.6 + i / 1.6, 1.0, -.1)
+put(hit(.25), 40.85, 1); put(swish(), 41.0, .4)
+# ---- 44.5–48.6 the folder; "ingat tak"
+put(hit(.3), 44.5, 1); put(paperslide(1.4), 45.1, .9); put(hit(.25), 47.3, 1)
+# ---- 48.6–55.1 flashback: the whisper, the ring, the BMW
+put(revwhoosh(), 48.0, .6); put(hit(.35), 48.6, 1); hall(48.6, 53.15, .45); put(verb(whisper(1.3), .7), 49.85, .45, .3); put(chime(), 51.6, .6)
+put(hit(.3), 53.15, 1); night_bed(53.15, 55.1, .5)
+# ---- 55.1–57.6 the statements
+put(hit(.3), 55.1, 1); put(rustle(.4), 55.2, .5)
+for i in range(4): put(tap(), 55.45 + .5 * i, 1.0)
+# ---- 57.6–65.0 the smile drops… and comes back wider
+put(hit(.3), 57.6, 1); put(gulp(), 59.3, 1.0); put(hit(.5), 61.1, 1); put(verb(sting(), .8), 63.65, .3)
+# ---- 65.0–76.25 "you think you're the only one with proof?" — the video
+put(hit(.25), 65.0, 1); put(cloth(.5), 66.2, .6); put(hit(.3), 67.8, 1); put(hit(.45), 69.7, 1); put(beep(), 69.9, .8); put(subdrop(), 72.45, .7); put(hum(3.2), 72.5, 1.0)
+# ---- 76.25–83.2 "a line I never said"; tomorrow at nine
+put(hit(.55), 76.25, 1); put(hit(.3), 78.3, 1); put(tap(), 79.52, 1.4); put(tap(), 79.99, 1.4)
+# ---- 83.2–89.1 the key, thrown back; "park it, driver"
+put(hit(.3), 83.2, 1); put(swish(), 84.0, .6); put(jingle(), 84.82, .55); put(clink(2600), 84.85, .35); put(slide(.4), 84.88, 1.2); put(hit(.3), 86.3, 1)
+# ---- 89.1–94.3 "but what stopped my blood…"
+put(hit(.3), 89.1, 1); put(drone(6.0, 44), 89.2, .25); heart(90.4, 94.3, 84, .45)
+# ---- 94.3–100.75 he leaves; she opens the door for him… and smiles
+put(hit(.3), 94.3, 1); steps(94.4, 96.6, .5, .8, .3, shoestep); steps(94.5, 96.5, .42, .8, .1, heel)
+put(glassdoor(), 96.7, .9); put(swingcreak(), 96.8, .4); steps(96.7, 98.7, .5, .8, .35, shoestep)
+put(hit(.35), 98.7, 1); put(verb(sting(), .85), 98.95, .4)
+# ---- 100.75–111 who edited the voice; since when?
+put(subdrop(), 100.75, .65); put(hit(.5), 100.75, 1); put(hit(.3), 102.0, 1)
+for i in range(3): put(pop(), 102.6 + .35 * i, 1.0)
+put(hit(.3), 105.4, 1); heart(105.5, 109.2, 100, .55); put(door(), 107.55, .45); put(hit(1.0), 109.25, 1); put(subdrop(), 109.25, .9); put(verb(sting(), .9), 109.3, .45)
 sfx = np.stack([L, R], 1); sfx /= max(1.0, np.abs(sfx).max() / .95)
 wavfile.write(here / 'sfx.wav', SR, (sfx * 32767).astype(np.int16))
 
@@ -401,17 +404,20 @@ g *= np.clip(tt / 1.2, 0, 1) ** 1.5
 def hush(t0, depth, pre=1.6, back=.8):
     w = (tt > t0 - pre) & (tt < t0); g[w] *= 1 - (1 - depth) * np.clip((tt[w] - (t0 - pre)) / .5, 0, 1)
     w = (tt >= t0) & (tt < t0 + back); g[w] *= depth + (1 - depth) * ((tt[w] - t0) / back)
-for t0, d in ((15.9, .35), (56.42, .12), (79.8, .2), (101.06, .15)): hush(t0, d)
-w = (tt >= 37.1) & (tt < 37.6); g[w] *= 1 - (tt[w] - 37.1) / .5                 # Senyap: the score stops dead…
-g[(tt >= 37.6) & (tt < 39.4)] = 0
-w = (tt >= 39.4) & (tt < 41.4); g[w] *= .5 * ((tt[w] - 39.4) / 2) ** 2           # …and creeps back, low, under the drained face
-w = (tt >= 41.4) & (tt < 47.7); g[w] *= .5 + .5 * ((tt[w] - 41.4) / 6.3)
-w = (tt >= 90.4) & (tt < 91.2); g[w] *= 1 - .92 * ((tt[w] - 90.4) / .8)          # near silence: the lock, before the threat
-g[(tt >= 91.2) & (tt < 92.6)] *= .08
-w = (tt >= 92.6) & (tt < 93.6); g[w] *= .08 + .62 * ((tt[w] - 92.6) / 1.0)
-g[(tt >= 93.6) & (tt < 96.8)] *= .7
-w = (tt >= 108.6) & (tt < 110.38); g[w] *= 1 - .9 * ((tt[w] - 108.6) / 1.78)       # hush before the cut to black
-g[tt >= 110.38] = 0
+for t0, d in ((2.36, .3), (13.9, .5), (36.05, .15), (61.1, .3), (76.25, .25), (100.75, .2)): hush(t0, d)
+w = (tt >= 16.2) & (tt < 16.7); g[w] *= 1 - .9 * (tt[w] - 16.2) / .5                  # Diam. three seconds of almost nothing…
+g[(tt >= 16.7) & (tt < 20.3)] *= .1
+w = (tt >= 20.3) & (tt < 21.0); g[w] *= .1 + .9 * (tt[w] - 20.3) / .7                  # …and the laugh brings it back
+w = (tt >= 71.0) & (tt < 72.4); g[w] *= 1 - .85 * (tt[w] - 71.0) / 1.4                 # near silence under the fake voice
+g[(tt >= 72.4) & (tt < 76.0)] *= .15
+w = (tt >= 76.0) & (tt < 77.0); g[w] *= .15 + .85 * (tt[w] - 76.0)
+w = (tt >= 89.0) & (tt < 89.5); g[w] *= 1 - .6 * (tt[w] - 89.0) / .5                   # low under the thought, rising toward her smile
+w = (tt >= 89.5) & (tt < 97.8); g[w] *= .4 + .6 * ((tt[w] - 89.5) / 8.3) ** 1.5
+w = (tt >= 97.8) & (tt < 98.6); g[w] *= 1 - .92 * (tt[w] - 97.8) / .8                  # drop to near silence before the smile
+g[(tt >= 98.6) & (tt < 98.75)] *= .08
+w = (tt >= 98.75) & (tt < 99.6); g[w] *= .08 + .62 * (tt[w] - 98.75) / .85
+w = (tt >= 107.6) & (tt < 109.25); g[w] *= 1 - .9 * ((tt[w] - 107.6) / 1.65)         # hush before the cut to black
+g[tt >= 109.25] = 0
 M *= g[:, None]
 def seg(src, s0, s1, at, rms_db, fin=.4, fout=.6):
     x = src[int(s0 * SR): int(s1 * SR)].copy(); n = len(x)
@@ -420,7 +426,7 @@ def seg(src, s0, s1, at, rms_db, fin=.4, fout=.6):
     if a: e[:a] = np.linspace(0, 1, a) ** 1.5
     if b: e[-b:] *= np.linspace(1, 0, b) ** 1.5
     i = int(at * SR); n = min(n, N - i); M[i:i + n] += x[:n] * e[:n, None]
-seg(S1, 130.4, 134.0, 110.4, -22, fin=.05, fout=2.0)                              # the cue's last chord under "BERSAMBUNG…"
+seg(S1, 130.4, 132.15, 109.25, -22, fin=.05, fout=1.2)                              # the cue's last chord under "BERSAMBUNG…"
 M = hp(M.T, 45).T; M /= max(1.0, np.abs(M).max() / .95)
 wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
 print('ok', N / SR)

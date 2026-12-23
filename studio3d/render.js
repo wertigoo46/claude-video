@@ -50,7 +50,7 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('[shots.js error]', e.message); });
-  await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}`);
+  await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}&ss=${+process.env.KAZ_SS || 1}`);
   await page.waitForFunction('window.KAZ_READY===true', null, { timeout: 30000 }).catch(() => die('page did not load: ' + (errors[0] || 'unknown error')));
   await page.evaluate(() => document.fonts.ready);
   const { durs } = await page.evaluate('window.KAZ_INFO()');
@@ -76,11 +76,11 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
       const out = path.join(parts, `shot${pad(s)}.mp4`), tmp = path.join(parts, `shot${pad(s)}.tmp.mp4`);
       if (only && !only.includes(s)) { if (!fs.existsSync(out)) die(`--shots given but ${out} has not been rendered yet`); continue; }
       const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-        '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', String(FPS), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+        '-c:v', 'libx264', '-crf', process.env.KAZ_CRF || '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', String(FPS), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       const done = new Promise(r => enc.on('exit', r)), n = Math.round(durs[s] * FPS), t0 = Date.now();
       for (let f = 0; f < n; f++) {
         await draw(s, f);
-        const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+        const buf = await page.screenshot({ type: 'jpeg', quality: +process.env.KAZ_JPEG || 92 });
         if (!enc.stdin.write(buf)) await new Promise(r => enc.stdin.once('drain', r));
       }
       enc.stdin.end();

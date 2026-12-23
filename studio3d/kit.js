@@ -10,6 +10,8 @@
   const canvas = document.getElementById('c'); canvas.width = W; canvas.height = H;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  const SS = Math.max(1, Math.min(3, +q.get('ss') || 1));   // supersampling: draw at SS x, the page screenshot scales it back down
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; renderer.setPixelRatio(SS);
   renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;

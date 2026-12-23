@@ -18,14 +18,19 @@
         p[i] = bx.x * Math.sign(V.x) + N.x * r; p[i + 1] = bx.y * Math.sign(V.y) + N.y * r; p[i + 2] = bx.z * Math.sign(V.z) + N.z * r;
         nn[i] = N.x; nn[i + 1] = N.y; nn[i + 2] = N.z;
       }
+      // UVs from the rounded positions, so a texture fills the whole flat face (BoxGeometry face order px nx py ny pz nz)
+      const uv = this.attributes.uv.array, per = p.length / 3 / 6, dim = [w, h, d];
+      const F = [[2, 1, -1, -1], [2, 1, 1, -1], [0, 2, 1, 1], [0, 2, 1, -1], [0, 1, 1, -1], [0, 1, -1, -1]];
+      for (let v = 0; v < p.length / 3; v++) { const [au, av, ud, vd] = F[Math.floor(v / per)];
+        uv[v * 2] = .5 + ud * p[v * 3 + au] / dim[au]; uv[v * 2 + 1] = .5 - vd * p[v * 3 + av] / dim[av]; }
       this.parameters = { width: w, height: h, depth: d };
     }
   }
   T.BoxGeometry = class extends OBox {
     constructor(w = 1, h = 1, d = 1, ws, hs, ds) {
       const m = Math.min(w, h, d);
-      if (ws > 1 || hs > 1 || ds > 1 || m < .02 || Math.max(w, h, d) > 60) { super(w, h, d, ws, hs, ds); return; }
-      return new RBox(w, h, d, Math.min(m * .2, .07));
+      if (ws > 1 || hs > 1 || ds > 1 || m < .0015 || Math.max(w, h, d) > 60) { super(w, h, d, ws, hs, ds); return; }
+      return new RBox(w, h, d, m < .02 ? m * .45 : Math.min(m * .2, .07));      // thin plates get fully rounded edges too
     }
   };
   const OC = T.CylinderGeometry;
