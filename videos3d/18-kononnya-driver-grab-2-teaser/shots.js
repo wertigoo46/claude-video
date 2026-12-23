@@ -3964,7 +3964,8 @@ const OV = (() => {
   card.innerHTML = `<div style="display:flex;align-items:center;gap:${18 * u}px;color:#ebeef5;font-weight:800;font-size:${15 * u}px;letter-spacing:.6em;margin-bottom:${14 * u}px">
       <span style="display:block;width:${48 * u}px;height:${2 * u}px;background:#ffc83c"></span>EPISOD 2<span style="display:block;width:${48 * u}px;height:${2 * u}px;background:#ffc83c"></span></div>
     <div style="color:#f2f4fa;font-weight:900;font-size:${40 * u}px;letter-spacing:.14em;line-height:1">KONONNYA</div>
-    <div style="color:#ffc83c;font-weight:900;font-size:${56 * u}px;letter-spacing:.02em;line-height:1.1;text-shadow:0 0 ${26 * u}px rgba(255,170,40,.55)">“DRIVER GRAB”</div>`;
+    <div style="color:#ffc83c;font-weight:900;font-size:${56 * u}px;letter-spacing:.02em;line-height:1.1;text-shadow:0 0 ${26 * u}px rgba(255,170,40,.55)">“DRIVER GRAB”</div>
+    <div id="tzwhen" style="margin-top:${22 * u}px;padding:${8 * u}px ${18 * u}px;border:${1.5 * u}px solid rgba(255,200,60,.85);border-radius:${6 * u}px;color:#fff;font-weight:800;font-size:${17 * u}px;letter-spacing:.16em;background:rgba(255,200,60,.08)">HARI NI · KHAMIS 24 DIS · <span style="color:#ffc83c">12 TENGAH HARI</span></div>`;
   const sub = div(`left:7%;right:7%;bottom:${Math.round(H * .225)}px;text-align:center;color:#fff;font-style:italic;font-family:"Bitstream Charter",Charter,Caladea,Georgia,serif;font-size:${33 * u}px;line-height:1.3;text-shadow:0 2px ${10 * u}px rgba(0,0,0,.85),0 0 ${3 * u}px rgba(0,0,0,.9)`);
   return { grade, vig, top, bot, flash, black, card, sub, u };
 })();
@@ -4001,8 +4002,9 @@ K.shot({ caption: '', hud: false, dur: TITLE_F / FPS, setup() {
   return { scene, camera: cam, update(t) { const gt = TSTART[TZ.length] + t;
     clearEp2Overlays(); document.getElementById('c').style.filter = '';
     OV.flash.style.opacity = Math.max(0, 1 - t * FPS / 4) * .85; OV.black.style.opacity = 0;
-    const a = smooth(t / .25); OV.card.style.opacity = a * (1 - smooth((t - (TITLE_F / FPS - .2)) / .2));
+    const a = smooth(t / .25); OV.card.style.opacity = a;   // held to the last frame so the time can be read
     OV.card.style.transform = `scale(${1.1 - .1 * ease(Math.min(1, t / .9))})`;
+    const wh = document.getElementById('tzwhen'); wh.style.opacity = smooth((t - .3) / .25); wh.style.transform = `translateY(${(1 - ease(Math.min(1, (t - .3) / .4))) * 12}px)`;
     const s = gt < END_SUB ? 'Sejak bila… dia kerja untuk Firdaus?' : '';
     OV.sub.innerHTML = s; OV.sub.style.opacity = s ? 1 - smooth((gt - (END_SUB - .25)) / .25) : 0;
   } };
