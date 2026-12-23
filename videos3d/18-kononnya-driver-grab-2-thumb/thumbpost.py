@@ -10,8 +10,8 @@ sh = (1 - lum)[..., None] ** 2
 a = a * (1 - .2 * sh) + np.array([.0, .015, .04]) * sh * .5
 a = np.clip((a - .5) * 1.12 + .5, 0, 1)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-# warm key on Haziq's face, a cold sickly cast on Firdaus, the red LULUS a little hotter
-for cx, cy, rr, col in [(245, 900, 230, (.12, .08, .02)), (870, 820, 250, (.0, .05, .08)), (390, 1310, 60, (.15, .0, .0))]:
+# warm key on Firdaus' laughing face, a cold glow round Rina's smile, the red waveform on the phone a little hotter
+for cx, cy, rr, col in [(370, 820, 260, (.1, .07, .02)), (765, 870, 190, (.0, .04, .1)), (285, 1210, 50, (.18, .0, .0))]:
     g = np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * rr ** 2)); a = 1 - (1 - a) * (1 - g[..., None] * np.array(col))
 # dark top for the title, dark bottom for the tagline, vignette, grain
 top = np.clip(1 - (yy - 300) / 360, 0, 1) ** 1.2; a = a * (1 - .8 * top[..., None])
@@ -43,7 +43,7 @@ def top(d):
 img = Image.alpha_composite(img, layer(top))
 # tagline over the dark bottom
 f_tag = ImageFont.truetype(SER, 64)
-for i, (ln, col) in enumerate([('Semalam dia gelakkan aku…', (240, 236, 226, 255)), ('HARI NI DIA TUNDUK.', (255, 200, 60, 255))]):
+for i, (ln, col) in enumerate([('Setiausaha aku senyum…', (240, 236, 226, 255)), ('UNTUK MUSUH AKU.', (255, 90, 74, 255))]):
     f = f_tag if i == 0 else ImageFont.truetype(SER, 76)
     tw = width(D, ln, f); TX, TGY = (W - tw) / 2, 1440 + i * 92
     img = Image.alpha_composite(img, layer(lambda d: d.text((TX, TGY + 6), ln, font=f, fill=(0, 0, 0, 245))).filter(ImageFilter.GaussianBlur(8)))

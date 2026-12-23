@@ -18,14 +18,19 @@
         p[i] = bx.x * Math.sign(V.x) + N.x * r; p[i + 1] = bx.y * Math.sign(V.y) + N.y * r; p[i + 2] = bx.z * Math.sign(V.z) + N.z * r;
         nn[i] = N.x; nn[i + 1] = N.y; nn[i + 2] = N.z;
       }
+      // UVs from the rounded positions, so a texture fills the whole flat face (BoxGeometry face order px nx py ny pz nz)
+      const uv = this.attributes.uv.array, per = p.length / 3 / 6, dim = [w, h, d];
+      const F = [[2, 1, -1, -1], [2, 1, 1, -1], [0, 2, 1, 1], [0, 2, 1, -1], [0, 1, 1, -1], [0, 1, -1, -1]];
+      for (let v = 0; v < p.length / 3; v++) { const [au, av, ud, vd] = F[Math.floor(v / per)];
+        uv[v * 2] = .5 + ud * p[v * 3 + au] / dim[au]; uv[v * 2 + 1] = .5 - vd * p[v * 3 + av] / dim[av]; }
       this.parameters = { width: w, height: h, depth: d };
     }
   }
   T.BoxGeometry = class extends OBox {
     constructor(w = 1, h = 1, d = 1, ws, hs, ds) {
       const m = Math.min(w, h, d);
-      if (ws > 1 || hs > 1 || ds > 1 || m < .02 || Math.max(w, h, d) > 60) { super(w, h, d, ws, hs, ds); return; }
-      return new RBox(w, h, d, Math.min(m * .2, .07));
+      if (ws > 1 || hs > 1 || ds > 1 || m < .0015 || Math.max(w, h, d) > 60) { super(w, h, d, ws, hs, ds); return; }
+      return new RBox(w, h, d, m < .02 ? m * .45 : Math.min(m * .2, .07));      // thin plates get fully rounded edges too
     }
   };
   const OC = T.CylinderGeometry;
@@ -3414,6 +3419,109 @@ const callTex = (name, sub, col = '#2fbf5a') => screenTex((g, T0) => { bgGrad(g,
   rr(g, SCW / 2 - 90, 420, 180, 180, 90, '#d8b060'); g.fillStyle = '#16120e'; g.font = '900 84px Inter, Arial'; g.fillText('TH', SCW / 2, 540);
   const p = .5 + .5 * Math.sin(T0 * 7); phoneIcon(g, 160, 960, 62, '#e8483a'); phoneIcon(g, 440, 960, 62 + 8 * p, col); g.textAlign = 'left'; });
 
+// ================= Smooth-look pass (Episod 2 remake): hair that hugs the skull, round mouths and brows,
+// a continuous shoulder line, a soft rolled-hem tudung. Nothing floats, no hard plate edges. =================
+const SKULL = { c: V3(0, .24, 0), rx: .24, ry: .24 * 1.12, rz: .24 };
+const sstep = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+/** hide a mesh without touching .visible (pose() reads head.children[2].visible to show ears and shoulder balls) */
+function ghost(o) { if (!o || !o.material) return; o.material = o.material.clone(); o.material.visible = false; o.castShadow = false; }
+/** A hair cap that is one smooth surface over the skull. hairline(phi) gives the polar angle (radians, from the crown) where
+ *  the hair ends; thick(phi, v) gives the height above the skin (v = 0 crown .. 1 hairline). At the hairline it thins to
+ *  ~3 mm, so the edge lies on the skin: no gap, no floating shell, no hard rim. */
+function hairCap(head, mat, hairline, thick, nu = 128, nv = 56) {
+  const P = (phi, v) => {
+    const tm = hairline(phi), th = Math.max(.0008, v * tm), d = V3(Math.sin(th) * Math.sin(phi), Math.cos(th), Math.sin(th) * Math.cos(phi));
+    const edge = sstep(0, .2, 1 - v), t = .003 + edge * thick(phi, v);
+    return V3(SKULL.c.x + d.x * (SKULL.rx + t), SKULL.c.y + d.y * (SKULL.ry + t), SKULL.c.z + d.z * (SKULL.rz + t));
+  };
+  const pos = [], nor = [], idx = [], e = 1e-3;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const phi = i / nu * 2 * PI, v = j / nv, p = P(phi, v);
+    const du = P(phi + e, v).sub(P(phi - e, v)), dv = P(phi, Math.min(1, v + e)).sub(P(phi, Math.max(0, v - e)));
+    let n = dv.clone().cross(du).normalize(); if (j === 0 || !isFinite(n.x) || n.lengthSq() < .5) n = V3(0, 1, 0);
+    if (n.dot(p.clone().sub(SKULL.c)) < 0) n.negate();
+    pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z);
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+  const m = new T.Mesh(g, mat); mat.side = T.DoubleSide; m.castShadow = true; m.receiveShadow = true; head.add(m); return m;
+}
+/** hide every hair piece the older builders stacked on the head (caps, fringe blobs) */
+function stripHair(p, hairHex) {
+  const h = p.parts.head; ghost(h.children[1]); ghost(h.children[2]);
+  h.children.slice(3).forEach(o => { if (o.isMesh && o.material && o.material.color && !o.material.isMeshBasicMaterial && o.material.color.getHex() === hairHex) ghost(o); });
+}
+const deg = d => d * PI / 180, gs = x => Math.exp(-x * x);
+/** front/side/back hairline blend: f at phi 0 (forehead), s at +-90 deg (over the ear), b at 180 deg (nape) */
+const hl3 = (f, s, b) => phi => { const c = Math.cos(phi); return deg(s + (f - s) * Math.pow(Math.max(0, c), 1.4) + (b - s) * Math.pow(Math.max(0, -c), 1.2)); };
+const angD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+/** HAZIQ: neat matte side-part, a soft swept fringe that dips over one brow */
+function hairHaziq(p) {
+  stripHair(p, 0x15100c);
+  const base = hl3(60, 80, 136), part = .62;
+  const line = phi => base(phi) + deg(7) * gs(angD(phi, -.45) / .45);
+  const thick = (phi, v) => {
+    const top = .02 + .018 * Math.pow(1 - v, .7), sweep = .016 * gs(angD(phi, -.25) / .75) * gs((v - .62) / .22);
+    const groove = -.009 * gs(angD(phi, part) / .05) * sstep(.95, .55, v) * sstep(.05, .25, v);
+    const sides = -.008 * Math.pow(Math.abs(Math.sin(phi)), 3) * v - .006 * sstep(.6, 1, v) * Math.max(0, -Math.cos(phi));
+    return Math.max(.004, top + sweep + groove + sides);
+  };
+  p.hair = hairCap(p.parts.head, K.mat(0x2b1e15, { roughness: .5, metalness: .08 }), line, thick);
+  return p;
+}
+/** FIRDAUS: glossy slicked-back hair with a combed pompadour, tight sides, fine comb lines */
+function hairFirdaus(p) {
+  stripHair(p, 0x0c0a08);
+  const line = hl3(54, 82, 136);
+  const thick = (phi, v) => {
+    const top = .014 + .012 * Math.pow(1 - v, .8), pomp = .03 * gs(angD(phi, 0) / .85) * gs((v - .58) / .2);
+    const comb = .0012 * Math.sin(phi * 44) * sstep(.95, .7, v) * sstep(.08, .3, v), sides = -.006 * Math.pow(Math.abs(Math.sin(phi)), 3) * v;
+    return Math.max(.004, top + pomp + comb + sides);
+  };
+  p.hair = hairCap(p.parts.head, K.mat(0x0d0b09, { roughness: .26, metalness: .2 }), line, thick);
+  return p;
+}
+/** round mouth (an ellipse that opens into an oval when talking) and soft capsule brows, for every face */
+function softFace(p, mouthHex) {
+  const q = p.parts;
+  q.mouth.geometry = new T.SphereGeometry(1, 40, 20).scale(.046, .0085, .009);
+  if (mouthHex !== undefined) q.mouth.material = new T.MeshBasicMaterial({ color: mouthHex });
+  for (const b of [q.browL, q.browR]) if (b) b.geometry = new T.CapsuleGeometry(.0095, .066, 8, 24).rotateZ(PI / 2).scale(1, 1, .8);
+  return p;
+}
+/** a soft shoulder line: one capsule across the top of the torso joining both shoulder balls */
+function shoulderLine(p) {
+  const m = p.parts.torso.material, y = new T.Mesh(new T.CapsuleGeometry(.074, .6, 12, 40).rotateZ(PI / 2), m);
+  y.position.set(0, 1.388, -.005); y.scale.set(1, 1, 1.02); y.castShadow = y.receiveShadow = true; p.add(y); p.parts.yoke = y; return p;
+}
+/** round the open sleeve / trouser ends with a small rolled cuff, so no cylinder ends in a hard rim */
+function softCuffs(p) {
+  for (const n of ['armL', 'armR', 'legL', 'legR']) { const piv = p.parts[n], arm = n[0] === 'a', len = arm ? .58 : .8, lo = piv.children[2];
+    if (!lo || !lo.geometry || !lo.geometry.parameters) continue; const r = lo.geometry.parameters.radiusBottom;
+    const c = K.mesh(new T.TorusGeometry(r - .006, .0075, 12, 48), lo.material, 0, -len + .004, 0); c.rotation.x = PI / 2; piv.add(c); }
+  return p;
+}
+/** RINA's tudung + kain rebuilt: a bell drape with a rolled (round) hem, a skirt that tucks under the jacket */
+function rinaSmooth(p) {
+  const old = []; p.traverse(o => { if (o.isMesh && o.geometry && (o.geometry.type === 'LatheGeometry' || (o.geometry.type === 'CylinderGeometry' && o.parent === p && o.position.y < .5))) old.push(o); });
+  old.forEach(o => o.parent.remove(o));
+  const TM = K.mat(0xcdb79c, { roughness: .85, side: T.DoubleSide });
+  const outer = [[.14, .02], [.21, -.01], [.29, -.035], [.37, -.075], [.425, -.14], [.45, -.21], [.46, -.265]];
+  const hem = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * PI; hem.push([.448 + .012 * Math.cos(a), -.268 - .012 * Math.sin(a)]); }
+  const inner = [[.436, -.25], [.43, -.2], [.405, -.13], [.35, -.07], [.27, -.03], [.19, 0], [.13, .02]];
+  const prof = [...outer, ...hem.slice(1), ...inner].map(([r, y]) => new T.Vector2(r, y));
+  const drape = K.mesh(new T.LatheGeometry(prof, 96), TM, 0, 1.5, -.005); drape.scale.set(1.12, 1, .84); drape.castShadow = false; p.add(drape); p.drape = drape;
+  const SM = K.mat(0x22252b, { roughness: .8 });
+  const skirt = K.mesh(new T.CylinderGeometry(.238, .335, .9, 72, 1, true), new T.MeshStandardMaterial({ color: 0x22252b, roughness: .8, side: T.DoubleSide }), 0, .45, 0); skirt.scale.z = .62; p.add(skirt);
+  const hemR = K.mesh(new T.TorusGeometry(.335, .011, 12, 96), SM, 0, .011, 0); hemR.rotation.x = PI / 2; hemR.scale.set(1, .62, 1); p.add(hemR);
+  return p;
+}
+// every builder used in this episode goes through the smooth pass
+{ const H0 = haziq, F0 = firdaus, R0 = rina;
+  haziq = () => softCuffs(shoulderLine(softFace(hairHaziq(H0()))));
+  firdaus = () => softCuffs(shoulderLine(softFace(hairFirdaus(F0()))));
+  rina = () => softCuffs(softFace(rinaSmooth(R0()), 0x7a3a3a)); }
+
 // ================= Kononnya Driver Grab — Episod 1 shots =================
 const at = (p, x, z, ry = 0, y = 0) => { p.position.set(x, y, z); p.rotation.y = ry; p.baseY = y; return p; };
 const yawTo = (p, x, z) => Math.atan2(x - p.position.x, z - p.position.z);
@@ -3436,8 +3544,9 @@ function wetRig(h) { const m = new T.MeshStandardMaterial({ color: 0x3e6a92, tra
   const dr = []; for (let i = 0; i < 3; i++) { const d = new T.Mesh(new T.PlaneGeometry(.025, .14), m); d.position.set(-.08 + i * .07, 1.02, .158); g.add(d); dr.push(d); }
   return k => { g.visible = k > .01; const s = Math.max(.01, k); a.scale.set(s, s * 1.15, 1); b2.scale.setScalar(Math.max(.01, k * 1.1 - .1)); dr.forEach((d, i) => { const q = clamp(k * 1.4 - .3 - i * .1); d.scale.set(1, Math.max(.01, q), 1); d.position.y = 1.08 - .07 * q; }); }; }
 
-// ================= Kononnya Driver Grab — Episod 2 shots =================
+// ================= Kononnya Driver Grab — Episod 2 (remake): he laughs, the secretary smiles =================
 const FZ = [1.3, -1.85];                       // where Firdaus stands, at the head of the table, facing Haziq
+const RZ = [1.55, 1.1];                        // where Pn. Rina stands once she is in
 const HZHEAD = V3(0, 1.48, -2.8), HZCHEST = V3(0, 1.18, -2.76);
 const FLASH = 'sepia(.55) saturate(.8) contrast(1.08) brightness(.9)';
 const hook = (top, big, o, col = '#ffd24a') => `<div style="position:absolute;top:9%;left:0;right:0;opacity:${o}"><div style="font-size:.5em;letter-spacing:.22em;color:#f6f0e2">${top}</div><div style="font-size:1.25em;letter-spacing:.03em;color:${col};margin-top:.18em">${big}</div></div>`;
@@ -3447,25 +3556,64 @@ function deskHands(h, T0, dx = .2, z = -2.44) { reach(h, 'armL', V3(-dx + Math.s
 function armHands(h, scene) { scene.boss.updateMatrixWorld(true); const top = scene.boss.top;
   h.ikSolids = scene.ikSolids.concat(top.children.filter(m => m.userData.solid).map(m => new T.Box3().setFromObject(m)));
   reach(h, 'armL', top.localToWorld(V3(-.53, .94, .16))); reach(h, 'armR', top.localToWorld(V3(.53, .94, .16))); }
+/** close-up lighting for Haziq in the boss chair: a soft fill on the face, a rim on the hair so it separates from the black leather */
+function haziqLights(scene) { const f = new T.PointLight(0xfff0e2, 4.5, 4, 1.5); f.position.set(.55, 1.85, -1.5); const r = new T.PointLight(0xdfe8ff, 3.5, 2.2, 1.4); r.position.set(-.35, 2.25, -3.25); scene.add(f, r); }
 function firdausAt(scene, x = FZ[0], z = FZ[1]) { const f = firdaus(); scene.add(f); at(f, x, z); f.rotation.y = yawTo(f, 0, -2.9); f.ry0 = f.rotation.y; return f; }
+/** Pn. Rina standing at RZ with her tablet in the left hand; returns a per-frame poser */
+function rinaAt(scene, x = RZ[0], z = RZ[1]) { const r = rina(), tb = tablet(); tb.rotation.order = 'YXZ'; scene.add(r, tb); at(r, x, z); r.rotation.y = yawTo(r, 0, -2.9); r.ry0 = r.rotation.y;
+  return (T0, o = {}) => { P.reset(r); at(r, r.position.x, r.position.z, r.ry0); life(r, T0, { look: 0 }); restArms(r, T0);
+    holdObj(r, 'armL', LW(r, -.1, 1.0, .27), tb, LW(r, 0, .07, .1).sub(LW(r, 0, 0, 0))); tb.rotation.set(-.35, r.rotation.y, 0); reach(r, 'armR', LW(r, .08, .98, .29)); blink(r, T0, o.blink || 3.4); return r; }; }
 function sweat(p) { const d = K.mesh(new T.SphereGeometry(.014, 16, 12), new T.MeshStandardMaterial({ color: 0xcfe8ff, roughness: .02, metalness: .2, transparent: true, opacity: .85 }), .16, .36, .17); d.scale.set(.8, 1.3, .8); p.parts.head.add(d); d.visible = false;
   return (T0, a) => { const u = clamp((T0 - a) / 1.6); d.visible = T0 > a; d.position.set(.16 - .015 * u, .36 - .2 * u, .17 + .045 * u); }; }
-function policeLights(scene) { const r = new T.PointLight(0xff2a2a, 0, 14, 1.2), b = new T.PointLight(0x2a5aff, 0, 14, 1.2); r.position.set(-2.5, 2.2, -6.2); b.position.set(2.5, 2.2, -6.2); scene.add(r, b);
-  return (T0, k) => { const s = Math.sin(T0 * 9.4); r.intensity = k * 9 * Math.max(0, s); b.intensity = k * 9 * Math.max(0, -s); }; }
+/** an upright phone; the screen faces the phone's +z */
+function phoneUp(tex) { const g = new T.Group(); g.rotation.order = 'YXZ'; g.add(box(.076, .152, .011, 0x111116, 0, 0, 0, { metalness: .5, roughness: .35 }));
+  if (tex) { const s = new T.Mesh(new T.PlaneGeometry(.068, .136), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); s.position.z = .0058; g.add(s); } return g; }
+/** the phone video: "malam reunion", Haziq's voice, a line he never said */
+const vidTex = () => screenTex((g, T0) => { g.fillStyle = '#060608'; g.fillRect(0, 0, SCW, SCH); statusBar(g, '9:52');
+  g.fillStyle = '#fff'; g.font = '700 34px Inter, Arial'; g.fillText('Reunion_22Dis.mp4', 40, 160); g.font = '500 24px Inter, Arial'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('Galeri · Video · 0:41', 40, 198);
+  // the clip: a dim ballroom, a man in a light-blue shirt in the middle
+  const y0 = 250, vh = 470, gr = g.createLinearGradient(0, y0, 0, y0 + vh); gr.addColorStop(0, '#5a3f2a'); gr.addColorStop(1, '#22160e'); g.fillStyle = gr; g.fillRect(0, y0, SCW, vh);
+  g.fillStyle = 'rgba(255,214,150,.55)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(50 + i * 85, y0 + 46, 9, 0, 2 * PI); g.fill(); }
+  g.fillStyle = 'rgba(20,12,8,.8)'; for (const [x, w] of [[30, 150], [420, 160]]) { g.beginPath(); g.ellipse(x + w / 2, y0 + vh - 90, w / 2, 26, 0, 0, 2 * PI); g.fill(); g.fillRect(x + w / 2 - 6, y0 + vh - 90, 12, 90); }
+  const cx = SCW / 2, bob = Math.sin(T0 * 3) * 3; g.fillStyle = '#8fb4d2'; g.beginPath(); g.ellipse(cx, y0 + vh - 40 + bob, 92, 150, 0, PI, 2 * PI); g.fill();
+  g.fillStyle = '#b98058'; g.beginPath(); g.ellipse(cx, y0 + 190 + bob, 62, 72, 0, 0, 2 * PI); g.fill(); g.fillStyle = '#15100c'; g.beginPath(); g.ellipse(cx, y0 + 150 + bob, 64, 38, 0, PI, 2 * PI); g.fill();
+  const talking = T0 > 72.5 && T0 < 75.7, env = K.ENV ? K.ENV[clamp(Math.round(T0 * 30), 0, K.ENV.length - 1)] || 0 : 0;
+  g.fillStyle = '#1a1210'; g.beginPath(); g.ellipse(cx, y0 + 222 + bob, 18, 3 + (talking ? 16 * env : 0), 0, 0, 2 * PI); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = y0; y < y0 + vh; y += 6) g.fillRect(0, y, SCW, 2);                                   // grain lines
+  g.fillStyle = '#e8483a'; g.beginPath(); g.arc(46, y0 + 34, 9, 0, 2 * PI); g.fill(); g.fillStyle = '#fff'; g.font = '600 22px Inter, Arial'; g.fillText('22/12  23:41', 64, y0 + 42);
+  // waveform
+  const wy = 860; g.fillStyle = 'rgba(255,255,255,.08)'; rr(g, 30, wy - 90, SCW - 60, 180, 24, 'rgba(255,255,255,.07)');
+  for (let i = 0; i < 46; i++) { const ph = i * .7 + T0 * 9, a = talking ? (.25 + .75 * env) * (.4 + .6 * Math.abs(Math.sin(ph) * Math.cos(ph * .37))) : .06 + .03 * Math.abs(Math.sin(ph));
+    g.fillStyle = talking ? '#ff5a4a' : 'rgba(255,255,255,.35)'; const hh = 150 * a; rr(g, 50 + i * 11, wy - hh / 2, 6, Math.max(6, hh), 3, g.fillStyle); }
+  // subtitle of the line he never said
+  const so = clamp((T0 - 73.3) / .3); if (so > 0) { g.globalAlpha = so; rr(g, 40, 1000, SCW - 80, 96, 20, 'rgba(0,0,0,.7)'); g.fillStyle = '#ffd24a'; g.font = '800 36px Inter, Arial'; g.textAlign = 'center'; g.fillText('"Aku bunuh kau, Firdaus."', SCW / 2, 1062); g.textAlign = 'left'; g.globalAlpha = 1; }
+  const pr = clamp((T0 - 69.7) / 8); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(40, 1140, SCW - 80, 6); g.fillStyle = '#fff'; g.fillRect(40, 1140, (SCW - 80) * (.35 + .5 * pr), 6); });
+/** Rina's tablet, an audio editor: his voice cut into pieces and put back in a new order */
+const editTex = () => screenTex((g, T0) => { g.fillStyle = '#101218'; g.fillRect(0, 0, SCW, SCH); statusBar(g, '9:58');
+  g.fillStyle = '#fff'; g.font = '800 36px Inter, Arial'; g.fillText('SuntingAudio', 40, 150); g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '500 24px Inter, Arial'; g.fillText('Projek: REUNION_FINAL_v3', 40, 190);
+  const tracks = [['suara_haziq_ucapan.wav', '#3d8bff'], ['suara_haziq_tamat.wav', '#3d8bff'], ['SUNTING: "aku bunuh kau"', '#e8483a']];
+  tracks.forEach(([n, c], i) => { const y = 280 + i * 230; g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 24px Inter, Arial'; g.fillText(n, 40, y - 14);
+    rr(g, 30, y, SCW - 60, 150, 16, 'rgba(255,255,255,.06)');
+    const segs = i < 2 ? [[40, 220], [270, 520]] : [[60, 170], [205, 330], [365, 520]];
+    segs.forEach(([a, b], j) => { const lift = i === 2 ? 1 - smooth((T0 - 102.6 - j * .35) / .4) : 0; rr(g, a, y + 14 - lift * 40, b - a, 122, 10, c + (i === 2 ? 'cc' : '88'));
+      g.fillStyle = 'rgba(255,255,255,.75)'; for (let x = a + 6; x < b - 6; x += 7) { const hh = 10 + 46 * Math.abs(Math.sin(x * .13 + i * 2 + j)); g.fillRect(x, y + 75 - hh / 2 - lift * 40, 3, hh); } }); });
+  // the cuts, marked with scissors lines
+  g.strokeStyle = '#ffd24a'; g.lineWidth = 3; g.setLineDash([10, 8]); for (const x of [170, 205, 330, 365]) { g.beginPath(); g.moveTo(x, 720); g.lineTo(x, 900); g.stroke(); } g.setLineDash([]);
+  const ph = 40 + clamp((T0 - 102.0) / 3.2) * 480; g.fillStyle = '#ffd24a'; g.fillRect(ph, 250, 3, 690);
+  rr(g, 40, 1010, SCW - 80, 110, 22, 'rgba(232,72,58,.18)'); g.fillStyle = '#ff7a6a'; g.font = '700 28px Inter, Arial'; g.fillText('Eksport siap · dihantar kepada: F.', 70, 1075); });
 
 
-// ---------- TikTok cover, Episod 2: Haziq in the boss chair, smiling, the stamped file and the BMW key in front of him;
-// Firdaus in the foreground, pale, sweating, head bowed, hands clasped ----------
+// ---------- TikTok cover, Episod 2: over Haziq's shoulder in the boss chair; Firdaus laughing, holding up the phone with
+// the fake video; behind him, at the glass door, Pn. Rina smiles ----------
 S(st => ({ caption: '', setup() {
-  const scene = boardroom2('day'), cam = K.camera(42), h = haziq(); seatBoss(scene, h);
-  const f = firdaus(); scene.add(f); at(f, .84, -1.82); f.rotation.y = yawTo(f, -.35, .6);
-  const pale = paleRig(f, 0xe6c2a0, 0xd8d8d0), sw = sweat(f);
-  const fd = folder(); scene.add(fd); fd.position.set(.12, .896, -2.3); fd.rotation.y = PI - .25; fd.open(1); fd.stamp(1);
-  const key = bmwKey(1.9); scene.add(key); key.position.set(-.3, .905, -2.25); key.rotation.set(-PI / 2, 0, .6);
-  const fill = new T.PointLight(0xffe2b0, 5, 4, 1.6); fill.position.set(.2, 1.9, -1.3); scene.add(fill);
-  return { scene, camera: cam, update(t, k) { const T0 = 60.5;
-    camTo(cam, [-.02, 1.66, 1.25], [.42, 1.42, -2.3]);
-    bossSit(h); P.reset(h); deskHands(h, T0, .2, -2.46); smirk(h, .85, 1); P.brows(h, .3); lookAt(h, cam.position, .45); h.parts.eyes.forEach(e => e.scale.y = .8);
-    P.reset(f); pale(.8); P.brows(f, -.8); f.parts.head.rotation.x += .32; f.rotation.x = .05; f.parts.mouth.scale.set(.85, 1.6, 1); sw(T0, 50);
-    reach(f, 'armL', LW(f, -.088, 1.0, .27)); reach(f, 'armR', LW(f, .088, 1.0, .27)); } };
+  const scene = boardroom2('day'), cam = K.camera(44), h = haziq(); seatBoss(scene, h);
+  const f = firdausAt(scene), tex = vidTex(), ph = phoneUp(tex); scene.add(ph); const rp = rinaAt(scene, 3.35, -.11);
+  const fill = new T.PointLight(0xfff0e0, 5, 4.5, 1.5); fill.position.set(.3, 1.9, -2.3); scene.add(fill);
+  const rim = new T.PointLight(0xffe2c0, 3, 3, 1.5); rim.position.set(2.6, 2.1, .6); scene.add(rim);
+  return { scene, camera: cam, update(t, k) { const T0 = 74.0; tex.draw(T0);
+    camTo(cam, [-1.05, 1.66, -2.74], [2.15, 1.55, -1.24]);
+    bossSit(h); P.reset(h); deskHands(h, T0); P.brows(h, -.35);
+    P.reset(f); life(f, T0, { look: 0 }); restArms(f, T0); laugh(f, 22.15, .3, .85); f.parts.eyes.forEach(e => e.scale.y = .5); P.brows(f, .12); f.parts.head.rotation.x += -.06;
+    holdObj(f, 'armR', LW(f, .12, 1.36, .46), ph); ph.position.add(LW(f, 0, .06, .105).sub(LW(f, 0, 0, 0))); ph.rotation.set(-.08, f.rotation.y, 0);
+    const r = rp(T0); lookAt(r, HZHEAD, .6); smirk(r, 1.0, 1); r.parts.eyes.forEach(e => e.scale.y = .72); P.brows(r, .2); } };
 } }));
