@@ -3938,13 +3938,13 @@ K.shot = __shot;
 // Each beat plays one Episod 2 shot from a chosen moment (Ep2 time), so the lip-sync, poses and voice all line up;
 // on top: letterbox, a teal/amber grade, a vignette, white flash cuts, punch-in and camera shake, trailer subtitles, a title card.
 const FPS = 30;
-// [Ep2 shot, Ep2 start time, frames, options]
+// [Ep2 shot, Ep2 start time, frames, options]; cuts land on the score's beats (4.0, 7.5, 8.0) and the title on its last chord
 const TZ = [
   [6, 21.98, 53, { shake: .6, sub: [[0, '“Hahaha! Driver?”']] }],
-  [22, 65.32, 62, { flash: 1, push: .06, sub: [[0, '“Kau ingat kau sorang je ada bukti?”']] }],
-  [24, 72.45, 102, { flash: 1, push: .05, sub: [[0, 'Suara aku…'], [74.7, 'Suara aku… ugut nak bunuh dia.']] }],
-  [25, 76.30, 18, { flash: 1, shake: 1.6, punch: .1 }],
-  [28, 86.65, 72, { flash: 1, push: .05, sub: [[0, '“Tolong parkingkan…”'], [88.4, '“Tolong parkingkan… driver.”']] }],
+  [22, 65.32, 67, { flash: 1, push: .06, sub: [[0, '“Kau ingat kau sorang je ada bukti?”']] }],
+  [24, 72.45, 105, { flash: 1, push: .05, sub: [[0, 'Suara aku…'], [74.7, 'Suara aku… ugut nak bunuh dia.']] }],
+  [25, 76.30, 15, { flash: 1, shake: 1.6, punch: .1 }],
+  [28, 86.65, 67, { flash: 1, push: .05, sub: [[0, '“Tolong parkingkan…”'], [88.4, '“Tolong parkingkan… driver.”']] }],
   [32, 99.20, 27, { dip: 1, push: .07 }],
   [35, 105.70, 72, { push: .04, sub: [[0, 'Sejak bila…'], [106.6, 'Sejak bila… dia kerja untuk Firdaus?']] }],
 ];
