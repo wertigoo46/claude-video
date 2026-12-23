@@ -257,7 +257,7 @@ S(st => ({ caption: '"Kau ingat kau sorang je<br>ada bukti?"', setup() {
   const scene = boardroom2('day'), cam = K.camera(40), h = haziq(); seatBoss(scene, h); const f = firdausAt(scene), ph = phoneUp(); scene.add(ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; bossSit(h); life(h, T0, { look: .01 }); deskHands(h, T0); blink(h, T0);
     P.reset(f); life(f, T0, { look: 0 }); restArms(f, T0); speak(f, T0, 65.35, 67.3); smirk(f, .75, -1); P.brows(f, .5); f.parts.head.rotation.x += -.04; blink(f, T0);
-    const g = smooth((T0 - 66.2) / .45), out = smooth((T0 - 67.0) / .5), tg = LW(f, .4, .86, .04).lerp(LW(f, -.05, 1.24, .26), g).lerp(LW(f, .26, 1.08, .34), out);
+    const g = smooth((T0 - 66.2) / .45), out = smooth((T0 - 67.0) / .5), tg = LW(f, .4, .86, .04).lerp(LW(f, .08, 1.2, .31), g).lerp(LW(f, .26, 1.08, .34), out);
     const hp = holdObj(f, 'armR', tg, ph); ph.visible = out > .02; ph.position.add(LW(f, 0, .045, .095).sub(LW(f, 0, 0, 0))); ph.rotation.set(-.4, f.rotation.y, 0);
     K.dolly(cam, k, [-1.25, 1.52, -2.75], [-1.12, 1.52, -2.68], [.7, 1.38, -1.98]); camAlive(cam, T0); } };
 } }));
