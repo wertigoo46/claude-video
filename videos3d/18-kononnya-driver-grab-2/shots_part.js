@@ -205,9 +205,9 @@ S(st => ({ caption: '"…apa aku bisik kat telinga kau<br>semalam?"', filter: FL
   const scene = dewan(), cam = K.camera(32), h = haziq(), f = firdaus(); scene.add(h, f); at(f, .3, 0, -PI / 2); const wet = wetRig(h); wet(1);
   const gs = standGuests(scene, [[-1.6, -1.6], [1.8, -1.9]], 540, 0, 0);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setT(chip('SEMALAM · MALAM REUNION', smooth((t - .15) / .3) * (1 - smooth((t - 2.3) / .3)), 13, '#d8b060'), 1);
-    const s = ease((T0 - 48.6) / 1.1); P.reset(h); P.reset(f); at(h, lerp(-.1, .3, s), lerp(1.05, .58, s), PI); h.rotation.y = lerp(PI - .7, PI, s); life(h, T0, { look: 0 }); restArms(h, T0); walkBy(h, s * .62, .26, s > 0 && s < 1 ? 1 : 0); wet(1);
-    const w = T0 > 49.8 ? 1 : 0; h.parts.mouth.scale.set(1, 1 + w * 1.6 * Math.abs(Math.sin(T0 * 11)), 1); h.parts.head.rotation.x += .04 * s; blink(h, T0);
-    life(f, T0, { look: 0 }); restArms(f, T0); smirk(f, .6 * (1 - smooth((T0 - 50.4) / .5)), -1); f.parts.head.rotation.y += .12 * s; P.brows(f, .2 - .7 * smooth((T0 - 50.5) / .4)); blink(f, T0);
+    const s = ease((T0 - 48.6) / 1.1); P.reset(h); P.reset(f); at(h, lerp(-.1, .3, s), lerp(1.05, .65, s), PI); h.rotation.y = lerp(PI - .7, PI, s); life(h, T0, { look: 0 }); restArms(h, T0); walkBy(h, s * .62, .26, s > 0 && s < 1 ? 1 : 0); wet(1);
+    const w = T0 > 49.8 ? 1 : 0; h.parts.mouth.scale.set(1, 1 + w * 1.6 * Math.abs(Math.sin(T0 * 11)), 1); h.parts.head.rotation.x += .1 * s; blink(h, T0);
+    life(f, T0, { look: 0 }); restArms(f, T0, .02); smirk(f, .6 * (1 - smooth((T0 - 50.4) / .5)), -1); f.parts.head.rotation.y += .12 * s; P.brows(f, .2 - .7 * smooth((T0 - 50.5) / .4)); blink(f, T0);
     gs.forEach((g, i) => { P.reset(g); life(g, T0 + i); restArms(g, T0); });
     K.dolly(cam, k, [-2.3, 1.78, 1.55], [-2.08, 1.77, 1.32], [.3, 1.62, .3]); camAlive(cam, T0); } };
 } }));
