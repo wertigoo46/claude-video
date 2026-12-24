@@ -35,7 +35,7 @@ F[..., :3] = grade(F[..., :3], .9) * .8
 A = place(A, F, .5, 545, 690, 1 - ramp(1180, 1330))
 # ---- the hero, front and centre; his body melts into the dark of the room
 Hz[..., :3] = grade(Hz[..., :3], .95, 0)
-A = place(A, Hz, .72, 90, 600, 1 - ramp(1300, 1460) ** 1.2)
+A = place(A, Hz, .72, 25, 600, 1 - ramp(1300, 1460) ** 1.2)
 fog = np.exp(-((yy - 1560) / 90) ** 2) * (.55 + .45 * np.exp(-((xx - 540) / 600) ** 2)); A = A * (1 - .55 * fog[..., None]) + fog[..., None] * np.array([.05, .06, .09]) * .5
 # bokeh: soft out-of-focus city lights drifting behind and between them
 rb = np.random.default_rng(5); bk = np.zeros((H, W, 3), np.float32)
