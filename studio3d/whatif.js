@@ -1604,7 +1604,7 @@
   /** Instanced dal drops falling + growing splashes. .update(t, k) */
   function dalRain({ count = 260, w = 14, d = 10, h = 12, speed = 9, seed = 4, center = [0, 0, 0] } = {}) {
     const R = rng(seed), g = new THREE.Group(); g.position.set(...center); const dm = new THREE.MeshStandardMaterial({ color: DAL, roughness: .12, metalness: .05 });
-    const dg = new THREE.SphereGeometry(.035, 14, 10); dg.scale(1, 2.6, 1);
+    const dg = new THREE.SphereGeometry(.024, 14, 10); dg.scale(1, 3.4, 1);
     const im = new THREE.InstancedMesh(dg, dm, count); im.frustumCulled = false; g.add(im);
     const P = Array.from({ length: count }, () => ({ x: (R() - .5) * w, z: (R() - .5) * d, ph: R() * h, s: .7 + R() * .6 })), o = new THREE.Object3D();
     g.update = (t, k = 1) => { P.forEach((q, i) => { const y = h - ((t * speed * q.s + q.ph) % h); o.position.set(q.x, y, q.z); o.scale.setScalar(i / count < k ? q.s : .0001); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; };
@@ -1631,12 +1631,13 @@
     g.water = water; g.update = t => { water.position.y = .1 + .16 * clog + Math.sin(t * 2) * .004; }; return g;
   }
   /** Dark storm cloud cluster with an inner flash light. .update(t, flash 0..1) */
-  function stormCloud(s = 6, seed = 7, color = 0x3a3e4a) {
-    const g = new THREE.Group(), R = rng(seed), m = mat(color, { roughness: .95 });
-    for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), m); const a = R() * 6.28, rr = R() * s; b.position.set(Math.cos(a) * rr, (R() - .3) * s * .25, Math.sin(a) * rr * .6); b.scale.setScalar(s * (.25 + R() * .25)); b.scale.y *= .6; g.add(b); }
-    const fl = new THREE.PointLight(0xffe8b0, 0, s * 6, 1.2); fl.position.y = -s * .2; g.add(fl);
-    g.update = (t, f = 0) => { fl.intensity = 400 * f; }; return g;
+  function stormCloud(s = 6, seed = 7, color = 0x4a4e5c) {
+    cloud(.01, 1); const g = new THREE.Group(), R = rng(seed), base = new THREE.Color(color), lit = new THREE.Color(0xfff0d0), mats = [];
+    for (let i = 0; i < 56; i++) { const m = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: .95, color: base.clone().multiplyScalar(.5 + R() * .7) }); m.c0 = m.color.clone(); mats.push(m);
+      const sp = new THREE.Sprite(m); const a = R() * 6.28, rr = Math.sqrt(R()) * s; sp.position.set(Math.cos(a) * rr, (R() - .5) * s * .22, Math.sin(a) * rr * .5); const k = s * (.3 + R() * .35); sp.scale.set(k * 1.6, k, 1); g.add(sp); }
+    g.update = (t, f = 0) => mats.forEach(m => m.color.copy(m.c0).lerp(lit, f * .7)); return g;
   }
+
   /** Mangkuk tingkat (steel tiffin carrier). */
   function tiffin(s = 1) { const g = new THREE.Group(), st = { metalness: .85, roughness: .2 }; for (let i = 0; i < 3; i++) { g.add(cyl(.09, .085, .08, 0xd8dde2, 0, .045 + i * .085, 0, 32, st), cyl(.092, .092, .008, 0xb8bec6, 0, .085 + i * .085, 0, 32, st)); }
     [-1, 1].forEach(m => g.add(box(.012, .3, .02, 0xb8bec6, m * .095, .16, 0, st))); g.add(mesh(new THREE.TorusGeometry(.07, .008, 8, 24, Math.PI), mat(0x2a2a30), 0, .31, 0)); g.scale.setScalar(s); return g; }

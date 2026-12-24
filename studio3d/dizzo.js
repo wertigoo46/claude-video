@@ -288,9 +288,9 @@
         const rim = put(new THREE.TorusGeometry(.215, .022, 14, 80, Math.PI * 1.25), hm, 0, .2, .05); rim.rotation.z = -Math.PI * .125 - Math.PI / 2 + Math.PI; rim.scale.set(.98, 1.18, 1); rim.rotation.x = -.12; head.add(rim);
         // chin wrap + labuh drape over the shoulders and chest, a little longer in front
         const chin = put(new THREE.CylinderGeometry(.13, .19, .2, 48, 1, true), hm, 0, .03, -.005); chin.scale.z = .9; head.add(chin);
-        const prof = [[.18, .1], [.22, .02], [.33, -.06], [.41, -.12], [.435, -.2], [.44, -.3], [.435, -.38]].map(([r, y]) => new THREE.Vector2(r, y));
+        const prof = [[.18, .1], [.235, .035], [.345, -.02], [.405, -.07], [.422, -.14], [.418, -.27], [.41, -.38]].map(([r, y]) => new THREE.Vector2(r, y));
         const dg = new THREE.LatheGeometry(prof, 72); const pa = dg.attributes.position;
-        for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const f = clamp01((-.04 - y) / .34); const zs = lerp01(.8, .6, clamp01((.02 - y) / .14)); pa.setY(i, y - f * .07 * Math.max(0, z / .42) - f * .025 * Math.max(0, -z / .42)); pa.setZ(i, z * zs + .012 * f); }
+        for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const f = clamp01((-.04 - y) / .34); const zs = lerp01(.82, .62, clamp01((-.02 - y) / .16)); pa.setY(i, y - f * .07 * Math.max(0, z / .42) - f * .025 * Math.max(0, -z / .42)); pa.setZ(i, z * zs + .012 * f); }
         dg.computeVertexNormals(); const drape = put(dg, hm, 0, 0, -.01); head.add(drape);
         const hem = put(new THREE.TorusGeometry(.42, .012, 8, 96), sm(hc.clone().multiplyScalar(.85).getHex(), { roughness: .8 }), 0, -.4, -.01); hem.rotation.x = Math.PI / 2; hem.scale.y = .74; hem.visible = false; head.add(hem);
         const pin = put(new THREE.SphereGeometry(.018, 20, 14), sm(0xe8c46a, { roughness: .25, metalness: .8 }), .085, .02, .16); head.add(pin);

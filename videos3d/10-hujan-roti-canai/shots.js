@@ -132,7 +132,7 @@ function taman({ mood = 'grey', cars = true } = {}) {
   const tw = K.twinTowers(1.1); tw.position.set(-6, 0, -130); sc.add(tw); const kt = K.klTower(.9); kt.position.set(30, 0, -140); sc.add(kt); sc.towers = tw;
   if (mood === 'night' || mood === 'storm') tw.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0xbcd4ff); o.material.emissiveIntensity = .3; } });
   sc.add(K.skyline({ count: 60, w: 260, d: 40, z: -170, hMin: 10, hMax: 34, seed: 3 }));
-  if (mood === 'grey' || mood === 'storm') [[-30, 30, -95, 2.4], [12, 26, -100, 2.0], [40, 34, -110, 2.6], [-8, 38, -80, 2.2]].forEach(([x, y, z, s], i) => { const c = K.cloud(s, i + 2); c.position.set(x, y, z); c.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.setHex(mood === 'storm' ? 0x3a3e4a : 0x9aa2b0); } }); sc.add(c); });
+  if (mood === 'grey' || mood === 'storm') [[-30, 30, -95, 2.4], [12, 26, -100, 2.0], [40, 34, -110, 2.6], [-8, 38, -80, 2.2]].forEach(([x, y, z, s], i) => { const c = K.cloud(s, i + 2); c.position.set(x, y, z); c.traverse(o => { if (o.isSprite) { o.material = o.material.clone(); o.material.color.setHex(mood === 'storm' ? 0x4a4e5c : 0xa8aebb); } }); sc.add(c); });
   if (mood === 'day' || mood === 'golden') [[-30, 30, -95, 1.6], [12, 26, -100, 1.3], [40, 34, -110, 1.8]].forEach(([x, y, z, s], i) => { const c = K.cloud(s, i + 2); c.position.set(x, y, z); sc.add(c); });
   return sc;
 }
@@ -170,9 +170,9 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const u = umbrella(0x2f6fd0); grip(g, u, 'R', [0, -.4, .05]); const rr = K.rotiRain({ count: 120, w: 14, d: 10, h: 14, center: [0, 0, -2] }); scene.add(rr);
   const one = K.rotiDisc(.2, 7); scene.add(one);
   return { scene, camera: cam, update(t, k) {
-    D.reset(g); g.position.set(0, 0, -.9); D.idle(g, t, 0); g.parts.head.rotation.y = 0; holdUmb(g, u); g.parts.head.rotation.x = -.45; D.brows(g, -.4);
-    K.dolly(cam, k, [.75, 1.15, .1], [.7, 1.12, .0], [-.1, 4.2, -1.5]); rr.update(t + 4, .5);
-    const e = clamp(t / 1.75); one.position.set(-.05 + .3 * (1 - e), lerp(7, 2.6, e * e * .9 + e * .1), -.95); one.rotation.set(Math.sin(t * 4) * .5, t * 3, .3);
+    D.reset(g); g.position.set(0, 0, -.9); D.idle(g, t, 0); g.parts.head.rotation.y = 0; holdUmb(g, u); u.rotateX(-.5); u.rotateZ(-.25); g.parts.head.rotation.x = -.45; D.brows(g, -.4); g.parts.mouth.scale.set(1, 1 + 1.2 * clamp((t - 1) / .5), 1.1);
+    K.dolly(cam, k, [.55, .95, 1.1], [.5, .95, .9], [-.05, 2.6, -1.0]); rr.update(t + 4, .5);
+    const e = clamp(t / 1.75); one.position.set(-.05 + .3 * (1 - e), lerp(6.5, 2.35, e * e * .9 + e * .1), -.75); one.rotation.set(Math.sin(t * 4) * .5, t * 3, .3);
   } }; } }); }
 
 // 3. roti canai panas! — roti terjuntai atas kepala Dizzo, berwap
@@ -197,22 +197,22 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   strewn(scene, 60, -9, 9, -1.2, 4.6, .002, 5);
   const ps = [[0, -.9, 0xe8333a], [2.0, -1.1, 0xffd84a], [-2.2, -.8, 0x2f8f5a], [4.2, -.9, 0x7a4fc2], [-4.8, 1.5, 0xff7a1a]].map(([x, z, c], i) => { const p = K.personHD(PEOPLE[[0, 3, 4, 5, 2][i]]); p.position.set(x, 0, z); scene.add(p); p.u = umbrella(c); grip(p, p.u, 'R', [0, -.4, .05]); return p; });
   return { scene, camera: cam, update(t, k) {
-    const e = smooth(k); cam.position.set(lerp(1.2, 0, e), lerp(1.6, 9.5, e), lerp(5.5, 14, e)); cam.lookAt(lerp(.5, 0, e), lerp(1.7, 2.5, e), lerp(-1, -6, e)); rr.update(t, 1);
+    const e = smooth(k); cam.position.set(lerp(1.2, 3.5, e), lerp(1.6, 10, e), lerp(5.5, 12.5, e)); cam.lookAt(lerp(.5, 0, e), lerp(1.7, .5, e), lerp(-1, -6, e)); rr.update(t, 1);
     ps.forEach((p, i) => { D.reset(p); D.idle(p, t + i, 0); holdUmb(p, p.u); p.parts.head.rotation.x = -.35; });
   } }; } }); }
 
 // 5. Dan hari ketujuh nanti… — awan ribut gelap berkumpul atas KLCC
 { const st = at(1.45); K.shot({ dur: 1.45, value: '7', status: 'MISTERI', statusColor: YELLOW, caption: 'Dan hari ketujuh nanti…', setup() {
   const scene = taman({ mood: 'storm', cars: false }), cam = K.camera(40);
-  const sc1 = K.stormCloud(22, 3); sc1.position.set(-6, 62, -125); scene.add(sc1); const sc2 = K.stormCloud(14, 8); sc2.position.set(18, 50, -110); scene.add(sc2);
-  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [1.5, 1.4, 4.0], [1.2, 1.5, 3.4], [-4, 22, -120]); sc1.rotation.y = t * .05; sc1.update(t, Math.max(0, Math.sin(t * 7)) * (t > .8 && t < 1.05 ? 1 : 0)); } }; } }); }
+  const sc1 = K.stormCloud(60, 3); sc1.position.set(-6, 78, -135); scene.add(sc1); const sc2 = K.stormCloud(40, 8); sc2.position.set(30, 60, -120); scene.add(sc2);
+  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [2, 8.2, 6.5], [1.6, 9.2, 5.6], [-4, 26, -120]); sc1.rotation.y = t * .05; sc1.update(t, Math.max(0, Math.sin(t * 7)) * (t > .8 && t < 1.05 ? 1 : 0)); } }; } }); }
 
 // 6. langit turunkan benda lain. — bawah awan ribut, cahaya berkelip di dalam, "?"
 { const st = at(1.5); K.shot({ dur: 1.5, leftLabel: 'HUJAN', value: '?', status: 'BENDA LAIN', statusColor: YELLOW, caption: 'langit turunkan benda lain.', setup() {
   const scene = taman({ mood: 'storm', cars: false }), cam = K.camera(50);
-  const sc1 = K.stormCloud(9, 5); sc1.position.set(0, 16, -12); scene.add(sc1); const q = tag(scene, '?', 2.2, '#ffd84a', '#16161c');
-  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [0, 1.6, 3.5], [0, 1.6, 3.2], [0, 12, -10]); sc1.rotation.y = t * .12; sc1.update(t, .25 + .2 * Math.sin(t * 13) * Math.sin(t * 5));
-    q.position.set(0, 11.2, -9); q.face(cam); q.pop(pop(t, .35, .3)); } }; } }); }
+  const sc1 = K.stormCloud(22, 5); sc1.position.set(0, 15, -30); scene.add(sc1); const q = tag(scene, '?', 2.2, '#ffd84a', '#16161c');
+  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [0, 1.6, 3.5], [0, 1.6, 3.2], [0, 7, -10]); sc1.rotation.y = t * .12; sc1.update(t, .25 + .2 * Math.sin(t * 13) * Math.sin(t * 5));
+    q.position.set(0, 7.6, -9); q.face(cam); q.pop(pop(t, .35, .3)); } }; } }); }
 
 // 7. Yang tu, paling tak masuk akal. — Dizzo di pagar rumah tengok langit, garu kepala
 { const st = at(2.65); K.shot({ dur: 2.65, leftLabel: 'HUJAN', value: '?', status: 'TAK MASUK AKAL', statusColor: YELLOW, caption: 'Yang tu,<br>paling tak masuk akal.', setup() {
@@ -245,9 +245,9 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const rr = K.rotiRain({ count: 90, w: 12, d: 8, h: 12, speed: 2.2, center: [0, 0, -2.5] }); scene.add(rr);
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [.1, 1.55, 3.6], [.05, 1.6, 3.1], [0, 1.6, -1]); rr.update(t, .6);
-    [[a, pa, ra, .0], [b, pb, rb, .35]].forEach(([p, pl, r, d]) => { D.reset(p); D.idle(p, t, 0); p.parts.head.rotation.y = 0; p.updateMatrixWorld(true); const P = p.localToWorld(V(0, 2.02 / p.scale.x * .94, .18)); pl.position.copy(P); pl.rotation.set(0, 0, 0);
-      reach(p, 'L', P.clone().add(V(-.15, -.02, 0))); reach(p, 'R', P.clone().add(V(.15, -.02, 0))); p.parts.head.rotation.x = -.45; laugh(p, t, .5);
-      const e = clamp((t - d) / 1.1); r.position.copy(P).add(V(0, .03 + 4 * (1 - e) * (1 - e), 0)); r.rotation.set((1 - e) * Math.sin(t * 5) * .8, t * 2 * (1 - e), 0); });
+    [[a, pa, ra, .0], [b, pb, rb, .35]].forEach(([p, pl, r, d]) => { D.reset(p); D.idle(p, t, 0); p.parts.head.rotation.y = 0; p.updateMatrixWorld(true); const P = p.localToWorld(V(0, 1.3, .44)); pl.position.copy(P); pl.rotation.set(0, 0, 0);
+      reach(p, 'L', P.clone().add(V(-.15, -.01, 0))); reach(p, 'R', P.clone().add(V(.15, -.01, 0))); p.parts.head.rotation.x = -.4; laugh(p, t, .5);
+      const e = clamp((t - d) / 1.1); r.position.copy(P).add(V(0, .035 + 4 * (1 - e) * (1 - e), 0)); r.rotation.set((1 - e) * Math.sin(t * 5) * .8, t * 2 * (1 - e), 0); });
     D.reset(g); D.idle(g, t, 0); g.parts.head.rotation.y = 0; eat(g, .55 + .45 * Math.max(0, Math.sin(t * 5))); upright(rg, 0, -.9); laugh(g, t, .4);
     D.reset(mk); D.idle(mk, t, 0); mk.parts.head.rotation.y = 0; eat(mk, .5 + .4 * Math.max(0, Math.sin(t * 4 + 1))); upright(rm, 0, -.9);
   } }; } }); }
@@ -259,7 +259,7 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const b1 = K.plasticBag(), b2 = K.plasticBag(0xffe8e8), tf = K.tiffin(1.1), b3 = K.plasticBag(); grip(w1, b1, 'R', [0, -.42, .03]); grip(w1, b2, 'L', [0, -.42, .03]); grip(w2, tf, 'R', [0, -.42, .03]); grip(w3, b3, 'L', [0, -.42, .03]);
   return { scene, camera: cam, update(t, k) {
     K.dolly(cam, k, [.8, 1.45, 4.2], [.6, 1.45, 3.7], [0, 1.25, 0]);
-    [[w1, -.4, .3], [w2, .55, .0], [w3, 1.6, -.5]].forEach(([p, x, z], i) => { D.reset(p); p.position.set(x - .6 + t * .55, 0, z + .5 * t); p.rotation.y = .7; walk9(p, t * 6 + i, .32); p.parts.head.rotation.y = -.4; laugh(p, t, .3); p.parts.armL.rotation.x *= .4; p.parts.armR.rotation.x *= .4; });
+    [[w1, -.4, .3], [w2, .55, .0], [w3, 1.6, -.5]].forEach(([p, x, z], i) => { D.reset(p); p.position.set(x - .6 + t * .55, 0, z + .5 * t); p.rotation.y = .7; walk9(p, t * 6 + i, .32); p.parts.head.rotation.y = -.4; laugh(p, t, .3); p.parts.armL.rotation.x *= .4; p.parts.armR.rotation.x *= .4; if (p === w2) { p.parts.armL.rotation.x = .05; p.parts.armR.rotation.x = -.1; } });
     [b1, b2, tf, b3].forEach(o => upright(o));
   } }; } }); }
 
@@ -277,7 +277,7 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const man = K.personHD(PEOPLE[4]); scene.add(man); const w = K.personHD(PEOPLE[6]); w.position.set(-1.6, 0, -.8); w.rotation.y = .6; scene.add(w); const c = K.personHD(PEOPLE[7]); c.position.set(1.9, 0, -.9); c.rotation.y = -.6; scene.add(c);
   const rr = K.rotiRain({ count: 70, w: 12, d: 8, h: 12, center: [0, 0, 0] }); scene.add(rr);
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [.6, 1.3, 5.0], [.4, 1.35, 4.4], [0, 1.0, 1.0]); rr.update(t + 5, .4);
+    K.dolly(cam, k, [.6, 1.5, 6.8], [.4, 1.5, 6.1], [0, 1.0, 1.2]); rr.update(t + 5, .4);
     D.reset(man); const s = smooth(ramp(t, .35, .5)); man.position.set(lerp(-.6, .25, smooth(clamp(t / .9))), 0, 1.4); man.rotation.y = PI / 2; if (t < .5) walk9(man, t * 7, .35);
     const p = man.parts; p.legR.rotation.x = lerp(p.legR.rotation.x, -1.25, s); p.legL.rotation.x = lerp(p.legL.rotation.x, .25, s); p.kneeR.rotation.x = lerp(p.kneeR.rotation.x, .1, s); p.torso.rotation.x = -.35 * s; armsUp(man, .7 * s, t, .25 * s); D.brows(man, -1 * s); p.mouth.scale.set(1, 1 + 2.4 * s, 1.2); p.eyes.forEach(e => e.scale.setScalar(1 + .35 * s));
     [w, c].forEach((q, i) => { D.reset(q); D.idle(q, t + i, 0); q.parts.head.rotation.y = 0; lookAtPt(q, V(.2, 1.2, 1.4), 1); const a = smooth(ramp(t, .6, .3)); D.brows(q, -.8 * a); q.parts.mouth.scale.set(1, 1 + 1.6 * a, 1); });
@@ -291,7 +291,7 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const car = K.car(0xe8333a); car.scale.setScalar(.85); scene.add(car); for (let j = 0; j < 6; j++) { const d = K.rotiDisc(.16, j + 40); d.position.set((j % 2 - .5) * .5, 1.43 + j * .012, (Math.floor(j / 2) - 1) * .5); d.rotation.y = j; car.add(d); }
   const fly = Array.from({ length: 6 }, (_, i) => { const d = K.rotiDisc(.15, i + 60); scene.add(d); return d; });
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [-.5, .9, 7.2], [-.3, 1.0, 6.6], [.4, .6, 2.2]);
+    K.dolly(cam, k, [-.6, 2.7, 7.6], [-.3, 2.6, 7.2], [.2, .4, 2.0]);
     const e = t / 1.45; car.position.set(lerp(-3.4, 2.4, smooth(e)), 0, 2.2 + Math.sin(e * 3) * .5); car.rotation.y = PI / 2 + e * 4.2;
     fly.forEach((d, i) => { const u = (t * 1.6 + i / 6) % 1; d.position.set(car.position.x + Math.cos(i * 2 + t) * (.6 + u * 1.4), .3 + u * 1.2 - u * u * 1.3, car.position.z + Math.sin(i * 2 + t) * (.6 + u * 1.4)); d.rotation.set(t * 6 + i, t * 4, t * 5); });
   } }; } }); }
@@ -305,7 +305,7 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const pole = K.cyl(.018, .018, 1, 0x8a6a3a, 0, 0, 0, 10); scene.add(pole);
   const rr = K.rotiRain({ count: 60, w: 12, d: 8, h: 12, center: [0, 0, 0] }); scene.add(rr);
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [-1.6, 1.3, 2.4], [-1.2, 1.25, 2.0], [.3, .45, -.9]); lk.update(t); rr.update(t + 7, .35);
+    K.dolly(cam, k, [-2.3, 1.75, 3.3], [-1.9, 1.7, 2.9], [.3, .78, -1.0]); lk.update(t); rr.update(t + 7, .35);
     D.reset(wk); D.idle(wk, t, 0); wk.parts.head.rotation.y = 0; wk.parts.head.rotation.x = .35; wk.parts.torso.rotation.x = .15; const poke = Math.sin(t * 6) * .12;
     const tip = V(.2 + poke, .3, -.85), top = V(.62, 1.35, -1.38); stickBetween(pole, tip, top.clone().addScaledVector(top.clone().sub(tip).normalize(), .25)); const dir = top.clone().sub(tip).normalize();
     reach(wk, 'R', top.clone().addScaledVector(dir, -.05)); reach(wk, 'L', top.clone().addScaledVector(dir, -.42)); D.brows(wk, .6);
@@ -322,11 +322,11 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
 // 16. Mamak tak ada pelanggan… — dalam kedai: tauke mamak lap meja seorang diri, kipas berpusing
 { const st = at(1.6); K.shot({ dur: 1.6, leftLabel: 'PELANGGAN', value: '0', status: 'KOSONG', statusColor: RED, caption: 'Mamak tak ada pelanggan…', setup() {
   const scene = mamakSet({ rain: true }), cam = K.camera(46);
-  const bos = K.personHD({ shirt: 0xf2f2ee, skin: SKIN.indian, pants: 0x3a3a48 }); bos.position.set(1.2, 0, -1.72); bos.rotation.y = PI; scene.add(bos);
+  const bos = K.personHD({ shirt: 0xf2f2ee, skin: SKIN.indian, pants: 0x3a3a48 }); bos.position.set(1.2, 0, -3.12); scene.add(bos);
   const cloth = K.box(.16, .015, .12, 0xe8e0c0, 0, 0, 0); scene.add(cloth);
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [-.6, 1.6, 1.2], [-.3, 1.55, .7], [1.0, 1.0, -2.6]); scene.mamak.update(t);
-    D.reset(bos); bos.parts.torso.rotation.x = .3; bos.parts.head.rotation.x = .2; D.brows(bos, .6); const P = V(1.2 + Math.sin(t * 3) * .25, .755, -2.2); cloth.position.copy(P); reach(bos, 'R', P.clone().add(V(0, .05, 0))); reach(bos, 'L', V(.8, .82, -2.1));
+    K.dolly(cam, k, [-.5, 1.6, .9], [-.2, 1.55, .45], [1.15, 1.15, -2.8]); scene.mamak.update(t);
+    D.reset(bos); bos.parts.torso.rotation.x = .3; bos.parts.head.rotation.x = .2; D.brows(bos, .6); const P = V(1.2 + Math.sin(t * 3) * .22, .765, -2.5); cloth.position.copy(P); reach(bos, 'R', P.clone().add(V(0, .04, 0))); reach(bos, 'L', V(.85, .8, -2.65));
   } }; } }); }
 
 // 17. Tukang tebar roti menangis tengok langit. — tukang roti di stesen roti, menangis tengok hujan roti di luar
@@ -351,12 +351,12 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
 // 19. langit gelap… yang turun… — Dizzo tengok langit, kamera naik ke awan, kilat, titisan pertama
 { const st = at(3.0); K.shot({ dur: 3.0, leftLabel: 'HUJAN', value: '?', status: 'LANGIT GELAP', statusColor: YELLOW, caption: lines(st, [[0, 'langit gelap…'], [36.4, 'langit gelap…<br>yang turun…']]), setup() {
   const scene = taman({ mood: 'storm' }), cam = K.camera(46), g = K.dizzoHD(); scene.add(g); const u = umbrella(0x2f6fd0); u.open(0); grip(g, u, 'L', [0, -.4, .05]);
-  const s1 = K.stormCloud(9, 6); s1.position.set(0, 15, -8); scene.add(s1);
+  const s1 = K.stormCloud(22, 6); s1.position.set(0, 14, -28); scene.add(s1);
   const drop = K.mesh(new THREE.SphereGeometry(.07, 20, 14), new THREE.MeshStandardMaterial({ color: K.DAL, roughness: .1 })); drop.scale.y = 1.6; scene.add(drop);
   return { scene, camera: cam, update(t, k) {
-    const e = smooth(k); cam.position.set(.6, lerp(1.4, 1.1, e), lerp(2.2, 1.6, e)); cam.lookAt(0, lerp(1.8, 9, e), lerp(-.8, -6, e));
+    const e = smooth(k); cam.position.set(.6, lerp(1.4, 1.15, e), lerp(2.2, 1.9, e)); cam.lookAt(0, lerp(1.8, 4.6, e), lerp(-.8, -6, e));
     D.reset(g); g.position.set(0, 0, -.8); D.idle(g, t, 0); g.parts.head.rotation.y = 0; g.parts.head.rotation.x = -.5; D.brows(g, .5); upright(u, 0, 0);
-    s1.rotation.y = t * .08; s1.update(t, t > 1.6 && t < 1.8 ? 1 : (t > 2.0 && t < 2.08 ? .6 : 0)); const d = clamp((t - 2.2) / .8); drop.position.set(.1, lerp(12, 4, d), -3); drop.visible = d > 0;
+    s1.rotation.y = t * .08; s1.update(t, t > 1.6 && t < 1.8 ? 1 : (t > 2.0 && t < 2.08 ? .6 : 0)); const d = clamp((t - 2.2) / .8); drop.position.set(.3, lerp(9, 3.4, d), -3); drop.visible = d > 0;
   } }; } }); }
 
 // 20. Kuah dal! — hujan kuah dal lebat, lopak kuning membesar, Dizzo nganga tadah
@@ -376,10 +376,10 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const pot = new THREE.Group(); pot.add(K.cyl(.36, .32, .42, 0xd8dde2, 0, .21, 0, 48, { metalness: .85, roughness: .2 }), K.cyl(.36, .36, .01, K.DAL, 0, .4, 0, 48, { roughness: .08 })); [-1, 1].forEach(m => pot.add(K.box(.12, .04, .05, 0xb8bec6, m * .42, .34, 0, { metalness: .8 }))); pot.position.set(0, .72, -1.0); scene.add(pot);
   const dr = K.dalRain({ count: 160, w: 10, d: 6, h: 9, speed: 7, center: [0, 0, -1] }); scene.add(dr);
   [[-2.2, .4, .9], [2.0, .6, .8], [.5, 1.8, 1.0]].forEach(([x, z, r], i) => { const p = K.dalPuddle(r, i + 7); p.position.set(x, .0018, z); scene.add(p); });
-  const ps = [[-.95, -1.05, PI / 2, 2], [.95, -1.1, -PI / 2, 5], [-.5, -1.75, .3, 0], [.55, -1.8, -.3, 10], [-.4, -.25, PI - .4, 4], [.45, -.2, PI + .4, 9]].map(([x, z, r, i]) => { const p = K.personHD(PEOPLE[i]); p.position.set(x, 0, z); p.rotation.y = r; scene.add(p); p.o = PEOPLE[i]; p.rt = rotiInHand(p, 'R', .1, i + 1); return p; });
+  const ps = [[-.95, -1.05, PI / 2, 2], [.95, -1.1, -PI / 2, 5], [-.5, -1.75, .3, 0], [.55, -1.8, -.3, 10], [-1.2, -.45, PI - .9, 4], [1.2, -.5, PI + .9, 9]].map(([x, z, r, i]) => { const p = K.personHD(PEOPLE[i]); p.position.set(x, 0, z); p.rotation.y = r; scene.add(p); p.o = PEOPLE[i]; p.rt = rotiInHand(p, 'R', .1, i + 1); return p; });
   const g = K.dizzoHD(); g.position.set(1.9, 0, .2); g.rotation.y = -.7; scene.add(g); const rg = rotiInHand(g, 'R', .11, 2);
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [1.4, 2.4, 4.0], [1.0, 2.2, 3.4], [0, 1.0, -1.0]); dr.update(t, .5);
+    K.dolly(cam, k, [.8, 3.2, 3.3], [.5, 3.0, 2.8], [0, .95, -1.1]); dr.update(t, .5);
     ps.forEach((p, i) => { D.reset(p); D.idle(p, t + i, 0); p.parts.head.rotation.y = 0; const dip = Math.max(0, Math.sin(t * 4 + i * 1.3)); const rim = V(Math.sin(i * 1.7) * .22, 1.16, -1.0 + Math.cos(i * 1.7) * .16); const mouth = headPt(p, .06, -.14, .3);
       reach(p, 'R', p.o.hijab ? handPos(p, 'R').lerp(rim, .0) : rim.clone().lerp(mouth, 1 - dip)); if (p.o.hijab) { holdFront(p, 'R', .6); } upright(p.rt, 0, -.3); laugh(p, t + i, .5); });
     D.reset(g); D.idle(g, t, 0); g.parts.head.rotation.y = 0; eat(g, .6 + .4 * Math.max(0, Math.sin(t * 5))); upright(rg, 0, -.9); laugh(g, t, .6);
@@ -393,7 +393,7 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const m1 = K.tehTarik(1.3), m2 = K.tehTarik(1.3); scene.add(m1, m2); const sm = K.liquidStream(K.TEA, { r: .016 }); scene.add(sm);
   const cs = [[-1.7, 1.75, PI, 3], [1.6, 1.8, PI, 0], [-2.4, 1.05, PI / 2, 4], [2.3, 1.05, -PI / 2, 1]].map(([x, z, r, i]) => { const p = K.personHD(PEOPLE[i]); p.position.set(x, 0, z); p.rotation.y = r; scene.add(p); p.rt = rotiInHand(p, 'R', .1, i + 3); return p; });
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [.6, 1.65, 5.4], [.45, 1.6, 4.6], [0, 1.45, 1.2]); scene.mamak.update(t);
+    K.dolly(cam, k, [.6, 2.1, 7.0], [.45, 2.0, 6.2], [0, 2.35, 1.0]); scene.mamak.update(t);
     D.reset(tk); D.idle(tk, t, 0); tk.parts.head.rotation.y = 0; const hiP = V(-.12, 1.85 + Math.sin(t * 4) * .05, 1.68), loP = V(.08, 1.02, 1.66); reach(tk, 'L', hiP); reach(tk, 'R', loP); laugh(tk, t, .4);
     m1.position.copy(hiP).add(V(0, -.02, .02)); m1.rotation.z = -1.1; m2.position.copy(loP).add(V(0, -.05, .02)); sm.set(hiP.clone().add(V(.06, -.02, .04)), loP.clone().add(V(0, .03, .03)), 1, t);
     cs.forEach((p, i) => { D.reset(p); D.idle(p, t + i, 0); p.parts.head.rotation.y = 0; lookAtPt(p, V(0, 1.7, 1.4), .6); holdFront(p, 'R', .8); upright(p.rt, 0, -.6); });
@@ -404,7 +404,7 @@ function mamakSet({ lit = 1, shutter = 0, sign = 'MAMAK 24 JAM', rain = false } 
   const scene = taman({ mood: 'golden' }), cam = K.camera(42), g = K.dizzoHD(); scene.add(g); const pl = K.steelPlate(.18); scene.add(pl);
   const rr = K.rotiRain({ count: 50, w: 10, d: 6, h: 10, speed: 1.6, center: [0, 0, -3] }); scene.add(rr); const p1 = K.dalPuddle(.8, 3); p1.position.set(-.9, .0018, .2); scene.add(p1);
   return { scene, camera: cam, update(t, k) {
-    K.dolly(cam, k, [.1, 1.55, 2.6], [0, 1.55, 2.1], [0, 1.55, -.8]); rr.update(t, .5);
+    K.dolly(cam, k, [.1, 1.7, 3.2], [0, 1.65, 2.7], [0, 1.75, -.8]); rr.update(t, .5);
     D.reset(g); g.position.set(0, 0, -.8); D.idle(g, t, .05); g.parts.head.rotation.y = 0; D.talk(g, st + t);
     const up = 1 - smooth(ramp(t, 1.5, .4)); g.updateMatrixWorld(true); const P = g.localToWorld(V(-.3, 2.2, .25)); pl.position.copy(P); pl.visible = up > .05; pl.scale.setScalar(Math.max(.001, up));
     reach(g, 'L', handPos(g, 'L').lerp(P.clone().add(V(0, -.03, 0)), up)); g.parts.head.rotation.x = -.3 * up;
