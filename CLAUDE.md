@@ -54,3 +54,26 @@ In the video, support the hooks:
 - Put on-screen text of the hook line in the first second.
 - Hard cut on every re-hook line, with a soft hit (never harsh).
 - Music tension rises toward each reveal and drops to near silence just before the big ones.
+
+## Special Jumaat (Malay TikTok doa video, weekly): script formula
+Use this only for Special Jumaat videos. Do not use it for the mystery or drama series.
+1. **Hook (0–5 s): an everyday problem.** Open with a real money or life struggle, not the doa
+   (e.g. "Gaji habis sebelum hujung bulan… rezeki tetap tersekat.").
+2. **Friday urgency right after.** "Dan hari ni Jumaat… ada satu saat, doa tak ditolak."
+   Then an open question: "Jadi doa apa yang patut kau baca?"
+3. **The doa's source and a second open loop.** Name the doa, its surah and ayat or riwayat,
+   and give one striking fact. End on a tease, e.g. "Tapi ayat pertamanya… bukan minta harta."
+4. **Signpost before the recitation:** "Ini doanya. Dengar betul-betul… dan ikut baca dalam hati."
+   Then the Arabic as an easy transliteration for the voice generator, then "Maksudnya…" with the translation.
+5. **The lesson most people miss:** "Perasan tak? …" answers loop 2.
+   Keep it to the Quran or hadith text, with no disputed tafsir details.
+   If the doa is specific to a prophet, say what we take from it: the adab, not the same request.
+6. **Answer loop 1 near the end:** "Bila saat mustajab tu? Ramai ulama kata… di hujung waktu Asar, sebelum Maghrib."
+7. **Practical step for today, then a soft ending.**
+   - Practical step, e.g. "Petang ni, istighfar dulu. Kemudian baca doa ni."
+   - Soft ending: "Tulis "Amin" di komen… dan kongsi dengan kawan yang…"
+8. **Length:** about 165–180 words (~1:35). Short lines, with ellipses at the voice pauses.
+9. **Visuals:**
+   - Never depict prophets, sahabat or any religious figure. Tell their part through objects, light, places and nature.
+   - Show the practice through an ordinary modern person.
+   - When the doa is recited, put up a full Arabic and transliteration card, and drop the music to near silence.
