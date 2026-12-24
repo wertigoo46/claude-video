@@ -1,0 +1,5 @@
+Special Jumaat - Doa Nabi Sulaiman: audio sources (CC0 / public domain, no credit line needed)
+
+Music: "cc0-music-captioned" dataset (Hugging Face, mrfakename), shard 92 row 15 (file 8816.wav), caption "A slow-paced, ambient piano track that creates a calming, dreamy atmosphere." CC0.
+music_src/m66_14.wav: same dataset, shard 66 row 14 (spare, unused). CC0.
+Pads and all sound effects are synthesized in sound.py.
