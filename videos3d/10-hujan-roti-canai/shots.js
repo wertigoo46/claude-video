@@ -95,7 +95,7 @@ function tears(g) { const ds = [-1, 1].map(m => [0, 1, 2].map(i => { const d = K
 function umbrella(color = 0x2f6fd0, stick = 1.15) {
   const g = new THREE.Group(), can = new THREE.Group(); can.position.y = stick; g.add(can);
   const cm = K.mat(color, { side: THREE.DoubleSide, roughness: .5 }); const c = K.mesh(new THREE.ConeGeometry(.62, .3, 8, 1, true), cm); can.add(c);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; const rb = K.box(.008, .008, .66, 0x2a2a30, Math.cos(a) * .3, -.02, Math.sin(a) * .3); rb.rotation.y = -a + PI / 2; rb.rotation.x = .44; can.add(rb); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; const rb = K.cyl(.005, .005, 1, 0x2a2a30, 0, 0, 0, 6); stickBetween(rb, V(0, .12, 0), V(Math.cos(a) * .59, -.145, Math.sin(a) * .59)); can.add(rb); }
   can.add(K.cyl(.012, .006, .1, 0x2a2a30, 0, .2, 0, 8));
   g.add(K.cyl(.012, .012, stick + .05, 0x2a2a30, 0, stick / 2, 0, 10), K.cyl(.02, .02, .14, 0x16161c, 0, .02, 0, 12));
   g.open = k => { can.scale.set(lerp(.18, 1, k), lerp(1.6, 1, k), lerp(.18, 1, k)); can.position.y = stick - .12 * (1 - k); }; g.open(1); return g;
