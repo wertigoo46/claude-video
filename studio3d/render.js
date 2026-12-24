@@ -74,7 +74,7 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
     const total = durs.reduce((a, b) => a + b, 0), t00 = Date.now();
     for (let s = 0; s < durs.length; s++) {
       const out = path.join(parts, `shot${pad(s)}.mp4`), tmp = path.join(parts, `shot${pad(s)}.tmp.mp4`);
-      if (only && !only.includes(s)) { if (!fs.existsSync(out)) die(`--shots given but ${out} has not been rendered yet`); continue; }
+      if (only && !only.includes(s)) { if (!process.env.KAZ_NOJOIN && !fs.existsSync(out)) die(`--shots given but ${out} has not been rendered yet`); continue; }
       const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
         '-c:v', 'libx264', '-crf', process.env.KAZ_CRF || '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', String(FPS), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       const done = new Promise(r => enc.on('exit', r)), n = Math.round(durs[s] * FPS), t0 = Date.now();
@@ -90,6 +90,7 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
       console.log(`shot ${s + 1}/${durs.length}: ${n} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }
     if (errors.length) die('shots.js threw errors during the render; fix them and render again');
+    if (process.env.KAZ_NOJOIN) { console.log('KAZ_NOJOIN: shots rendered, join skipped'); await browser.close(); process.exit(0); }
     const list = path.join(parts, 'list.txt');
     fs.writeFileSync(list, durs.map((_, s) => `file 'shot${pad(s)}.mp4'`).join('\n'));
     const silent = path.join(dir, audio ? 'silent.tmp.mp4' : outName), final = path.join(dir, outName);
