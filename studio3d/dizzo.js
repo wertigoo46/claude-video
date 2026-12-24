@@ -197,6 +197,18 @@
   /** Smooth high-poly Dizzo Guy with a normal (non-muscular) build, for What If videos.
       Same joints and parts as dizzo(), so every K.D pose, lip-sync and prop works on it.
       opts: shirt, shorts, skin, pants (long trousers instead of shorts), shoes */
+  function lerp01(a, b, k) { return a + (b - a) * k; }
+  /** a soft tapered lock of hair along points (width w0 -> w1, thickness t), cross-section flattened against the skull. */
+  function hairLock(pts, w0, w1, t, m, blunt = 0) {
+    const c = new THREE.CatmullRomCurve3(pts), n = 40, r = 14, pos = [], idx = [], C = new THREE.Vector3(0, .24, 0);
+    for (let i = 0; i <= n; i++) { const u = i / n, P = c.getPoint(u), T = c.getTangent(u), N = P.clone().sub(C).normalize(); N.addScaledVector(T, -N.dot(T)).normalize(); const B = new THREE.Vector3().crossVectors(T, N);
+      const tip = blunt ? 1 - blunt * Math.max(0, (u - .9) / .1) ** 2 * .5 : Math.min(1, (1 - u) * 6) ** .6, w = (w0 + (w1 - w0) * u) * tip * .5, th = t * .5 * Math.max(.25, tip);
+      for (let j = 0; j < r; j++) { const a = j / r * Math.PI * 2, q = P.clone().addScaledVector(B, Math.cos(a) * w).addScaledVector(N, Math.sin(a) * th * (Math.sin(a) < 0 ? .4 : 1)); pos.push(q.x, q.y, q.z); } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < r; j++) { const a = i * r + j, b = i * r + (j + 1) % r, c2 = a + r, d = b + r; idx.push(a, c2, b, b, c2, d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; return mesh;
+  }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0x16161c, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3', dizzoCap = true, badge = true, hair = 0x2a1d14, longHair = false, hijab = null, longSleeves = false } = {}) {
     if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
@@ -266,16 +278,36 @@
     const mg = new THREE.SphereGeometry(.042, 32, 16); mg.scale(1, .2, .35);
     p.mouth = put(mg, sm(0x5a1f18, { roughness: .4 }), 0, .105, .205); head.add(p.mouth);
     if (!dizzoCap) {   // extras: short hair, long hair or a tudung instead of the Dizzo cap
-      if (hijab !== null) {
-        const hm = sm(hijab, { roughness: .8, side: THREE.DoubleSide });
-        const shell = put(new THREE.SphereGeometry(.245, 48, 32, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, Math.PI * .28, Math.PI * .5), hm, 0, .24, -.01); shell.scale.set(1.02, 1.15, 1.06); head.add(shell);
-        const crown = put(new THREE.SphereGeometry(.245, 48, 24, 0, Math.PI * 2, 0, Math.PI * .3), hm, 0, .24, -.01); crown.scale.copy(shell.scale); head.add(crown);
-        const drape = put(new THREE.CylinderGeometry(.17, .36, .36, 48, 1, true), hm, 0, -.08, -.01); drape.scale.z = .72; head.add(drape);
+      if (hijab !== null) {   // tudung bawal: smooth shell framing the face, anak tudung band, labuh drape (longer in front), kerongsang
+        const hm = sm(hijab, { roughness: .78, side: THREE.DoubleSide }), hc = new THREE.Color(hijab), inner = sm(hc.clone().multiplyScalar(hc.getHSL({}).l > .7 ? .82 : 1.35).getHex(), { roughness: .7 });
+        const shell = put(new THREE.SphereGeometry(.245, 64, 40, Math.PI / 2 + .95, Math.PI * 2 - 1.9, Math.PI * .2, Math.PI * .62), hm, 0, .24, -.01); shell.scale.set(1.03, 1.15, 1.07); head.add(shell);
+        const crown = put(new THREE.SphereGeometry(.245, 64, 24, 0, Math.PI * 2, 0, Math.PI * .22), hm, 0, .24, -.01); crown.scale.copy(shell.scale); head.add(crown);
+        // anak tudung: a thin band across the forehead, framing the face opening
+        const band = put(new THREE.TorusGeometry(.2, .016, 12, 64, Math.PI * .62), inner, 0, .245, .03); band.rotation.z = Math.PI / 2 - Math.PI * .31; band.scale.set(1.02, 1.16, 1); band.rotation.x = -.18; head.add(band);
+        // face rim: soft fold where the shell meets the face
+        const rim = put(new THREE.TorusGeometry(.215, .022, 14, 80, Math.PI * 1.25), hm, 0, .2, .05); rim.rotation.z = -Math.PI * .125 - Math.PI / 2 + Math.PI; rim.scale.set(.98, 1.18, 1); rim.rotation.x = -.12; head.add(rim);
+        // chin wrap + labuh drape over the shoulders and chest, a little longer in front
+        const chin = put(new THREE.CylinderGeometry(.13, .19, .2, 48, 1, true), hm, 0, .03, -.005); chin.scale.z = .9; head.add(chin);
+        const prof = [[.18, .1], [.22, .02], [.33, -.06], [.41, -.12], [.435, -.2], [.44, -.3], [.435, -.38]].map(([r, y]) => new THREE.Vector2(r, y));
+        const dg = new THREE.LatheGeometry(prof, 72); const pa = dg.attributes.position;
+        for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const f = clamp01((-.04 - y) / .34); const zs = lerp01(.8, .6, clamp01((.02 - y) / .14)); pa.setY(i, y - f * .07 * Math.max(0, z / .42) - f * .025 * Math.max(0, -z / .42)); pa.setZ(i, z * zs + .012 * f); }
+        dg.computeVertexNormals(); const drape = put(dg, hm, 0, 0, -.01); head.add(drape);
+        const hem = put(new THREE.TorusGeometry(.42, .012, 8, 96), sm(hc.clone().multiplyScalar(.85).getHex(), { roughness: .8 }), 0, -.4, -.01); hem.rotation.x = Math.PI / 2; hem.scale.y = .74; hem.visible = false; head.add(hem);
+        const pin = put(new THREE.SphereGeometry(.018, 20, 14), sm(0xe8c46a, { roughness: .25, metalness: .8 }), .085, .02, .16); head.add(pin);
       } else {
-        const hc = sm(hair, { roughness: .85 });
-        const top = put(new THREE.SphereGeometry(.232, 48, 32, 0, Math.PI * 2, 0, Math.PI * .42), hc, 0, .25, -.012); top.scale.set(1.02, 1.12, 1.05); head.add(top);
+        const hc = sm(hair, { roughness: longHair ? .5 : .85 });
+        const top = put(new THREE.SphereGeometry(.232, 48, 32, 0, Math.PI * 2, 0, Math.PI * (longHair ? .34 : .42)), hc, 0, .25, -.012); top.scale.set(1.02, 1.12, 1.05); head.add(top);
         const back = put(new THREE.SphereGeometry(.226, 40, 28, Math.PI, Math.PI, 0, Math.PI * .7), hc, 0, .24, -.01); back.scale.set(1.03, 1.12, 1.06); head.add(back);
-        if (longHair) { const lh = put(new THREE.CapsuleGeometry(.2, .22, 10, 32), hc, 0, .05, -.07); lh.scale.set(1.08, 1, .7); head.add(lh); }
+        if (longHair) {   // neat long free hair: high hairline, side-swept fringe, sides over the ears, long fall down the back
+          const sg = new THREE.SphereGeometry(.236, 64, 40, Math.PI / 2 + .72, Math.PI * 2 - 1.44, Math.PI * .1, Math.PI * .64); { const sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) { const y = sp.getY(i), k = clamp01((.02 - y) / .2); sp.setX(i, sp.getX(i) * (1 + .12 * k)); sp.setZ(i, sp.getZ(i) * (1 + .1 * k)); } sg.computeVertexNormals(); } const sides = put(sg, hc, 0, .245, -.012); sides.scale.set(1.05, 1.14, 1.07); head.add(sides);
+          // side part: one soft swept fringe from the part across the forehead to the temple, plus two face-framing locks
+          const SK = (x, y, z, o = .018) => { const v = new THREE.Vector3(x, y, z).normalize(); return new THREE.Vector3(v.x * (.22 + o), .24 + v.y * (.22 + o) * 1.12, v.z * (.22 + o) * 1.03); };
+          head.add(hairLock([SK(.1, 1, .1, .02), SK(.04, .8, .5, .022), SK(-.16, .5, .8, .02), SK(-.42, .34, .8, .022), SK(-.66, .14, .62, .026)], .22, .08, .05, hc));
+          head.add(hairLock([SK(.3, .95, .45, .014), SK(.3, .7, .7, .016), SK(.5, .4, .72, .02), SK(.66, .14, .62, .026)], .13, .05, .035, hc));
+          // long fall down the back: one wide soft sheet from the crown, hugging the head then hanging over the upper back
+          const SKb = (x, y, z, o) => { const v = new THREE.Vector3(x, y, z).normalize(); return new THREE.Vector3(v.x * (.22 + o), .24 + v.y * (.22 + o) * 1.12, v.z * (.22 + o) * 1.03); };
+          head.add(hairLock([SKb(0, .7, -.7, .0), SKb(0, .1, -1, .025), SKb(0, -.45, -.9, .03), new THREE.Vector3(0, -.08, -.235), new THREE.Vector3(0, -.3, -.25), new THREE.Vector3(0, -.46, -.25)], .44, .36, .09, hc, .9));
+        }
       }
       head.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
       g.parts = p; g.baseY = 0; g.hd = true; p.browY = .283; p.armL.rotation.z = -.12; p.armR.rotation.z = .12;

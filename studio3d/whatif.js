@@ -1568,6 +1568,84 @@
   function officeChair(color = 0x2a2a30) { const g = new THREE.Group(); g.add(box(.48, .08, .46, color, 0, SEAT_H - .04, 0, { roughness: .7 }), box(.46, .5, .07, color, 0, SEAT_H + .33, -.22, { roughness: .7 }), cyl(.03, .03, SEAT_H - .14, 0x8a8f96, 0, (SEAT_H - .08) / 2 + .03, 0, 12, { metalness: .7 }));
     for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283, l = box(.3, .03, .04, 0x2a2a30, Math.cos(a) * .15, .06, Math.sin(a) * .15); l.rotation.y = -a; g.add(l, mesh(new THREE.SphereGeometry(.03, 12, 8), mat(0x16161c), Math.cos(a) * .3, .03, Math.sin(a) * .3)); } return g; }
   Object.assign(K, { SEAT_H, puff, lrtCar, liftCar, petai, petaiBunch, sambalPetai, trouserRack, paperBag, puffCheeks, schoolDesk, officeDesk, officeChair });
+  // ---------- hujan roti canai (What If #10) ----------
+  const DAL = 0xe8a628;
+  let rotiTopTex = null;
+  function rotiTexture() { return rotiTopTex || (rotiTopTex = canvasTex(512, 512, (x) => {
+    const gr = x.createRadialGradient(256, 256, 20, 256, 256, 256); gr.addColorStop(0, '#f4cc78'); gr.addColorStop(.75, '#e6ac52'); gr.addColorStop(1, '#c9883a'); x.fillStyle = gr; x.fillRect(0, 0, 512, 512); const r = rng(11);
+    for (let i = 0; i < 220; i++) { x.fillStyle = `rgba(${140 + r() * 50},${80 + r() * 35},28,${.2 + r() * .45})`; x.beginPath(); x.ellipse(r() * 512, r() * 512, 4 + r() * 18, 3 + r() * 8, r() * 3, 0, 7); x.fill(); }
+    for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,235,180,${.2 + r() * .3})`; x.beginPath(); x.ellipse(r() * 512, r() * 512, 3 + r() * 10, 2 + r() * 5, r() * 3, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(150,90,35,.45)'; x.lineWidth = 5; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(256, 256, 40 + i * 24, r() * 6, r() * 6 + 2.4); x.stroke(); } })); }
+  /** Flaky roti canai sheet: wavy rim, golden spots both sides. */
+  function rotiDisc(r = .16, seed = 1) {
+    const R = rng(seed), geo = new THREE.CylinderGeometry(r, r, .014, 64, 1), p = geo.attributes.position;
+    const ph = [R() * 6, R() * 6, R() * 6];
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z); if (d < 1e-4) continue; const a = Math.atan2(z, x); const k = 1 + .05 * Math.sin(a * 5 + ph[0]) + .035 * Math.sin(a * 9 + ph[1]); p.setX(i, x * k); p.setZ(i, z * k); p.setY(i, p.getY(i) + .012 * Math.sin(a * 3 + ph[2]) * (d / r)); }
+    geo.computeVertexNormals();
+    const top = new THREE.MeshStandardMaterial({ map: rotiTexture(), roughness: .62 }), side = mat(0xc98a3a, { roughness: .7 });
+    const m = new THREE.Mesh(geo, [side, top, top]); m.castShadow = true; m.receiveShadow = true; return m;
+  }
+  /** Instanced falling roti canai over a box (w × d) from height h. .update(t, k density) */
+  function rotiRain({ count = 220, w = 16, d = 12, h = 14, speed = 2.6, r = .16, seed = 3, center = [0, 0, 0] } = {}) {
+    const R = rng(seed), src = rotiDisc(r, seed), im = new THREE.InstancedMesh(src.geometry, src.material, count); im.castShadow = true; im.frustumCulled = false;
+    const P = Array.from({ length: count }, () => ({ x: (R() - .5) * w, z: (R() - .5) * d, ph: R() * h, s: .8 + R() * .4, ax: R() * 6, ay: R() * 6, sp: .6 + R() * 1.4, k: R() }));
+    const o = new THREE.Object3D(); const g = new THREE.Group(); g.add(im); g.position.set(...center);
+    g.update = (t, k = 1) => { P.forEach((q, i) => { const y = h - ((t * speed * q.s + q.ph) % h); o.position.set(q.x + Math.sin(t * .8 + q.ax) * .25, y, q.z); o.rotation.set(Math.sin(t * q.sp + q.ax) * .9, t * q.sp + q.ay, Math.cos(t * q.sp * .7 + q.ay) * .7); o.scale.setScalar(q.k < k ? q.s : .0001); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; };
+    g.update(0); return g;
+  }
+  /** Roti canai draped over a head (add to g.parts.head; clears the Dizzo cap). .set(k drop 0..1) */
+  function rotiDrape(r = .32, top = .555) {
+    const geo = new THREE.RingGeometry(.001, r, 72, 16), p = geo.attributes.position, R = rng(5);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), d = Math.hypot(x, y), a = Math.atan2(y, x); const k = 1 + .05 * Math.sin(a * 5) + .03 * Math.sin(a * 11);
+      p.setXYZ(i, x * k, top - 1.05 * d * d - 1.6 * Math.max(0, d - .21) ** 2 * 1 + .008 * Math.sin(a * 7 + d * 20), -y * k); }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rotiTexture(), roughness: .62, side: THREE.DoubleSide })); m.castShadow = true; return m;
+  }
+  /** Instanced dal drops falling + growing splashes. .update(t, k) */
+  function dalRain({ count = 260, w = 14, d = 10, h = 12, speed = 9, seed = 4, center = [0, 0, 0] } = {}) {
+    const R = rng(seed), g = new THREE.Group(); g.position.set(...center); const dm = new THREE.MeshStandardMaterial({ color: DAL, roughness: .12, metalness: .05 });
+    const dg = new THREE.SphereGeometry(.035, 14, 10); dg.scale(1, 2.6, 1);
+    const im = new THREE.InstancedMesh(dg, dm, count); im.frustumCulled = false; g.add(im);
+    const P = Array.from({ length: count }, () => ({ x: (R() - .5) * w, z: (R() - .5) * d, ph: R() * h, s: .7 + R() * .6 })), o = new THREE.Object3D();
+    g.update = (t, k = 1) => { P.forEach((q, i) => { const y = h - ((t * speed * q.s + q.ph) % h); o.position.set(q.x, y, q.z); o.scale.setScalar(i / count < k ? q.s : .0001); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; };
+    g.update(0); return g;
+  }
+  /** Glossy dal puddle (flat, ≤ 2 mm high), irregular rim. .grow(k) */
+  function dalPuddle(r = .6, seed = 1, color = DAL) {
+    const R = rng(seed), sh = new THREE.Shape(), n = 40, ph = [R() * 6, R() * 6];
+    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, rr = r * (1 + .18 * Math.sin(a * 3 + ph[0]) + .1 * Math.sin(a * 7 + ph[1])); const x = Math.cos(a) * rr, y = Math.sin(a) * rr; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24), new THREE.MeshStandardMaterial({ color, roughness: .06, metalness: .15 })); m.rotation.x = -Math.PI / 2; m.position.y = .0018; m.receiveShadow = true;
+    m.grow = k => { m.scale.setScalar(Math.max(.001, k)); m.visible = k > .002; }; return m;
+  }
+  /** Oily sheen patch on a road (≤ 2 mm). */
+  function oilPatch(r = .8, seed = 2) { const p = dalPuddle(r, seed, 0x2a2c33); p.material.metalness = .7; p.material.roughness = .04; p.position.y = .0017; return p; }
+  /** Raised concrete longkang (U-drain) along x, length L; water level and roti clog. Origin centre on the ground. .update(t) */
+  function longkang(L = 8, { clog = 1, seed = 6 } = {}) {
+    const g = new THREE.Group(), c = 0xb8b2a6, R = rng(seed);
+    g.add(box(L, .08, .7, 0x8a857a, 0, .04, 0), box(L, .28, .1, c, 0, .14, -.3), box(L, .28, .1, c, 0, .14, .3));
+    for (let x = -L / 2; x <= L / 2; x += 1) g.add(box(.04, .29, .72, 0x9a958a, x, .145, 0));
+    const wm = new THREE.MeshStandardMaterial({ color: 0x5a6a5a, roughness: .05, metalness: .2, transparent: true, opacity: .85 });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(L, .5), wm); water.rotation.x = -Math.PI / 2; water.position.y = .1 + .16 * clog; g.add(water);
+    for (let i = 0; i < 70 * clog; i++) { const d = rotiDisc(.15, i + seed); d.position.set((R() - .5) * (L - .4), .12 + R() * .18 * clog + .02, (R() - .5) * .34); d.rotation.set((R() - .5) * 1.4, R() * 6, (R() - .5) * 1.4); g.add(d); }
+    const over = new THREE.Mesh(new THREE.PlaneGeometry(L * .6, .9), wm); over.rotation.x = -Math.PI / 2; over.position.set(L * .1, .0016, .75); over.visible = clog > .5; g.add(over);
+    g.water = water; g.update = t => { water.position.y = .1 + .16 * clog + Math.sin(t * 2) * .004; }; return g;
+  }
+  /** Dark storm cloud cluster with an inner flash light. .update(t, flash 0..1) */
+  function stormCloud(s = 6, seed = 7, color = 0x3a3e4a) {
+    const g = new THREE.Group(), R = rng(seed), m = mat(color, { roughness: .95 });
+    for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), m); const a = R() * 6.28, rr = R() * s; b.position.set(Math.cos(a) * rr, (R() - .3) * s * .25, Math.sin(a) * rr * .6); b.scale.setScalar(s * (.25 + R() * .25)); b.scale.y *= .6; g.add(b); }
+    const fl = new THREE.PointLight(0xffe8b0, 0, s * 6, 1.2); fl.position.y = -s * .2; g.add(fl);
+    g.update = (t, f = 0) => { fl.intensity = 400 * f; }; return g;
+  }
+  /** Mangkuk tingkat (steel tiffin carrier). */
+  function tiffin(s = 1) { const g = new THREE.Group(), st = { metalness: .85, roughness: .2 }; for (let i = 0; i < 3; i++) { g.add(cyl(.09, .085, .08, 0xd8dde2, 0, .045 + i * .085, 0, 32, st), cyl(.092, .092, .008, 0xb8bec6, 0, .085 + i * .085, 0, 32, st)); }
+    [-1, 1].forEach(m => g.add(box(.012, .3, .02, 0xb8bec6, m * .095, .16, 0, st))); g.add(mesh(new THREE.TorusGeometry(.07, .008, 8, 24, Math.PI), mat(0x2a2a30), 0, .31, 0)); g.scale.setScalar(s); return g; }
+  /** Bungkus: knotted plastic bag with roti inside. */
+  function plasticBag(color = 0xf4f4f0) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color, roughness: .35, transparent: true, opacity: .88 }); const b = lumpy(.1, { seg: 32, amp: .08, freq: 3, seed: 5, color, sy: 1.1, rough: .35 }); b.material = m; b.position.y = .1; g.add(b);
+    [-1, 1].forEach(s => { const h = mesh(new THREE.TorusGeometry(.04, .009, 8, 20), m, s * .03, .22, 0); h.rotation.y = s * .4; g.add(h); }); const r = rotiDisc(.07, 3); r.position.y = .1; r.rotation.x = .4; g.add(r); return g; }
+  /** Steel plate (catching roti). */
+  function steelPlate(r = .16) { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [r * .7, 0], [r, .025], [r * 1.02, .03]].map(([a, b]) => new THREE.Vector2(a, b)), 48), new THREE.MeshStandardMaterial({ color: 0xdfe4e8, metalness: .9, roughness: .18, side: THREE.DoubleSide }))); return g; }
+  Object.assign(K, { DAL, rotiDisc, rotiRain, rotiDrape, dalRain, dalPuddle, oilPatch, longkang, stormCloud, tiffin, plasticBag, steelPlate });
   Object.assign(K, { riceCooker, tudungSaji, ricePlate, nasiLemakPlate, potato, potatoStall, breadShelf, kopiah, pedestal, lightBeam });
   Object.assign(K, { lumpy, ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton, bottle, can, chips, shelfUnit, conbini, stockShop, powerPole, wire, cloud, pottedPlant, busStop });
   Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });
