@@ -3731,7 +3731,7 @@ function wetRig(h) { const m = new T.MeshStandardMaterial({ color: 0x3e6a92, tra
   return k => { g.visible = k > .01; const s = Math.max(.01, k); a.scale.set(s, s * 1.15, 1); b2.scale.setScalar(Math.max(.01, k * 1.1 - .1)); dr.forEach((d, i) => { const q = clamp(k * 1.4 - .3 - i * .1); d.scale.set(1, Math.max(.01, q), 1); d.position.y = 1.08 - .07 * q; }); }; }
 
 // ================= Kononnya Driver Grab — Episod 3: the board meeting. Seven hands, a camera nobody remembered, and the chairman =================
-const FIR = [1.0, -3.0], AIN = [1.55, -2.82], RIN = [-.95, -3.05];
+const FIR = [1.0, -3.0], AIN = [1.7, -2.76], RIN = [-.95, -3.05];
 const HZ = [-1.2, -1.3];                                   // where Haziq stands once he is up (his chair is pushed back)
 const hook = (top, big, o, col = '#ffd24a') => `<div style="position:absolute;top:9%;left:0;right:0;opacity:${o}"><div style="font-size:.5em;letter-spacing:.22em;color:#f6f0e2">${top}</div><div style="font-size:1.25em;letter-spacing:.03em;color:${col};margin-top:.18em">${big}</div></div>`;
 const head = p => LW(p, 0, 1.74, 0);
@@ -3806,7 +3806,7 @@ function room(o = {}) {
   c.ds = [scene.L[1], scene.L[2], scene.L[3], scene.R[0], scene.R[1], scene.R[2], scene.R[3]].map((ch, i) => seatIn(ch, director(i)));
   c.f = firdaus(); c.a = aina(); c.r = rina(); c.tb = tablet(); c.tb.rotation.order = 'YXZ'; scene.add(c.f, c.a, c.r, c.tb);
   at(c.f, ...FIR); c.f.ry0 = yawTo(c.f, -1.2, -1.1);
-  at(c.a, ...AIN); c.a.ry0 = yawTo(c.a, -1.0, -.6);
+  at(c.a, ...AIN); c.a.ry0 = yawTo(c.a, -1.0, -.6) + .3;
   at(c.r, ...RIN); c.r.ry0 = yawTo(c.r, .2, -1.6);
   scene.boss.top.rotation.y = PI + (o.swivel ?? PI);
   return c;
@@ -3885,7 +3885,6 @@ S(st => ({ caption: 'Semua mata pada aku.', setup() { const c = room(), scene = 
 S(st => ({ caption: '"Undi," kata pengerusi.', setup() { const c = room(), scene = c.scene, cam = K.camera(56);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; drawTV(scene, T0, 'fake', 25.95);
     pose(c, T0, { look: V3(0, 1.5, -3.1), lookW: .85 });
-    const lift = win(T0, 31.9, 34.6, .35, .45); if (lift > 0) { c.scene.boss.updateMatrixWorld(true); c.ts.ikSolids = []; reach(c.ts, 'armR', c.scene.boss.top.localToWorld(V3(.53, .94, .16)).lerp(LW(c.ts, .66, 1.36, .02), lift)); }
     K.dolly(cam, k, [.3, 1.5, -.1], [.25, 1.48, -.5], [0, 1.3, -3.2]); camAlive(cam, T0); } };
 } }));
 /** the vote: the seven directors raise their right hands, one after another */
@@ -3930,7 +3929,7 @@ function standUp(c, T0, u) { const h = c.h, e = ease(u), ch = c.scene.L[0];
   P.reset(h); at(h, lerp(-1.25 + .05, HZ[0], e), HZ[1], PI / 2); h.position.y = lerp(-.265, 0, e); h.baseY = h.position.y;
   h.parts.legL.rotation.x = h.parts.legR.rotation.x = lerp(-1.45, 0, e); h.parts.torso && (h.rotation.x = 0);
   life(h, T0, { look: .01 }); blink(h, T0);
-  const push = 1 - smooth((u - .55) / .3); if (push > 0) { reach(h, 'armL', V3(-.8, .983, -1.47).lerp(LW(h, -.2, .9, .2), 1 - push)); reach(h, 'armR', V3(-.8, .983, -1.13).lerp(LW(h, .2, .9, .2), 1 - push)); } else restArms(h, T0); }
+  const push = 1 - smooth((u - .55) / .3); if (push > 0) { reach(h, 'armL', V3(-.75, .983, -1.13).lerp(LW(h, -.26, .9, .2), 1 - push)); reach(h, 'armR', V3(-.75, .983, -1.47).lerp(LW(h, .26, .9, .2), 1 - push)); } else restArms(h, T0); }
 // 12. "Aku bangun. 'Boleh aku tunjuk satu video juga?'" — I stand up; the chair rolls back
 S(st => ({ caption: 'Aku bangun.', setup() { const c = room({ stand: true }), scene = c.scene, cam = K.camera(42); haziqFill(scene, -1.2, -1.3, 1.85);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Aku bangun.'], [54.0, '"Boleh aku tunjuk<br>satu video juga?"']]); drawTV(scene, T0, 'fake', 25.95);
@@ -3991,7 +3990,8 @@ S(st => ({ caption: 'Aku pandang Aina.', setup() { const c = room({ stand: true 
 } }));
 /** Aina's hand on Firdaus's forearm; let = 1 holds on, 0 has let go (hand back at her side) */
 function ainaHold(c, T0, hold) { const a = c.a, f = c.f; f.updateMatrixWorld(true);
-  const on = LW(f, .2, 1.02, .08), off = LW(a, -.16, .86, .12); reach(a, 'armL', off.lerp(on, ease(hold))); reach(f, 'armR', LW(f, .26, .98, .1)); }
+  const on = LW(f, .61, 1.07, .05), off = LW(a, -.28, .84, .04), e = ease(hold), away = a.position.clone().sub(f.position).setY(0).normalize().multiplyScalar(.6).add(V3(0, .5, 0));
+  reach(a, 'armL', off.lerp(on, e).addScaledVector(away, .3 * Math.sin(PI * e))); reach(f, 'armR', LW(f, .26, .98, .1)); }
 // 19. "'Aku yang bayar.'" — me: the smallest smile
 S(st => ({ caption: '"Aku yang bayar."', setup() { const c = room({ stand: true }), scene = c.scene, cam = K.camera(36); haziqFill(scene, -1.2, -1.3, 1.85);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; drawTV(scene, T0, 'cctv', 69.9);
@@ -4046,7 +4046,7 @@ S(st => ({ caption: 'Rina hulur satu fail.', setup() { const c = room({ stand: t
 S(st => ({ caption: 'Atas fail tu…', setup() { const c = room({ stand: true, swivel: SWIVEL }), scene = c.scene, cam = K.camera(34), fd = sharesFolder(); scene.add(fd); const l = new T.PointLight(0xfff2e0, 3.5, 2.2, 1.5); l.position.set(-.55, 1.75, -3.7); scene.add(l);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Atas fail tu…'], [106.7, 'Atas fail tu… nama aku.']]); drawTV(scene, T0, 'cctv', 69.9);
     pose(c, T0, { stand: true, look: V3(0, 1.4, -3.1), lookW: .5 });
-    const ts = c.ts; readFolder(fd, ts, 1.0, .42); lookAt(ts, fd.position, .7);
+    const ts = c.ts; readFolder(fd, ts, 1.1, .42); lookAt(ts, fd.position, .7);
     const up = fd.localToWorld(V3(0, 0, -1)).sub(fd.localToWorld(V3(0, 0, 0))).normalize(); cam.up.copy(up); const n = fd.localToWorld(V3(0, 1, 0)).sub(fd.localToWorld(V3(0, 0, 0))).normalize(), cp = fd.localToWorld(V3(0, 0, lerp(-.02, -.05, k)));
     camTo(cam, cp.clone().addScaledVector(n, lerp(1.02, .88, ease(k))).toArray(), cp.toArray()); } };
 } }));
@@ -4072,7 +4072,7 @@ S(st => ({ caption: 'Dia tak pandang aku pun.', setup() { const c = room({ stand
     frameCam(cam, k, [0, 1.4, -3.15], [.05, 1.5, -1.6], 1.8, 1.6); camAlive(cam, T0, .6); } };
 } }));
 /** the folder in Tan Sri's hands, page up, its top away from him, tilted toward his eyes */
-function readFolder(fd, ts, y = 1.0, z = .4) { holdObj(ts, 'armR', LW(ts, .13, y - .04, z - .12), fd); fd.position.copy(LW(ts, 0, y, z)); reach(ts, 'armL', LW(ts, -.13, y - .04, z - .12));
+function readFolder(fd, ts, y = 1.1, z = .4) { holdObj(ts, 'armR', LW(ts, .13, y - .04, z - .12), fd); fd.position.copy(LW(ts, 0, y, z)); reach(ts, 'armL', LW(ts, -.13, y - .04, z - .12));
   const q = ts.getWorldQuaternion(new T.Quaternion()), fw = V3(0, 0, 1).applyQuaternion(q); fd.rotation.set(0, Math.atan2(fw.x, fw.z) + PI, 0); fd.rotateX(.55); fd.updateMatrixWorld(true); }
 function tsLights(scene) { const f = new T.PointLight(0xfff0e0, 4, 3.2, 1.5); f.position.set(.35, 1.9, -2.3); const r = new T.PointLight(0xdfe8ff, 3, 2.2, 1.4); r.position.set(-.4, 2.25, -3.7); scene.add(f, r); }
 // 30a. "'Kau terlalu lembut, Haziq.'" — he speaks to the paper, not to me
@@ -4099,8 +4099,8 @@ S(st => ({ caption: 'Apa yang ayah aku dah janji…', setup() { const c = room({
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Apa yang ayah aku dah janji…'], [126.3, 'Apa yang ayah aku dah janji…<br>dengan Firdaus?'], [129.1, '']]); drawTV(scene, T0, 'cctv', 69.9);
     pose(c, T0, { stand: true, look: HZUP(), lookW: .4 }); const ts = c.ts, f = c.f;
     const b = ease((T0 - 125.4) / .8); f.rotation.y = lerp(f.ry0, yawTo(f, 0, -3.15), b); lookAt(f, V3(0, 1.45, -3.1), .7 * b); f.position.y -= .035 * b; reach(f, 'armR', LW(f, .12, .95, .3)); reach(f, 'armL', LW(f, -.12, .95, .3));
-    holdObj(ts, 'armL', LW(ts, -.1, 1.0, .4), fd); { const q = ts.getWorldQuaternion(new T.Quaternion()), fw = V3(0, 0, 1).applyQuaternion(q); fd.rotation.set(0, Math.atan2(fw.x, fw.z) + PI, 0); fd.rotateX(.55); } lookAt(ts, head(f), .5 * smooth((T0 - 126.0) / .6));
-    const hand = ease((T0 - 126.2) / .7); reach(ts, 'armR', LW(ts, .3, 1.0, .3).lerp(LW(f, -.2, 1.05, .1), hand * .9)); smirk(f, .55 * b, -1); smirk(ts, .2 * smooth((T0 - 127.0) / .6), -1);
+    holdObj(ts, 'armL', LW(ts, -.22, 1.08, .38), fd); { const q = ts.getWorldQuaternion(new T.Quaternion()), fw = V3(0, 0, 1).applyQuaternion(q); fd.rotation.set(0, Math.atan2(fw.x, fw.z) + PI, 0); fd.rotateX(.55); } lookAt(ts, head(f), .5 * smooth((T0 - 126.0) / .6));
+    const hand = ease((T0 - 126.2) / .7); reach(ts, 'armR', LW(ts, .3, 1.05, .3).lerp(LW(f, -.5, 1.08, .05), hand * .65)); smirk(f, .55 * b, -1); smirk(ts, .2 * smooth((T0 - 127.0) / .6), -1);
     const blk = smooth((T0 - 129.0) / .12); document.getElementById('c').style.filter = `brightness(${1 - blk})`;
     if (T0 > 129.35) setT(`<div style="position:absolute;top:44%;left:0;right:0;opacity:${smooth((T0 - 129.35) / .5)}"><div style="font-size:.62em;letter-spacing:.4em;color:#f6f0e2">BERSAMBUNG…</div></div>`, 1);
     K.dolly(cam, k, [.45, 1.9, -1.55], [1.0, 2.6, .9], [.45, 1.35, -3.0]); camAlive(cam, T0, .4); } };
