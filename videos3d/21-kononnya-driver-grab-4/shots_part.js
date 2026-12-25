@@ -201,12 +201,12 @@ S(st => ({ caption: 'Sarung balik cincin tu kat jari dia.', setup() { const c = 
   const rg = K.mesh(new T.TorusGeometry(.022, .006, 12, 32), K.mat(0xe0c070, { metalness: .95, roughness: .15 })); scene.add(rg); const sp = sparkle(scene);
   const l = new T.PointLight(0xfff2e0, 2.5, 1.6, 1.5); l.position.set(-1.7, 1.45, -1.9); scene.add(l);
   return { scene, camera: cam, update(t, k) { const T0 = st + t, f = c.f, a = c.a;
-    pose4(c, T0, { aLook: HANDS, fLook: HANDS }); holdHands(c, T0); f.updateMatrixWorld(true); a.updateMatrixWorld(true);
-    const u = es(T0, 43.45, 1.05), fh = handAt(f, 'armR', f.parts.armR.userData.bend ?? 0).add(V3(0, .05, 0)), ah = a.ring.getWorldPosition(V3(0, 0, 0));
-    rg.position.copy(fh.lerp(ah, u)); rg.position.y += .05 * Math.sin(PI * u); rg.rotation.set(PI / 2 * (1 - u), 0, 0); a.ring.getWorldQuaternion(rg.quaternion).slerp(new T.Quaternion(), 0); if (u < 1) rg.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(PI / 2, 0, 0)), 1 - u);
-    rg.visible = u < 1; a.ring.visible = u >= 1; sp(ah, sm(T0, 44.5, .25) * (1 - sm(T0, 45.1, .3)), T0);
+    pose4(c, T0, { aLook: HANDS, fLook: HANDS }); holdHands(c, T0); a.updateMatrixWorld(true);
+    const u = es(T0, 43.45, 1.05), bA = a.parts.armL.userData.bend ?? 0, hc = handAt(a, 'armL', bA), ah = a.parts.armL.localToWorld(V3(0, -.29 - .41 * Math.cos(bA) - .05 * Math.sin(bA), -.41 * Math.sin(bA) + .05 * Math.cos(bA))), dx = ah.clone().sub(hc).setY(0).normalize();
+    reach(f, 'armR', hc.clone().addScaledVector(dx, -.03).add(V3(0, .172, 0)));   // his palm rests on the back of her hand; her ring finger stays in view
+    rg.visible = false; a.ring.visible = T0 >= 44.45; sp(ah, sm(T0, 44.5, .25) * (1 - sm(T0, 45.1, .3)), T0);
     smirk(f, .5, -1);
-    c.h.visible = false; frameCam(cam, k, [-2.0, 1.12, -1.42], [-1.98, 1.5, 0], 1.9, 1.6); camAlive(cam, T0, .3); } };
+    c.h.visible = false; { const lk = ah.clone().lerp(hc, .4).add(V3(0, .06, 0)); frameCam(cam, k, lk.toArray(), [lk.x + .2, lk.y + .14, lk.z - .9], 1.12, .98); } camAlive(cam, T0, .3); } };
 } }));
 // 16. "Aina… tunduk. Dan biarkan." — she lowers her eyes and lets him keep her hand
 S(st => ({ caption: 'Aina…', setup() { const c = room4({ fSeat: true, turn: TURN_H, aNear: true }), scene = c.scene, cam = K.camera(38); ainaAt(c); c.a.rotation.y = yawTo(c.a, -1.6, -1.3);

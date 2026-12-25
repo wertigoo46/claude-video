@@ -82,8 +82,9 @@ function aina() {
   const neck = K.mesh(new T.TorusGeometry(.1, .006, 8, 40), K.mat(0xe0b860, { metalness: .9, roughness: .2 }), 0, 1.445, .0); neck.rotation.x = PI / 2 + .25; p.add(neck);
   const pend = K.mesh(new T.SphereGeometry(.014, 16, 12), K.mat(0xf2f6ff, { metalness: .6, roughness: .05 }), 0, 1.415, .148); p.add(pend);
   // engagement ring on the left hand
-  const ring = new T.Group(); ring.position.set(0, -.68, .07); q.armL.add(ring); ring.add(K.mesh(new T.TorusGeometry(.022, .006, 8, 24), K.mat(0xe0c070, { metalness: .9, roughness: .2 })));
+  const ring = new T.Group(); ring.position.set(0, -.70, .05); ring.rotation.x = PI / 2; q.armL.add(ring); ring.add(K.mesh(new T.TorusGeometry(.022, .006, 8, 24), K.mat(0xe0c070, { metalness: .9, roughness: .2 })));
   const gem = K.mesh(new T.OctahedronGeometry(.014, 0), new T.MeshStandardMaterial({ color: 0xffffff, metalness: .3, roughness: 0, emissive: 0xbfd8ff, emissiveIntensity: .6 }), 0, .025, 0); ring.add(gem);
+  { const hm = q.armL.children.find(m => m.geometry && m.geometry.type === 'SphereGeometry' && m.geometry.parameters.radius > .08); const fg = K.mesh(new T.CylinderGeometry(.016, .017, .075, 16), hm ? hm.material : K.mat(0xe8c8a8), 0, 0, -.012); fg.rotation.x = PI / 2; ring.add(fg); }   // ring finger the band sits on
   p.ring = ring; p.HC = HC; p.name = 'Aina'; return p;
 }
 /** a smug / sly face: k 0..1 */
@@ -368,7 +369,7 @@ function boardroom() {
   scene.add(box(14, .3, 14, 0xe8eaec, 0, 4.15, 0));
   scene.add(box(.2, 4, 12, 0xe2e0da, -6, 2, 1)); scene.add(box(.2, 4, 12, 0xe2e0da, 6, 2, 1));
   const logo = K.sign('TERAJU HOLDINGS', 3.2, .5, { bg: '#e2e0da', color: '#1c2a44', font: '800 88px Inter, Arial' }); logo.position.set(-5.88, 2.6, -.5); logo.rotation.y = PI / 2; scene.add(logo);
-  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2);
+  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2); const lgp = K.mesh(new T.CylinderGeometry(.3, .3, .02, 48), K.mat(0x1c2a44, { roughness: .5 }), -5.89, 3.3, -.5); lgp.rotation.z = PI / 2; scene.add(lgp); lg2.position.x = -5.86;
   // glass door + glass wall at z 4.2
   scene.add(box(14, 4, .06, 0xd8e8f0, 0, 2, 4.2, { transparent: true, opacity: .25, roughness: .05 })); scene.add(box(.06, 2.4, .1, 0x2a2e34, 1.2, 1.2, 4.2));
   // table

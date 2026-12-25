@@ -2894,8 +2894,9 @@ function aina() {
   const neck = K.mesh(new T.TorusGeometry(.1, .006, 8, 40), K.mat(0xe0b860, { metalness: .9, roughness: .2 }), 0, 1.445, .0); neck.rotation.x = PI / 2 + .25; p.add(neck);
   const pend = K.mesh(new T.SphereGeometry(.014, 16, 12), K.mat(0xf2f6ff, { metalness: .6, roughness: .05 }), 0, 1.415, .148); p.add(pend);
   // engagement ring on the left hand
-  const ring = new T.Group(); ring.position.set(0, -.68, .07); q.armL.add(ring); ring.add(K.mesh(new T.TorusGeometry(.022, .006, 8, 24), K.mat(0xe0c070, { metalness: .9, roughness: .2 })));
+  const ring = new T.Group(); ring.position.set(0, -.70, .05); ring.rotation.x = PI / 2; q.armL.add(ring); ring.add(K.mesh(new T.TorusGeometry(.022, .006, 8, 24), K.mat(0xe0c070, { metalness: .9, roughness: .2 })));
   const gem = K.mesh(new T.OctahedronGeometry(.014, 0), new T.MeshStandardMaterial({ color: 0xffffff, metalness: .3, roughness: 0, emissive: 0xbfd8ff, emissiveIntensity: .6 }), 0, .025, 0); ring.add(gem);
+  { const hm = q.armL.children.find(m => m.geometry && m.geometry.type === 'SphereGeometry' && m.geometry.parameters.radius > .08); const fg = K.mesh(new T.CylinderGeometry(.016, .017, .075, 16), hm ? hm.material : K.mat(0xe8c8a8), 0, 0, -.012); fg.rotation.x = PI / 2; ring.add(fg); }   // ring finger the band sits on
   p.ring = ring; p.HC = HC; p.name = 'Aina'; return p;
 }
 /** a smug / sly face: k 0..1 */
@@ -3180,7 +3181,7 @@ function boardroom() {
   scene.add(box(14, .3, 14, 0xe8eaec, 0, 4.15, 0));
   scene.add(box(.2, 4, 12, 0xe2e0da, -6, 2, 1)); scene.add(box(.2, 4, 12, 0xe2e0da, 6, 2, 1));
   const logo = K.sign('TERAJU HOLDINGS', 3.2, .5, { bg: '#e2e0da', color: '#1c2a44', font: '800 88px Inter, Arial' }); logo.position.set(-5.88, 2.6, -.5); logo.rotation.y = PI / 2; scene.add(logo);
-  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2);
+  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2); const lgp = K.mesh(new T.CylinderGeometry(.3, .3, .02, 48), K.mat(0x1c2a44, { roughness: .5 }), -5.89, 3.3, -.5); lgp.rotation.z = PI / 2; scene.add(lgp); lg2.position.x = -5.86;
   // glass door + glass wall at z 4.2
   scene.add(box(14, 4, .06, 0xd8e8f0, 0, 2, 4.2, { transparent: true, opacity: .25, roughness: .05 })); scene.add(box(.06, 2.4, .1, 0x2a2e34, 1.2, 1.2, 4.2));
   // table
@@ -3340,7 +3341,7 @@ function boardroom2(mode = 'day') {
   for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) scene.add(K.mesh(new T.CylinderGeometry(.12, .12, .02, 32), new T.MeshStandardMaterial({ color: 0xfffbf0, emissive: 0xfff4d8, emissiveIntensity: night ? .0 : dusk ? .6 : 1.2 }), sx * 1.6, 3.99, -2 + i * 2.6));
   scene.add(box(.2, 4, 12, night ? 0x8e8c88 : 0xe2e0da, -6, 2, 1)); scene.add(box(.2, 4, 12, night ? 0x8e8c88 : 0xe2e0da, 6, 2, 1));
   const logo = K.sign('TERAJU HOLDINGS', 3.2, .5, { bg: night ? '#8e8c88' : '#e2e0da', color: '#1c2a44', font: '800 88px Inter, Arial' }); logo.position.set(-5.88, 2.6, -.5); logo.rotation.y = PI / 2; scene.add(logo);
-  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2);
+  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2); const lgp = K.mesh(new T.CylinderGeometry(.3, .3, .02, 48), K.mat(0x1c2a44, { roughness: .5 }), -5.89, 3.3, -.5); lgp.rotation.z = PI / 2; scene.add(lgp); lg2.position.x = -5.86;
   // front wall z 4.2: glass panels, the door opening x 1.2..2.2, a corridor behind
   const GL = { transparent: true, opacity: .2, roughness: .04, metalness: .2 };
   scene.add(box(8.2, 4, .05, 0xd8e8f0, -2.9, 2, 4.2, GL)); scene.add(box(4.8, 4, .05, 0xd8e8f0, 4.6, 2, 4.2, GL)); scene.add(box(1.0, 1.6, .05, 0xd8e8f0, 1.7, 3.2, 4.2, GL));
@@ -3589,8 +3590,13 @@ function tansri() {
   // gold-rim glasses (thin, sitting on the face)
   const gm = K.mat(0xc8a24a, { metalness: .9, roughness: .25 }), hd = p.parts.head;
   for (const sx of [-1, 1]) { const r = K.mesh(new T.TorusGeometry(.046, .0042, 10, 40), gm, sx * .085, .262, .232); r.scale.y = .78; hd.add(r);
-    const arm = K.mesh(new T.CylinderGeometry(.0032, .0032, .2, 8), gm, sx * .215, .265, .135); arm.rotation.x = PI / 2; arm.rotation.z = sx * .08; hd.add(arm); }
-  const br = K.mesh(new T.CylinderGeometry(.0035, .0035, .05, 8), gm, 0, .27, .242); br.rotation.z = PI / 2; hd.add(br);
+    // temple: leaves the outer rim, hugs the side of the head 7 mm off the skin, rides over the ear and tucks behind it
+    const surf = (y, z, off) => { const rr = Math.sqrt(Math.max(0, .0576 - ((y - .24) / 1.12) ** 2)) + off; return Math.sqrt(Math.max(0, rr * rr - z * z)); };
+    const pts = [[.262, .232], [.263, .214], [.266, .17], [.27, .12], [.276, .07], [.283, .025], [.285, -.004], [.279, -.03], [.262, -.05], [.248, -.058]]
+      .map(([y, z]) => V3(sx * Math.max(.1325, surf(y, z, .0075)), y, z));
+    pts[0].x = sx * .1315;
+    hd.add(K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .0034, 8, false), gm)); }
+  const br = K.mesh(new T.TorusGeometry(.03, .0035, 8, 24, PI), gm, 0, .258, .233); hd.add(br);   // arched bridge, rim to rim
   // brows: silver, heavier
   for (const b of [p.parts.browL, p.parts.browR]) if (b) { b.material = new T.MeshBasicMaterial({ color: 0x6e6c66 }); b.scale.set(1.08, 1.25, 1); }
   // waistcoat line under the jacket
@@ -3929,7 +3935,7 @@ function kotak() {
   const g = new T.Group(), M = K.mat(0xb8875a, { roughness: .95 }), Md = K.mat(0x9a6e46, { roughness: .95 }), W = .42, D = .3, H = .24, t = .008;
   g.add(K.mesh(new T.BoxGeometry(W, t, D), Md, 0, t / 2, 0));
   for (const s of [-1, 1]) { g.add(K.mesh(new T.BoxGeometry(W, H, t), M, 0, H / 2, s * (D / 2 - t / 2))); g.add(K.mesh(new T.BoxGeometry(t, H, D), M, s * (W / 2 - t / 2), H / 2, 0)); }
-  for (const s of [-1, 1]) { const f = K.mesh(new T.BoxGeometry(W, t, .12), Md, 0, H, s * (D / 2 + .05)); f.rotation.x = s * .5; f.position.y = H + .025; g.add(f); }
+  for (const s of [-1, 1]) { const hg = new T.Group(); hg.position.set(0, H, s * (D / 2 - t / 2)); hg.rotation.x = s * .55; g.add(hg); hg.add(K.mesh(new T.BoxGeometry(W, t, .12), Md, 0, t / 2, s * .06)); }   // flaps hinged on the top edge, folded out
   for (const s of [-1, 1]) { const h = K.mesh(new T.BoxGeometry(.012, .028, .09), K.mat(0x3a2818), s * (W / 2 + .001), H - .05, 0); g.add(h); }
   const lb = new T.Mesh(new T.PlaneGeometry(.18, .07), new T.MeshStandardMaterial({ map: canvasTex(256, 100, (c, w, h) => { c.fillStyle = '#f2eee4'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a2a2a'; c.font = '700 34px Inter, Arial'; c.fillText('BARANG PERIBADI', 14, 46); c.font = '500 26px Inter, Arial'; c.fillText('H. HASHIM', 14, 84); }), roughness: .9 }));
   lb.position.set(0, H * .55, D / 2 + .001); g.add(lb);
@@ -4282,12 +4288,12 @@ S(st => ({ caption: 'Sarung balik cincin tu kat jari dia.', setup() { const c = 
   const rg = K.mesh(new T.TorusGeometry(.022, .006, 12, 32), K.mat(0xe0c070, { metalness: .95, roughness: .15 })); scene.add(rg); const sp = sparkle(scene);
   const l = new T.PointLight(0xfff2e0, 2.5, 1.6, 1.5); l.position.set(-1.7, 1.45, -1.9); scene.add(l);
   return { scene, camera: cam, update(t, k) { const T0 = st + t, f = c.f, a = c.a;
-    pose4(c, T0, { aLook: HANDS, fLook: HANDS }); holdHands(c, T0); f.updateMatrixWorld(true); a.updateMatrixWorld(true);
-    const u = es(T0, 43.45, 1.05), fh = handAt(f, 'armR', f.parts.armR.userData.bend ?? 0).add(V3(0, .05, 0)), ah = a.ring.getWorldPosition(V3(0, 0, 0));
-    rg.position.copy(fh.lerp(ah, u)); rg.position.y += .05 * Math.sin(PI * u); rg.rotation.set(PI / 2 * (1 - u), 0, 0); a.ring.getWorldQuaternion(rg.quaternion).slerp(new T.Quaternion(), 0); if (u < 1) rg.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(PI / 2, 0, 0)), 1 - u);
-    rg.visible = u < 1; a.ring.visible = u >= 1; sp(ah, sm(T0, 44.5, .25) * (1 - sm(T0, 45.1, .3)), T0);
+    pose4(c, T0, { aLook: HANDS, fLook: HANDS }); holdHands(c, T0); a.updateMatrixWorld(true);
+    const u = es(T0, 43.45, 1.05), bA = a.parts.armL.userData.bend ?? 0, hc = handAt(a, 'armL', bA), ah = a.parts.armL.localToWorld(V3(0, -.29 - .41 * Math.cos(bA) - .05 * Math.sin(bA), -.41 * Math.sin(bA) + .05 * Math.cos(bA))), dx = ah.clone().sub(hc).setY(0).normalize();
+    reach(f, 'armR', hc.clone().addScaledVector(dx, -.03).add(V3(0, .172, 0)));   // his palm rests on the back of her hand; her ring finger stays in view
+    rg.visible = false; a.ring.visible = T0 >= 44.45; sp(ah, sm(T0, 44.5, .25) * (1 - sm(T0, 45.1, .3)), T0);
     smirk(f, .5, -1);
-    c.h.visible = false; frameCam(cam, k, [-2.0, 1.12, -1.42], [-1.98, 1.5, 0], 1.9, 1.6); camAlive(cam, T0, .3); } };
+    c.h.visible = false; { const lk = ah.clone().lerp(hc, .4).add(V3(0, .06, 0)); frameCam(cam, k, lk.toArray(), [lk.x + .2, lk.y + .14, lk.z - .9], 1.12, .98); } camAlive(cam, T0, .3); } };
 } }));
 // 16. "Aina… tunduk. Dan biarkan." — she lowers her eyes and lets him keep her hand
 S(st => ({ caption: 'Aina…', setup() { const c = room4({ fSeat: true, turn: TURN_H, aNear: true }), scene = c.scene, cam = K.camera(38); ainaAt(c); c.a.rotation.y = yawTo(c.a, -1.6, -1.3);

@@ -133,7 +133,7 @@ function boardroom2(mode = 'day') {
   for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) scene.add(K.mesh(new T.CylinderGeometry(.12, .12, .02, 32), new T.MeshStandardMaterial({ color: 0xfffbf0, emissive: 0xfff4d8, emissiveIntensity: night ? .0 : dusk ? .6 : 1.2 }), sx * 1.6, 3.99, -2 + i * 2.6));
   scene.add(box(.2, 4, 12, night ? 0x8e8c88 : 0xe2e0da, -6, 2, 1)); scene.add(box(.2, 4, 12, night ? 0x8e8c88 : 0xe2e0da, 6, 2, 1));
   const logo = K.sign('TERAJU HOLDINGS', 3.2, .5, { bg: night ? '#8e8c88' : '#e2e0da', color: '#1c2a44', font: '800 88px Inter, Arial' }); logo.position.set(-5.88, 2.6, -.5); logo.rotation.y = PI / 2; scene.add(logo);
-  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2);
+  const lg2 = K.mesh(new T.TorusGeometry(.22, .05, 12, 40), K.mat(0xc8a040, { metalness: .8, roughness: .3 }), -5.88, 3.3, -.5); lg2.rotation.y = PI / 2; scene.add(lg2); const lgp = K.mesh(new T.CylinderGeometry(.3, .3, .02, 48), K.mat(0x1c2a44, { roughness: .5 }), -5.89, 3.3, -.5); lgp.rotation.z = PI / 2; scene.add(lgp); lg2.position.x = -5.86;
   // front wall z 4.2: glass panels, the door opening x 1.2..2.2, a corridor behind
   const GL = { transparent: true, opacity: .2, roughness: .04, metalness: .2 };
   scene.add(box(8.2, 4, .05, 0xd8e8f0, -2.9, 2, 4.2, GL)); scene.add(box(4.8, 4, .05, 0xd8e8f0, 4.6, 2, 4.2, GL)); scene.add(box(1.0, 1.6, .05, 0xd8e8f0, 1.7, 3.2, 4.2, GL));

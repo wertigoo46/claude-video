@@ -68,7 +68,7 @@ function kotak() {
   const g = new T.Group(), M = K.mat(0xb8875a, { roughness: .95 }), Md = K.mat(0x9a6e46, { roughness: .95 }), W = .42, D = .3, H = .24, t = .008;
   g.add(K.mesh(new T.BoxGeometry(W, t, D), Md, 0, t / 2, 0));
   for (const s of [-1, 1]) { g.add(K.mesh(new T.BoxGeometry(W, H, t), M, 0, H / 2, s * (D / 2 - t / 2))); g.add(K.mesh(new T.BoxGeometry(t, H, D), M, s * (W / 2 - t / 2), H / 2, 0)); }
-  for (const s of [-1, 1]) { const f = K.mesh(new T.BoxGeometry(W, t, .12), Md, 0, H, s * (D / 2 + .05)); f.rotation.x = s * .5; f.position.y = H + .025; g.add(f); }
+  for (const s of [-1, 1]) { const hg = new T.Group(); hg.position.set(0, H, s * (D / 2 - t / 2)); hg.rotation.x = s * .55; g.add(hg); hg.add(K.mesh(new T.BoxGeometry(W, t, .12), Md, 0, t / 2, s * .06)); }   // flaps hinged on the top edge, folded out
   for (const s of [-1, 1]) { const h = K.mesh(new T.BoxGeometry(.012, .028, .09), K.mat(0x3a2818), s * (W / 2 + .001), H - .05, 0); g.add(h); }
   const lb = new T.Mesh(new T.PlaneGeometry(.18, .07), new T.MeshStandardMaterial({ map: canvasTex(256, 100, (c, w, h) => { c.fillStyle = '#f2eee4'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a2a2a'; c.font = '700 34px Inter, Arial'; c.fillText('BARANG PERIBADI', 14, 46); c.font = '500 26px Inter, Arial'; c.fillText('H. HASHIM', 14, 84); }), roughness: .9 }));
   lb.position.set(0, H * .55, D / 2 + .001); g.add(lb);
