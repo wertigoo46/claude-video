@@ -194,13 +194,17 @@ function dateWatch(h) { h.watch.traverse(o => { if (o.isMesh && o.material && o.
 
 // ---------- camera guard: never leave the camera inside or behind geometry ----------
 (() => { const la = THREE.Object3D.prototype.lookAt; THREE.PerspectiveCamera.prototype.lookAt = function (x, y, z) { this.userData.look = x.isVector3 ? x.clone() : new THREE.Vector3(x, y, z); return la.call(this, x, y, z); }; })();
-const _rc = new THREE.Raycaster();
+const _rc = new THREE.Raycaster(), _bs = new THREE.Sphere(), _v = new THREE.Vector3();
 function shownChain(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
 /** pull the camera in along the look line to just before the first solid surface between the subject and the lens */
 function camSafe(scene, cam) { const L = cam.userData.look; if (!L || scene.noSafe) return;
   scene.updateMatrixWorld(true); const D = cam.position.clone().sub(L), dist = D.length(); if (dist < .2) return; D.normalize();
   _rc.set(L, D); _rc.near = .32; _rc.far = dist + .15;
-  const hs = []; scene.traverse(o => { if (o.isMesh && !o.isSprite && shownChain(o)) { try { o.raycast(_rc, hs); } catch (e) {} } }); hs.sort((p, q) => p.distance - q.distance);
+  const hs = [], far = dist + .15; scene.traverse(o => { if (!o.isMesh || o.isSprite || !o.geometry) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingSphere) return;
+    _bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _v.copy(_bs.center).sub(L); const tp = clamp(_v.dot(D), 0, far);
+    if (_v.addScaledVector(D, -tp).length() > _bs.radius) return;                       // the sphere misses the subject-to-lens segment: no hit possible
+    if (!shownChain(o)) return; try { o.raycast(_rc, hs); } catch (e) {} }); hs.sort((p, q) => p.distance - q.distance);
   const hit = hs.find(h => { const o = h.object; if (!o.isMesh || o.isSprite) return false; const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!m || (m.transparent && m.opacity < .6) || m.userData?.camPass) return false; return shownChain(o); });
   if (window.DBG) window.DBGHIT = hit ? (hit.object.name || hit.object.parent?.name || hit.object.geometry.type) + '@' + hit.distance.toFixed(2) + '/' + dist.toFixed(2) : 'none/' + dist.toFixed(2);

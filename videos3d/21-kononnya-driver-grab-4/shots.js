@@ -4055,13 +4055,17 @@ function dateWatch(h) { h.watch.traverse(o => { if (o.isMesh && o.material && o.
 
 // ---------- camera guard: never leave the camera inside or behind geometry ----------
 (() => { const la = THREE.Object3D.prototype.lookAt; THREE.PerspectiveCamera.prototype.lookAt = function (x, y, z) { this.userData.look = x.isVector3 ? x.clone() : new THREE.Vector3(x, y, z); return la.call(this, x, y, z); }; })();
-const _rc = new THREE.Raycaster();
+const _rc = new THREE.Raycaster(), _bs = new THREE.Sphere(), _v = new THREE.Vector3();
 function shownChain(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
 /** pull the camera in along the look line to just before the first solid surface between the subject and the lens */
 function camSafe(scene, cam) { const L = cam.userData.look; if (!L || scene.noSafe) return;
   scene.updateMatrixWorld(true); const D = cam.position.clone().sub(L), dist = D.length(); if (dist < .2) return; D.normalize();
   _rc.set(L, D); _rc.near = .32; _rc.far = dist + .15;
-  const hs = []; scene.traverse(o => { if (o.isMesh && !o.isSprite && shownChain(o)) { try { o.raycast(_rc, hs); } catch (e) {} } }); hs.sort((p, q) => p.distance - q.distance);
+  const hs = [], far = dist + .15; scene.traverse(o => { if (!o.isMesh || o.isSprite || !o.geometry) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingSphere) return;
+    _bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _v.copy(_bs.center).sub(L); const tp = clamp(_v.dot(D), 0, far);
+    if (_v.addScaledVector(D, -tp).length() > _bs.radius) return;                       // the sphere misses the subject-to-lens segment: no hit possible
+    if (!shownChain(o)) return; try { o.raycast(_rc, hs); } catch (e) {} }); hs.sort((p, q) => p.distance - q.distance);
   const hit = hs.find(h => { const o = h.object; if (!o.isMesh || o.isSprite) return false; const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!m || (m.transparent && m.opacity < .6) || m.userData?.camPass) return false; return shownChain(o); });
   if (window.DBG) window.DBGHIT = hit ? (hit.object.name || hit.object.parent?.name || hit.object.geometry.type) + '@' + hit.distance.toFixed(2) + '/' + dist.toFixed(2) : 'none/' + dist.toFixed(2);
@@ -4296,14 +4300,14 @@ S(st => ({ caption: 'Aina…', setup() { const c = room4({ fSeat: true, turn: TU
 // guards' path: in through the glass door, round the screen wall, along the window side of the table to flank me
 const GP0 = [[3.44, 5.2], [3.4, 3.3], [2.5, 2.0]], GP1 = [[3.44, 6.0], [3.4, 3.9], [2.9, 2.6]];
 // 17. "Pintu terbuka." — the glass door swings in; two dark suits behind it
-S(st => ({ caption: 'Pintu terbuka.', setup() { const c = room4({ fSeat: true, turn: TURN_H, aNear: true, guards: true }), scene = c.scene, cam = K.camera(44); ainaAt(c);
+S(st => ({ caption: 'Pintu terbuka.', noSafe: true, setup() { const c = room4({ fSeat: true, turn: TURN_H, aNear: true, guards: true }), scene = c.scene, cam = K.camera(44); ainaAt(c);
   const bx = kotak(); scene.add(bx);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.door.open(es(T0, 49.55, 1.1));
     pose4(c, T0, { look: V3(3.4, 1.6, 4.2), lookW: .55, lookT: 49.6 }); holdHands(c, T0);
     const g0 = c.g[0], g1 = c.g[1]; P.reset(g0); at(g0, 3.44, lerp(5.6, 5.05, es(T0, 49.3, 1.6)), PI); walkBy(g0, es(T0, 49.3, 1.6) * .55, .3, sm(T0, 49.3, .3)); life(g0, T0, { look: .005 }); blink(g0, T0);
     holdObj(g0, 'armL', LW(g0, -.2, 1.05, .32), bx); reach(g0, 'armR', LW(g0, .2, 1.05, .32)); bx.rotation.set(0, g0.rotation.y, 0); bx.position.y -= .1;
     P.reset(g1); at(g1, 3.0, lerp(6.4, 5.9, es(T0, 49.5, 1.4)), PI); walkBy(g1, es(T0, 49.5, 1.4) * .5, .3, sm(T0, 49.5, .3)); life(g1, T0, { look: .005 }); restArms(g1, T0); blink(g1, T0);
-    K.dolly(cam, k, [1.2, 1.55, 1.2], [1.4, 1.5, 1.6], [3.3, 1.3, 4.6]); camAlive(cam, T0, .4); } };
+    K.dolly(cam, k, [1.55, 1.6, 1.55], [1.68, 1.55, 1.88], [3.3, 1.3, 4.6]); camAlive(cam, T0, .4); } };
 } }));
 // 18. "Dua pengawal masuk." — they walk in, one carrying an empty archive box
 S(st => ({ caption: 'Dua pengawal masuk.', setup() { const c = room4({ fSeat: true, turn: TURN_H, aNear: true, guards: true }), scene = c.scene, cam = K.camera(42); ainaAt(c); scene.door.open(1);
@@ -4464,7 +4468,7 @@ S(st => ({ caption: '"Arwah Puan Sri pesan…', setup() { const c = lift4(), sce
     frameCam(cam, k, [.08, 1.66, .42], [-.25, 1.65, -.6], 1.45, 1.32); camAlive(cam, T0, .5); } };
 } }));
 // 32. "'Bukan semalam. Bukan esok.'" — she steps back; the doors close on her face
-S(st => ({ caption: '"Bukan semalam.', setup() { const c = lift4(), scene = c.scene, cam = K.camera(48);
+S(st => ({ caption: '"Bukan semalam.', noSafe: true, setup() { const c = lift4(), scene = c.scene, cam = K.camera(48);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Bukan semalam.'], [86.3, '"Bukan semalam. Bukan esok."']]); scene.doors(1 - es(T0, 86.45, .9));
     hzLift(c, T0); lookAt(c.h, LW(c.r, 0, 1.6, 0), .6); c.env.visible = true; c.env.position.copy(c.box.localToWorld(V3(-.04, .276, .02))); c.env.rotation.set(-PI / 2, 0, 0);
     rinaLift(c, T0, { z: LR[1] - .08 + .38 * es(T0, 86.0, .9) }); speak(c.r, T0, 85.2, 87.1); lookAt(c.r, hzHead(c.h), .7); P.brows(c.r, .15);
@@ -4505,10 +4509,10 @@ pageShot(94.56, [[0, 'Milik mak.'], [96.1, 'Milik mak. Untuk aku…']], T0 => T0
 // 37. "…bila umur aku tiga puluh." — "apabila dia genap umur 30 tahun"
 pageShot(97.43, [[0, '…bila umur aku tiga puluh.']], 4, -.088, .42, .38);
 // 38. "Hari ni… hari jadi aku." — I lift my wrist: the date on my watch, my face behind it
-S(st => ({ caption: 'Hari ni…', setup() { const c = lift4({ noRina: true }), scene = c.scene, cam = K.camera(46); scene.doors(0); dateWatch(c.h); haziqFill(scene, 0, -.75, 1.7);
+S(st => ({ caption: 'Hari ni…', noSafe: true, setup() { const c = lift4({ noRina: true }), scene = c.scene, cam = K.camera(46); scene.doors(0); dateWatch(c.h); haziqFill(scene, 0, -.75, 1.7);
   return { scene, camera: cam, update(t, k) { const T0 = st + t, h = c.h; capAt(T0, [[0, 'Hari ni…'], [100.5, 'Hari ni… hari jadi aku.']]);
     hzLift(c, T0, { noBox: true }); c.page.visible = true; c.page.hl(4); c.page.scale.setScalar(1.35); holdObj(h, 'armR', LW(h, .2, .98, .22), c.page); c.page.rotation.set(-1.25, h.rotation.y, 0);
-    const lift = es(T0, 99.2, .8), wr = LW(h, -.24, .86, .1).lerp(LW(h, -.02, 1.36, .3), lift); reach(h, 'armL', wr);
+    const lift = 1, wr = LW(h, -.24, .86, .1).lerp(LW(h, -.02, 1.36, .3), lift); reach(h, 'armL', wr);
     const up = sm(T0, 100.3, .9); h.updateMatrixWorld(true); const wp = h.watch.getWorldPosition(V3(0, 0, 0)); lookAt(h, wp.clone().lerp(V3(0, 1.62, 1.0), up * .6), .75);
     h.parts.eyes.forEach(e => e.scale.y *= 1 - .12 * up); P.brows(h, .3 * up); smirk(h, .18 * sm(T0, 101.0, .6), -1);
     const look = wp.clone().lerp(hzHead(h), ease(clamp((T0 - 100.1) / 1.1))), d = lerp(.45, .88, ease(clamp((T0 - 100.1) / 1.1)));
@@ -4570,10 +4574,10 @@ function layPage(c, T0, u) { const h = c.h, pg = c.page; hz42(c, T0, { yaw: .1 }
   const hand = p.clone().add(V3(-.06, .02, .02)); reach(h, 'armL', u < 1.25 ? hand : LW(h, -.22, .86, .1)); if (u >= 1) reach(h, 'armL', hand.lerp(LW(h, -.22, .86, .1), ease(clamp((u - 1) / .6))));
   pg.position.copy(p); pg.rotation.set(-PI / 2 + (1 - ue) * 1.1, 0, 0); pg.rotation.order = 'YXZ'; pg.rotation.y = -.15; }
 // 43. "Aku letak wasiat depan ayah." — the page slides onto the table under his nose
-S(st => ({ caption: 'Aku letak wasiat depan ayah.', setup() { const c = feetRoom({ aNear: true }), scene = c.scene, cam = K.camera(40); haziqFill(scene, HZ42[0], HZ42[1], 1.8);
+S(st => ({ caption: 'Aku letak wasiat depan ayah.', noSafe: true, setup() { const c = feetRoom({ aNear: true }), scene = c.scene, cam = K.camera(40); haziqFill(scene, HZ42[0], HZ42[1], 1.8);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose4(c, T0, { skip: ['h', 'a'], look: PAGE_T, lookW: .45, lookT: 112.5, tsLook: PAGE_T, tsW: .7 }); feetPose(c, T0, 1, .8); lookAt(c.f, PAGE_T, .5);
     page(c.page, 4); layPage(c, T0, (T0 - 112.2) / 1.1); lookAt(c.h, tsHead(c), .7); P.brows(c.h, -.2);
-    frameCam(cam, k, [-.62, 1.0, -2.55], [.45, 1.55, -2.95], 1.3, 1.1); camAlive(cam, T0, .3); } };
+    frameCam(cam, k, [-.66, .98, -2.5], [-.3, 1.5, -1.9], 1.25, 1.05); camAlive(cam, T0, .3); } };
 } }));
 function page(p, n) { p.hl && p.hl(n); }
 // 44. "'Ayah boleh pilih anak… tapi ayah tak boleh pilih pemilik.'" — low, me over the table, my father's eyes on the page
