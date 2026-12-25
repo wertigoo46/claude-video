@@ -53,6 +53,7 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
   await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}&ss=${+process.env.KAZ_SS || 1}`);
   await page.waitForFunction('window.KAZ_READY===true', null, { timeout: 30000 }).catch(() => die('page did not load: ' + (errors[0] || 'unknown error')));
   await page.evaluate(() => document.fonts.ready);
+  if (process.env.KAZ_DEBUG) { page.on('console', m => console.log('[page]', m.text())); await page.evaluate(() => { window.DBG = 1; }); }
   const { durs } = await page.evaluate('window.KAZ_INFO()');
   if (!durs.length) die('shots.js registered no shots (call KAZ.shot({...}))');
   const pad = n => String(n).padStart(3, '0');
