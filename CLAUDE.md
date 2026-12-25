@@ -79,4 +79,4 @@ Use this only for Special Jumaat videos. Do not use it for the mystery or drama 
    - When the doa is recited, put up a full Arabic and transliteration card, and drop the music to near silence.
 
 ## TikTok captions (all Malay TikTok videos)
-When the user asks for a caption, keep it to 100 words at most, hashtags included.
+When the user asks for a caption, keep it to 100 characters at most (huruf, not words), hashtags and emoji included.
