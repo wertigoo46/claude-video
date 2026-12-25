@@ -65,8 +65,13 @@ function tansri() {
   // gold-rim glasses (thin, sitting on the face)
   const gm = K.mat(0xc8a24a, { metalness: .9, roughness: .25 }), hd = p.parts.head;
   for (const sx of [-1, 1]) { const r = K.mesh(new T.TorusGeometry(.046, .0042, 10, 40), gm, sx * .085, .262, .232); r.scale.y = .78; hd.add(r);
-    const arm = K.mesh(new T.CylinderGeometry(.0032, .0032, .2, 8), gm, sx * .215, .265, .135); arm.rotation.x = PI / 2; arm.rotation.z = sx * .08; hd.add(arm); }
-  const br = K.mesh(new T.CylinderGeometry(.0035, .0035, .05, 8), gm, 0, .27, .242); br.rotation.z = PI / 2; hd.add(br);
+    // temple: leaves the outer rim, hugs the side of the head 7 mm off the skin, rides over the ear and tucks behind it
+    const surf = (y, z, off) => { const rr = Math.sqrt(Math.max(0, .0576 - ((y - .24) / 1.12) ** 2)) + off; return Math.sqrt(Math.max(0, rr * rr - z * z)); };
+    const pts = [[.262, .232], [.263, .214], [.266, .17], [.27, .12], [.276, .07], [.283, .025], [.285, -.004], [.279, -.03], [.262, -.05], [.248, -.058]]
+      .map(([y, z]) => V3(sx * Math.max(.1325, surf(y, z, .0075)), y, z));
+    pts[0].x = sx * .1315;
+    hd.add(K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .0034, 8, false), gm)); }
+  const br = K.mesh(new T.TorusGeometry(.03, .0035, 8, 24, PI), gm, 0, .258, .233); hd.add(br);
   // brows: silver, heavier
   for (const b of [p.parts.browL, p.parts.browR]) if (b) { b.material = new T.MeshBasicMaterial({ color: 0x6e6c66 }); b.scale.set(1.08, 1.25, 1); }
   // waistcoat line under the jacket
