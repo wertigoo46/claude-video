@@ -77,3 +77,6 @@ Use this only for Special Jumaat videos. Do not use it for the mystery or drama 
    - Never depict prophets, sahabat or any religious figure. Tell their part through objects, light, places and nature.
    - Show the practice through an ordinary modern person.
    - When the doa is recited, put up a full Arabic and transliteration card, and drop the music to near silence.
+
+## TikTok captions (all Malay TikTok videos)
+When the user asks for a caption, keep it to 100 words at most, hashtags included.
