@@ -22,6 +22,7 @@ The user's decision: the series ends at **Episod 6**.
   - The truth about Arwah Puan Sri comes out. Aina regrets it.
   - Ayah and Haziq are resolved.
   - One last soft chill that closes the story. The user wants no second season.
+  - Stinger after TAMAT (v2): Firdaus alone in the lockup, the same night. VO "Dan Firdaus… malam tu… dia tidur dalam lokap. Kali ini… tak ada siapa datang jamin dia." No sequel hint.
 
 ## Ep5 script facts (keep for Ep6)
 - Ayah's trap: Firdaus stole RM40 juta. Ayah lets him feel he has won until he signs it himself.
