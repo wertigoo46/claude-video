@@ -1,0 +1,7 @@
+Kononnya Driver Grab - Episod 6 (Penamat): audio sources (all CC0 / public domain: no credit line needed)
+
+Music:
+  Series score: "cc0-music-captioned" dataset (Hugging Face, mrfakename), shard 159 row 7. CC0.
+  AGM / police "comeback" cue: "cc0-music-captioned" dataset (Hugging Face, mrfakename), shard 450 row 2
+    ("driving epic strings, brass, choir, percussion"). CC0.
+Sound effects: synthesised in sound.py (no samples). No laughter.
