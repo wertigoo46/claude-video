@@ -59,7 +59,7 @@
     const sc = new THREE.Scene(); sc.background = skyGradient(skyTop, skyBottom); sc.fog = new THREE.Fog(fog, fogNear, fogFar);
     const night = mood === 'night';
     lights(sc, night ? { sun: 0x9fb4ff, sunI: .9, sky: 0x33406a, ground: 0x10131f, hemiI: .7, pos: sunPos, range } : { pos: sunPos, range });
-    const g = mesh(new THREE.PlaneGeometry(400, 400), mat(grass)); g.rotation.x = -Math.PI / 2; sc.add(g);
+    const g = mesh(new THREE.PlaneGeometry(400, 400), mat(grass, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 })); g.rotation.x = -Math.PI / 2; sc.add(g);   // pushed back so floor decals (roads, rugs) never z-fight
     return sc;
   }
   /** Warm room: floor, back wall, left wall, a lit window. */
@@ -289,12 +289,14 @@
   /** Move a camera between two positions (eased), looking at a target. */
   function dolly(cam, k, from, to, look) {
     const e = smooth(k); cam.position.set(lerp(from[0], to[0], e), lerp(from[1], to[1], e), lerp(from[2], to[2], e)); cam.lookAt(look[0], look[1], look[2]);
+    cam.userData.focus = Math.hypot(cam.position.x - look[0], cam.position.y - look[1], cam.position.z - look[2]);
   }
 
   // ---------- shots + overlay ----------
   const shots = [], cfg = { leftLabel: 'YOUR LUCK', rightLabel: 'YOU ARE', prefix: '×', alertLabel: '', hud: true };
   const $ = id => document.getElementById(id);
   const K = {
+    renderer,
     W, H, FPS, THREE, renderer, clamp, smooth, lerp, ramp, rng, mat, glow, mesh, box, cyl, ball,
     skyGradient, lights, outdoor, indoor, space, road, tree, house, fence, car, trafficLight, table, chair, sofa, bed, mug, plate, coin, mountain,
     person, walk, idle, sit, crowd, planet, blackHole, label, sign, pop, camera, dolly,
@@ -331,7 +333,8 @@
     $('title').innerHTML = s.title || ''; $('title').style.opacity = s.title ? smooth((t - .2) / .5) * (1 - smooth((t - (s.dur - .4)) / .4)) : 0;
     $('vig').style.opacity = s.vignette === false ? 0 : 1;
     const L = s._live; L.update && L.update(t, k);
-    renderer.render(L.scene, L.camera);
+    const P = L.post !== undefined ? L.post : (K.post ? (s._post || (s._post = K.post())) : null);
+    if (P) P.render(L.scene, L.camera, t, L); else renderer.render(L.scene, L.camera);
     return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   };
   /** Free a finished shot's scene so long videos don't pile up memory. */

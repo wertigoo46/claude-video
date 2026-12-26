@@ -2,6 +2,7 @@
    Max detail: king crab modelled from reference photos, detailed terrace houses with real roof tiles, 1Malaysia cast, soles planted every frame. */
 const K = KAZ, D = K.D, PI = Math.PI, THREE = K.THREE, { ramp, lerp, pop, smooth, clamp } = K;
 K.config({ hd: true, leftLabel: 'HARI', rightLabel: 'STATUS', prefix: '', capIn: .12, capOut: .2 });
+K.cinematic();
 let T0 = 0; const at = d => { const s = T0; T0 += d; return s; };
 const lines = (st, list) => t => { let c = list[0][1]; list.forEach(([a, x]) => { if (st + t >= a) c = x; }); return c; };
 const GREEN = '#7fe08a', RED = '#ff5a4a', ORANGE = '#ff7a1a', YELLOW = '#ffd84a', GOLD = '#ffc83a', CRABRED = '#ff6a4a';
@@ -68,12 +69,12 @@ function trousers(c = 0x2a3a5a) { const g = new THREE.Group(); g.add(K.box(.3, .
 // ---------- ground contact: lowest sole of every standing character sits 2 mm above the real surface under it, every frame ----------
 const _rc = new THREE.Raycaster(), _dn = new THREE.Vector3(0, -1, 0), _b = new THREE.Box3(); _rc.camera = new THREE.PerspectiveCamera();
 const isChar = o => { for (let a = o; a; a = a.parent) if (a.parts) return true; return false; };
-function floorAt(scene, x, z, r = .08) {
-  const key = x.toFixed(2) + ',' + z.toFixed(2) + ',' + r, C = scene.userData.fc || (scene.userData.fc = new Map());
+function floorAt(scene, x, z, r = .08, y0 = 0) {
+  y0 = Math.max(0, Math.round(y0 * 4) / 4); const key = x.toFixed(2) + ',' + z.toFixed(2) + ',' + r + ',' + y0, C = scene.userData.fc || (scene.userData.fc = new Map());
   if (C.has(key)) return C.get(key);
   scene.updateMatrixWorld(true); let best = 0;
   for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
-    _rc.set(new THREE.Vector3(x + dx, .6, z + dz), _dn); _rc.far = .7;
+    _rc.set(new THREE.Vector3(x + dx, y0 + .6, z + dz), _dn); _rc.far = y0 + .7;
     for (const h of _rc.intersectObjects(scene.children, true)) {
       const o = h.object, m = o.material; if (!o.isMesh || o.isInstancedMesh || isChar(o) || !o.visible) continue;
       if (m && (m.isMeshBasicMaterial || (m.transparent && m.opacity < .9) || m.depthWrite === false)) continue;
@@ -82,9 +83,9 @@ function floorAt(scene, x, z, r = .08) {
   C.set(key, best); return best;
 }
 function soleMin(o) { let m = Infinity; o.updateMatrixWorld(true); ['kneeL', 'kneeR'].forEach(n => { _b.setFromObject(o.parts[n], true); m = Math.min(m, _b.min.y); }); return m; }
-function plantAll(scene) { scene.children.forEach(o => { if (!o.parts || o.noPlant || !o.visible) return; const f = floorAt(scene, o.position.x, o.position.z); o.position.y += f + .002 - soleMin(o) + (o.air || 0); }); }
+function plantAll(scene) { scene.children.forEach(o => { if (!o.parts || o.noPlant || !o.visible) return; const sm = soleMin(o), f = floorAt(scene, o.position.x, o.position.z, .08, sm); o.position.y += f + .002 - sm + (o.air || 0); }); }
 const plantProp = (scene, o, r = .08) => { o.position.y = floorAt(scene, o.position.x, o.position.z, r); return o; };
-{ const SHOT = K.shot; K.shot = def => SHOT(Object.assign({}, def, { setup() { const r = def.setup(); const u = r.update; r.update = (t, k) => { u(t, k); plantAll(r.scene); if (window.DBG9) r.scene.children.forEach((o, i) => { if (!o.parts || !o.visible || o.noPlant) return; const f = floorAt(r.scene, o.position.x, o.position.z), m = soleMin(o); if (Math.abs(m - f - .002) > .004 && !o.air) console.log('dbg ' + (def.caption && typeof def.caption === 'string' ? def.caption.slice(0, 18) : def.dur) + ' char' + i + ' sole ' + m.toFixed(3) + ' floor ' + f.toFixed(3) + (o.noPlant ? ' seated' : '')); }); }; return r; } })); }
+{ const SHOT = K.shot; K.shot = def => SHOT(Object.assign({}, def, { setup() { const r = def.setup(); const u = r.update; r.update = (t, k) => { u(t, k); if (r.scene.tick) r.scene.tick(t, r.camera); plantAll(r.scene); if (window.DBG9) r.scene.children.forEach((o, i) => { if (!o.parts || !o.visible || o.noPlant) return; const f = floorAt(r.scene, o.position.x, o.position.z), m = soleMin(o); if (Math.abs(m - f - .002) > .004 && !o.air) console.log('dbg ' + (def.caption && typeof def.caption === 'string' ? def.caption.slice(0, 18) : def.dur) + ' char' + i + ' sole ' + m.toFixed(3) + ' floor ' + f.toFixed(3) + (o.noPlant ? ' seated' : '')); }); }; return r; } })); }
 
 // ---------- ep10 helpers ----------
 function eat(g, e, side = 'R') { const p = g.parts; p['arm' + side].rotation.x = lerp(-.55, -1.05, e); p['arm' + side].rotation.z = (side === 'R' ? -1 : 1) * lerp(-.12, .3, e); p['elbow' + side].rotation.x = lerp(-.85, -1.85, e); }
@@ -118,13 +119,13 @@ function periuk() { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.
 // ---------- sets ----------
 /** Taman street: our terrace row at z = 0 facing +z (porches z -5.5..0), road z 1.2..8, opposite row facing -z at z = 15. Moods: day, grey, dusk, storm, night. */
 function taman11({ mood = 'day', cars = [0, 0xc0c4ca, 0, 0x2f4f7a], lit, far = true, opp = true } = {}) {
-  const sky = { day: ['#5fa8ea', '#ffe8c8', 0xf2e6d0], grey: ['#7d8aa0', '#dfe2e6', 0xcfd3d8], dusk: ['#3a4a8a', '#ffb070', 0xe8a880], storm: ['#1a1e2c', '#4a4c5a', 0x3a3c48], night: ['#101a38', '#b8806a', 0x2a3450] }[mood];
+  const sky = { golden: ['#4f8fdc', '#ffd9a8', 0xf2d8b8], drama: ['#2e3a58', '#e8b088', 0xb8a090], day: ['#5fa8ea', '#ffe8c8', 0xf2e6d0], grey: ['#7d8aa0', '#dfe2e6', 0xcfd3d8], dusk: ['#3a4a8a', '#ffb070', 0xe8a880], storm: ['#1a1e2c', '#4a4c5a', 0x3a3c48], night: ['#101a38', '#b8806a', 0x2a3450] }[mood];
   const sc = K.outdoor({ skyTop: sky[0], skyBottom: sky[1], fog: sky[2], fogNear: 50, fogFar: mood === 'storm' ? 220 : 420, grass: 0x5f9e44 });
   const L = lit !== undefined ? lit : (mood === 'night' || mood === 'dusk' || mood === 'storm') ? 1 : 0;
-  sc.traverse(o => { if (o.isDirectionalLight) { o.shadow && o.shadow.mapSize && o.shadow.mapSize.set(4096, 4096); if (mood === 'grey') { o.intensity = 1.3; o.color.setHex(0xe8eef8); } if (mood === 'dusk') { o.intensity = 2.2; o.color.setHex(0xffb880); o.position.set(-12, 6, 9); } if (mood === 'storm') { o.intensity = .8; o.color.setHex(0xaab4d0); } if (mood === 'night') { o.intensity = .45; o.color.setHex(0x8aa0d8); } }
-    if (o.isHemisphereLight) { if (mood === 'grey') o.intensity = 1.2; if (mood === 'storm') o.intensity = 1.0; if (mood === 'night') { o.intensity = .55; o.color.setHex(0x4a5a8a); } } });
-  K.envLight(sc, mood === 'night' ? { top: 0x2a3a6a, bottom: 0x302830, strength: .22 } : mood === 'storm' ? { top: 0x5a6070, bottom: 0x2a2a30, strength: .2 } : mood === 'dusk' ? { top: 0xffb890, bottom: 0x4a3a5a, strength: .3 } : { top: 0xc8d8f0, bottom: 0x6a7a5a, strength: .3 });
-  const wet = mood === 'grey' || mood === 'storm' || mood === 'night';
+  sc.traverse(o => { if (o.isDirectionalLight) { o.shadow && o.shadow.mapSize && o.shadow.mapSize.set(4096, 4096); if (mood === 'grey') { o.intensity = 1.6; o.color.setHex(0xdfe6f2); o.position.set(-8, 14, 10); } if (mood === 'golden' || mood === 'drama') { o.intensity = 2.7; o.color.setHex(0xffcf98); o.position.set(-15, 9, 13); } if (mood === 'dusk') { o.intensity = 2.2; o.color.setHex(0xffb880); o.position.set(-12, 6, 9); } if (mood === 'storm') { o.intensity = .8; o.color.setHex(0xaab4d0); } if (mood === 'night') { o.intensity = .45; o.color.setHex(0x8aa0d8); } }
+    if (o.isHemisphereLight) { if (mood === 'grey') o.intensity = 1.0; if (mood === 'golden' || mood === 'drama') { o.intensity = .85; o.color.setHex(0xbcd4ff); } if (mood === 'storm') o.intensity = 1.0; if (mood === 'night') { o.intensity = .55; o.color.setHex(0x4a5a8a); } } });
+  K.envLight(sc, mood === 'golden' || mood === 'drama' ? { top: 0x9ab8e8, bottom: 0x8a6a50, strength: .32 } : mood === 'night' ? { top: 0x2a3a6a, bottom: 0x302830, strength: .22 } : mood === 'storm' ? { top: 0x5a6070, bottom: 0x2a2a30, strength: .2 } : mood === 'dusk' ? { top: 0xffb890, bottom: 0x4a3a5a, strength: .3 } : { top: 0xc8d8f0, bottom: 0x6a7a5a, strength: .3 });
+  const wet = mood === 'grey' || mood === 'storm' || mood === 'night' || mood === 'drama';
   const asph = K.texMat(K.noiseTex('asph', '#4a4c52', 26, 5000, 512, 4), 40, 2, { roughness: wet ? .45 : .9, color: wet ? 0xb8bcc4 : 0xffffff }), conc = K.texMat(K.noiseTex('conc', '#b8b4aa', 18, 600, 256, 3), 60, 1, { roughness: .9 });
   const fl = (w, d, m, z, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -PI / 2; p.position.set(0, y, z); p.receiveShadow = true; sc.add(p); return p; };
   fl(220, 6.8, asph, 4.6, .0012); fl(220, 1.0, conc, .7, .0014); fl(220, 1.0, conc, 8.5, .0014);
@@ -136,11 +137,25 @@ function taman11({ mood = 'day', cars = [0, 0xc0c4ca, 0, 0x2f4f7a], lit, far = t
   const poles = [-12.8, -3.2, 6.4, 16].map(x => { const p = K.powerPole(7.4); p.position.set(x, 0, 1.05); p.rotation.y = PI / 2; sc.add(p); return p; });
   for (let i = 0; i < poles.length - 1; i++) [-.55, 0, .55].forEach(o => sc.add(K.wire(V(poles[i].position.x, poles[i].top, 1.05 - o), V(poles[i + 1].position.x, poles[i + 1].top, 1.05 - o), .45)));
   sc.lamps = [-8, 3.2, 12.8].map(x => { const l = K.lampPost(5.2, 0xffd8a0, L ? 5 : 0); l.position.set(x, 0, 8.3); l.rotation.y = PI; sc.add(l); return l; });
-  [-16, -6, 9, 19].forEach((x, i) => sc.add(K.tree(x, 11.4, .6, i + 30))); [-12, 4, 14].forEach((x, i) => { const pp = K.pottedPlant(1.4, i + 50); pp.position.set(x, 0, 10.2); sc.add(pp); });
+  [-17, -6.5, 8.5, 19].forEach((x, i) => { const t = K.leafyTree(.95 + (i % 2) * .15, i % 3); t.position.set(x, 0, 11.0); t.rotation.y = i * 1.7; sc.add(t); }); [-12, 4, 14].forEach((x, i) => { const pp = K.pottedPlant(1.4, i + 50); pp.position.set(x, 0, 10.2); sc.add(pp); });
   if (far) { const tw = K.petronas(.9, { lit: L }); tw.position.set(-25, 0, -260); sc.add(tw); sc.towers = tw; const kt = K.klTower(1.1); kt.position.set(40, 0, -280); sc.add(kt); sc.add(K.skyline({ count: 70, w: 320, d: 60, z: -240, hMin: 14, hMax: 44, seed: 3 })); }
-  if (mood === 'day' || mood === 'dusk') [[-40, 42, -150, 2.4], [20, 36, -160, 2], [60, 46, -170, 2.6]].forEach(([x, y, z, s], i) => { const c = K.cloud(s, i + 2); c.position.set(x, y, z); if (mood === 'dusk') c.traverse(o => { if (o.isSprite) { o.material = o.material.clone(); o.material.color.setHex(0xffc0a0); } }); sc.add(c); });
-  if (mood === 'grey' || mood === 'storm') { const st = K.stormCloud(120, 5, mood === 'storm' ? 0x3a3e4c : 0x9aa2b0); st.position.set(0, 90, -160); sc.add(st); sc.storm = st; }
+  if (mood === 'day' || mood === 'dusk' || mood === 'golden') [[-40, 42, -150, 2.4], [20, 36, -160, 2], [60, 46, -170, 2.6]].forEach(([x, y, z, s], i) => { const c = K.cloud(s, i + 2); c.position.set(x, y, z); if (mood === 'dusk') c.traverse(o => { if (o.isSprite) { o.material = o.material.clone(); o.material.color.setHex(0xffc0a0); } }); sc.add(c); });
+  if (mood === 'grey' || mood === 'storm' || mood === 'drama') { const st = K.stormCloud(120, 5, mood === 'storm' ? 0x3a3e4c : mood === 'drama' ? 0x4a4c5e : 0x9aa2b0); st.position.set(0, 90, -160); sc.add(st); sc.storm = st; }
   if (mood === 'night') { const mn = K.moon(3); mn.position.set(-30, 50, -120); sc.add(mn); }
+  // life: lawn verge, bougainvillea + bushes at fences, ampaian, tong sampah, motosikal, piring satelit, papan tanda, burung
+  if (!window.NOGRASS) sc.add(K.grassField(90, 3.4, { cx: 0, cz: 10.75, density: 70, h: .13, colors: [0x3f6f26, 0x4a7f2c, 0x568a32, 0x36621f], max: 30000 }));
+  const life = []; const R7 = K.rng(17);
+  rowA.units.forEach((u, i) => { const hasCar = !!cars[i];
+    const b = K.bush(.75 + R7() * .2, i, i % 2 === 0); b.position.set(2.55, 0, -.45); u.add(b); const b2 = K.bush(.6, i + 5, false); b2.position.set(-2.75, 0, -.4); u.add(b2);
+    if (i % 2 === 1 || !hasCar) { const cl = K.clothesline(1.9, i + 3); cl.rotation.y = PI / 2; cl.position.set(-2.75, 0, -3.3); u.add(cl); life.push(cl); }
+    const bin = K.wheelieBin(i % 3 ? 0x2f7a3a : 0x3a5a8a); bin.position.set(2.85, 0, .55); bin.rotation.y = .2; u.add(bin);
+    if (!hasCar) { const mb = K.motorbike([0xd8333a, 0x2a2a2e, 0x2f6fd0][i % 3], false); mb.position.set(-.9, 0, -2.8); mb.rotation.y = .5; u.add(mb); }
+    if (i % 2 === 0) { const sd = K.satDish(1.1); sd.position.set(-1.8, rowA.roofAt(-7.2) + .05, -7.2); sd.rotation.y = .3; u.add(sd); } });
+  const sign = K.streetSign('JALAN MERPATI 2', 'TAMAN BUKIT INDAH'); sign.position.set(-14.5, 0, 1.0); sign.rotation.y = .5; sc.add(sign);
+  const flk = K.birdFlock(9, { center: [-10, 14, -18], spread: [16, 4, 8], speed: 3, dir: [1, 0, .1], s: .35 }); sc.add(flk); life.push(flk);
+  const perched = []; for (let i = 0; i < 7; i++) { const bd = K.bird(0x2a2a30, .5); const seg = i > 3 ? 2 : 0, x0 = poles[seg].position.x, x = x0 + 1.6 + (i % 4) * 1.5, u = (x - x0) / 9.6; bd.position.set(x, poles[seg].top - .45 * Math.sin(u * PI) + .035, 1.05); bd.rotation.y = i % 2 ? .3 : -.3; sc.add(bd); perched.push(bd); }
+  const motes = K.dustMotes(sc, { count: 420, w: 9, h: 5, d: 10, size: .03, color: mood === 'night' || mood === 'storm' ? 0xc8d4ff : 0xfff0d0, opacity: mood === 'day' || mood === 'dusk' ? .6 : .35 });
+  sc.tick = (t, cam) => { K.windTime(t); life.forEach(o => o.update && o.update(t)); motes.update(t, cam); };
   return sc;
 }
 /** Shoplot street for the seafood shop: seafood shop at x 0 (front z 0, interior toward -z), neighbour shoplots, five-foot way, road toward +z */
@@ -158,12 +173,12 @@ const UX = i => (i - 2.5) * 6.4;
 // ---------- shots ----------
 // 1. Tak, tak, tak… atas bumbung… — bumbung genting rapat, kaki ketam mengetuk (misteri)
 { const st = at(1.7); K.shot({ dur: 1.7, leftLabel: 'BUNYI', value: '?', status: 'ATAS BUMBUNG', statusColor: YELLOW, caption: 'Tak, tak, tak…<br>atas bumbung…', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(40), r = scene.row; const z = -9.2, c = crab(scene, 1.3, .3, z, .3, r.roofAt(z)); c.rotation.set(r.roofAng, .3, 0, 'XYZ');
+  const scene = taman11({ mood: 'drama' }), cam = K.camera(40), r = scene.row; const z = -9.2, c = crab(scene, 1.3, .3, z, .3, r.roofAt(z)); c.rotation.set(r.roofAng, .3, 0, 'XYZ');
   return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [-1.4, r.roofAt(-6.8) + .55, -6.8], [-1.2, r.roofAt(-7.0) + .5, -7.1], [.25, r.roofAt(z) + .3, z]); c.update(t, { walk: .55, ph: t * 7 }); } }; } }); }
 
 // 2. Rupanya king crab hidup jatuh dari langit! — Dizzo di anjung dongak, hujan ketam
 { const st = at(3.3); K.shot({ dur: 3.3, leftLabel: 'HUJAN', value: 'KING CRAB', status: 'HIDUP!', statusColor: CRABRED, caption: 'Rupanya king crab hidup<br>jatuh dari langit!', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(44), g = K.dizzoHD(); scene.add(g);
+  const scene = taman11({ mood: 'drama' }), cam = K.camera(44), g = K.dizzoHD(); scene.add(g);
   const rn = crabRain(40, { w: 14, d: 6, h: 16, cx: 0, cz: 1, speed: 5 }); scene.add(rn);
   const one = crab(scene, 1.1, .9, 4.0, -.5); const ground = crabWalk(8, { x0: -7, x1: 7, z0: 2.5, z1: 7, seed: 7 }); scene.add(ground);
   return { scene, camera: cam, update(t, k) {
@@ -174,7 +189,7 @@ const UX = i => (i - 2.5) * 6.4;
 
 // 3. Satu Malaysia hujan ketam raksasa. — kren naik atas taman, ketam turun lebat, KLCC
 { const st = at(2.8); K.shot({ dur: 2.8, leftLabel: 'KETAM JATUH', value: t => (2.1 + t * 4.2).toFixed(1) + ' JUTA', status: 'SATU MALAYSIA', statusColor: CRABRED, caption: 'Satu Malaysia<br>hujan ketam raksasa.', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(46);
+  const scene = taman11({ mood: 'drama' }), cam = K.camera(46);
   const rn = crabRain(110, { w: 34, d: 22, h: 22, cx: 0, cz: 2, speed: 6, seed: 4 }); scene.add(rn); const gw = crabWalk(26, { x0: -16, x1: 16, z0: 1.6, z1: 7.6, seed: 9 }); scene.add(gw);
   const ps = [[-2.5, 3.2, 1], [1.8, 4.0, 4], [4.4, 3.0, 3], [-5.2, 5.8, 6]].map(([x, z, i]) => { const p = K.personHD(PEOPLE[i]); p.position.set(x, 0, z); scene.add(p); return p; });
   return { scene, camera: cam, update(t, k) { const e = smooth(k); cam.position.set(lerp(1.5, 4, e), lerp(1.7, 13, e), lerp(12, 22, e)); cam.lookAt(lerp(0, 0, e), lerp(2, 1, e), lerp(2, -6, e)); rn.rain(t, 1); gw.go(t);
@@ -209,8 +224,8 @@ const UX = i => (i - 2.5) * 6.4;
   return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [.3, 1.55, 6.0], [.2, 1.55, 5.3], [0, 1.6, 2.2]);
     D.reset(g); g.position.set(0, 0, 2.2); D.idle(g, t, 0); g.parts.head.rotation.y = 0; laugh(g, t, .5); D.talk(g, st + t); g.updateMatrixWorld(true); const P = g.localToWorld(V(0, 1.18, .42));
     c.position.copy(P).add(V(0, -.23, 0)); c.rotation.set(0, 0, 0); c.update(t, { flail: .35, raise: .6 }); reach(g, 'L', P.clone().add(V(-.28, .02, -.05))); reach(g, 'R', P.clone().add(V(.28, .02, -.05)));
-    tagP.position.set(.28, 2.3, 2.6); tagP.face(cam); tagP.pop(.62 * pop(t, .2, .3)); cross.position.copy(tagP.position).add(V(0, 0, .02)); cross.quaternion.copy(tagP.quaternion); cross.rotateZ(.2); cross.visible = t > 1.85; cross.scale.set(.62 * clamp((t - 1.85) / .15), .62, .62);
-    fr.position.set(-.28, 2.42, 2.65); fr.face(cam); fr.rotateZ(-.15); fr.pop(.62 * pop(t, 2.0, .25)); } }; } }); }
+    tagP.position.set(.44, 1.92, 2.62); tagP.face(cam); tagP.pop(.62 * pop(t, .2, .3)); cross.position.copy(tagP.position).add(V(0, 0, .02)); cross.quaternion.copy(tagP.quaternion); cross.rotateZ(.2); cross.visible = t > 1.85; cross.scale.set(.62 * clamp((t - 1.85) / .15), .62, .62);
+    fr.position.set(-.44, 2.02, 2.66); fr.face(cam); fr.rotateZ(-.15); fr.pop(.62 * pop(t, 2.0, .25)); } }; } }); }
 
 // 8. Satu taman buat steamboat. — meja panjang di jalan, lampu lip lap, steamboat, jiran makan ketam
 { const st = at(1.8); K.shot({ dur: 1.8, value: '1', status: 'STEAMBOAT', statusColor: GREEN, caption: 'Satu taman buat steamboat.', setup() {
@@ -224,33 +239,34 @@ const UX = i => (i - 2.5) * 6.4;
 
 // 9. Tapi hari ketiga… — ketam di depan pintu, sepit terangkat (sudut rendah)
 { const st = at(1.55); K.shot({ dur: 1.55, value: '3', status: 'MULA GARANG', statusColor: ORANGE, caption: 'Tapi hari ketiga…', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(42); const x0 = UX(2) + 6.4 * .26; const c = crab(scene, 1.25, x0, -4.2, 0);
+  const scene = taman11({ mood: 'golden' }), cam = K.camera(42); const x0 = UX(2) + 6.4 * .26; const c = crab(scene, 1.25, x0, -4.2, 0);
   return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [x0 + .5, .28, -1.6], [x0 + .35, .3, -2.0], [x0, .55, -4.3]); c.update(t, { raise: smooth(ramp(t, .2, .6)), pinch: .2 }); } }; } }); }
 
 // 10. ketam mula menyepit. — sepit menyepit ke arah kamera
 { const st = at(1.45); K.shot({ dur: 1.45, value: '3', status: 'MENYEPIT!', statusColor: RED, caption: 'ketam mula menyepit.', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(40); const x0 = UX(2); const c = crab(scene, 1.4, x0, -3.4, 0);
+  const scene = taman11({ mood: 'golden' }), cam = K.camera(40); const x0 = UX(2); const c = crab(scene, 1.4, x0, -3.4, 0);
   return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [x0 + .2, .62, -2.0], [x0 + .15, .6, -2.25], [x0, .55, -3.3]); c.update(t, { raise: 1, snap: 1, wave: .6 }); } }; } }); }
 
 // 11. Selipar putus, — selipar tergunting dua di rak kasut, sepit di sebelah
 { const st = at(1.0); K.shot({ dur: 1.0, value: '3', status: 'SELIPAR PUTUS', statusColor: RED, caption: 'Selipar putus,', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(36); const x0 = UX(1) + 1.2; const sl = K.selipar(0x2f6fd0, { cut: true, s: 1.25 }); sl.position.set(x0, .004, -3.6); sl.rotation.y = .4; scene.add(sl);
+  const scene = taman11({ mood: 'golden' }), cam = K.camera(36); const x0 = UX(1) + 1.2; const sl = K.selipar(0x2f6fd0, { cut: true, s: 1.25 }); sl.position.set(x0, .004, -3.6); sl.rotation.y = .4; scene.add(sl);
   const ok = K.selipar(0x2f6fd0, { s: 1.25 }); ok.position.set(x0 - .35, .004, -3.75); ok.rotation.y = .1; scene.add(ok); const c = crab(scene, 1.0, x0 + .55, -4.2, -.6);
   return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [x0 - .6, .75, -2.25], [x0 - .5, .7, -2.45], [x0 + .2, .05, -3.85]); c.update(t, { raise: .4, snap: 1 }); const e = smooth(ramp(t, 0, .25)); sl.children[0].position.x = .01 + .05 * e; sl.children[1].position.x = -.01 - .05 * e; } }; } }); }
 
-// 12. tayar pancit, — ketam sepit tayar kereta di anjung, tayar kempis
+// 12. tayar pancit, — kereta merah di tepi jalan, ketam sepit tayar depan, tayar kempis
 { const st = at(.9); K.shot({ dur: .9, value: '3', status: 'TAYAR PANCIT', statusColor: RED, caption: 'tayar pancit,', setup() {
-  const scene = taman11({ mood: 'grey' }), cam = K.camera(40), car = scene.row.units[1].car; car.updateMatrixWorld(true); const W = car.wheels[1].getWorldPosition(V(0, 0, 0)); const C1 = car.getWorldPosition(V(0, 0, 0)), s1 = Math.sign(W.x - C1.x) || 1; const c = crab(scene, .9, W.x + s1 * .55, W.z + .35, -s1 * PI / 2 + .3);
-  const pf = K.puff(0xf4f4f4, { size: .12, seed: 4, lines: 0, glow: 0 }); pf.position.copy(W).add(V(s1 * .2, .05, .25)); scene.add(pf);
-  return { scene, camera: cam, update(t, k) { const C0 = car.getWorldPosition(V(0, 0, 0)), sx = Math.sign(W.x - C0.x) || 1; K.dolly(cam, k, [W.x + sx * .9, 1.0, W.z + 3.0], [W.x + sx * .8, .95, W.z + 2.6], [W.x, .4, W.z]); c.update(t, { raise: .5, pinch: 1 }); car.flat(smooth(ramp(t, .1, .6))); pf.update(t, smooth(ramp(t, .1, .3)), .8 * (1 - ramp(t, .5, .4))); } }; } }); }
+  const scene = taman11({ mood: 'golden' }), cam = K.camera(44), car = K.sedan(0xb8282a); car.position.set(-1.5, 0, 2.5); car.rotation.y = PI / 2; scene.add(car); car.updateMatrixWorld(true);
+  let W = null; car.wheels.forEach(wh => { const p = wh.getWorldPosition(V(0, 0, 0)); if (p.z > 2.5 && (!W || p.x > W.x)) W = p; }); const c = crab(scene, .95, W.x + .1, W.z + .62, PI);
+  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [W.x + 1.7, .95, W.z + 3.1], [W.x + 1.5, .9, W.z + 2.8], [W.x - .25, .42, W.z]); c.update(t, { raise: .5, pinch: 1 }); car.flat(smooth(ramp(t, .1, .6))); } }; } }); }
 
-// 13. makcik kena kejar keliling rumah. — makcik bertudung lari keliling rumah kampung, ketam mengejar
+// 13. makcik kena kejar keliling rumah. — makcik bertudung lari keliling kereta di depan rumah, ketam mengejar
 { const st = at(2.2); K.shot({ dur: 2.2, value: '3', status: 'KENA KEJAR!', statusColor: RED, caption: 'makcik kena kejar<br>keliling rumah.', setup() {
-  const scene = taman11({ mood: 'grey', far: true }), cam = K.camera(50); const mk = K.personHD({ hijab: 0x6a8f6a, shirt: 0x8a4a6a, skin: SKIN.malay, longSleeves: true }); scene.add(mk); const c = crab(scene, .9, 0, 0, 0);
-  const car = scene.row.units[3].car; const cx = UX(3) - 6.4 * .12, cz = -5.5 + 2.6;
-  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [cx + 2.6, 6.2, cz + 8.6], [cx + 2.2, 5.8, cz + 8.0], [cx, .3, cz - .2]);
-    const a = t * 2.0, rx = 1.55, rz = 2.9; D.reset(mk); mk.position.set(cx + Math.cos(a) * rx, 0, cz + Math.sin(a) * rz); mk.rotation.y = Math.atan2(-Math.sin(a) * rx * -1, Math.cos(a) * rz) ; mk.rotation.y = -a; walk9(mk, t * 15, .8); armsUp(mk, .6, t * 4, .35); D.brows(mk, .9); mk.parts.mouth.scale.set(1.1, 2.2, 1.1);
-    const b = a - .75; c.position.set(cx + Math.cos(b) * (rx + .05), 0, cz + Math.sin(b) * (rz + .05)); c.rotation.y = -b - PI / 2 + PI / 2; c.update(t, { walk: 1, ph: t * 16, raise: 1, snap: 1 }); } }; } }); }
+  const scene = taman11({ mood: window.DBGM || 'golden' }), cam = K.camera(58); const mk = K.personHD({ hijab: 0x6a8f6a, shirt: 0x8a4a6a, skin: SKIN.malay, longSleeves: true }); scene.add(mk); const c = crab(scene, .9, 0, 0, 0);
+  const cx = -3.0, cz = 4.3, car = K.sedan(0xe8e8ea); car.position.set(cx, 0, cz); car.rotation.y = PI / 2; scene.add(car); if (window.DBGR) { const hits = []; const rc = new THREE.Raycaster(V(cx + 2.5, 5, 3), V(0, -1, 0)); scene.updateMatrixWorld(true); (() => { const ms = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh) ms.push(o); }); return rc.intersectObjects(ms, false); })().slice(0, 5).forEach(h => hits.push(h.object.type + ':' + (h.object.material && h.object.material.color ? h.object.material.color.getHexString() : '') + '@' + h.point.y.toFixed(4) + ' ' + (h.object.geometry && h.object.geometry.type))); console.log('dbg HITS ' + hits.join(' | ')); }
+  return { scene, camera: cam, post: window.NOPOST ? null : undefined, update(t, k) {
+    const a = t * 1.9 + 1.2, rx = 3.1, rz = 1.85; D.reset(mk); mk.position.set(cx + Math.cos(a) * rx, 0, cz + Math.sin(a) * rz); mk.rotation.y = Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz); walk9(mk, t * 15, .8); armsUp(mk, .6, t * 4, .35); D.brows(mk, .9); mk.parts.mouth.scale.set(1.1, 2.2, 1.1);
+    const b = a - .8; c.position.set(cx + Math.cos(b) * (rx + .1), 0, cz + Math.sin(b) * (rz + .1)); c.rotation.y = Math.atan2(-Math.sin(b) * rx, Math.cos(b) * rz) - PI / 2; c.update(t, { walk: 1, ph: t * 16, raise: 1, snap: 1 });
+    const lx = cx + (mk.position.x - cx) * .55; K.dolly(cam, k, [lx + .8, 7.0, 10.4], [lx + .5, 6.7, 10.0], [lx, .4, cz - .6]); } }; } }); }
 
 // 14. Hari kelima, lagi teruk. — jalan penuh ketam berjalan
 { const st = at(2.45); K.shot({ dur: 2.45, value: '5', status: 'LAGI TERUK', statusColor: RED, caption: 'Hari kelima, lagi teruk.', setup() {
@@ -282,20 +298,35 @@ const UX = i => (i - 2.5) * 6.4;
   return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [.5, .9, 6.2], [.4, .85, 5.8], [0, 2.2, 3]); D.reset(g); g.position.set(0, 0, 3.6); D.idle(g, t, 0); g.parts.head.rotation.y = 0; g.parts.head.rotation.x = -.55; D.brows(g, -1); g.parts.eyes.forEach(e => e.scale.setScalar(1.4)); g.parts.mouth.scale.set(1, 2.6, 1.2);
     sh.position.set(0, .02, 3.6); sh.material.opacity = .6 * smooth(ramp(t, .1, .9)); sh.scale.setScalar(lerp(.6, 1.6, k)); } }; } }); }
 
-// 19. mak ketam! — ketam gergasi mendarat sebelah KLCC, debu
+// 19. mak ketam! — ketam gergasi mendarat di Taman KLCC, debu, burung terbang, kilat
 { const st = at(1.8); K.shot({ dur: 1.8, leftLabel: 'YANG JATUH', value: 'MAK KETAM', status: 'GERGASI!', statusColor: CRABRED, caption: 'mak ketam!', setup() {
-  const scene = K.outdoor({ skyTop: '#1c2030', skyBottom: '#7a6a6a', fog: 0x5a5560, fogNear: 100, fogFar: 900, grass: 0x4a6a3a }); K.envLight(scene, { top: 0x6a7080, bottom: 0x2a2a30, strength: .25 }); scene.traverse(o => { if (o.isDirectionalLight) { o.intensity = 1.4; o.color.setHex(0xd8c0b0); } });
-  const tw = K.petronas(1.6, { lit: 1 }); tw.position.set(-20, 0, -150); scene.add(tw); scene.add(K.skyline({ count: 90, w: 500, d: 120, z: -170, hMin: 14, hMax: 50, seed: 6, color: 0x2a3042 }));
-  const mom = K.kingCrab(100); mom.position.set(48, 0, -160); mom.rotation.y = -.5; scene.add(mom); const dust = [0, 1, 2].map(i => { const p = K.puff(0xb8a890, { size: 9, seed: i + 3, lines: 0, glow: 0 }); p.position.set(48 + (i - 1) * 30, 4, -150 + i * 6); scene.add(p); return p; });
-  const cam = K.camera(46); return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [10, 3, 60], [9, 3.4, 56], [20, 45, -150]); const e = clamp(t / .45); mom.position.y = lerp(160, 0, e * e); mom.update(t, e < 1 ? { flail: 1 } : { raise: 1, wave: .4 }); camShake(cam, t, t > .45 ? .25 * Math.max(0, 1 - (t - .45) * 1.5) : 0); dust.forEach((d, i) => d.update(t, smooth(ramp(t, .45, .5)), .85 * (1 - ramp(t, 1.2, .6)))); } }; } }); }
+  const scene = K.outdoor({ skyTop: '#161a28', skyBottom: '#6a5a62', fog: 0x4a4a58, fogNear: 120, fogFar: 1100, grass: 0x4a6a3a }); K.envLight(scene, { top: 0x6a7080, bottom: 0x2a2a30, strength: .3 });
+  scene.traverse(o => { if (o.isDirectionalLight) { o.intensity = 1.1; o.color.setHex(0xb8c0d8); o.position.set(-30, 60, 40); } if (o.isHemisphereLight) o.intensity = .9; });
+  const park = K.klccPark(scene, { mood: 'storm', grassNear: [30, 66], grassDensity: 110, grassH: .14 }); const stc = K.stormCloud(260, 5, 0x2a2e3a); stc.position.set(0, 230, -320); scene.add(stc);
+  const mom = K.kingCrab(100); mom.position.set(62, 0, -150); mom.rotation.y = -.6; scene.add(mom);
+  const dust = [0, 1, 2, 3].map(i => { const d = K.dustCloud(14 + i * 3, i + 3, 0x9a8a7a); d.position.set(70 + (i - 1.5) * 30, 0, -135 + (i % 2) * 14); scene.add(d); return d; });
+  const birds = K.birdFlock(60, { center: [30, 40, -60], spread: [80, 18, 40], speed: 14, dir: [-1, .1, .6], s: .9 }); scene.add(birds);
+  const heli = K.helicopter(0x2a4a8a); heli.position.set(-30, 70, -40); heli.rotation.y = .6; scene.add(heli);
+  const motes = K.dustMotes(scene, { count: 700, w: 14, h: 8, d: 16, size: .05, color: 0xd8c8b0, opacity: .55 }); const cam = K.camera(46); cam.near = .3; cam.far = 2600; cam.updateProjectionMatrix();
+  return { scene, camera: cam, cine: { focus: 120, aperture: .12, rays: .2, flare: .45, bloom: .7, grade: { shadows: [.45, .5, .58], highlights: [.52, .5, .48] } }, update(t, k) {
+    K.dolly(cam, k, [10, 3, 62], [9, 3.4, 57], [22, 46, -150]); park.update(t); birds.update(t); heli.update(t); heli.position.x = -30 + t * 4;
+    const e = clamp(t / .45); mom.position.y = lerp(160, 0, e * e); mom.update(t, e < 1 ? { flail: 1 } : { raise: 1, wave: .4 });
+    camShake(cam, t, t > .45 ? .35 * Math.max(0, 1 - (t - .45) * 1.4) : 0); dust.forEach((d, i) => d.update(t, smooth(ramp(t, .42 + i * .03, .9)), .85 * (1 - .4 * ramp(t, 1.3, .5)))); motes.update(t, cam);
+    const fl = (t > .48 && t < .58) || (t > 1.2 && t < 1.26) ? 1 : 0; stc.update(t, fl); scene.traverse(o => { if (o.isHemisphereLight) o.intensity = .9 + fl * 1.6; });
+  } }; } }); }
 function cam0() { return K.camera(46); }
 
-// 20. Sebesar KLCC! — perbandingan saiz, HUD SAIZ
+// 20. Sebesar KLCC! — perbandingan saiz dari taman, matahari terbenam di belakang, kilauan lensa, helikopter
 { const st = at(2.0); K.shot({ dur: 2.0, leftLabel: 'SAIZ', value: t => Math.round(lerp(120, 452, smooth(clamp(t / 1.2)))) + ' M', status: 'SEBESAR KLCC', statusColor: CRABRED, caption: 'Sebesar KLCC!', setup() {
-  const scene = K.outdoor({ skyTop: '#3a4a7a', skyBottom: '#ffb080', fog: 0xd8a888, fogNear: 150, fogFar: 1100, grass: 0x4a6a3a }); K.envLight(scene, { top: 0xffc8a0, bottom: 0x3a3048, strength: .3 }); scene.traverse(o => { if (o.isDirectionalLight) { o.intensity = 2.2; o.color.setHex(0xffc090); o.position.set(-30, 20, 30); } });
-  const tw = K.petronas(1.6, { lit: .6 }); tw.position.set(-20, 0, -150); scene.add(tw); scene.add(K.skyline({ count: 90, w: 500, d: 120, z: -170, hMin: 14, hMax: 50, seed: 6, color: 0x3a3048 }));
-  const mom = K.kingCrab(100); mom.position.set(48, 0, -160); mom.rotation.y = -.5; scene.add(mom); const cam = K.camera(48); const sn = K.sun(9); sn.position.set(-90, 40, -400); scene.add(sn);
-  return { scene, camera: cam, update(t, k) { K.dolly(cam, k, [5, 2, 130], [6, 2.4, 118], [14, 48, -150]); mom.update(t, { raise: .5, wave: .3 }); } }; } }); }
+  const scene = K.outdoor({ skyTop: '#2a3a72', skyBottom: '#ffb070', fog: 0xe0a888, fogNear: 160, fogFar: 1300, grass: 0x4a6a3a }); K.envLight(scene, { top: 0xffc8a0, bottom: 0x3a3048, strength: .35 });
+  scene.traverse(o => { if (o.isDirectionalLight) { o.intensity = 2.4; o.color.setHex(0xffb878); o.position.set(-40, 22, -60); } if (o.isHemisphereLight) { o.intensity = 1.1; o.color.setHex(0xffd0b0); } });
+  const park = K.klccPark(scene, { mood: 'dusk', grassNear: [96, 136], grassDensity: 120, grassH: .13 }); const sun = K.hdrSun(scene, new THREE.Vector3(-150, 240, -900), { r: 16 });
+  [[-200, 160, -500, 5], [120, 200, -560, 6], [320, 150, -520, 4]].forEach(([x, y, z, s], i) => { const c = K.cloud(s, i + 4); c.position.set(x, y, z); c.traverse(o => { if (o.isSprite) { o.material = o.material.clone(); o.material.color.setHex(0xffb898); } }); scene.add(c); });
+  const mom = K.kingCrab(100); mom.position.set(62, 0, -150); mom.rotation.y = -.5; scene.add(mom); const cam = K.camera(48); cam.near = .3; cam.far = 2600; cam.updateProjectionMatrix();
+  const birds = K.birdFlock(40, { center: [-40, 60, -120], spread: [70, 20, 30], speed: 10, dir: [-1, .1, .3], s: 1.1 }); scene.add(birds);
+  const heli = K.helicopter(0xd8d8dc, { light: false }); heli.position.set(20, 85, -60); heli.rotation.y = -.4; scene.add(heli); const motes = K.dustMotes(scene, { count: 500, w: 10, h: 6, d: 12, size: .035, color: 0xffe0b0 });
+  return { scene, camera: cam, cine: { sun: new THREE.Vector3(-150, 240, -900), flare: .4, rays: .35, star: .45, bloom: .55, aperture: .12, focus: 260, grade: { shadows: [.46, .48, .56], highlights: [.56, .5, .44] } }, update(t, k) {
+    K.dolly(cam, k, [5, 2.2, 132], [6, 2.6, 120], [14, 50, -150]); park.update(t); mom.update(t, { raise: .5, wave: .3 }); birds.update(t); heli.update(t); motes.update(t, cam); } }; } }); }
 
 // 21. Rupanya dia datang nak ambil anak-anak dia balik. — sepit gergasi turun ke jalan, anak ketam naik, senja emosi
 { const st = at(3.4); K.shot({ dur: 3.4, leftLabel: 'MAK KETAM', value: 'DATANG', status: 'AMBIL ANAK', statusColor: GOLD, caption: 'Rupanya dia datang…<br>nak ambil anak-anak dia balik.', setup() {
@@ -319,7 +350,7 @@ function cam0() { return K.camera(46); }
   scene.fog.near = 60; scene.fog.far = 420; const b = K.beachSet(scene, { night: true }); const mom = K.kingCrab(34); mom.position.set(-14, -4, -115); mom.rotation.y = .4; scene.add(mom); const moon = K.moon(4); moon.position.set(30, 40, -200); scene.add(moon);
   const kids = crabWalk(22, { x0: -2, x1: 12, z0: -1.2, z1: 1.5, s: .7, seed: 71, speed: .4 }); scene.add(kids); const ff = K.fireflies({ count: 60, w: 14, h: 3, d: 6, center: [2, 0, 2] }); scene.add(ff);
   const g = K.dizzoHD(); scene.add(g);
-  const cam = K.camera(46); return { scene, camera: cam, update(t, k) { const a = lerp(-.3, .12, smooth(k)); cam.position.set(6 + Math.sin(a) * 6, lerp(2.2, 2.6, k), -1 + Math.cos(a) * 6); cam.lookAt(5.4, 1.6, -6);
+  const cam = K.camera(46); return { scene, camera: cam, cine: { bloom: .32, threshold: 1.6, flare: .25 }, update(t, k) { const a = lerp(-.3, .12, smooth(k)); cam.position.set(6 + Math.sin(a) * 6, lerp(2.2, 2.6, k), -1 + Math.cos(a) * 6); cam.lookAt(5.4, 1.6, -6);
     b.update(t); mom.update(t, { walk: .6, ph: t * 3 }); mom.position.z = -115 - t * 1.2; kids.go(t); ff.update && ff.update(t);
     D.reset(g); g.position.set(6, .65, -4.5); g.rotation.y = -.2; D.idle(g, t, .05); D.wave(g, t, ramp(t, .3, .4) * (1 - ramp(t, 3.1, .4))); D.brows(g, -.35); D.talk(g, st + t); } }; } }); }
 
