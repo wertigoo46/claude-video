@@ -57,7 +57,7 @@ The user's decision: the series ends at **Episod 6**.
   - Ayah: "Orang yang duduk kerusi ni… kena tahu rasa jadi kecil." He hands Haziq the chair.
 - **Ending (the user's choice: closed, no season 2): "Satu trip terakhir".**
   - That afternoon (golden hour, before Maghrib, never at night) Haziq drives his old car, as on the reunion night in Ep1. A Grab booking comes in, and the passenger is Ayah. From the back seat: "Hantar ayah… jumpa mak kau."
-  - At Arwah Puan Sri's grave there are already fresh flowers, with a card: "Terima kasih sebab maafkan saya. — R." This is a soft chill that closes Rina's story, not a new mystery.
+  - At Arwah Puan Sri's grave there are already fresh flowers, with a card in Rina's handwriting (named in the narration): "Terima kasih sebab maafkan saya, kak." This is a soft chill that closes Rina's story, not a new mystery.
   - Ayah apologises for the first time, to Arwah Puan Sri and to Haziq.
   - The last lines echo Ep1's opening: "Malam tu… dia orang panggil aku driver grab." / "Hari ni… aku memang driver." / "Untuk ayah aku."
 - No forced comment ending. About 200–230 words, roughly 2:00–2:20.
