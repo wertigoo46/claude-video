@@ -15,7 +15,7 @@ for cx, cy, rr, col in [(380, 470, 260, (.06, .04, .02)), (820, 1160, 150, (.10,
     g = np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * rr ** 2)); a = 1 - (1 - a) * (1 - g[..., None] * np.array(col))
 # dark band across the middle for the title, dark bottom for the tagline, vignette, grain
 band = np.exp(-((yy - 880) / 170) ** 2); a = a * (1 - .7 * band[..., None])
-bot = np.clip((yy - 1640) / 220, 0, 1) ** 1.2; a = a * (1 - .78 * bot[..., None])
+bot = np.exp(-((yy - 1470) / 150) ** 2) * .85 + np.clip((yy - 1650) / 220, 0, 1) ** 1.2 * .5; a = a * (1 - np.clip(bot, 0, .85)[..., None])
 v = 1 - .5 * np.clip((np.hypot((xx - W * .5) / (W * .68), (yy - H * .5) / (H * .62))) ** 2.2, 0, 1); a = a * v[..., None]
 rng = np.random.default_rng(23); a = np.clip(a + rng.normal(0, .012, a.shape[:2])[..., None], 0, 1)
 img = Image.fromarray((a * 255).astype(np.uint8)).convert('RGBA')
@@ -41,11 +41,11 @@ def top(d):
     d.line([(x - 110, 769), (x - 24, 769)], fill=GOLD, width=4); d.line([(x + tw + 24, 769), (x + tw + 110, 769)], fill=GOLD, width=4)
     run(d, x1, Y1, L1, f_k, WHITE, 10); run(d, x2, Y2, L2, f_t, GOLD, 2)
 img = Image.alpha_composite(img, layer(top))
-# tagline over the dark bottom, under the photo
+# tagline inside TikTok's 3:4 grid crop (y 240..1680), well clear of its bottom edge: y 1400..1550, under the key
 f_tag = ImageFont.truetype(SER, 64)
 for i, (ln, col) in enumerate([('“Nak aku hantar, bang?”', (240, 236, 226, 255)), ('AKU KAN DRIVER GRAB.', (255, 200, 60, 255))]):
     f = f_tag if i == 0 else ImageFont.truetype(SER, 76)
-    tw = width(D, ln, f); TX, TGY = (W - tw) / 2, 1700 + i * 88
+    tw = width(D, ln, f); TX, TGY = (W - tw) / 2, 1395 + i * 88
     img = Image.alpha_composite(img, layer(lambda d: d.text((TX, TGY + 6), ln, font=f, fill=(0, 0, 0, 245))).filter(ImageFilter.GaussianBlur(8)))
     img = Image.alpha_composite(img, layer(lambda d: d.text((TX, TGY), ln, font=f, fill=col)))
 img.convert('RGB').save(out, quality=94, subsampling=0)
