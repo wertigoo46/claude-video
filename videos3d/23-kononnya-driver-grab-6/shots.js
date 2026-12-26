@@ -4591,7 +4591,7 @@ function kitchen6() {
   const rc = new T.Group(); rc.position.set(-.05, .91, -2.62); scene.add(rc); rc.add(K.mesh(new T.CylinderGeometry(.13, .14, .2, 32), K.mat(0xf2f0ea, { roughness: .35 }), 0, .1, 0)); rc.add(K.mesh(new T.SphereGeometry(.13, 32, 10, 0, 2 * PI, 0, PI / 2), K.mat(0xe8e4dc, { roughness: .35 }), 0, .2, 0)); rc.add(K.mesh(new T.BoxGeometry(.04, .02, .02), HDR(0xff4a2a, 3), .1, .14, .11));
   scene.add(K.mesh(new T.BoxGeometry(1.6, .03, .22), K.mat(0x5a3e28, { roughness: .6 }), -.6, 1.75, -2.88)); [[-1.25, 0xc8a060], [-1.05, 0x8a5a2a], [-.85, 0xe8e0d0], [-.6, 0xd84a2a], [-.35, 0x6a8a3a], [-.12, 0xc8a060]].forEach(([x, c], i) => scene.add(jar(x, 1.765, -2.88, .14 + (i % 2) * .05, c)));
   { const fl = new T.PointLight(0xffc890, .9, 4.5, 1.6); fl.position.set(1.8, 2.2, 1.3); scene.add(fl); }
-  scene.add(fruitBowl(.4, .785, -.55)); scene.add(K.mesh(new T.CylinderGeometry(.09, .09, .006, 32), K.mat(0x8a6a4a, { roughness: .6 }), -.45, .788, -.1));
+  scene.add(fruitBowl(-.52, .785, -.6)); scene.add(K.mesh(new T.CylinderGeometry(.09, .09, .006, 32), K.mat(0x8a6a4a, { roughness: .6 }), -.45, .788, -.1));
   { const tc = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f4efe4'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,60,50,.35)'; g.lineWidth = 6; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } }, [3, 2]);
     const cl = K.mesh(new T.BoxGeometry(1.56, .006, .96), new T.MeshStandardMaterial({ map: tc, roughness: .9 }), 0, .786, -.3); scene.add(cl); }
   scene.add(wallCalendar(-2.93, 1.55, -.9, PI / 2, 'DISEMBER', '2026'));
