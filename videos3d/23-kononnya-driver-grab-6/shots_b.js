@@ -48,7 +48,7 @@ S(st => ({ caption: 'Firdaus main video aku.', noSafe: true, cine: { fstop: 1.4,
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const on = T0 > 56.35; scene.screen.draw(on ? 'video' : 'title', T0);
     poseA(c, T0, { fAt: 'pod', fLook: V3(0, 3.2, -10.4), audLook: V3(0, 3.2, -10.4), hLook: V3(0, 3.0, -10.4), dLook: V3(0, 3.2, -10.4) });
     const up = es(T0, 55.9, .5); c.f.updateMatrixWorld(true); reach(c.f, 'armR', LW(c.f, .25, 1.12, .32).lerp(LW(c.f, .42, 1.62, .42), up)); smirk(c.f, .4, 1);
-    const L = V3(1.2, 2.9, -10.4); cam6(cam, [lerp(6.25, 6.05, ease(k)), 2.6, lerp(-6.85, -7.05, ease(k))], L, hd5(c.f)); camAlive(cam, T0, .2); } };
+    const L = V3(1.2, 2.9, -10.4); cam6(cam, [lerp(6.75, 6.55, ease(k)), 2.7, lerp(-6.35, -6.55, ease(k))], L, L.clone().lerp(hd5(c.f), .25)); camAlive(cam, T0, .2); } };
 } }));
 // 20. "Peguam dia jerit, 'Palsu!'" — his lawyer on his feet across the aisle, finger at me
 S(st => ({ caption: 'Peguam dia jerit, "Palsu!"', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2, flare: () => SC20.truss[2], flareGain: .4 }, setup() { const c = agm6({ fAt: 'pod' }), scene = c.scene, cam = K.camera(38); window.SC20 = scene;
@@ -61,7 +61,7 @@ S(st => ({ caption: 'Peguam dia jerit, "Palsu!"', noSafe: true, cine: { fstop: 1
 // 21. "Tujuh tangan naik." — along the board table: seven hands go up, one after another
 S(st => ({ caption: 'Tujuh tangan naik.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 2, flare: () => SC21.truss[1], flareGain: .5, streak: .3 }, setup() { const c = agm6({ fAt: 'pod' }), scene = c.scene, cam = K.camera(36); window.SC21 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('video', T0); poseA(c, T0, { fAt: 'pod', dLook: V3(3, 1.8, -5) });
-    [...c.ds].sort((a, b) => b.parent.parent.position.x - a.parent.parent.position.x).forEach((d, i) => { const u = es(T0, 59.95 + i * .17, .4); if (u <= 0) return; d.updateMatrixWorld(true); const arm = 'armR'; reach(d, arm, LW(d, .26, 1.35, .32).lerp(LW(d, .4, 1.9, .3), u)); });
+    [...c.ds].sort((a, b) => b.parent.parent.position.x - a.parent.parent.position.x).forEach((d, i) => { const u = es(T0, 59.95 + i * .17, .4); if (u <= 0) return; d.updateMatrixWorld(true); const sx = d.parent.parent.position.x < 0 ? -1 : 1, arm = sx < 0 ? 'armL' : 'armR'; reach(d, arm, LW(d, .26 * sx, 1.35, .32).lerp(LW(d, .4 * sx, 1.9, .3), u)); });
     const L = V3(-1.5, 1.95, -8.6); cam6(cam, [lerp(4.75, 4.6, ease(k)), lerp(2.15, 2.25, ease(k)), lerp(-6.4, -6.55, ease(k))], L, V3(1.8, 2.0, -8.6)); camAlive(cam, T0, .2); } };
 } }));
 // 22. "Firdaus… CEO." — over the heads of the hall: the screen names him; he spreads his hands at the podium
@@ -192,7 +192,7 @@ S(st => ({ caption: '"Aku kan driver grab."', noSafe: true, cine: { fstop: 1.2, 
 S(st => ({ caption: 'Aina hulur cincin.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 2.5, flare: () => SC39.truss[4], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(34); window.SC39 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { aArms: true, aLook: hd5(c.ts), tsLook: hd5(c.a), hLook: hd5(c.a) }); c.key.visible = false;
     const a = c.a, u = es(T0, 95.35, .8); a.updateMatrixWorld(true); const hp = LW(a, .2, .92, .15).lerp(LW(a, .1, 1.18, .48), u); reach(a, 'armR', hp); reach(a, 'armL', LW(a, -.2, .92, .1)); c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
-    const R = c.ring.position.clone(); cam6(cam, [R.x - .6, R.y + .25, R.z + .52], R.clone().lerp(hd5(c.ts), .25 * ease(k)), R); camAlive(cam, T0, .15); } };
+    const R = c.ring.position.clone(); cam6(cam, [lerp(-2.75, -2.55, ease(k)), 1.45, lerp(-5.7, -5.8, ease(k))], R.clone().lerp(hd5(c.a), .3), R); camAlive(cam, T0, .15); } };
 } }));
 // 40. "Jual. Bayar balik syarikat." — Aina, close, steady
 S(st => ({ caption: '"Jual. Bayar balik syarikat."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2.5, flare: () => SC40.lobby, flareGain: .6, streak: .4 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC40 = scene;

@@ -9,7 +9,7 @@ The user's decision: the series ends at **Episod 6**.
 | 3 | `19-kononnya-driver-grab-3` | done |
 | 4 | `21-kononnya-driver-grab-4` | done (cliffhanger: did Ayah know all along, or is he setting a trap?) |
 | 5 | `22-kononnya-driver-grab-5` | done (thumbnail, caption, poster, thank-you poster) |
-| 6 | `23-kononnya-driver-grab-6` | script written, waiting for the voiceover |
+| 6 | `23-kononnya-driver-grab-6` | done (video rendered; comeback score in the AGM, shoulder fix, QC clean) |
 
 ## Rough outline
 - **Ep5: Perangkap.**

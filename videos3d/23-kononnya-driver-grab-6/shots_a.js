@@ -91,12 +91,12 @@ S(st => ({ caption: 'ayah kau nikah dengan mak cik.<br>Senyap-senyap.', filter: 
     const L = V3(0, 1.22, -.2); K.dolly(cam, k, [.25, 1.55, -2.45], [.15, 1.5, -2.2], L.toArray()); cam.userData.look = L; cam.userData.focusPt = hd5(c.r).lerp(hd5(c.ts), .4); camAlive(cam, T0, .2); } };
 } }));
 // 5. "Bila arwah tahu… ayah kau ceraikan mak cik." — 1994: my mother at her dresser, the certificate in her hands; she lowers it
-S(st => ({ caption: 'Bila arwah tahu…<br>ayah kau ceraikan mak cik.', filter: SEPIA6, noSafe: true, cine: { fstop: 1.3, bloom: .9 }, setup() { const scene = puanSriRoom(), cam = K.camera(36); const ps = puanSri(); scene.add(ps);
+S(st => ({ caption: 'Bila arwah tahu…<br>ayah kau ceraikan mak cik.', filter: SEPIA6, noSafe: true, cine: { fstop: 1.3, bloom: .9 }, setup() { const scene = puanSriRoom(), cam = K.camera(52); const ps = puanSri(); scene.add(ps);
   const cert = nikahCert(); cert.rotation.order = 'YXZ'; scene.add(cert); scene.drawer.position.z = -2.25;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(ps); at(ps, -1.0, -1.82, PI); stand(ps, T0, { arms: true });
     const low = es(T0, 18.3, 1.2); const c0 = front6(ps, .36, lerp(1.28, 1.02, low)); reach(ps, 'armL', c0.clone().add(V3(.09, 0, 0))); reach(ps, 'armR', c0.clone().add(V3(-.09, 0, 0)));
-    cert.position.copy(c0).add(V3(0, .06, 0)); cert.rotation.set(.35 + .6 * low, PI, 0); lookAt(ps, lerp(0, 1, low) > .5 ? V3(-.6, .96, -2.8) : cert.position, .8); P.brows(ps, -.35 * low);
-    cam6(cam, [lerp(.05, -.05, ease(k)), 1.62, lerp(-2.78, -2.7, ease(k))], hd5(ps).lerp(cert.position, .6), cert.position.clone().lerp(hd5(ps), .5 * low)); camAlive(cam, T0, .2); } };
+    cert.position.copy(c0).add(V3(0, .06, 0)); cert.rotation.set(.35 + .6 * low, PI, 0); lookAt(ps, cert.position.clone().lerp(V3(-.6, .96, -2.8), low), .8); P.brows(ps, -.35 * low);
+    cam6(cam, [lerp(.32, .24, ease(k)), 1.72, lerp(-2.72, -2.66, ease(k))], hd5(ps).lerp(cert.position, .38), cert.position.clone().lerp(hd5(ps), .5 * low)); camAlive(cam, T0, .2); } };
 } }));
 // 6. "Tapi arwah… tak pernah benci mak cik." — back in the kitchen: Rina, close, the envelope held to her; her eyes fill
 S(st => ({ caption: 'Tapi arwah…<br>tak pernah benci mak cik.', cine: { fstop: 1.1, flare: () => SC6.lamp, flareGain: .6, streak: .3 }, setup() { const c = kit6(), scene = c.scene, cam = K.camera(36); window.SC6 = scene; const tr = tear6(scene, c.r, -1);
