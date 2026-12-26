@@ -85,3 +85,88 @@ sh compare.sh
 ```
 
 No optimized setting has been applied to the production pipeline or to future episodes.
+
+---
+
+# Part 2: multi-scene test (four scene types)
+
+I added three scene types that differ most from the kitchen. The test method was the same: same shot, same frames, 1080x1920 at 30 fps, no audio or captions.
+
+| Scene | Episod 6 shot | Frames | Content |
+|---|---|---|---|
+| Kitchen | 2 | 162 | Indoor; a pendant point light with shadows; 2 characters |
+| AGM crowd | 18 | 82 | Ballroom of shareholders; heaviest scene: ~4,400 shadow-casting meshes, 2 shadow lights, bokeh |
+| Outdoor golden hour | 47 | 90 | Cemetery; low sun, long shadows; trees and gravestones |
+| Night lockup | 58 | 151 | Dark corridor, a flickering tube, a bright doorway; no shadow-casting lights |
+
+## Finding: version B drops off-screen shadows outdoors
+
+Outdoors, B scored SSIM **0.978** and PSNR 31.6 dB. In every other scene it scored 0.995 or higher.
+- Cause: the low sun throws shadows many metres long. Trees and gravestones outside the frame cast shadows into it.
+- B's culling (view frustum + 1.5 m) skipped those objects, so the shadows on the path and grass disappeared.
+- The difference is easy to see. `outdoor-variantB-shadow-loss.mp4` shows it, and it is the main reason this multi-scene test was worth doing.
+
+**B is therefore rejected.** I replaced it with **version C ("optimized v2")**. C keeps SS 1.5 and the output-resolution lens chain, and uses light-aware shadow culling:
+- A mesh still casts if the path its shadow travels along passes near the view.
+- That path runs away from each shadow light, up to 40 m for the sun, or to the light's range for point and spot lights.
+- The 3 cm size rule is dropped.
+- Shadow map sizes, lights, materials, models and animation are still untouched.
+
+## Results: version C vs original (A)
+
+Timings are from runs at **equal machine load**: four render processes at once in every case, with A and C of each scene running in the same session.
+
+| Scene | A original | C optimized v2 | Speed-up | Time saved | Shadow casters (avg/frame) | SSIM mean (worst frame) | PSNR |
+|---|---|---|---|---|---|---|---|
+| Kitchen | 808.3 s (4.93 s/f) | 480.3 s (2.92 s/f) | **1.68×** | 40.6% | 249 → 235 | 0.9953 (0.9946) | 46.4 dB |
+| AGM crowd | 925.0 s (11.06 s/f) | 678.7 s (8.08 s/f) | **1.36×** | 26.6% | 4365 → 3274 | 0.9971 (0.9967) | 50.3 dB |
+| Outdoor golden hour | 413.2 s (4.47 s/f) | 290.9 s (3.13 s/f) | **1.42×** | 29.6% | 4356 → 3201 | 0.9956 (0.9943) | 47.7 dB |
+| Night lockup | 470.6 s (3.08 s/f) | 237.1 s (1.54 s/f) | **1.98×** | 49.6% | 195 → 0* | 0.9954 (0.9917) | 46.1 dB |
+| **All four (485 frames)** | **2617 s** (5.40 s/f) | **1687 s** (3.48 s/f) | **1.55×** | **35.5%** | | 0.9917 or higher on every frame | 46–50 dB |
+
+\* The lockup has no shadow-casting light, so culling changes nothing visible there. All of its gain comes from SS 1.5 and the lens chain.
+
+### Version B for reference (rejected)
+
+| Scene | Speed-up | SSIM |
+|---|---|---|
+| Kitchen | 1.77× | 0.9951 |
+| AGM | 1.62× | 0.9970 |
+| Outdoor | 2.14× | **0.9782** (shadows lost) |
+| Lockup | 2.05× | 0.9954 |
+
+The kitchen and lockup B pairs ran at two-process load, so their speed-ups are not strictly comparable with the table above.
+
+### File sizes (C vs A)
+
+| Scene | A original | C optimized v2 |
+|---|---|---|
+| Kitchen | 2.22 MB | 2.35 MB |
+| AGM | 0.68 MB | 0.71 MB |
+| Outdoor | 1.72 MB | 1.72 MB |
+| Lockup | 2.98 MB | 3.00 MB |
+
+These are within ±6%. The size difference comes from encoder noise on edges, not from content.
+
+## Visual differences (C vs A, all scenes)
+
+- **Shadows:** none missing in any scene, including the long outdoor shadows. The 8× difference image for the outdoor shot shows only edge outlines, the same as the kitchen.
+- **Edges:** the only systematic difference is SS 1.5 antialiasing. It is faint 1–2 px silhouette outlines in the 8× difference images. In the 2× zoom of the AGM faces it can't be told apart.
+- **Lens effects:** bokeh size and shape, bloom, the lamp and doorway glow, and the streaks all match. This covers the strong lockup doorway bloom and the AGM background bokeh.
+- **Colour, exposure, animation, lip-sync and camera:** identical.
+
+## Notes
+
+- **Speed vs safety trade-off.** C is slower than B in the crowd scenes: the AGM is 1.36× faster vs 1.62×. That is because C correctly keeps more casters, and because its shadow-path test runs in JavaScript for every mesh every frame. That test could be made cheaper (cache static meshes, test once per shot) without changing the image. I haven't done that yet.
+- **Timing noise.** Absolute times on this shared CPU vary by about ±10% between sessions: kitchen A took 761 s in one session and 808 s in another. Speed-up ratios measured in the same session are reliable.
+- **Rough projection for a 2.6-minute episode.** About 6.5 render-hours with A, about 4.2 with C, at the measured 35% saving. That's before the parallel scheduler or crowd LOD from the audit, which are separate steps.
+- Nothing has been applied to production. `studio3d/` and the episode folders are unchanged.
+
+## Part 2 files
+
+| File | Contents |
+|---|---|
+| `multi-scene-side-by-side.mp4` | A vs C for all four scenes, back to back. Each scene shows the full frame, then a 2× zoom (32 s) |
+| `outdoor-variantB-shadow-loss.mp4` | A vs the rejected B outdoors, showing the missing shadows |
+| `scenes/<scene>/` | Per scene: `original-demo.mp4`, `optimized-demo.mp4` (B), `optimized-v2-demo.mp4` (C), side-by-sides, SSIM/PSNR logs, difference images, timing JSON (`fair-*.json` = equal-load re-run) |
+| `run-scenes.sh`, `run-v2.sh`, `run-fair.sh`, `compare-scene.sh` | Scripts to reproduce |

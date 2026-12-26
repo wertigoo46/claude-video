@@ -1,0 +1,17 @@
+{
+  "variant": "C",
+  "shot": 2,
+  "frames": 162,
+  "ss": 1.5,
+  "size": "1080x1920",
+  "fps": 30,
+  "setup_s": 5.805,
+  "frames_s": 473.2,
+  "sec_per_frame": 2.92,
+  "total_s": 480.3,
+  "shadow_casters_avg": {
+    "before": 249,
+    "after": 235
+  },
+  "page_errors": 0
+}

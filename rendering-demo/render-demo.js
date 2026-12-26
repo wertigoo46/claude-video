@@ -8,7 +8,7 @@
        2. shadow casters culled per frame: meshes outside a widened view frustum (+1.5 m) or tiny (bounding radius < 3 cm) skip the
           shadow-map pass. Shadow maps, lights, materials, models and animation are untouched.
    Captions and the title overlay are hidden in both (visual test only). Same frames, same JPEG q96 -> x264 CRF 15 encode for both.
-   usage: node render-demo.js --project <dir> --shot 2 --variant A|B --out <file.mp4>                                                  */
+   usage: node render-demo.js --project <dir> --shot 2 --variant A|B|C --out <file.mp4>                                                */
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const { chromium } = require('/home/user/claude-video/studio3d/node_modules/playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
