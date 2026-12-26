@@ -4221,7 +4221,7 @@ function room5(o = {}) {
   c.ts = tansri(); scene.add(c.ts); at(c.ts, ...TSW, 0); c.ts.rotation.y = yawTo(c.ts, HZW[0], HZW[1]);
   c.f = firdaus(); c.a = aina(); scene.add(c.f, c.a); at(c.f, 2.2, 5.6, -PI / 2); at(c.a, 2.6, 5.4, -PI / 2);
   c.f.visible = c.a.visible = !!o.leaving;
-  if (o.staff) { c.st = [staffer(0), staffer(1)]; c.st.forEach((s, i) => { scene.add(s); at(s, 1.0 + i * .7, 6.3, PI + (i ? .4 : -.3)); }); }
+  if (o.staff) { c.st = [staffer(0), staffer(1)]; c.st.forEach((s, i) => { scene.add(s); at(s, .9 + i * .9, 6.3, PI + (i ? .4 : -.3)); }); }
   scene.boss.top.rotation.y = PI + .5;          // his tall chair left turned away, empty
   haziqFill(scene, HZW[0], HZW[1], 1.8);
   return c;
@@ -4243,7 +4243,7 @@ function nightCity(scene, seed = 5, o = {}) {
 function nightRoom(o = {}) {
   const who = o.who || 'haziq', W = { haziq: [0x2a3140, 0x1d2430, 0x2c3a58], firdaus: [0x3a3028, 0x2a221c, 0x5a2a22], aina: [0x4a3a40, 0x382c32, 0x8a5a6a] }[who];
   const scene = new T.Scene(); scene.background = new T.Color(0x05070d); scene.fog = new T.Fog(0x0a0d18, 30, 80);
-  scene.add(new T.HemisphereLight(0x405078, 0x0c0a0a, .32));
+  scene.add(new T.HemisphereLight(0x5a6a98, 0x1a1410, .62)); { const fl = new T.PointLight(0x7a90d0, .9, 4.5, 1.6); fl.position.set(-.6, 1.7, -1.9); scene.add(fl); }
   const wall = K.mat(W[0], { roughness: .95 }), wall2 = K.mat(W[1], { roughness: .95 });
   const fl = K.mesh(new T.BoxGeometry(5.4, .04, 5.4), K.mat(who === 'firdaus' ? 0x2a1c14 : 0x3a2c22, { roughness: .6 }), 0, -.02, 0); scene.add(fl);
   // walls; the window opening in the back wall: x -2.2..0.9, y .45..2.45
@@ -4262,7 +4262,7 @@ function nightRoom(o = {}) {
   scene.add(K.mesh(new T.CylinderGeometry(.015, .015, 3.6, 12), fr, -.65, 2.78, -2.47)).children; scene.children.slice(-1)[0].rotation.z = PI / 2;
   nightCity(scene, who === 'firdaus' ? 11 : who === 'aina' ? 17 : 5);
   // moonlight + city glow through the glass
-  const ml = new T.DirectionalLight(0x8aa4e0, .55); ml.position.set(-1.5, 4, -9); ml.target.position.set(.6, .5, 0); scene.add(ml, ml.target);
+  const ml = new T.DirectionalLight(0x8aa4e0, .85); ml.position.set(-1.5, 4, -9); ml.target.position.set(.6, .5, 0); scene.add(ml, ml.target);
   ml.castShadow = true; ml.shadow.mapSize.set(2048, 2048); Object.assign(ml.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); ml.shadow.bias = -.001; ml.shadow.radius = 5;
   // bed: headboard on the right wall, the long edge along z 0.05 (where I sit)
   const duvet = { haziq: 0x23304a, firdaus: 0x3a2a24, aina: 0xc89aa4 }[who];
@@ -4276,7 +4276,7 @@ function nightRoom(o = {}) {
   scene.add(K.mesh(new T.CylinderGeometry(.06, .08, .32, 20), K.mat(0xc8b8a0, { roughness: .5 }), 2.3, .66, .48));
   const shade = K.mesh(new T.CylinderGeometry(.13, .19, .22, 32, 1, true), new T.MeshStandardMaterial({ color: 0xf6e8d0, emissive: 0xffc890, emissiveIntensity: 1.6, side: T.DoubleSide, roughness: .9 }), 2.3, .92, .48); scene.add(shade);
   const bulb = new T.Mesh(new T.SphereGeometry(.05, 16, 10), HDR(0xffd8a0, 6)); bulb.position.set(2.3, .9, .48); scene.add(bulb); scene.lamp = bulb.position.clone();
-  const ll = new T.PointLight(0xffb870, o.lamp ?? 2.4, 4.5, 1.6); ll.position.set(2.3, .95, .48); ll.castShadow = true; ll.shadow.mapSize.set(1024, 1024); ll.shadow.radius = 6; ll.shadow.bias = -.003; scene.add(ll);
+  const ll = new T.PointLight(0xffb870, o.lamp ?? 3.4, 5, 1.5); ll.position.set(2.3, .95, .48); ll.castShadow = true; ll.shadow.mapSize.set(1024, 1024); ll.shadow.radius = 6; ll.shadow.bias = -.003; scene.add(ll);
   // desk under the window on the left, a closed laptop, a mug; a rug
   scene.add(K.mesh(new T.BoxGeometry(1.2, .05, .55), K.mat(0x2a211c, { roughness: .55 }), -1.6, .75, -2.2));
   for (const x of [-2.15, -1.05]) scene.add(K.mesh(new T.BoxGeometry(.05, .75, .5), K.mat(0x1c1612), x, .375, -2.2));
@@ -4287,9 +4287,10 @@ function nightRoom(o = {}) {
 /** someone sitting on the bed edge at x, facing +z (mattress top .55) */
 function bedSit(p, x = 1.1, z = -.12) { P.reset(p); p.position.set(x, -.275, z); p.baseY = -.275; p.rotation.y = 0; K.sit(p); }
 /** a phone with a live screen texture; a cool point light on its face lights whoever looks at it */
-function phone5(tex, light = 1.1) { const g = phoneUp(tex); const l = new T.PointLight(0xbfd4ff, light, 1.3, 1.6); l.position.set(0, 0, .12); g.add(l); g.light = l; return g; }
+function phone5(tex, light = .22) { const g = phoneUp(tex); const l = new T.PointLight(0xbfd4ff, light, 1.3, 1.6); l.position.set(0, 0, .12); g.add(l); g.light = l; return g; }
 /** hold the phone in the right hand at local spot (x,y,z) of p, screen turned toward point `face` */
-function holdPhone(p, ph, x = .1, y = 1.08, z = .36, face) { const hp = holdObj(p, 'armR', LW(p, x, y, z), ph, V3(0, .035, 0)); ph.lookAt(face || LW(p, 0, 1.62, .1)); ph.rotateZ(0); return hp; }
+function holdPhone(p, ph, x = .06, y = 1.04, z = .44, face) { const hp = holdObj(p, 'armR', LW(p, x, y, z), ph); const f = face || LW(p, 0, 1.62, .1), d = f.clone().sub(hp).normalize();
+  ph.position.copy(hp).addScaledVector(d, .1); ph.position.y += .02; ph.lookAt(f); return hp; }   // the hand cups the back of the phone; the screen faces the eyes
 
 // ---------------------------------------------------------------- the phone's screens ----------------------------------------------------------------
 /** wrap text into lines of at most w px */
@@ -4336,7 +4337,7 @@ function phoneUI(mode, tl = {}) {
       const list = mode === 'penipu' ? [['zack.95', 'PENIPU.', '#7a5af8'], ['mira_ah', 'driver penipu', '#e86a4a'], ['hairi', 'sijil kematian tak tipu bro', '#3aa0e8'], ['nadd', 'penipu dari dulu', '#d84a8a'], ['amir.k', 'PENIPU PENIPU', '#4ac88a'], ['yus', 'kesian ayah dia kena tipu', '#e8b04a'], ['farah', 'penipu 🤡', '#8a8af8'], ['ijat', 'report polis terus', '#e85a5a']]
         : [['kak.yah', 'kesian ayah dia', '#e8b04a'], ['firdaus.hashim', 'Hantu pun boleh sign ke, driver? 👻', '#c8a040', true], ['mira_ah', 'wasiat palsu ke ni?', '#e86a4a'], ['zack.95', 'tunggu esok', '#7a5af8']];
       const sc = mode === 'penipu' ? (T0 - (tl.t0 || 0)) * 160 : (tl.scroll ? tl.scroll(T0) : 0);
-      list.forEach(([u, txt, col, star], i) => { const y = 200 + i * (star ? 0 : 1) * 0 + i * 150 - sc + (mode === 'comments' && i > 1 ? 420 : 0); if (y < 150 || y > H) return;
+      let yc = 200; list.forEach(([u, txt, col, star], i) => { const y = yc - sc; yc += star ? 600 : 150; if (y < 120 || y > H) return;
         const hl = star && tl.hl ? tl.hl(T0) : 0; if (hl > 0) { g.fillStyle = `rgba(232,197,106,${.16 * hl})`; g.fillRect(0, y - 20, W, 560); }
         avatar(g, 62, y + 30, 32, col, u[0].toUpperCase()); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '600 24px Inter, Arial'; g.fillText(u, 112, y + 14);
         g.fillStyle = '#fff'; g.font = (mode === 'penipu' ? '800 34px' : '500 30px') + ' Inter, Arial'; wrapT(g, txt, W - 160).forEach((l, k) => g.fillText(l, 112, y + 56 + k * 38));
@@ -4356,7 +4357,7 @@ function phoneUI(mode, tl = {}) {
 /** a terrace house at night: the porch lamp on, the door (hinged at x -0.6, opens inward), a pair of men's shoes on the step that are not mine */
 function rinaFront() {
   const scene = new T.Scene(); scene.background = new T.Color(0x070a14); scene.fog = new T.Fog(0x0a0e1a, 14, 45);
-  scene.add(new T.HemisphereLight(0x3a4a70, 0x0e0c0a, .4));
+  scene.add(new T.HemisphereLight(0x4a5a88, 0x1a1612, .75));
   const wallM = K.mat(0xd8cdb4, { roughness: .95 }), trim = K.mat(0x6a5a48, { roughness: .8 });
   // ground: road, kerb, yard, porch
   scene.add(K.mesh(new T.BoxGeometry(40, .04, 12), K.mat(0x1c1d22, { roughness: .9 }), 0, -.02, 11));
@@ -4391,7 +4392,7 @@ function rinaFront() {
   for (const [x, s] of [[1.15, 1], [2.1, .8], [-2.1, 1.1]]) { scene.add(cyl(.16 * s, .12 * s, .3 * s, 0x8a5a3a, x, .3 + .15 * s, .55, 20)); const b = K.mesh(new T.SphereGeometry(.26 * s, 20, 12), K.mat(0x2a5a32, { roughness: .9 }), x, .66 + .3 * s, .55); scene.add(b); }
   for (const x of [-3.2, -1.2]) scene.add(K.mesh(new T.BoxGeometry(2.0, .9, .18), wallM, x - .0, .45, 4.25)); scene.add(K.mesh(new T.BoxGeometry(2.0, .9, .18), wallM, 3.2, .45, 4.25));
   for (const x of [-2.2, 2.2]) scene.add(K.mesh(new T.BoxGeometry(.3, 1.3, .3), wallM, x, .65, 4.25));
-  const gm = K.mat(0x1a1a1c, { metalness: .6, roughness: .4 }); for (let i = 0; i < 12; i++) scene.add(K.mesh(new T.BoxGeometry(.03, 1.1, .03), gm, 1.0 + i * .1, .6, 4.4)); scene.add(K.mesh(new T.BoxGeometry(1.2, .05, .04), gm, 1.55, 1.12, 4.4), K.mesh(new T.BoxGeometry(1.2, .05, .04), gm, 1.55, .1, 4.4));
+  const gm = K.mat(0x1a1a1c, { metalness: .6, roughness: .4 }); for (let i = 0; i < 12; i++) scene.add(K.mesh(new T.BoxGeometry(.03, 1.1, .03), gm, 2.08, .6, 4.35 - i * .1)); scene.add(K.mesh(new T.BoxGeometry(.04, .05, 1.2), gm, 2.08, 1.12, 3.8), K.mesh(new T.BoxGeometry(.04, .05, 1.2), gm, 2.08, .1, 3.8));   // the gate stands open
   const pole = cyl(.06, .08, 5.2, 0x3a3c40, 4.2, 2.6, 5.6, 16); scene.add(pole); scene.add(K.mesh(new T.BoxGeometry(.9, .08, .2), K.mat(0x3a3c40), 3.8, 5.15, 5.6));
   const sb = new T.Mesh(new T.BoxGeometry(.4, .04, .14), HDR(0xdfe8ff, 6)); sb.position.set(3.55, 5.1, 5.6); scene.add(sb); scene.street = sb.position.clone();
   const sp = new T.SpotLight(0xd8e4ff, 40, 14, .7, .5, 1.4); sp.position.set(3.55, 5.0, 5.6); sp.target.position.set(2.5, 0, 4); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.002; scene.add(sp, sp.target);
@@ -4420,7 +4421,7 @@ function photoImages() { if (_photo) return _photo;
     id.data[d] = 255 * clamp(q * 1.06 + .03); id.data[d + 1] = 255 * clamp(q * .9 + .02); id.data[d + 2] = 255 * clamp(q * .68); id.data[d + 3] = 255; }
   g.putImageData(id, 30, 30); g.fillStyle = 'rgba(120,90,50,.08)'; for (let i = 0; i < 26; i++) { g.beginPath(); g.arc((i * 97) % 380, (i * 151) % 480, 6 + (i % 5) * 5, 0, 7); g.fill(); }
   const back = canvasTex(380, 480, (q, w, h) => { q.fillStyle = '#e8dcc0'; q.fillRect(0, 0, w, h); q.fillStyle = 'rgba(140,110,60,.12)'; for (let i = 0; i < 20; i++) { q.beginPath(); q.arc((i * 113) % w, (i * 71) % h, 10 + (i % 4) * 9, 0, 7); q.fill(); }
-    q.save(); q.translate(190, 230); q.rotate(-.06); q.fillStyle = '#1c2a5a'; q.textAlign = 'center'; q.font = 'italic 64px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('Firdaus.', 0, -20); q.font = 'italic 50px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('2 tahun.', 0, 50);
+    q.save(); q.translate(190, 230); q.rotate(-.06); q.fillStyle = '#1c2a5a'; q.textAlign = 'center'; q.font = 'italic 64px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('Firdaus.', 0, -20); q.font = 'italic 50px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('Dua tahun.', 0, 50);
     q.font = 'italic 30px "Bitstream Charter", Georgia, serif'; q.fillStyle = '#4a4a6a'; q.fillText('— 1996', 70, 120); q.restore(); });
   const front = new T.CanvasTexture(c); front.colorSpace = T.SRGBColorSpace; front.anisotropy = 8;
   _photo = { front, back }; return _photo; }
@@ -4428,7 +4429,7 @@ function photoImages() { if (_photo) return _photo;
 function photoFrame() { const { front, back } = photoImages(), g = new T.Group(); const wd = K.mat(0x5a3a22, { roughness: .55 });
   for (const [w, h, x, y] of [[.36, .03, 0, .215], [.36, .03, 0, -.215], [.03, .46, -.165, 0], [.03, .46, .165, 0]]) g.add(K.mesh(new T.BoxGeometry(w, h, .025), wd, x, y, 0));
   const f = new T.Mesh(new T.PlaneGeometry(.3, .4), new T.MeshStandardMaterial({ map: front, roughness: .7 })); f.position.z = .004; g.add(f);
-  const bk = new T.Mesh(new T.PlaneGeometry(.3, .4), new T.MeshStandardMaterial({ map: back, roughness: .9 })); bk.position.z = -.006; bk.rotation.y = PI; g.add(bk);
+  const bk = new T.Mesh(new T.PlaneGeometry(.3, .4), new T.MeshStandardMaterial({ map: back, roughness: .9 })); bk.position.z = -.006; bk.rotation.set(0, PI, PI); g.add(bk);   // the back reads upright once the frame is flipped over its horizontal axis
   g.add(K.mesh(new T.BoxGeometry(.3, .4, .006), K.mat(0x3a2a1a), 0, 0, -.001)); return g; }
 /** steam: soft wisps rising from a cup (animated in scene.life, smooth sine motion, no noise) */
 function steam(scene, x, y, z, seed = 1) {
@@ -4484,6 +4485,7 @@ function kitchen() {
   // right wall: a low cabinet with a vase, the photo above it; a wall clock
   scene.add(K.mesh(new T.BoxGeometry(.4, .8, 1.0), K.mat(0x5a3e28, { roughness: .55 }), 2.78, .4, -.8));
   scene.add(cyl(.06, .08, .22, 0x3a6a8a, 2.78, .91, -1.05, 20));
+  { const sp = new T.SpotLight(0xffe0b0, 6, 4, .35, .6, 1.5); sp.position.set(1.6, 2.6, -.8); sp.target.position.set(2.92, 1.5, -.8); scene.add(sp, sp.target); }
   const ph = photoFrame(); ph.position.set(2.925, 1.55, -.8); ph.rotation.y = -PI / 2; scene.add(ph); scene.photo = ph; scene.photoHome = { p: ph.position.clone(), r: ph.rotation.clone() };
   const clk = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.strokeStyle = '#3a3030'; g.lineWidth = 8; g.stroke(); g.fillStyle = '#3a3030'; for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; g.fillRect(128 + Math.sin(a) * 100 - 3, 128 - Math.cos(a) * 100 - 8, 6, 16); }
     g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(.35) * 55, 128 - Math.cos(.35) * 55); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(PI * .1) * 90, 128 - Math.cos(PI * .1) * 90); g.stroke(); });
@@ -4518,7 +4520,7 @@ function pose5(c, T0, o = {}) {
 /** hands clasped behind the back */
 function handsBehind(p) { reach(p, 'armL', LW(p, -.08, .98, -.24)); reach(p, 'armR', LW(p, .08, .98, -.24)); }
 /** my father's hand on my shoulder (k 0..1) */
-function shoulderHand(c, T0, k) { const ts = c.ts, h = c.h; h.updateMatrixWorld(true); const sh = LW(h, .3, 1.43, .02), rest = LW(ts, .3, .9, .1), e = ease(clamp(k));
+function shoulderHand(c, T0, k) { const ts = c.ts, h = c.h; h.updateMatrixWorld(true); const sh = LW(h, -.37, 1.41, -.05), rest = LW(ts, .3, .9, .1), e = ease(clamp(k));
   reach(ts, 'armR', rest.lerp(sh, e).add(V3(0, .12 * Math.sin(PI * e), 0))); }
 /** a seated breath: chest rises, shoulders follow (amount a) */
 function breathe(p, T0, a = 1, rate = 1.6) { const s = Math.sin(T0 * rate * PI) * .5 + .5; p.parts.torso.scale.set(1 + .012 * s * a, 1 + .01 * s * a, 1 + .025 * s * a); p.parts.head.rotation.x += .03 * s * a; }
@@ -4528,17 +4530,17 @@ const HZBED = [1.05, -.12];
 function myRoom(o = {}) { const scene = nightRoom({ who: 'haziq', lamp: o.lamp }); const c = { scene };
   c.h = haziq(); scene.add(c.h); bedSit(c.h, ...HZBED);
   c.page = wasiatPage(); c.page.rotation.order = 'YXZ'; scene.add(c.page); c.env = oldEnvelope(); c.env.rotation.order = 'YXZ'; scene.add(c.env);
-  c.page.position.set(1.7, .612, -.55); c.page.rotation.set(-PI / 2, .35, 0); c.env.position.set(1.95, .608, -.15); c.env.rotation.set(-PI / 2, -.2, 0);
-  if (o.tex) { c.ph = phone5(o.tex, o.phLight ?? 1.1); c.ph.rotation.order = 'YXZ'; scene.add(c.ph); }
+  c.page.position.set(.66, .612, -.5); c.page.rotation.set(-PI / 2, .35, 0); c.env.position.set(.7, .608, -.95); c.env.rotation.set(-PI / 2, -.2, 0);
+  if (o.tex) { c.ph = phone5(o.tex, o.phLight ?? .35); c.ph.rotation.order = 'YXZ'; scene.add(c.ph); }
   return c; }
 /** me on the bed edge; o.phone: the phone in my right hand at local spot; o.look: where I look */
 function poseMe(c, T0, o = {}) { const h = c.h; bedSit(h, ...HZBED); life(h, T0, { look: .008 }); blink(h, T0, o.blink || 3.6); breathe(h, T0, o.br ?? .6);
-  if (o.phone && c.ph) holdPhone(h, c.ph, ...(o.phone === true ? [.08, 1.16, .34] : o.phone)); else reach(h, 'armR', LW(h, .16, .93, .32));
-  if (!o.skipL) reach(h, 'armL', o.lHand || LW(h, -.16, .93, .3));
+  if (o.phone && c.ph) holdPhone(h, c.ph, ...(o.phone === true ? [.2, 1.06, .47] : o.phone)); else reach(h, 'armR', LW(h, .18, .99, .34));
+  if (!o.skipL) reach(h, 'armL', o.lHand || LW(h, -.18, .99, .32));
   lookAt(h, o.look || (c.ph ? c.ph.position : LW(h, 0, 1.0, 1)), o.lw ?? .85); }
 /** a red ring drawn around the date on the will (a thin plane laid just over the page) */
 function dateRing(page) { const t = canvasTex(512, 128, (g, w, h) => { g.strokeStyle = '#e02a2a'; g.lineWidth = 9; g.beginPath(); g.ellipse(w / 2, h / 2, w / 2 - 12, h / 2 - 12, 0, 0, 2 * PI); g.stroke(); });
-  const m = new T.Mesh(new T.PlaneGeometry(.13, .032), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); m.position.set(-.012, -.118, .0025); page.add(m); return m; }
+  const m = new T.Mesh(new T.PlaneGeometry(.125, .03), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); m.position.set(-.027, -.114, .0025); page.add(m); return m; }
 
 // 0. COLD OPEN — "Mak aku tandatangan wasiat ni…" — the will on my bed, lamp-lit; the lens drifts over my mother's signature and the date
 S(st => ({ caption: 'Mak aku tandatangan wasiat ni…', cine: { fstop: 1.6, flareGain: .6 }, setup() { const c = myRoom(), scene = c.scene, cam = K.camera(30);
@@ -4570,7 +4572,7 @@ S(st => ({ caption: 'Kononnya Driver Grab.', cine: { fstop: 1.2, bokehBoost: 3 }
 S(st => ({ caption: 'Lepas Firdaus keluar…', noSafe: true, cine: { fstop: 1.0, flareGain: .5 }, setup() { const c = room5({ leaving: true }), scene = c.scene, cam = K.camera(36);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose5(c, T0, { hFace: [3.4, 4.2], tsFace: [3.4, 4.2] });
     scene.door.open(.9 * (1 - es(T0, 10.05, .8)));
-    walkPath(c.f, T0, 8.55, [[3.3, 3.3], [3.42, 4.4], [3.0, 5.4], [1.0, 5.7]], .95); walkPath(c.a, T0, 8.85, [[3.38, 2.75], [3.42, 4.4], [3.1, 5.3], [1.4, 5.5]], .95); lookAt(c.a, hd5(c.f), .4);
+    walkPath(c.f, T0, 8.55, [[3.42, 3.85], [3.35, 4.8], [2.6, 5.5], [.6, 5.8]], .95); walkPath(c.a, T0, 8.7, [[3.5, 3.3], [3.4, 4.6], [2.9, 5.35], [1.0, 5.6]], .95); lookAt(c.a, hd5(c.f), .4);
     cam.userData.focusPt = hd5(c.f);
     camTo(cam, [2.0, 1.62, 2.35], [lerp(3.3, 3.0, k), 1.45, 4.7]); camAlive(cam, T0, .4); } };
 } }));
@@ -4600,13 +4602,13 @@ S(st => ({ caption: '"Firdaus dah curi<br>empat puluh juta…', cine: { fstop: 1
 // 7. "'Ayah biar dia rasa menang… sampai dia sign sendiri.'" — he turns to the glass, hands behind his back: two silhouettes against the low sun
 S(st => ({ caption: '"Ayah biar dia rasa menang…', cine: { fstop: .8, flare: SUN5, flareGain: 1.2, streak: .4 }, setup() { const c = room5(), scene = c.scene, cam = K.camera(46);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Ayah biar dia rasa menang…'], [20.2, '"Ayah biar dia rasa menang…<br>sampai dia sign sendiri."']]);
-    const ts = c.ts; pose5(c, T0, { tsFace: [-.2, -6], hFace: [-1.0, -6], tsArms: true, hLook: hd5(ts), hLw: .5 }); handsBehind(ts); lookAt(ts, V3(2, 2.2, -12), .5); speak(ts, T0, 18.51, 21.47);
+    const ts = c.ts; pose5(c, T0, { tsAt: [-.78, -3.62], tsFace: [-.2, -6], hFace: [-1.0, -6], tsArms: true, hLook: hd5(ts), hLw: .5 }); handsBehind(ts); lookAt(ts, V3(2, 2.2, -12), .5); speak(ts, T0, 18.51, 21.47);
     ts.rotation.y = lerp(yawTo(ts, ...HZW), yawTo(ts, -.2, -6), es(T0, 18.3, .9)); handsBehind(ts);
     K.dolly(cam, k, [-2.35, 1.35, -1.75], [-2.2, 1.38, -2.0], [-1.2, 1.7, -3.7]); camAlive(cam, T0, .35); } };
 } }));
 // 8. "Jadi semua ni…" — me, golden light across my face, putting it together
 S(st => ({ caption: 'Jadi semua ni…', cine: { fstop: 1.0, flare: SUN5, flareGain: .7 }, setup() { const c = room5(), scene = c.scene, cam = K.camera(42);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; pose5(c, T0, { hFace: [-.6, -6], tsFace: [-.2, -6], tsArms: true }); handsBehind(c.ts);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; pose5(c, T0, { tsAt: [-.78, -3.62], hFace: [-.6, -6], tsFace: [-.2, -6], tsArms: true }); handsBehind(c.ts);
     const h = c.h; lookAt(h, V3(-1.6 + .4 * Math.sin(T0 * .8), 1.55, -6), .6); P.brows(h, -.2);
     const L = hd5(h); frameCam(cam, k, L.toArray(), [L.x + .45, L.y, L.z - 1.0], 1.15, 1.02); camAlive(cam, T0, .4); } };
 } }));
@@ -4619,7 +4621,7 @@ S(st => ({ caption: 'perangkap.', cine: { fstop: 1.3 }, setup() { const c = room
 } }));
 // 10. "Dan aku… umpannya." — me, very close; my eyes drop
 S(st => ({ caption: 'Dan aku… umpannya.', cine: { fstop: 1.0, flare: SUN5, flareGain: .6 }, setup() { const c = room5(), scene = c.scene, cam = K.camera(42);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; pose5(c, T0, { hFace: [-.6, -6], tsFace: [-.2, -6], tsArms: true }); handsBehind(c.ts);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; pose5(c, T0, { tsAt: [-.78, -3.62], hFace: [-.6, -6], tsFace: [-.2, -6], tsArms: true }); handsBehind(c.ts);
     const h = c.h, d = es(T0, 25.4, .8); lookAt(h, V3(-1.2, 1.6 - 1.2 * d, -6), .6); P.brows(h, -.25 - .2 * d); h.parts.eyes.forEach(e => e.scale.y = 1 - .25 * d);
     const L = hd5(h).add(V3(0, -.03, 0)); frameCam(cam, k, L.toArray(), [L.x + .25, L.y + .02, L.z - 1.0], 1.0, .82); camAlive(cam, T0, .3); } };
 } }));
@@ -4635,4 +4637,305 @@ S(st => ({ caption: 'Heh… kalah? Itu aku pandai.', cine: { fstop: 1.0, flare: 
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const ts = c.ts, h = c.h; pose5(c, T0, { tsArms: true, hLook: hd5(ts), hLw: .8 }); shoulderHand(c, T0, 1); reach(ts, 'armL', LW(ts, -.3, .9, .08)); lookAt(ts, hd5(h), .7);
     smirk(h, .7 * sm(T0, 32.6, .4), 1); speak(h, T0, 33.6, 34.83); P.brows(h, .1);
     const L = hd5(h); camTo(cam, [lerp(-.7, -.8, k), 1.66, lerp(-2.85, -3.0, k)], L.toArray()); camAlive(cam, T0, .35); } };
+} }));
+
+// ================= night: my room =================
+const NOTIFS = [{ t: 37.0, from: 'Hafiz', text: 'Bro… kau viral 😳', col: '#3aa0e8', ch: 'H' }, { t: 37.9, from: 'Ain (Pejabat)', text: 'Haziq, ni kau ke?', col: '#e8b04a', ch: 'A' }, { t: 38.6, from: 'kakitularMY', text: 'Anak Tan Sri menyamar jadi driver…', col: '#ff4a5a', ch: 'K' }];
+const VIEWS = T0 => Math.min(1e6, 312000 + 688000 * ease(clamp((T0 - 41.6) / 2.4)));
+/** the camera sits over my right shoulder looking down into the phone */
+function otsPhone(cam, c, k, d0 = .34, d1 = .26, side = 1) { const h = c.h; h.updateMatrixWorld(true); const sp = c.ph.position.clone(), eye = c.ph.localToWorld(V3(.012 * side, .02, 1));
+  frameCam(cam, k, sp.toArray(), eye.toArray(), Math.min(.3, d0), Math.min(.3, d1)); cam.userData.focusPt = sp; }
+// 13. "Tapi malam tu…" — my room at night: me on the edge of the bed, the city behind the glass, the lamp on
+S(st => ({ caption: 'Tapi malam tu…', cine: { fstop: 1.1, flare: () => SC13.lamp, flareGain: .5 }, setup() { const c = myRoom(), scene = c.scene, cam = K.camera(40); window.SC13 = scene;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; poseMe(c, T0, { look: V3(-.6, 1.2, -6), lw: .5, br: 1 }); reach(c.h, 'armL', LW(c.h, -.19, .99, .32)); reach(c.h, 'armR', LW(c.h, .19, .99, .32));
+    cam.userData.focusPt = hd5(c.h); K.dolly(cam, k, [-1.6, 1.25, 1.9], [-1.35, 1.22, 1.55], [.9, .95, -.3]); camAlive(cam, T0, .3); } };
+} }));
+// 14. "Telefon… bergetar." — the phone face-up on the duvet buzzes; the notifications stack up
+S(st => ({ caption: 'Telefon… bergetar.', cine: { fstop: 1.6 }, setup() { const tex = phoneUI('lock', { time: '11:48', date: 'Khamis, 25 Disember', notifs: NOTIFS }); const c = myRoom(), scene = c.scene, cam = K.camera(36);
+  const pf = phoneFlat(tex); pf.position.set(.72, .605, -.42); pf.rotation.y = .3; scene.add(pf); const pl = new T.PointLight(0xbfd4ff, .6, .9, 1.6); pl.position.set(.72, .72, -.42); scene.add(pl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { look: pf.position, lw: .4 }); c.h.visible = false;
+    const bz = NOTIFS.some(n => T0 > n.t && T0 < n.t + .45) ? 1 : 0; pf.position.x = .72 + bz * .0025 * Math.sin(T0 * 190); pf.rotation.y = .3 + bz * .012 * Math.sin(T0 * 170); pl.intensity = .25 + .5 * sm(T0, 37.0, .25);
+    cam.userData.focusPt = pf.position; frameCam(cam, k, [.72, .61, -.42], [.55, 1.2, .0], .5, .42); camAlive(cam, T0, .2); } };
+} }));
+// 15. "Video aku kena halau tadi…" — I pick it up; over my shoulder the clip plays: me carrying my box out of the lift
+S(st => ({ caption: 'Video aku kena halau tadi…', cine: { fstop: 1.3 }, setup() { const tex = phoneUI('feed', { views: VIEWS, time: '11:49' }); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(38);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); const u = 1, h = c.h;
+    poseMe(c, T0, { phone: [.08 + .55 * (1 - u), 1.16 - .5 * (1 - u), .34 - .1 * (1 - u)], br: .5 }); if (u < .99) c.ph.lookAt(LW(h, .1, 2.6, .3).lerp(LW(h, 0, 1.62, .1), u)); P.brows(h, -.15);
+    otsPhone(cam, c, k, .3, .25); camAlive(cam, T0, .15); } };
+} }));
+// 16. "…dah tular. Sejuta tontonan." — the counter runs up to 1,0J
+S(st => ({ caption: 'dah tular. Sejuta tontonan.', cine: { fstop: 1.4 }, setup() { const tex = phoneUI('feed', { views: VIEWS, time: '11:49', pulse: 44.0 }); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(36);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true, br: .7 }); setT(hook5('', 'SEJUTA TONTONAN.', sm(T0, 43.2, .3)), 1);
+    otsPhone(cam, c, k, .3, .21); camAlive(cam, T0, .15); } };
+} }));
+// 17. "'Anak Tan Sri menyamar… nak rampas syarikat ayah.'" — my face, lit cold by the screen
+S(st => ({ caption: '"Anak Tan Sri menyamar…<br>nak rampas syarikat ayah."', cine: { fstop: 1.0, bokehBoost: 3 }, setup() { const tex = phoneUI('feed', { views: VIEWS, time: '11:50' }); const c = myRoom({ tex, phLight: .6 }), scene = c.scene, cam = K.camera(40);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true, br: .8 }); const h = c.h; P.brows(h, -.3 * sm(T0, 45.5, .6)); h.parts.mouth.scale.y *= 1 + .5 * sm(T0, 46.5, .6);
+    const L = hd5(h).add(V3(0, -.08, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x - .5, L.y - .1, L.z + 1], 1.15, 1.0); camAlive(cam, T0, .25); } };
+} }));
+// 18-21: the comments: "Bawah video tu… ada satu komen. Dari Firdaus. Satu gambar."
+const CMT = { time: '11:52', scroll: T0 => 130 * ease(clamp((T0 - 49.3) / 1.1)) + 20 * ease(clamp((T0 - 52.3) / .9)), hl: T0 => sm(T0, 51.0, .4), img: T0 => sm(T0, 54.0, .45) };
+S(st => ({ caption: 'Bawah video tu…', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('comments', CMT); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(36);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true });
+    otsPhone(cam, c, k, .32, .27); camAlive(cam, T0, .15); } };
+} }));
+S(st => ({ caption: 'Ada satu komen.', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('comments', CMT); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(34);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true });
+    otsPhone(cam, c, k, .24, .19); camAlive(cam, T0, .12); } };
+} }));
+S(st => ({ caption: 'Dari Firdaus.', cine: { fstop: 1.0, bokehBoost: 3 }, setup() { const tex = phoneUI('comments', CMT); const c = myRoom({ tex, phLight: .6 }), scene = c.scene, cam = K.camera(40);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true }); const h = c.h; P.brows(h, -.45); smirk(h, 0, 1);
+    const L = hd5(h).add(V3(0, -.06, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x + .25, L.y - .15, L.z + 1], 1.0, .88); camAlive(cam, T0, .2); } };
+} }));
+S(st => ({ caption: 'Satu gambar.', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('comments', CMT); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(34);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true });
+    otsPhone(cam, c, k, .22, .17); camAlive(cam, T0, .12); } };
+} }));
+// 22-23. "Sijil kematian mak aku. Dua puluh empat Disember…" — I open it: her death certificate fills the phone; the date
+S(st => ({ caption: 'Sijil kematian… mak aku.', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('cert', { time: '11:53', zoom: T0 => [1 + .06 * ease(clamp((T0 - 55.4) / 2.2)), 0, 0] }); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(34);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true });
+    otsPhone(cam, c, k, .26, .2); camAlive(cam, T0, .12); } };
+} }));
+S(st => ({ caption: 'Dua puluh empat Disember…', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('cert', { time: '11:53', zoom: T0 => { const u = ease(clamp((T0 - 57.7) / 1.0)); return [1.06 + .9 * u, 60 * u, 120 * u]; }, hl: T0 => sm(T0, 58.2, .6) }); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(32);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true }); setT(hook5('', '24 DISEMBER 2016', sm(T0, 58.2, .3), '#ffd24a'), 1);
+    otsPhone(cam, c, k, .19, .16); camAlive(cam, T0, .1); } };
+} }));
+// 24. "…dua ribu enam belas." — my face: the date sinks in
+S(st => ({ caption: '…dua ribu enam belas.', cine: { fstop: 1.0, bokehBoost: 3 }, setup() { const tex = phoneUI('cert', { time: '11:53', zoom: () => [1.96, 60, 120], hl: () => 1 }); const c = myRoom({ tex, phLight: .6 }), scene = c.scene, cam = K.camera(40);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true, br: 1.2 }); const h = c.h, s = sm(T0, 60.0, .6); h.parts.eyes.forEach(e => e.scale.set(1 + .06 * s, 1 + .14 * s, 1)); P.brows(h, .25 * s);
+    const L = hd5(h).add(V3(0, -.06, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x - .2, L.y - .12, L.z + 1], 1.05, .85); camAlive(cam, T0, .2); } };
+} }));
+// 25. "Wasiat aku…" — I turn to the will lying on the bed and pick it up with my left hand
+S(st => ({ caption: 'Wasiat aku…', cine: { fstop: 1.2 }, setup() { const tex = phoneUI('cert', { time: '11:53', zoom: () => [1.96, 60, 120], hl: () => 1 }); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(38);
+  const p0 = V3(.66, .612, -.42), r0 = c.page.rotation.clone();
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); const h = c.h; poseMe(c, T0, { phone: [.2, 1.0, .38], skipL: true, look: c.page.position, lw: .8 });
+    const u = es(T0, 62.0, 1.1), lift = LW(h, -.1, 1.1, .46); h.updateMatrixWorld(true);
+    const grab = p0.clone().add(V3(-.07, .012, .05)), reachK = es(T0, 61.75, .5);
+    if (u <= 0) { c.page.position.copy(p0); c.page.rotation.set(-PI / 2, .35, 0); reach(h, 'armL', LW(h, -.18, .99, .32).lerp(grab, reachK)); }
+    else { const pp = p0.clone().lerp(lift, u); pp.y += .12 * Math.sin(PI * u); c.page.position.copy(pp); c.page.rotation.set(lerp(-PI / 2, -.35, u), lerp(.35, PI * .02, u), 0);
+      c.page.updateMatrixWorld(true); reach(h, 'armL', c.page.localToWorld(V3(-.1, -.06, .004))); }
+    cam.userData.focusPt = c.page.position.clone(); camTo(cam, [lerp(-.55, -.45, k), 1.3, 1.25], c.page.position.clone().lerp(hd5(h), .35).toArray()); camAlive(cam, T0, .25); } };
+} }));
+// 26. "…dua puluh lima Disember." — the date at the bottom of the page; a red ring closes round it
+S(st => ({ caption: '…dua puluh lima Disember.', cine: { fstop: 1.4 }, setup() { const c = myRoom(), scene = c.scene, cam = K.camera(32); const ring = dateRing(c.page);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; poseMe(c, T0, { skipL: true, look: c.page.position }); h.updateMatrixWorld(true);
+    c.page.position.copy(LW(h, -.07, 1.03, .62)); c.page.rotation.set(-.75, PI * .02, 0); c.page.updateMatrixWorld(true); reach(h, 'armL', c.page.localToWorld(V3(-.11, -.06, .004))); reach(h, 'armR', LW(h, .19, .99, .32));
+    ring.material.opacity = .95 * sm(T0, 63.9, .4); setT(hook5('', '25 DISEMBER 2016', sm(T0, 63.9, .3), '#ffd24a'), 1);
+    const d = c.page.localToWorld(V3(-.025, -.11, 0)); cam.userData.focusPt = d; frameCam(cam, k, d.toArray(), c.page.localToWorld(V3(.05, -.25, 1)).toArray(), .3, .24); camAlive(cam, T0, .12); } };
+} }));
+// 27. "'Hantu pun boleh sign ke… driver?'" — Firdaus in his penthouse, at the window, typing it with a smile
+S(st => ({ caption: '"Hantu pun boleh sign ke… driver?"', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const tex = phoneUI('comments', { time: '11:51', scroll: () => 150, hl: () => 0, img: () => 1 }); const scene = nightRoom({ who: 'firdaus', lamp: 2.6 }), cam = K.camera(40);
+  const f = firdaus(); scene.add(f); const ph = phone5(tex, .14); scene.add(ph);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); P.reset(f); at(f, -.55, -1.95, .3); stand(f, T0, { arms: true, sway: .5 });
+    holdPhone(f, ph, .14, 1.15, .42); reach(f, 'armL', LW(f, -.3, .9, .08)); lookAt(f, ph.position, .8); smirk(f, .8 * sm(T0, 66.0, .5), 1); P.brows(f, .25); speak(f, T0, 65.91, 67.49);
+    const L = hd5(f).add(V3(0, -.1, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x + .6, L.y - .05, L.z + 1], 1.45, 1.25); camAlive(cam, T0, .25); } };
+} }));
+// 28. "Dada aku sesak." — back in my room: the will in one hand, the phone face-down; I breathe hard
+S(st => ({ caption: 'Dada aku sesak.', cine: { fstop: 1.0, flare: () => SC28.lamp, flareGain: .5 }, setup() { const c = myRoom(), scene = c.scene, cam = K.camera(40); window.SC28 = scene;
+  const pf = phoneFlat(phoneUI('lock', {})); pf.position.set(.6, .6, -.35); pf.rotation.set(PI, .4, 0); scene.add(pf);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; poseMe(c, T0, { skipL: true, look: V3(0, .3, 1.2), lw: .6, br: 2.6, blink: 2.2 });
+    h.updateMatrixWorld(true); c.page.position.copy(LW(h, -.22, .78, .36)); c.page.rotation.set(-1.2, .3, .1); c.page.updateMatrixWorld(true); reach(h, 'armL', c.page.localToWorld(V3(-.09, .1, .004)));
+    reach(h, 'armR', LW(h, .05, 1.33, .16)); h.parts.head.rotation.x += .12;
+    cam.userData.focusPt = hd5(h); K.dolly(cam, k, [.0, 1.15, 1.75], [.15, 1.15, 1.35], [1.0, 1.05, -.1]); camAlive(cam, T0, .35); } };
+} }));
+// 29-30. "Kalau tarikh tu betul… wasiat ni palsu." — the phone (24) sharp in front, the will (25) soft behind; then the focus pulls to the will
+function rackSet(c, scene) { const tex = phoneUI('cert', { time: '11:54', zoom: () => [1.96, 60, 120], hl: () => 1 }); tex.draw(99);
+  const pf = phoneFlat(tex); pf.position.set(.75, .607, .02); pf.rotation.y = -.15; scene.add(pf); c.page.position.set(1.32, .612, -.42); c.page.rotation.set(-PI / 2, .25, 0); const ring = dateRing(c.page); ring.material.opacity = .95;
+  const pl = new T.PointLight(0xbfd4ff, .45, .8, 1.6); pl.position.set(.75, .7, .02); scene.add(pl); const wl = new T.PointLight(0xffc890, .9, 1.4, 1.6); wl.position.set(1.5, 1.05, -.2); scene.add(wl); return pf; }
+S(st => ({ caption: 'Kalau tarikh tu betul…', cine: { fstop: 2.4, maxBlur: 22 }, setup() { const c = myRoom(), scene = c.scene, cam = K.camera(30); const pf = rackSet(c, scene);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; c.h.visible = false; c.page.updateMatrixWorld(true); const d = c.page.localToWorld(V3(-.025, -.11, 0));
+    cam.userData.focusPt = pf.position.clone().lerp(d, .0); camTo(cam, [lerp(.5, .53, k), .72, lerp(.32, .28, k)], pf.position.clone().lerp(d, .6).toArray()); camAlive(cam, T0, .12); } };
+} }));
+S(st => ({ caption: '…wasiat ni palsu.', cine: { fstop: 2.4, maxBlur: 22 }, setup() { const c = myRoom(), scene = c.scene, cam = K.camera(30); const pf = rackSet(c, scene);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; c.h.visible = false; c.page.updateMatrixWorld(true); const d = c.page.localToWorld(V3(-.025, -.11, 0));
+    cam.userData.focusPt = pf.position.clone().lerp(d, es(T0, 73.4, .8)); setT(hook5('', 'WASIAT NI PALSU.', sm(T0, 74.0, .3)), 1);
+    camTo(cam, [lerp(.53, .56, k), .72, lerp(.28, .24, k)], pf.position.clone().lerp(d, .6 + .1 * k).toArray()); camAlive(cam, T0, .12); } };
+} }));
+// 31. "Dan aku…" — me, very close, in the dark; only the lamp behind
+S(st => ({ caption: 'Dan aku…', cine: { fstop: .9, flare: () => SC31.lamp, flareGain: .6, bokehBoost: 3 }, setup() { const c = myRoom({ lamp: 2.4 }), scene = c.scene, cam = K.camera(40); window.SC31 = scene; const kl = new T.PointLight(0xffb070, 1.2, 2.5, 1.6); kl.position.set(1.0, 1.6, .9); scene.add(kl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; poseMe(c, T0, { look: V3(-.4, .8, 1.5), lw: .6, br: 1.4 }); reach(h, 'armL', LW(h, -.19, .99, .32)); reach(h, 'armR', LW(h, .19, .99, .32)); P.brows(h, -.4);
+    const L = hd5(h).add(V3(0, -.07, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x - .35, L.y, L.z + 1], 1.0, .85); camAlive(cam, T0, .2); } };
+} }));
+// 32. "…penipu." — the comments pour in: PENIPU, PENIPU
+S(st => ({ caption: '…penipu.', cine: { fstop: 1.4 }, setup() { const tex = phoneUI('penipu', { time: '11:58', t0: 76.4 }); const c = myRoom({ tex }), scene = c.scene, cam = K.camera(32);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true }); setT(hook5('', 'PENIPU.', sm(T0, 77.1, .25)), 1);
+    otsPhone(cam, c, k, .22, .17); camAlive(cam, T0, .12); } };
+} }));
+
+// ================= 2 a.m.: Aina =================
+const AINA_N = [{ t: 80.6, from: 'Aina', text: 'Jangan datang esok…', col: '#d84a8a', ch: 'A' }];
+const CHAT = { time: '2:01', msgs: [{ t: 83.5, text: 'Jangan datang esok. Dia dah sedia peguam… dan polis.', at: '2:01 pg' }, { t: 90.9, text: 'Aku minta maaf. Pasal cincin tu.', at: '2:03 pg' }], typing: [[82.6, 83.5], [89.3, 90.9]] };
+// 33. "Pukul dua pagi… mesej masuk." — the lamp off now; the phone lights up on the duvet beside me
+S(st => ({ caption: 'Pukul dua pagi… mesej masuk.', cine: { fstop: 1.8 }, setup() { const tex = phoneUI('lock', { time: '2:00', date: 'Jumaat, 26 Disember', notifs: AINA_N }); const c = myRoom({ lamp: .5 }), scene = c.scene, cam = K.camera(34);
+  const pf = phoneFlat(tex); pf.position.set(.72, .605, -.4); pf.rotation.y = .25; scene.add(pf); const pl = new T.PointLight(0xbfd4ff, .6, 1.4, 1.6); pl.position.set(.72, .75, -.4); scene.add(pl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const on = sm(T0, 80.6, .25); tex.draw(T0); pf.children.forEach(o => { if (o.material && o.material.map === tex) o.material.color.setScalar(.15 + .85 * on); }); pl.intensity = .05 + .6 * on;
+    const bz = T0 > 80.6 && T0 < 81.05 ? 1 : 0; pf.position.x = .72 + bz * .0025 * Math.sin(T0 * 190);
+    poseMe(c, T0, { look: V3(-.3, .9, 1.3), lw: .5, br: .8 }); reach(c.h, 'armL', LW(c.h, -.19, .99, .32)); reach(c.h, 'armR', LW(c.h, .19, .99, .32)); lookAt(c.h, pf.position, .7 * es(T0, 81.0, .6));
+    cam.userData.focusPt = pf.position; camTo(cam, [lerp(.25, .3, k), .74, lerp(.05, -.02, k)], [.8, .6, -.45]); camAlive(cam, T0, .15); } };
+} }));
+// 34. "Aina." — her name on the screen
+S(st => ({ caption: 'Aina.', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('lock', { time: '2:00', date: 'Jumaat, 26 Disember', notifs: AINA_N }); const c = myRoom({ tex, lamp: .5 }), scene = c.scene, cam = K.camera(32);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true }); setT('', 0);
+    otsPhone(cam, c, k, .22, .18); camAlive(cam, T0, .1); } };
+} }));
+// 35. "'Jangan datang esok. Dia dah sedia peguam… dan polis.'" — the chat
+S(st => ({ caption: '"Jangan datang esok.', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('chat', CHAT); const c = myRoom({ tex, lamp: .5 }), scene = c.scene, cam = K.camera(34);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true }); capAt(T0, [[0, '"Jangan datang esok.'], [84.6, '"Jangan datang esok.<br>Dia dah sedia peguam… dan polis."']]);
+    otsPhone(cam, c, k, .28, .23); camAlive(cam, T0, .12); } };
+} }));
+// 36. "Polis?" — my face in the screen light
+S(st => ({ caption: 'Polis?', cine: { fstop: 1.0, bokehBoost: 3 }, setup() { const tex = phoneUI('chat', CHAT); const c = myRoom({ tex, phLight: .6, lamp: .5 }), scene = c.scene, cam = K.camera(40);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true, br: 1.2 }); const h = c.h, s = sm(T0, 88.0, .3); P.brows(h, .3 * s); h.parts.eyes.forEach(e => e.scale.set(1 + .06 * s, 1 + .12 * s, 1)); h.parts.mouth.scale.y *= 1 + 1.2 * s;
+    const L = hd5(h).add(V3(0, -.06, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x + .3, L.y - .1, L.z + 1], 1.0, .86); camAlive(cam, T0, .2); } };
+} }));
+// 37. "Lepas tu satu lagi." — she's typing again
+S(st => ({ caption: 'Lepas tu… satu lagi.', cine: { fstop: 1.5 }, setup() { const tex = phoneUI('chat', CHAT); const c = myRoom({ tex, lamp: .5 }), scene = c.scene, cam = K.camera(34);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); poseMe(c, T0, { phone: true });
+    otsPhone(cam, c, k, .24, .2); camAlive(cam, T0, .1); } };
+} }));
+// 38. "'Aku minta maaf. Pasal cincin tu.'" — Aina on her bed, the phone in one hand, turning the ring on her finger
+S(st => ({ caption: '"Aku minta maaf.<br>Pasal cincin tu."', cine: { fstop: 1.0, flare: () => SC38.lamp, flareGain: .5, bokehBoost: 3 }, setup() { const scene = nightRoom({ who: 'aina', lamp: 2.6 }), cam = K.camera(40); window.SC38 = scene;
+  const a = aina(); scene.add(a); const ph = phone5(phoneUI('chat', { time: '2:03', msgs: [{ t: 0, text: 'Jangan datang esok. Dia dah sedia peguam… dan polis.' }, { t: 0, text: 'Aku minta maaf. Pasal cincin tu.' }] }), .3); scene.add(ph); ph.children[1].material.map.draw(99);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; bedSit(a, 1.15, -.1); a.rotation.y = -.25; life(a, T0, { look: .006 }); blink(a, T0, 4.2); breathe(a, T0, .6, 1.2);
+    holdPhone(a, ph, .2, .99, .4, LW(a, 0, 1.6, .1)); a.updateMatrixWorld(true); const rh = LW(a, -.12, 1.02, .4); reach(a, 'armL', rh.clone().add(V3(.012 * Math.sin(T0 * 1.6), 0, 0)));
+    a.ring.visible = true; lookAt(a, rh.clone().add(V3(-.05, -.02, 0)), .8); P.brows(a, .35); a.parts.head.rotation.z = .06;
+    const L = hd5(a).add(V3(0, -.32, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x - .7, L.y - .05, L.z + 1], 2.0, 1.75); camAlive(cam, T0, .25); } };
+} }));
+// 39. "Hmm… kenapa baru sekarang, Aina?" — me, quietly
+S(st => ({ caption: 'Hmm… kenapa baru sekarang, Aina?', cine: { fstop: 1.0, flare: () => SC39.lamp, flareGain: .4, bokehBoost: 3 }, setup() { const tex = phoneUI('chat', CHAT); const c = myRoom({ tex, lamp: 2.8 }), scene = c.scene, cam = K.camera(40); window.SC39 = scene; const kl = new T.PointLight(0xffb070, 1.0, 2.5, 1.6); kl.position.set(.2, 1.6, 1.0); scene.add(kl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; tex.draw(T0); const h = c.h, d = es(T0, 94.5, .9); poseMe(c, T0, { phone: [.2 + .02 * d, 1.06 - .05 * d, .47 - .02 * d], look: c.ph.position.clone().lerp(V3(-.8, 1.1, 2), d), br: .5 });
+    speak(h, T0, 95.32, 96.84); P.brows(h, -.15);
+    const L = hd5(h).add(V3(0, -.06, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x - .6, L.y - .05, L.z + 1], 1.15, 1.0); camAlive(cam, T0, .2); } };
+} }));
+// 40. "Cuma seorang je yang tahu jawapannya." — my eyes go to the old envelope on the bed; I pick it up
+S(st => ({ caption: 'Cuma seorang je… yang tahu jawapannya.', cine: { fstop: 1.2, flare: () => SC40.lamp, flareGain: .4 }, setup() { const c = myRoom({ lamp: 1.6 }), scene = c.scene, cam = K.camera(38); window.SC40 = scene;
+  const e0 = V3(.68, .608, -.35);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; poseMe(c, T0, { skipL: true, look: c.env.position, lw: .85 }); h.updateMatrixWorld(true);
+    const reachK = es(T0, 98.0, .55), u = es(T0, 98.5, 1.0), lift = LW(h, -.08, 1.04, .5);
+    if (u <= 0) { c.env.position.copy(e0); c.env.rotation.set(-PI / 2, -.2, 0); reach(h, 'armL', LW(h, -.18, .99, .32).lerp(e0.clone().add(V3(-.1, .015, .03)), reachK)); }
+    else { const pp = e0.clone().lerp(lift, u); pp.y += .1 * Math.sin(PI * u); c.env.position.copy(pp); c.env.rotation.set(lerp(-PI / 2, -.55, u), lerp(-.2, 0, u), 0); c.env.updateMatrixWorld(true); reach(h, 'armL', c.env.localToWorld(V3(-.12, -.03, .006))); }
+    cam.userData.focusPt = c.env.position.clone(); camTo(cam, [lerp(-.45, -.35, k), 1.25, 1.3], c.env.position.clone().lerp(hd5(h), .4).toArray()); camAlive(cam, T0, .25); } };
+} }));
+// 41. "Orang yang bagi aku sampul tu." — close: "Untuk anakku, Haziq. — Mak"
+S(st => ({ caption: 'Orang yang bagi aku sampul tu.', cine: { fstop: 1.4 }, setup() { const c = myRoom({ lamp: 1.6 }), scene = c.scene, cam = K.camera(34);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; poseMe(c, T0, { skipL: true, look: c.env.position }); h.updateMatrixWorld(true);
+    c.env.position.copy(LW(h, -.05, 1.07, .63)); c.env.rotation.set(-.6, 0, 0); c.env.updateMatrixWorld(true); reach(h, 'armL', c.env.localToWorld(V3(-.14, -.04, .006))); reach(h, 'armR', LW(h, .19, .99, .32));
+    const L = c.env.position.clone(); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), c.env.localToWorld(V3(.05, -.2, 1)).toArray(), .42, .33); camAlive(cam, T0, .12); } };
+} }));
+// 42. "Rina." — memory: the lift, three days ago; through my eyes, Rina holds the envelope out to me
+S(st => ({ caption: 'Rina.', noSafe: true, filter: 'saturate(.35) sepia(.35) contrast(1.05) brightness(1.04)', cine: { fstop: 1.1 }, setup() { const scene = liftSet(), cam = K.camera(42);
+  const r = rina(), env = oldEnvelope(); env.rotation.order = 'YXZ'; scene.add(r, env);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(r); at(r, -.05, -1.0, .05); stand(r, T0, { arms: true }); r.updateMatrixWorld(true);
+    const u = es(T0, 102.4, .9); env.position.copy(LW(r, 0, 1.08, .3 + .12 * u)); env.rotation.set(-.25, r.rotation.y, 0); env.updateMatrixWorld(true);
+    reach(r, 'armL', env.localToWorld(V3(-.16, -.05, -.01))); reach(r, 'armR', env.localToWorld(V3(.16, -.05, -.01)));
+    lookAt(r, V3(.12, 1.6, -.2), .7); smirk(r, .35, 1); P.brows(r, .2);
+    cam.userData.focusPt = hd5(r).lerp(env.position, .4); camTo(cam, [lerp(.16, .12, k), 1.6, lerp(1.15, 1.0, k)], hd5(r).lerp(env.position, .55).toArray()); camAlive(cam, T0, .25); } };
+} }));
+
+// ================= Rina's house =================
+const DOORW = [-.15, .55];
+// 43. "Aku pergi rumah dia… malam tu juga." — the terrace house: porch lamp on; I come through the gate and up to the door
+S(st => ({ caption: 'Aku pergi rumah dia… malam tu juga.', cine: { fstop: 1.0, flare: () => SC43.lamp, flareGain: 1.0, streak: .4, bokehBoost: 3 }, setup() { const scene = rinaFront(), cam = K.camera(40); window.SC43 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; walkPath(h, T0, 103.5, [[1.55, 5.4], [1.55, 3.4], [.25, 1.6], [DOORW[0], DOORW[1]]], .95, .34); h.position.y = .16 * smooth((1.95 - h.position.z) / .25); lookAt(h, V3(-.15, 1.5, -1), .3);
+    cam.userData.focusPt = hd5(h); camTo(cam, [lerp(2.3, 2.1, k), 1.55, lerp(7.6, 7.2, k)], [lerp(.6, .1, k), 1.45, 1.0]); camAlive(cam, T0, .3); } };
+} }));
+// 44. "Pintu tak berkunci." — my hand on the door: it gives, and swings in; warm light spills out
+S(st => ({ caption: 'Pintu… tak berkunci.', cine: { fstop: 1.2, flare: () => SC44.lamp, flareGain: .7 }, setup() { const scene = rinaFront(), cam = K.camera(38); window.SC44 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const op = es(T0, 107.0, 1.3); scene.door.open(op * .75); scene.door.updateMatrixWorld(true);
+    P.reset(h); at(h, DOORW[0] + .12, DOORW[1] + .12, PI + .1); h.position.y = .16; stand(h, T0, { arms: true }); const hp = scene.door.localToWorld(V3(.78, 1.0, .1)); reach(h, 'armL', hp.add(V3(0, 0, .04)).lerp(LW(h, -.25, .95, .2), smooth((op - .55) / .45))); reach(h, 'armR', LW(h, .22, .92, .1));
+    lookAt(h, V3(-.2, 1.5, -1.5), .6); h.position.z -= .12 * op;
+    cam.userData.focusPt = scene.door.localToWorld(V3(.8, 1.0, 0)); camTo(cam, [lerp(-1.4, -1.3, k), 1.45, lerp(1.4, 1.3, k)], [-.1, 1.15, -.1]); camAlive(cam, T0, .25); } };
+} }));
+const HZK = [-1.45, .2];
+// 45. "Atas meja dapur…" — the kitchen, lit only by the lamp over the table; I come in from the hall
+S(st => ({ caption: 'Atas meja dapur…', cine: { fstop: 1.0, flare: () => SC45.lamp, flareGain: .9, streak: .35 }, setup() { const scene = kitchen(), cam = K.camera(40); window.SC45 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; walkPath(h, T0, 108.2, [[-3.6, .15], [-2.6, .15], [HZK[0], HZK[1]]], .8, .3); lookAt(h, V3(0, .8, -.3), .6 * es(T0, 109.0, .6));
+    cam.userData.focusPt = hd5(h); camTo(cam, [lerp(1.9, 1.75, k), 1.5, lerp(1.9, 1.7, k)], [lerp(-1.6, -1.2, k), 1.15, -.1]); camAlive(cam, T0, .3); } };
+} }));
+// 46. "…dua cawan kopi." — the two cups, steam rising into the lamp light
+S(st => ({ caption: '…dua cawan kopi.', noSafe: true, cine: { fstop: 1.6, flare: () => SC46.lamp, flareGain: .8, streak: .35 }, setup() { const scene = kitchen(), cam = K.camera(34); window.SC46 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, HZK[0], HZK[1], yawTo(h, 0, -.3)); stand(h, T0); lookAt(h, V3(0, .8, -.3), .6);
+    const c0 = scene.cups[0].position, c1 = scene.cups[1].position; cam.userData.focusPt = V3(c1.x, .84, c1.z).lerp(V3(c0.x, .84, c0.z), es(T0, 111.0, .8)); camTo(cam, [lerp(.86, .8, k), .98, lerp(-.06, -.1, k)], [c0.x + .1, .83, c0.z + .03]); camAlive(cam, T0, .15); } };
+} }));
+// 47. "Masih panas." — my hand comes close over one cup: the warmth
+S(st => ({ caption: 'Masih… panas.', cine: { fstop: 1.4, flare: () => SC47.lamp, flareGain: .6 }, setup() { const scene = kitchen(), cam = K.camera(36); window.SC47 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const cp = scene.cups[0].position; P.reset(h); { const yw = Math.atan2(cp.x + .55, cp.z - .25), fx = Math.sin(yw), fz = Math.cos(yw); at(h, cp.x - fx * .4 - fz * .17, cp.z - fz * .4 + fx * .17, yw); } stand(h, T0, { arms: true }); h.updateMatrixWorld(true);
+    const u = es(T0, 112.4, .9); reach(h, 'armR', LW(h, .22, .9, .2).lerp(LW(h, .2, .99, .42), u)); reach(h, 'armL', LW(h, -.2, .9, .1)); lookAt(h, cp, .8); h.rotation.x = .06 * u;
+    const L = V3(cp.x, .9, cp.z); cam.userData.focusPt = L; camTo(cam, [cp.x + .6, 1.05, cp.z - .35], [cp.x - .05, .9, cp.z + .05]); camAlive(cam, T0, .15); } };
+} }));
+const HZP = [2.3, -.8];
+// 48. "Kat dinding… satu gambar lama." — I turn: on the wall by the cabinet, an old framed photo; I walk to it
+S(st => ({ caption: 'Kat dinding… satu gambar lama.', cine: { fstop: 1.0, flare: () => SC48.lamp, flareGain: .7 }, setup() { const scene = kitchen(), cam = K.camera(40); window.SC48 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const w = walkPath(h, T0, 114.4, [[-.55, .25], [1.2, .1], [HZP[0], HZP[1]]], .85, .3);
+    if (w.done) { P.reset(h); at(h, ...HZP, PI / 2); stand(h, T0); } lookAt(h, scene.photo.position, .7 * es(T0, 114.0, .6));
+    cam.userData.focusPt = w.done ? scene.photo.position : hd5(h); camTo(cam, [lerp(-.4, -.25, k), 1.55, lerp(2.4, 2.25, k)], [lerp(1.0, 2.3, k), 1.35, lerp(-.2, -.7, k)]); camAlive(cam, T0, .3); } };
+} }));
+// 49. "Rina, muda… dukung seorang budak lelaki." — the photo itself: young Rina, holding a little boy
+S(st => ({ caption: 'Rina, muda… dukung seorang budak lelaki.', cine: { fstop: 1.4 }, setup() { const scene = kitchen(), cam = K.camera(32);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const P0 = scene.photo.position; cam.userData.focusPt = P0;
+    camTo(cam, [P0.x - lerp(.72, .5, ease(k)), P0.y + .02, P0.z + lerp(.05, .0, k)], [P0.x, P0.y + lerp(.0, .04, k), P0.z]); camAlive(cam, T0, .1); } };
+} }));
+/** the photo in my hands: lifted off the wall at u, turned round at r (0 front to me, 1 back to me) */
+function photoInHands(scene, h, T0, u, r) { const ph = scene.photo, home = scene.photoHome; h.updateMatrixWorld(true); ph.rotation.order = 'YXZ';
+  const hold = LW(h, 0, 1.18, .47), p = home.p.clone().lerp(hold, ease(u)); ph.position.copy(p);
+  const c = LW(h, 0, 1.22, 0), yFace = Math.atan2(c.x - p.x, c.z - p.z); ph.rotation.set(-.2 * ease(u) - PI * ease(r), lerp(home.r.y, yFace, ease(u)), 0);
+  ph.updateMatrixWorld(true); if (u > 0) { reach(h, 'armL', ph.localToWorld(V3(.19, -.04, 0))); reach(h, 'armR', ph.localToWorld(V3(-.19, -.04, 0))); } }
+// 50. "Belakang gambar tu… tulisan tangan." — I lift it off the nail and turn it over
+S(st => ({ caption: 'Belakang gambar tu… tulisan tangan.', cine: { fstop: 1.1, flare: () => SC50.lamp, flareGain: .5 }, setup() { const scene = kitchen(), cam = K.camera(38); window.SC50 = scene;
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, ...HZP, PI / 2); stand(h, T0, { arms: true });
+    const reachK = es(T0, 121.4, .6), u = es(T0, 122.0, 1.1), r = es(T0, 123.4, .9);
+    if (u <= 0) { reach(h, 'armL', LW(h, -.2, .9, .1).lerp(scene.photo.localToWorld(V3(.19, -.04, .01)), reachK)); reach(h, 'armR', LW(h, .2, .9, .1).lerp(scene.photo.localToWorld(V3(-.19, -.04, .01)), reachK)); }
+    photoInHands(scene, h, T0, u, r); lookAt(h, scene.photo.position, .8);
+    cam.userData.focusPt = scene.photo.position; camTo(cam, [lerp(1.45, 1.55, k), 1.9, lerp(.35, .3, k)], [2.72, 1.3, -.8]); camAlive(cam, T0, .25); } };
+} }));
+// 51. "'Firdaus. Dua tahun.'" — the back of the photo, in my hands
+S(st => ({ caption: '"Firdaus. Dua tahun."', cine: { fstop: 1.4 }, setup() { const scene = kitchen(), cam = K.camera(34);
+  const h = haziq(); scene.add(h);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, ...HZP, PI / 2); stand(h, T0, { arms: true }); photoInHands(scene, h, T0, 1, 1); lookAt(h, scene.photo.position, .8);
+    setT(hook5('DUA TAHUN.', 'FIRDAUS.', sm(T0, 125.1, .35)), 1);
+    h.visible = false; const ph = scene.photo, L = ph.position.clone(); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), ph.localToWorld(V3(.02, -.03, -1)).toArray(), .52, .44); camAlive(cam, T0, .12); } };
+} }));
+// 52. "Belakang aku… suara dia." — I freeze; behind me, in the hall doorway, Rina. The focus pulls from me to her
+S(st => ({ caption: 'Belakang aku… suara dia.', noSafe: true, cine: { fstop: 1.3, flare: () => SC52.hallLamp, flareGain: .6 }, setup() { const scene = kitchen(), cam = K.camera(44); window.SC52 = scene;
+  const h = haziq(), r = rina(); scene.add(h, r);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, ...HZP, PI / 2); stand(h, T0, { arms: true, sway: .2 }); photoInHands(scene, h, T0, 1, 1); lookAt(h, scene.photo.position.clone().lerp(V3(-3, 1.5, .2), .45 * es(T0, 129.0, .7)), .8);
+    P.reset(r); at(r, -2.9, .02, PI / 2); stand(r, T0, { arms: true }); reach(r, 'armL', LW(r, -.1, .95, .2)); reach(r, 'armR', LW(r, .1, .95, .22)); lookAt(r, hd5(h), .7);
+    cam.userData.focusPt = hd5(h).lerp(hd5(r), es(T0, 129.6, .9)); camTo(cam, [lerp(-3.85, -3.8, k), 1.62, .5], [2.3, 1.35, -.85]); camAlive(cam, T0, .2); } };
+} }));
+// 53. "'Haziq… mak cik boleh terangkan.'" — Rina in the doorway, the hall light behind her
+S(st => ({ caption: '"Haziq… mak cik boleh terangkan."', cine: { fstop: 1.0, flare: () => SC53.hallLamp, flareGain: .9, streak: .4 }, setup() { const scene = kitchen(), cam = K.camera(38); window.SC53 = scene;
+  const h = haziq(), r = rina(); scene.add(h, r); const kl = new T.PointLight(0xffc890, .8, 3, 1.6); kl.position.set(-1.8, 1.6, .9); scene.add(kl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, ...HZP, -PI / 2 - .2); stand(h, T0, { arms: true }); h.visible = false;
+    const w = es(T0, 131.6, 1.6); P.reset(r); at(r, -2.95 + .35 * w, .15, PI / 2); if (w > 0 && w < 1) walkBy(r, .35 * w, .25, smooth(w * 3) * smooth((1 - w) * 3)); stand(r, T0, { arms: true, sway: .3 }); reach(r, 'armL', LW(r, -.1, .95, .2)); reach(r, 'armR', LW(r, .1, .95, .22));
+    lookAt(r, V3(2.3, 1.62, -.75), .7); speak(r, T0, 131.78, 134.04); P.brows(r, .25);
+    const L = hd5(r).add(V3(0, -.1, 0)); cam.userData.focusPt = L; camTo(cam, [lerp(-.9, -1.1, k), 1.55, lerp(-.35, -.3, k)], L.toArray()); camAlive(cam, T0, .25); } };
+} }));
+// 54. "Jadi sampul tu…" — the envelope, out of my jacket, in the warm light
+S(st => ({ caption: 'Jadi sampul tu…', cine: { fstop: 1.3, flare: () => SC54.lamp, flareGain: .6 }, setup() { const scene = kitchen(), cam = K.camera(36); window.SC54 = scene;
+  const h = haziq(), env = oldEnvelope(); env.rotation.order = 'YXZ'; scene.add(h, env);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, .9, -.05, -PI / 2 - .5); stand(h, T0, { arms: true }); h.updateMatrixWorld(true);
+    env.position.copy(LW(h, 0, 1.1, .4)); env.rotation.set(-.45, h.rotation.y, 0); env.updateMatrixWorld(true); reach(h, 'armL', env.localToWorld(V3(-.14, -.05, -.006))); lookAt(h, env.position, .85);
+    const L = env.position.clone(); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), env.localToWorld(V3(.4, -.1, 1)).toArray(), 1.0, .85); camAlive(cam, T0, .15); } };
+} }));
+// 55. "…hadiah dari arwah mak?" — close on her handwriting
+S(st => ({ caption: '…hadiah dari arwah mak?', cine: { fstop: 1.5 }, setup() { const scene = kitchen(), cam = K.camera(34);
+  const h = haziq(), env = oldEnvelope(); env.rotation.order = 'YXZ'; scene.add(h, env);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(h); at(h, .9, -.05, -PI / 2 - .5); stand(h, T0, { arms: true }); h.updateMatrixWorld(true);
+    env.position.copy(LW(h, 0, 1.1, .4)); env.rotation.set(-.45, h.rotation.y, 0); env.updateMatrixWorld(true); reach(h, 'armL', env.localToWorld(V3(-.14, -.05, -.006)));
+    const L = env.position.clone(); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), env.localToWorld(V3(.15, -.15, 1)).toArray(), .55, .45); camAlive(cam, T0, .1); } };
+} }));
+// 56. "Atau umpan… dari mak Firdaus sendiri?" — Rina, close; a small smile that could mean anything. BERSAMBUNG
+S(st => ({ caption: 'Atau umpan…<br>dari mak Firdaus sendiri?', cine: { fstop: .9, flare: () => SC56.hallLamp, flareGain: .8, streak: .4 }, setup() { const scene = kitchen(), cam = K.camera(38); window.SC56 = scene;
+  const r = rina(); scene.add(r); const kl = new T.PointLight(0xffc890, .8, 3, 1.6); kl.position.set(-1.8, 1.6, .9); scene.add(kl);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; P.reset(r); at(r, -2.6, .15, PI / 2); stand(r, T0, { arms: true, sway: .3 }); reach(r, 'armL', LW(r, -.1, .95, .2)); reach(r, 'armR', LW(r, .1, .95, .22));
+    lookAt(r, V3(2.3, 1.62, -.75), .7); smirk(r, .45 * sm(T0, 140.0, .8), 1); P.brows(r, .1 - .25 * sm(T0, 140.2, .8));
+    const o = sm(T0, 141.6, .5); setT(`<div style="position:absolute;top:40%;left:0;right:0;opacity:${o}"><div style="font-size:1.1em;letter-spacing:.18em;color:#f6f0e2">BERSAMBUNG…</div><div style="font-size:.42em;letter-spacing:.3em;color:#ffd24a;margin-top:.7em">EPISOD 6 · PENAMAT</div></div>`, 1);
+    const L = hd5(r).add(V3(0, -.12, 0)); cam.userData.focusPt = L; frameCam(cam, k, L.toArray(), [L.x + 1, L.y, L.z - .25], 1.6, 1.3); camAlive(cam, T0, .2); } };
 } }));

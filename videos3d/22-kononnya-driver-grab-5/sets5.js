@@ -20,7 +20,7 @@ function room5(o = {}) {
   c.ts = tansri(); scene.add(c.ts); at(c.ts, ...TSW, 0); c.ts.rotation.y = yawTo(c.ts, HZW[0], HZW[1]);
   c.f = firdaus(); c.a = aina(); scene.add(c.f, c.a); at(c.f, 2.2, 5.6, -PI / 2); at(c.a, 2.6, 5.4, -PI / 2);
   c.f.visible = c.a.visible = !!o.leaving;
-  if (o.staff) { c.st = [staffer(0), staffer(1)]; c.st.forEach((s, i) => { scene.add(s); at(s, 1.0 + i * .7, 6.3, PI + (i ? .4 : -.3)); }); }
+  if (o.staff) { c.st = [staffer(0), staffer(1)]; c.st.forEach((s, i) => { scene.add(s); at(s, .9 + i * .9, 6.3, PI + (i ? .4 : -.3)); }); }
   scene.boss.top.rotation.y = PI + .5;          // his tall chair left turned away, empty
   haziqFill(scene, HZW[0], HZW[1], 1.8);
   return c;
@@ -42,7 +42,7 @@ function nightCity(scene, seed = 5, o = {}) {
 function nightRoom(o = {}) {
   const who = o.who || 'haziq', W = { haziq: [0x2a3140, 0x1d2430, 0x2c3a58], firdaus: [0x3a3028, 0x2a221c, 0x5a2a22], aina: [0x4a3a40, 0x382c32, 0x8a5a6a] }[who];
   const scene = new T.Scene(); scene.background = new T.Color(0x05070d); scene.fog = new T.Fog(0x0a0d18, 30, 80);
-  scene.add(new T.HemisphereLight(0x405078, 0x0c0a0a, .32));
+  scene.add(new T.HemisphereLight(0x5a6a98, 0x1a1410, .62)); { const fl = new T.PointLight(0x7a90d0, .9, 4.5, 1.6); fl.position.set(-.6, 1.7, -1.9); scene.add(fl); }
   const wall = K.mat(W[0], { roughness: .95 }), wall2 = K.mat(W[1], { roughness: .95 });
   const fl = K.mesh(new T.BoxGeometry(5.4, .04, 5.4), K.mat(who === 'firdaus' ? 0x2a1c14 : 0x3a2c22, { roughness: .6 }), 0, -.02, 0); scene.add(fl);
   // walls; the window opening in the back wall: x -2.2..0.9, y .45..2.45
@@ -61,7 +61,7 @@ function nightRoom(o = {}) {
   scene.add(K.mesh(new T.CylinderGeometry(.015, .015, 3.6, 12), fr, -.65, 2.78, -2.47)).children; scene.children.slice(-1)[0].rotation.z = PI / 2;
   nightCity(scene, who === 'firdaus' ? 11 : who === 'aina' ? 17 : 5);
   // moonlight + city glow through the glass
-  const ml = new T.DirectionalLight(0x8aa4e0, .55); ml.position.set(-1.5, 4, -9); ml.target.position.set(.6, .5, 0); scene.add(ml, ml.target);
+  const ml = new T.DirectionalLight(0x8aa4e0, .85); ml.position.set(-1.5, 4, -9); ml.target.position.set(.6, .5, 0); scene.add(ml, ml.target);
   ml.castShadow = true; ml.shadow.mapSize.set(2048, 2048); Object.assign(ml.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); ml.shadow.bias = -.001; ml.shadow.radius = 5;
   // bed: headboard on the right wall, the long edge along z 0.05 (where I sit)
   const duvet = { haziq: 0x23304a, firdaus: 0x3a2a24, aina: 0xc89aa4 }[who];
@@ -75,7 +75,7 @@ function nightRoom(o = {}) {
   scene.add(K.mesh(new T.CylinderGeometry(.06, .08, .32, 20), K.mat(0xc8b8a0, { roughness: .5 }), 2.3, .66, .48));
   const shade = K.mesh(new T.CylinderGeometry(.13, .19, .22, 32, 1, true), new T.MeshStandardMaterial({ color: 0xf6e8d0, emissive: 0xffc890, emissiveIntensity: 1.6, side: T.DoubleSide, roughness: .9 }), 2.3, .92, .48); scene.add(shade);
   const bulb = new T.Mesh(new T.SphereGeometry(.05, 16, 10), HDR(0xffd8a0, 6)); bulb.position.set(2.3, .9, .48); scene.add(bulb); scene.lamp = bulb.position.clone();
-  const ll = new T.PointLight(0xffb870, o.lamp ?? 2.4, 4.5, 1.6); ll.position.set(2.3, .95, .48); ll.castShadow = true; ll.shadow.mapSize.set(1024, 1024); ll.shadow.radius = 6; ll.shadow.bias = -.003; scene.add(ll);
+  const ll = new T.PointLight(0xffb870, o.lamp ?? 3.4, 5, 1.5); ll.position.set(2.3, .95, .48); ll.castShadow = true; ll.shadow.mapSize.set(1024, 1024); ll.shadow.radius = 6; ll.shadow.bias = -.003; scene.add(ll);
   // desk under the window on the left, a closed laptop, a mug; a rug
   scene.add(K.mesh(new T.BoxGeometry(1.2, .05, .55), K.mat(0x2a211c, { roughness: .55 }), -1.6, .75, -2.2));
   for (const x of [-2.15, -1.05]) scene.add(K.mesh(new T.BoxGeometry(.05, .75, .5), K.mat(0x1c1612), x, .375, -2.2));
@@ -86,9 +86,10 @@ function nightRoom(o = {}) {
 /** someone sitting on the bed edge at x, facing +z (mattress top .55) */
 function bedSit(p, x = 1.1, z = -.12) { P.reset(p); p.position.set(x, -.275, z); p.baseY = -.275; p.rotation.y = 0; K.sit(p); }
 /** a phone with a live screen texture; a cool point light on its face lights whoever looks at it */
-function phone5(tex, light = 1.1) { const g = phoneUp(tex); const l = new T.PointLight(0xbfd4ff, light, 1.3, 1.6); l.position.set(0, 0, .12); g.add(l); g.light = l; return g; }
+function phone5(tex, light = .22) { const g = phoneUp(tex); const l = new T.PointLight(0xbfd4ff, light, 1.3, 1.6); l.position.set(0, 0, .12); g.add(l); g.light = l; return g; }
 /** hold the phone in the right hand at local spot (x,y,z) of p, screen turned toward point `face` */
-function holdPhone(p, ph, x = .1, y = 1.08, z = .36, face) { const hp = holdObj(p, 'armR', LW(p, x, y, z), ph, V3(0, .035, 0)); ph.lookAt(face || LW(p, 0, 1.62, .1)); ph.rotateZ(0); return hp; }
+function holdPhone(p, ph, x = .06, y = 1.04, z = .44, face) { const hp = holdObj(p, 'armR', LW(p, x, y, z), ph); const f = face || LW(p, 0, 1.62, .1), d = f.clone().sub(hp).normalize();
+  ph.position.copy(hp).addScaledVector(d, .1); ph.position.y += .02; ph.lookAt(f); return hp; }   // the hand cups the back of the phone; the screen faces the eyes
 
 // ---------------------------------------------------------------- the phone's screens ----------------------------------------------------------------
 /** wrap text into lines of at most w px */
@@ -135,7 +136,7 @@ function phoneUI(mode, tl = {}) {
       const list = mode === 'penipu' ? [['zack.95', 'PENIPU.', '#7a5af8'], ['mira_ah', 'driver penipu', '#e86a4a'], ['hairi', 'sijil kematian tak tipu bro', '#3aa0e8'], ['nadd', 'penipu dari dulu', '#d84a8a'], ['amir.k', 'PENIPU PENIPU', '#4ac88a'], ['yus', 'kesian ayah dia kena tipu', '#e8b04a'], ['farah', 'penipu 🤡', '#8a8af8'], ['ijat', 'report polis terus', '#e85a5a']]
         : [['kak.yah', 'kesian ayah dia', '#e8b04a'], ['firdaus.hashim', 'Hantu pun boleh sign ke, driver? 👻', '#c8a040', true], ['mira_ah', 'wasiat palsu ke ni?', '#e86a4a'], ['zack.95', 'tunggu esok', '#7a5af8']];
       const sc = mode === 'penipu' ? (T0 - (tl.t0 || 0)) * 160 : (tl.scroll ? tl.scroll(T0) : 0);
-      list.forEach(([u, txt, col, star], i) => { const y = 200 + i * (star ? 0 : 1) * 0 + i * 150 - sc + (mode === 'comments' && i > 1 ? 420 : 0); if (y < 150 || y > H) return;
+      let yc = 200; list.forEach(([u, txt, col, star], i) => { const y = yc - sc; yc += star ? 600 : 150; if (y < 120 || y > H) return;
         const hl = star && tl.hl ? tl.hl(T0) : 0; if (hl > 0) { g.fillStyle = `rgba(232,197,106,${.16 * hl})`; g.fillRect(0, y - 20, W, 560); }
         avatar(g, 62, y + 30, 32, col, u[0].toUpperCase()); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '600 24px Inter, Arial'; g.fillText(u, 112, y + 14);
         g.fillStyle = '#fff'; g.font = (mode === 'penipu' ? '800 34px' : '500 30px') + ' Inter, Arial'; wrapT(g, txt, W - 160).forEach((l, k) => g.fillText(l, 112, y + 56 + k * 38));
@@ -155,7 +156,7 @@ function phoneUI(mode, tl = {}) {
 /** a terrace house at night: the porch lamp on, the door (hinged at x -0.6, opens inward), a pair of men's shoes on the step that are not mine */
 function rinaFront() {
   const scene = new T.Scene(); scene.background = new T.Color(0x070a14); scene.fog = new T.Fog(0x0a0e1a, 14, 45);
-  scene.add(new T.HemisphereLight(0x3a4a70, 0x0e0c0a, .4));
+  scene.add(new T.HemisphereLight(0x4a5a88, 0x1a1612, .75));
   const wallM = K.mat(0xd8cdb4, { roughness: .95 }), trim = K.mat(0x6a5a48, { roughness: .8 });
   // ground: road, kerb, yard, porch
   scene.add(K.mesh(new T.BoxGeometry(40, .04, 12), K.mat(0x1c1d22, { roughness: .9 }), 0, -.02, 11));
@@ -190,7 +191,7 @@ function rinaFront() {
   for (const [x, s] of [[1.15, 1], [2.1, .8], [-2.1, 1.1]]) { scene.add(cyl(.16 * s, .12 * s, .3 * s, 0x8a5a3a, x, .3 + .15 * s, .55, 20)); const b = K.mesh(new T.SphereGeometry(.26 * s, 20, 12), K.mat(0x2a5a32, { roughness: .9 }), x, .66 + .3 * s, .55); scene.add(b); }
   for (const x of [-3.2, -1.2]) scene.add(K.mesh(new T.BoxGeometry(2.0, .9, .18), wallM, x - .0, .45, 4.25)); scene.add(K.mesh(new T.BoxGeometry(2.0, .9, .18), wallM, 3.2, .45, 4.25));
   for (const x of [-2.2, 2.2]) scene.add(K.mesh(new T.BoxGeometry(.3, 1.3, .3), wallM, x, .65, 4.25));
-  const gm = K.mat(0x1a1a1c, { metalness: .6, roughness: .4 }); for (let i = 0; i < 12; i++) scene.add(K.mesh(new T.BoxGeometry(.03, 1.1, .03), gm, 1.0 + i * .1, .6, 4.4)); scene.add(K.mesh(new T.BoxGeometry(1.2, .05, .04), gm, 1.55, 1.12, 4.4), K.mesh(new T.BoxGeometry(1.2, .05, .04), gm, 1.55, .1, 4.4));
+  const gm = K.mat(0x1a1a1c, { metalness: .6, roughness: .4 }); for (let i = 0; i < 12; i++) scene.add(K.mesh(new T.BoxGeometry(.03, 1.1, .03), gm, 2.08, .6, 4.35 - i * .1)); scene.add(K.mesh(new T.BoxGeometry(.04, .05, 1.2), gm, 2.08, 1.12, 3.8), K.mesh(new T.BoxGeometry(.04, .05, 1.2), gm, 2.08, .1, 3.8));   // the gate stands open
   const pole = cyl(.06, .08, 5.2, 0x3a3c40, 4.2, 2.6, 5.6, 16); scene.add(pole); scene.add(K.mesh(new T.BoxGeometry(.9, .08, .2), K.mat(0x3a3c40), 3.8, 5.15, 5.6));
   const sb = new T.Mesh(new T.BoxGeometry(.4, .04, .14), HDR(0xdfe8ff, 6)); sb.position.set(3.55, 5.1, 5.6); scene.add(sb); scene.street = sb.position.clone();
   const sp = new T.SpotLight(0xd8e4ff, 40, 14, .7, .5, 1.4); sp.position.set(3.55, 5.0, 5.6); sp.target.position.set(2.5, 0, 4); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.002; scene.add(sp, sp.target);
@@ -219,7 +220,7 @@ function photoImages() { if (_photo) return _photo;
     id.data[d] = 255 * clamp(q * 1.06 + .03); id.data[d + 1] = 255 * clamp(q * .9 + .02); id.data[d + 2] = 255 * clamp(q * .68); id.data[d + 3] = 255; }
   g.putImageData(id, 30, 30); g.fillStyle = 'rgba(120,90,50,.08)'; for (let i = 0; i < 26; i++) { g.beginPath(); g.arc((i * 97) % 380, (i * 151) % 480, 6 + (i % 5) * 5, 0, 7); g.fill(); }
   const back = canvasTex(380, 480, (q, w, h) => { q.fillStyle = '#e8dcc0'; q.fillRect(0, 0, w, h); q.fillStyle = 'rgba(140,110,60,.12)'; for (let i = 0; i < 20; i++) { q.beginPath(); q.arc((i * 113) % w, (i * 71) % h, 10 + (i % 4) * 9, 0, 7); q.fill(); }
-    q.save(); q.translate(190, 230); q.rotate(-.06); q.fillStyle = '#1c2a5a'; q.textAlign = 'center'; q.font = 'italic 64px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('Firdaus.', 0, -20); q.font = 'italic 50px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('2 tahun.', 0, 50);
+    q.save(); q.translate(190, 230); q.rotate(-.06); q.fillStyle = '#1c2a5a'; q.textAlign = 'center'; q.font = 'italic 64px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('Firdaus.', 0, -20); q.font = 'italic 50px "URW Chancery L", "Z003", "Bitstream Charter", Georgia, serif'; q.fillText('Dua tahun.', 0, 50);
     q.font = 'italic 30px "Bitstream Charter", Georgia, serif'; q.fillStyle = '#4a4a6a'; q.fillText('— 1996', 70, 120); q.restore(); });
   const front = new T.CanvasTexture(c); front.colorSpace = T.SRGBColorSpace; front.anisotropy = 8;
   _photo = { front, back }; return _photo; }
@@ -227,7 +228,7 @@ function photoImages() { if (_photo) return _photo;
 function photoFrame() { const { front, back } = photoImages(), g = new T.Group(); const wd = K.mat(0x5a3a22, { roughness: .55 });
   for (const [w, h, x, y] of [[.36, .03, 0, .215], [.36, .03, 0, -.215], [.03, .46, -.165, 0], [.03, .46, .165, 0]]) g.add(K.mesh(new T.BoxGeometry(w, h, .025), wd, x, y, 0));
   const f = new T.Mesh(new T.PlaneGeometry(.3, .4), new T.MeshStandardMaterial({ map: front, roughness: .7 })); f.position.z = .004; g.add(f);
-  const bk = new T.Mesh(new T.PlaneGeometry(.3, .4), new T.MeshStandardMaterial({ map: back, roughness: .9 })); bk.position.z = -.006; bk.rotation.y = PI; g.add(bk);
+  const bk = new T.Mesh(new T.PlaneGeometry(.3, .4), new T.MeshStandardMaterial({ map: back, roughness: .9 })); bk.position.z = -.006; bk.rotation.set(0, PI, PI); g.add(bk);   // the back reads upright once the frame is flipped over its horizontal axis
   g.add(K.mesh(new T.BoxGeometry(.3, .4, .006), K.mat(0x3a2a1a), 0, 0, -.001)); return g; }
 /** steam: soft wisps rising from a cup (animated in scene.life, smooth sine motion, no noise) */
 function steam(scene, x, y, z, seed = 1) {
@@ -283,6 +284,7 @@ function kitchen() {
   // right wall: a low cabinet with a vase, the photo above it; a wall clock
   scene.add(K.mesh(new T.BoxGeometry(.4, .8, 1.0), K.mat(0x5a3e28, { roughness: .55 }), 2.78, .4, -.8));
   scene.add(cyl(.06, .08, .22, 0x3a6a8a, 2.78, .91, -1.05, 20));
+  { const sp = new T.SpotLight(0xffe0b0, 6, 4, .35, .6, 1.5); sp.position.set(1.6, 2.6, -.8); sp.target.position.set(2.92, 1.5, -.8); scene.add(sp, sp.target); }
   const ph = photoFrame(); ph.position.set(2.925, 1.55, -.8); ph.rotation.y = -PI / 2; scene.add(ph); scene.photo = ph; scene.photoHome = { p: ph.position.clone(), r: ph.rotation.clone() };
   const clk = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.strokeStyle = '#3a3030'; g.lineWidth = 8; g.stroke(); g.fillStyle = '#3a3030'; for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; g.fillRect(128 + Math.sin(a) * 100 - 3, 128 - Math.cos(a) * 100 - 8, 6, 16); }
     g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(.35) * 55, 128 - Math.cos(.35) * 55); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(PI * .1) * 90, 128 - Math.cos(PI * .1) * 90); g.stroke(); });
