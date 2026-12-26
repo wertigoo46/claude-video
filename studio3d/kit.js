@@ -297,6 +297,7 @@
     /** Register a shot. See references/kit-api.md. */
     shot(def) { shots.push(def); },
   };
+  K.renderer = renderer;
   window.KAZ = K;
 
   window.KAZ_INFO = () => ({ durs: shots.map(s => s.dur), fps: FPS, w: W, h: H });
@@ -324,7 +325,7 @@
     $('title').innerHTML = s.title || ''; $('title').style.opacity = s.title ? smooth((t - .2) / .5) * (1 - smooth((t - (s.dur - .4)) / .4)) : 0;
     $('vig').style.opacity = s.vignette === false ? 0 : 1;
     const L = s._live; L.update && L.update(t, k);
-    renderer.render(L.scene, L.camera);
+    if (L.post) L.post(renderer, t, k); else renderer.render(L.scene, L.camera);   // L.post: optional per-shot post-processing (e.g. a cinematic lens pass)
     return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   };
   /** Free a finished shot's scene so long videos don't pile up memory. */
