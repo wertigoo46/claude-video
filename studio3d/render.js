@@ -27,7 +27,10 @@ const threePath = [path.join(studio, 'node_modules/three/build/three.min.js'), p
 if (!threePath) die('three.js is missing — run "npm install" inside the studio folder first');
 let chromium; try { ({ chromium } = require('playwright')); } catch { die('Playwright is missing — run "npm install playwright && npx playwright install chromium"'); }
 
-const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js'), '/shots.js': path.join(project, 'shots.js') };
+const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js') };
+// render profile: "optimized" (default: supersampling 1.5, output-res lens pass, shadow culling; see optimize.js) or "original"
+const OPT = process.env.KAZ_PROFILE !== 'original', SS = +process.env.KAZ_SS || (OPT ? 1.5 : 1);
+const lens = OPT ? require('./optimize.js').lensPatch(fs.readFileSync(path.join(project, 'shots.js'), 'utf8')) : { src: fs.readFileSync(path.join(project, 'shots.js'), 'utf8'), status: 'off' };
 // voice data from tools/transcribe.py, read straight from the project folder (no pasting into shots.js):
 // KAZ.ENV = envelope.json (mouth-open 0..1 at 30 fps), KAZ.WORDS = transcript.json; null when missing.
 const readJSON = n => { const f = path.join(project, n); if (!fs.existsSync(f)) return null; try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { die(`${n} is not valid JSON: ${e.message}`); } };
@@ -37,6 +40,7 @@ console.log(ENV ? `lip-sync: envelope.json, ${ENV.length} frames (${(ENV.length 
 const srv = http.createServer((q, r) => {
   const u = q.url.split('?')[0];
   if (u === '/voice.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(voiceJS); }
+  if (u === '/shots.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(lens.src); }
   const f = files[u] || (u === '/' ? path.join(studio, 'page.html') : null);
   if (!f) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); fs.createReadStream(f).pipe(r);
@@ -50,9 +54,11 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('[shots.js error]', e.message); });
-  await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}&ss=${+process.env.KAZ_SS || 1}`);
+  await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}&ss=${SS}`);
   await page.waitForFunction('window.KAZ_READY===true', null, { timeout: 30000 }).catch(() => die('page did not load: ' + (errors[0] || 'unknown error')));
   await page.evaluate(() => document.fonts.ready);
+  const cull = OPT ? await page.evaluate(require('./optimize.js').CULL) : 'off';
+  console.log(`profile: ${OPT ? 'optimized' : 'original'} | supersampling ${SS} | lens patch ${lens.status} | shadow culling ${cull}`);
   if (process.env.KAZ_DEBUG) { page.on('console', m => console.log('[page]', m.text())); await page.evaluate(() => { window.DBG = 1; }); }
   const { durs } = await page.evaluate('window.KAZ_INFO()');
   if (!durs.length) die('shots.js registered no shots (call KAZ.shot({...}))');

@@ -170,3 +170,17 @@ These are within ±6%. The size difference comes from encoder noise on edges, no
 | `outdoor-variantB-shadow-loss.mp4` | A vs the rejected B outdoors, showing the missing shadows |
 | `scenes/<scene>/` | Per scene: `original-demo.mp4`, `optimized-demo.mp4` (B), `optimized-v2-demo.mp4` (C), side-by-sides, SSIM/PSNR logs, difference images, timing JSON (`fair-*.json` = equal-load re-run) |
 | `run-scenes.sh`, `run-v2.sh`, `run-fair.sh`, `compare-scene.sh` | Scripts to reproduce |
+
+---
+
+# Part 3: applied to production (version C approved)
+
+- `studio3d/optimize.js` (new) holds the version C lens patch and the light-aware shadow culling, unchanged from this demo.
+- `studio3d/render.js` now defaults to the **optimized** profile:
+  - Supersampling defaults to 1.5. An explicit `KAZ_SS` still wins.
+  - The lens patch is applied to the served copy of `shots.js`. It is all or nothing: if `cine.js` ever changes and a target doesn't match, the original lens code runs.
+  - Shadow culling hooks the lens pass.
+  - The first log line names the profile, for example `profile: optimized | supersampling 1.5 | lens patch applied | shadow culling on`.
+- `KAZ_PROFILE=original KAZ_SS=2` renders exactly the old way.
+- Episode files (`cine.js`, `shots.js`, sets) are not modified, so every episode keeps its source.
+- **Check:** Episod 6 shot 47 rendered through the production renderer matches demo C at SSIM 0.998 over the caption-free region. The difference from 1.0 is the caption and title layers, which the demo hid.

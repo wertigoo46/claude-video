@@ -14,6 +14,10 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 - Kaz overlay: HUD (left REPS/value, right MUSCLE/status), italic serif captions (script verbatim,
   two lines), cards and titles. Slow dolly moves, one subject per shot, cuts in voice pauses.
 - Test: `videos3d/00-character-test/shots.js`. Earlier 2D HyperFrames rig kept in `lib/` (unused).
+- Render profile (`studio3d/optimize.js`, approved after the A/B test in `rendering-demo/`): render.js defaults to the
+  **optimized** profile: supersampling 1.5, lens pass at output resolution, light-aware shadow culling (≈1.55× faster,
+  SSIM ≥ 0.99). Don't pass `KAZ_SS=2` any more. `KAZ_PROFILE=original KAZ_SS=2` renders exactly the old way. render.js
+  prints the active profile on its first line.
 
 ## Workflow per topic
 1. User gives a topic → write the script (3–4 min ≈ 480–600 words spoken). Hook in first 10 s,
