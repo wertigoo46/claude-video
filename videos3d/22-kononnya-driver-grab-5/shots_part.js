@@ -371,7 +371,7 @@ S(st => ({ caption: 'Masih… panas.', cine: { fstop: 1.4, flare: () => SC47.lam
   const h = haziq(); scene.add(h);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const cp = scene.cups[0].position; P.reset(h); { const yw = Math.atan2(cp.x + .55, cp.z - .25), fx = Math.sin(yw), fz = Math.cos(yw); at(h, cp.x - fx * .4 - fz * .17, cp.z - fz * .4 + fx * .17, yw); } stand(h, T0, { arms: true }); h.updateMatrixWorld(true);
     const u = es(T0, 112.4, .9); reach(h, 'armR', LW(h, .22, .9, .2).lerp(LW(h, .2, .99, .42), u)); reach(h, 'armL', LW(h, -.2, .9, .1)); lookAt(h, cp, .8); h.rotation.x = .06 * u;
-    const L = V3(cp.x, .9, cp.z); cam.userData.focusPt = L; camTo(cam, [cp.x + .6, 1.05, cp.z - .35], [cp.x - .05, .9, cp.z + .05]); camAlive(cam, T0, .15); } };
+    h.updateMatrixWorld(true); const hand = LW(h, .2, .99, .42), L = V3(cp.x, .86, cp.z).lerp(hand, .45); cam.userData.focusPt = L; camTo(cam, [cp.x + .85, 1.22, cp.z - .55], L.toArray()); camAlive(cam, T0, .15); } };
 } }));
 const HZP = [2.3, -.8];
 // 48. "Kat dinding… satu gambar lama." — I turn: on the wall by the cabinet, an old framed photo; I walk to it
