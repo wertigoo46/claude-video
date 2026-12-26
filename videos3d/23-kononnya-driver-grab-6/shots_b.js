@@ -109,22 +109,22 @@ S(st => ({ caption: 'masuk syarikat Firdaus sendiri.', noSafe: true, cine: { fst
     const F = hd5(c.f); cam6(cam, [lerp(1.25, 1.18, ease(k)), F.y - .05, lerp(-7.05, -7.3, ease(k))], F.clone().add(V3(-.05, -.1, 0)), F); camAlive(cam, T0, .25); } };
 } }));
 // 29. "Pintu terbuka." — the doors at the back of the hall swing in; the lobby light floods down the aisle; heads turn
-S(st => ({ caption: 'Pintu terbuka.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 2.5, flare: () => SC29.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true }), scene = c.scene, cam = K.camera(42); window.SC29 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); scene.openDoors(es(T0, 77.85, .9)); const tn = sm(T0, 78.1, .6);
+S(st => ({ caption: 'Pintu terbuka.', noSafe: true, cine: { fstop: 3.2, maxBlur: 30, bokehBoost: 4, flare: () => SC29.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true }), scene = c.scene, cam = K.camera(42); window.SC29 = scene;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); scene.openDoors(es(T0, 77.85, .9)); const tn = sm(T0, 78.1, .6);
     poseA(c, T0, { fAt: 'seat', audLook: tn > 0 ? V3(0, 1.6, 9.5) : undefined }); 
     c.pol.forEach((p, i) => { P.reset(p); at(p, POLX[i][0], POLX[i][1] + .2, PI); stand(p, T0); }); P.reset(c.a); at(c.a, 0, 11.1, PI); stand(c.a, T0);
     cam6(cam, [lerp(.45, .35, ease(k)), 1.45, lerp(-.6, .3, ease(k))], V3(0, 1.7, 9.5), V3(0, 1.6, 9.5)); camAlive(cam, T0, .3); } };
 } }));
 // 30. "Polis." — three police officers walk in, backlit by the lobby
-S(st => ({ caption: 'Polis.', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2.5, flare: () => SC30.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(36); window.SC30 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: V3(0, 1.6, 6) });
+S(st => ({ caption: 'Polis.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC30.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(36); window.SC30 = scene;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: V3(0, 1.6, 6) });
     c.pol.forEach((p, i) => { const [x, z] = POLX[i]; walkPath(p, T0, 78.2 + i * .06, [[x, z], [x * .9, z - 7.4]], 1.25, .36); P.brows(p, -.3); }); walkPath(c.a, T0, 78.3, [[0, 10.9], [0, 3.5]], 1.25, .32);
     cam6(cam, [lerp(-.15, -.1, ease(k)), 1.0, lerp(3.4, 3.1, ease(k))], V3(0, 1.75, 8.4), hd5(c.pol[1])); camAlive(cam, T0, .3); } };
 } }));
 // 31. "Dengan Aina." — Aina among them, a folder held to her chest, eyes straight ahead
-S(st => ({ caption: 'Dengan Aina.', noSafe: true, cine: { fstop: 1.1, bokehBoost: 2.5, flare: () => SC31.lobby, flareGain: 1.0, streak: .6 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(38); window.SC31 = scene;
+S(st => ({ caption: 'Dengan Aina.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC31.lobby, flareGain: 1.0, streak: .6 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(38); window.SC31 = scene;
   const fd = recordFolder(); fd.rotation.order = 'YXZ'; scene.add(fd);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: hd5(c.a) });
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: hd5(c.a) });
     c.pol.forEach((p, i) => { const [x, z] = POLX[i]; walkPath(p, T0, 78.2 + i * .06, [[x, z], [x * .9, z - 9.4]], 1.25, .36); }); const w = walkPath(c.a, T0, 78.3, [[0, 10.9], [0, 1.5]], 1.25, .32);
     c.a.updateMatrixWorld(true); const cp = LW(c.a, 0, 1.18, .2); reach(c.a, 'armL', cp.clone().add(LW(c.a, -.09, 0, 0).sub(LW(c.a, 0, 0, 0)))); reach(c.a, 'armR', cp.clone().add(LW(c.a, .09, 0, 0).sub(LW(c.a, 0, 0, 0)))); fd.position.copy(cp).add(V3(0, .02, .03)); fd.rotation.set(PI / 2 - .2, 0, 0); P.brows(c.a, -.25);
     const A = hd5(c.a); cam6(cam, [A.x - .95, A.y - .15, A.z - 3.3], A.clone().add(V3(-.1, -.3, 0)), A); camAlive(cam, T0, .25); } };
@@ -157,7 +157,7 @@ S(st => ({ caption: '"Mak tak nak kau jadi lebih teruk, nak."', noSafe: true, ci
 
 // ---------- in front of the stage: the arrest ----------
 const FDF = [1.0, -6.05], HZF = [-.15, -5.95], TSF = [-1.1, -6.25], AIF = [-.8, -5.3];
-function arrest6(o = {}) { const c = agm6({ fAt: 'floor', police: true, aina: true, doors: 1 }); c.key = bmwKey(2.3); c.key.rotation.order = 'YXZ'; c.scene.add(c.key); c.ring = ring6(); c.ring.scale.setScalar(2.2); c.scene.add(c.ring); return c; }
+function arrest6(o = {}) { const c = agm6({ fAt: 'floor', police: true, aina: true, doors: 1 }); c.keyK = bmwKey(2.3); c.key = new T.Group(); c.key.rotation.order = 'YXZ'; c.keyK.position.set(0, -.1, 0); c.key.add(c.keyK); { const lp = K.mesh(new T.TorusGeometry(.022, .004, 8, 24), K.mat(0xc8ccd2, { metalness: .9, roughness: .25 }), 0, -.005, 0); c.key.add(lp); } c.scene.add(c.key); c.ring = ring6(); c.ring.scale.setScalar(2.2); c.scene.add(c.ring); return c; }
 const POLX = [[-.92, 10.4], [.92, 10.4], [0, 11.95]];
 function poseF(c, T0, o = {}) { const { h, f, ts, a, pol } = c;
   poseA(c, T0, { fAt: 'floor', audLook: hd5(f), hLook: hd5(f) }); c.letter.visible = false;
@@ -173,52 +173,55 @@ function poseF(c, T0, o = {}) { const { h, f, ts, a, pol } = c;
 // 36. "Aku hulur kunci BMW." — in front of the stage: I hold his BMW key out to him, between two police officers
 S(st => ({ caption: 'Aku hulur kunci BMW.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 2, flare: () => SC36.truss[6], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC36 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { fLook: c.key.position }); const h = c.h, u = es(T0, 89.85, .8);
-    h.updateMatrixWorld(true); const kp = LW(h, .22, .95, .18).lerp(LW(h, .14, 1.2, .5), u); holdObj(h, 'armR', kp, c.key, V3(0, -.05, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .3 * Math.sin(T0 * 3)); c.ring.visible = false;
+    h.updateMatrixWorld(true); const kp = LW(h, .22, .95, .18).lerp(LW(h, .14, 1.2, .5), u); holdObj(h, 'armR', kp, c.key, V3(0, -.075, .0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .1 * Math.sin(T0 * 3)); c.ring.visible = false;
     const M = c.key.position.clone(); cam6(cam, [lerp(.5, .4, ease(k)), 1.55, lerp(-2.6, -2.9, ease(k))], M.clone().add(V3(0, .35, 0)), M); camAlive(cam, T0, .2); } };
 } }));
 // 37. "Nak aku hantar, bang?" — me, over his shoulder: half a smile
 S(st => ({ caption: '"Nak aku hantar, bang?"', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2, flare: () => SC37.truss[3], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC37 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.05, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .3 * Math.sin(T0 * 3)); c.ring.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.075, .0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .1 * Math.sin(T0 * 3)); c.ring.visible = false;
     speak(h, T0, 92.15, 93.55); smirk(h, .55, 1); P.brows(h, .1); const H = hd5(h), F = hd5(c.f), d = H.clone().sub(F).setY(0).normalize();
     cam6(cam, [lerp(2.05, 1.95, ease(k)), 1.85, lerp(-5.3, -5.4, ease(k))], H.clone().add(V3(0, -.12, 0)), H); camAlive(cam, T0, .2); } };
 } }));
 // 38. "Aku kan driver grab." — Firdaus, close; the officer's hand closes on his arm and turns him away
 S(st => ({ caption: '"Aku kan driver grab."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2, flare: () => SC38.truss[5], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC38 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.05, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, 0); c.ring.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.075, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, 0); c.ring.visible = false;
     const f = c.f; P.brows(f, -.5); f.parts.head.rotation.x += .12 * es(T0, 94.6, .5); const H = hd5(h), F = hd5(f), d = F.clone().sub(H).setY(0).normalize();
     cam6(cam, [lerp(-.6, -.52, ease(k)), 1.9, lerp(-6.75, -6.68, ease(k))], F.clone().add(V3(0, -.12, 0)), F); camAlive(cam, T0, .2); } };
 } }));
 // 39. "Aina hulur cincin." — Aina opens her hand to my father: the ring Firdaus gave her
 S(st => ({ caption: 'Aina hulur cincin.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 2.5, flare: () => SC39.truss[4], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(34); window.SC39 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { aArms: true, aLook: hd5(c.ts), tsLook: hd5(c.a), hLook: hd5(c.a) }); c.key.visible = false;
-    const a = c.a, u = es(T0, 95.35, .8); a.updateMatrixWorld(true); const hp = LW(a, .2, .92, .15).lerp(LW(a, .1, 1.18, .48), u); reach(a, 'armR', hp); reach(a, 'armL', LW(a, -.2, .92, .1)); c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
+    const a = c.a, u = es(T0, 95.35, .8); a.updateMatrixWorld(true); const hp = LW(a, .2, .92, .15).lerp(LW(a, .1, 1.18, .48), u); reach(a, 'armR', hp); reach(a, 'armL', LW(a, -.2, .92, .1)); a.ring.visible = false; c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
     const R = c.ring.position.clone(); cam6(cam, [lerp(-2.75, -2.55, ease(k)), 1.45, lerp(-5.7, -5.8, ease(k))], R.clone().lerp(hd5(c.a), .3), R); camAlive(cam, T0, .15); } };
 } }));
 // 40. "Jual. Bayar balik syarikat." — Aina, close, steady
 S(st => ({ caption: '"Jual. Bayar balik syarikat."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2.5, flare: () => SC40.lobby, flareGain: .6, streak: .4 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC40 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { aArms: true, aLook: hd5(c.ts), tsLook: hd5(c.a), hLook: hd5(c.a) }); c.key.visible = false;
-    const a = c.a; a.updateMatrixWorld(true); reach(a, 'armR', LW(a, .1, 1.18, .48)); reach(a, 'armL', LW(a, -.2, .92, .1)); c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
+    const a = c.a; a.updateMatrixWorld(true); reach(a, 'armR', LW(a, .1, 1.18, .48)); reach(a, 'armL', LW(a, -.2, .92, .1)); a.ring.visible = false; c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
     speak(a, T0, 97.1, 98.95); P.brows(a, -.15); const A = hd5(a), d = hd5(c.ts).sub(A).setY(0).normalize(); cam6(cam, A.clone().addScaledVector(d, lerp(2.0, 1.8, ease(k))).add(V3(d.z * .9, -.05, -d.x * .9)), A.clone().add(V3(0, -.12, 0)), A); camAlive(cam, T0, .2); } };
 } }));
 
 // ---------- the empty hall, later ----------
+// after the AGM: Tan Sri beside the chairman's chair (not behind it), his right hand on its backrest; Haziq across from him, both behind the board
+const TSE = [1.0, -8.8], HZE = [-.85, -9.35];
+function emptyStage(scene) { const s5 = scene.seats[SEAT_F]; s5.position.x += .6; s5.position.z -= .55; s5.rotation.y = -.5; }
+function poseTS42(ts, h, big, T0, pat) { P.reset(ts); at(ts, TSE[0], TSE[1], 0, .6); ts.rotation.y = yawTo(ts, .1, -7.3); stand(ts, T0, { arms: true, sway: .3 }); ts.updateMatrixWorld(true); big.updateMatrixWorld(true);
+  const bk = big.top.localToWorld(V3(.34, .95, -.26)).add(V3(0, .1 + .025 * Math.max(0, Math.sin((T0 - 103.3) * 9)) * pat * (T0 < 104.6 ? 1 : 0), 0)); reach(ts, 'armL', bk); reach(ts, 'armR', LW(ts, .1, .98, -.24)); }
 // 41. "Kenapa ayah biar orang hina aku?" — the hall emptied, chairs left askew; on the stage, my father and me by the chairman's chair
 S(st => ({ caption: '"Kenapa ayah biar orang hina aku?"', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, flare: () => SC41.truss[4], flareGain: .7, streak: .5 }, setup() { const c = agm6({ audience: false, fAt: 'floor' }), scene = c.scene, cam = K.camera(40); window.SC41 = scene;
   scene.children.filter(o => o.isPointLight).forEach(l => l.intensity *= .35); c.ds.forEach(d => d.visible = false); c.f.visible = c.r.visible = c.law.visible = false; c.letter.visible = false; scene.screen.draw('title', 0); scene.screenMesh.material.color.setScalar(.5);
   const r = rng(5); scene.rowSeats.forEach((s0, i) => { const ch = scene.children.find(o => o.isGroup && Math.abs(o.position.x - s0.x) < .01 && Math.abs(o.position.z - s0.z) < .01); if (ch) { ch.rotation.y = (r() - .5) * .5; ch.position.x += (r() - .5) * .1; } });
-  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts);
+  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts); emptyStage(scene);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h;
-    P.reset(ts); at(ts, .75, -8.95, 0, .6); ts.rotation.y = yawTo(ts, -.5, -8.0); stand(ts, T0, { arms: true, sway: .4 }); ts.updateMatrixWorld(true); reach(ts, 'armR', LW(ts, .08, .98, -.24)); reach(ts, 'armL', big.top.localToWorld(V3(.25, 1.0, -.34)));
-    P.reset(h); at(h, -.6, -7.95, 0, .6); h.rotation.y = yawTo(h, .75, -8.95); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); speak(h, T0, 99.65, 101.15); P.brows(h, -.25); lookAt(ts, hd5(h), .6);
+    poseTS42(ts, h, big, T0, 0); P.reset(h); at(h, HZE[0], HZE[1], 0, .6); h.rotation.y = yawTo(h, TSE[0], TSE[1]); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); speak(h, T0, 99.65, 101.15); P.brows(h, -.25); lookAt(ts, hd5(h), .6);
     cam6(cam, [lerp(-1.6, -1.3, ease(k)), lerp(1.6, 1.75, ease(k)), lerp(-1.8, -2.6, ease(k))], V3(0, 1.9, -8.4), hd5(h)); camAlive(cam, T0, .25); } };
 } }));
 // 42. "Sebab orang yang duduk kerusi ni… kena tahu rasa jadi kecil." — his hand on the chair; he turns it toward me
 S(st => ({ caption: '"Sebab orang yang duduk kerusi ni…<br>kena tahu rasa jadi kecil."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3, flare: () => SC42.truss[3], flareGain: .6, streak: .4 }, setup() { const c = agm6({ audience: false, fAt: 'floor' }), scene = c.scene, cam = K.camera(36); window.SC42 = scene;
   scene.children.filter(o => o.isPointLight).forEach(l => l.intensity *= .35); c.ds.forEach(d => d.visible = false); c.f.visible = c.r.visible = c.law.visible = false; c.letter.visible = false; scene.screen.draw('title', 0); scene.screenMesh.material.color.setScalar(.5);
-  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; const turn = es(T0, 104.6, 1.4); big.top.rotation.y = -.7 * turn;
-    P.reset(ts); at(ts, .75, -8.95, 0, .6); ts.rotation.y = yawTo(ts, -.5, -8.0); stand(ts, T0, { arms: true, sway: .4 }); ts.updateMatrixWorld(true); reach(ts, 'armR', LW(ts, .08, .98, -.24)); big.updateMatrixWorld(true); ts.updateMatrixWorld(true); reach(ts, 'armL', big.top.localToWorld(V3(.25, 1.0, -.34)).lerp(LW(ts, -.22, .95, .1), clamp((turn - .2) / .5, 0, 1)));
-    P.reset(h); at(h, -.6, -7.95, 0, .6); h.rotation.y = yawTo(h, .75, -8.95); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); P.brows(h, -.1 + .2 * turn);
-    lookAt(ts, hd5(h), .65); speak(ts, T0, 102.3, 106.25); const H = hd5(ts), Hz = hd5(h);
-    cam6(cam, [lerp(-1.7, -1.5, ease(k)), 2.35, lerp(-6.05, -6.4, ease(k))], H.clone().lerp(Hz, .35).add(V3(0, -.25, 0)), H); camAlive(cam, T0, .2); } };
+  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts); emptyStage(scene);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; const turn = es(T0, 103.3, .6);
+    poseTS42(ts, h, big, T0, turn); P.reset(h); at(h, HZE[0], HZE[1], 0, .6); h.rotation.y = yawTo(h, TSE[0], TSE[1]); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); P.brows(h, -.1 + .2 * turn);
+    lookAt(ts, V3(.1, 1.35, -8.75).lerp(V3(-.7, 1.65, -8.3), sm(T0, 104.9, .7)), .7); speak(ts, T0, 102.3, 106.25); const H = hd5(ts), Hz = hd5(h);
+    cam6(cam, [lerp(1.0, .9, ease(k)), 1.8, lerp(-6.2, -6.42, ease(k))], H.clone().lerp(V3(.2, 1.45, -8.95), .3), H); camAlive(cam, T0, .2); } };
 } }));

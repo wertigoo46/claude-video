@@ -106,3 +106,28 @@ S(st => ({ caption: 'Untuk ayah aku.', noSafe: true, cine: { fstop: 1.6, flare: 
     setT(`<div style="position:absolute;inset:0;background:rgba(0,0,0,${.35 * o + .65 * fade})"></div><div style="position:absolute;top:38%;left:0;right:0;opacity:${o * (1 - fade)}"><div style="font-size:1.6em;letter-spacing:.3em;color:#ffd24a">TAMAT</div><div style="font-size:.46em;letter-spacing:.3em;color:#f6f0e2;margin-top:.9em">KONONNYA DRIVER GRAB</div><div style="font-size:.36em;letter-spacing:.26em;color:#f6f0e2;opacity:.7;margin-top:.5em">TERIMA KASIH SEBAB IKUT SAMPAI HABIS</div></div>`, 1);
     cam6(cam, [lerp(.6, .55, ease(k)), 1.6, lerp(-1.35, -1.2, ease(k))], V3(-.3, 1.3, 3), hd5(ts)); camAlive(cam, T0, .15); } };
 } }));
+
+// ============ STINGER after TAMAT: the lockup, the same night ============
+const VO7 = 142.5;   // the stinger's voice starts here (voice_lokap.wav)
+/** Firdaus on the bench, the same night: elbows in, eyes on his empty hands (no watch, no ring of keys, nothing) */
+function fLok(f, T0) { seat6(f, .15, -1.27, 0, .46); sitLife(f, T0, { br: .55, blink: 4.8, look: .004 }); f.updateMatrixWorld(true);
+  const j = .012 * Math.sin(T0 * .45); reach(f, 'armL', front6(f, .3, .7 + j, -.1)); reach(f, 'armR', front6(f, .3, .7 - j, .1));
+  lookAt(f, front6(f, .3, .66, 0), .95); f.parts.head.rotation.x += .22; P.brows(f, -.22); }
+// 57. "Dan Firdaus… malam tu… dia tidur dalam lokap." — black, the cell door clangs; then through the bars: Firdaus alone on the concrete bench
+S(st => ({ caption: '', noSafe: true, cine: { fstop: 3.2, maxBlur: 24, bokehBoost: 3, flare: () => SC57.tube, flareGain: .8, streak: .5 }, setup() { const scene = lokap(), cam = K.camera(40); window.SC57 = scene;
+  const f = firdausLokap(); scene.add(f);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.flick(T0); fLok(f, T0);
+    capAt(T0, [[0, ''], [VO7 - .05, 'Dan Firdaus…'], [VO7 + 2.0, 'malam tu…<br>dia tidur dalam lokap.']]);
+    const blk = 1 - sm(T0, 141.95, .8), lo = sm(T0, 142.7, .7) * (1 - sm(T0, 146.6, .8));
+    setT(`<div style="position:absolute;inset:0;background:rgba(0,0,0,${blk})"></div><div style="position:absolute;top:9%;left:0;right:0;opacity:${lo}"><div style="font-size:.34em;letter-spacing:.32em;color:#f6f0e2">LOKAP IPD DANG WANGI</div><div style="font-size:.26em;letter-spacing:.3em;color:#f6f0e2;opacity:.7;margin-top:.5em">MALAM YANG SAMA</div></div>`, 1);
+    const H = hd5(f); cam6(cam, [lerp(.5, .42, ease(k)), lerp(1.3, 1.24, ease(k)), lerp(1.85, 1.5, ease(k))], H.clone().add(V3(0, -.12, 0)), H); camAlive(cam, T0, .12); } };
+} }));
+// 58. "Kali ini… tak ada siapa datang jamin dia." — the camera drifts off him, down the empty corridor; at its far end the duty-room door swings shut; dark
+S(st => ({ caption: '', noSafe: true, cine: { fstop: 2.6, maxBlur: 24, bokehBoost: 3, flare: () => SC58.tube, flareGain: .7, streak: .5 }, setup() { const scene = lokap(), cam = K.camera(46); window.SC58 = scene;
+  const f = firdausLokap(); scene.add(f);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.flick(T0); fLok(f, T0); scene.farDoor(es(T0, 150.9, .9));
+    capAt(T0, [[0, 'Kali ini…'], [VO7 + 6.9, 'Kali ini…<br>tak ada siapa datang jamin dia.'], [151.7, '']]);
+    const blk = sm(T0, 151.8, 1.0); setT(`<div style="position:absolute;inset:0;background:rgba(0,0,0,${blk})"></div>`, 1);
+    const p = es(T0, 148.6, 2.4), H = hd5(f), D = V3(-6.9, 1.15, 1.95);
+    cam6(cam, [lerp(-.15, -.75, p), lerp(1.35, 1.5, p), lerp(1.7, 2.4, p)], H.clone().add(V3(0, -.1, 0)).lerp(D, p), H.clone().lerp(D, p)); camAlive(cam, T0, .1); } };
+} }));

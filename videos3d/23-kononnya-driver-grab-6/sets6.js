@@ -22,7 +22,7 @@ function polis(i = 0) {
 /** Firdaus' lawyer: grey suit, glasses, receding grey hair */
 function peguam() { const p = suitMan({ skin: 0xd9a27a, hair: 0x8a8884, suit: 0x4a4c52, tie: 0x2a3a5a, line: [64, 86, 132], recede: 12, glasses: true, s: [1.04, 1, 1.04] }); p.name = 'Peguam'; return shoulderFix(p); }
 /** Arwah Puan Sri Zarina: a soft cream tudung, a dusty-rose baju kurung; gentle */
-function puanSri() { const p = ladyDirector(0xe8dcc8, 0x9a5a6a, 0x5a3a44, 0xd9a882); p.name = 'Puan Sri'; return shoulderFix(p); }
+function puanSri() { const p = ladyDirector(0x7a8698, 0x9a5a6a, 0x5a3a44, 0xd9a882); p.name = 'Puan Sri'; return shoulderFix(p); }
 /** Tan Sri thirty years ago: black hair and moustache, no glasses, a slimmer navy suit */
 function youngTS() { const p = suitMan({ skin: 0xb07a56, hair: 0x16120e, suit: 0x2a2e3a, tie: 0x6a1a28, line: [64, 86, 132], top: .016, moustache: 0x1a1614, s: [1.03, 1, 1.03] }); p.name = 'Tan Sri (muda)'; return shoulderFix(p); }
 /** a swaddled baby (Firdaus, a few months old) */
@@ -123,8 +123,8 @@ function nikahRoom() {
   scene.add(K.mesh(new T.BoxGeometry(1.5, .05, .8), wood, 0, .76, -.8)); for (const [x, z] of [[-.7, -1.15], [.7, -1.15], [-.7, -.45], [.7, -.45]]) scene.add(K.mesh(new T.BoxGeometry(.06, .74, .06), wood, x, .37, z));
   scene.add(K.mesh(new T.BoxGeometry(1.4, .6, .02), wood, 0, .45, -1.18));
   const chair = (x, z, ry) => { const c = new T.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.add(K.mesh(new T.BoxGeometry(.44, .05, .44), wood, 0, .46, 0)); for (const [a, b] of [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]]) c.add(K.mesh(new T.BoxGeometry(.04, .46, .04), wood, a, .23, b)); c.add(K.mesh(new T.BoxGeometry(.44, .55, .04), wood, 0, .74, .21)); scene.add(c); return c; };
-  scene.chairs = [chair(-.4, -.1, 0), chair(.4, -.1, 0)];
-  const cert = nikahCert(); cert.rotation.x = -PI / 2; cert.rotation.z = .25; cert.position.set(-.42, .788, -.62); scene.add(cert); scene.cert = cert;
+  scene.chairs = [chair(-.53, -.1, 0), chair(.53, -.1, 0)];
+  const cert = nikahCert(); cert.rotation.x = -PI / 2; cert.rotation.z = .25; cert.position.set(-.62, .788, -.62); scene.add(cert); scene.cert = cert;
   const rb = new T.Group(); rb.position.set(.3, .785, -.66); scene.add(rb); rb.add(K.mesh(new T.BoxGeometry(.07, .045, .07), K.mat(0x8a1a2a, { roughness: .6 }), 0, .0225, 0)); const lid = K.mesh(new T.BoxGeometry(.07, .03, .012), K.mat(0x8a1a2a, { roughness: .6 }), 0, .07, -.03); lid.rotation.x = -.9; rb.add(lid);
   const ring = K.mesh(new T.TorusGeometry(.014, .0035, 10, 32), K.mat(0xe8c060, { metalness: .95, roughness: .15 }), 0, .055, 0); ring.rotation.x = -.5; rb.add(ring); scene.ring = rb;
   scene.add(K.mesh(new T.BoxGeometry(.18, .03, .12), K.mat(0x2a2a2a), .55, .8, -1.0)); scene.add(cyl(.03, .03, .1, 0x3a5a8a, -.55, .84, -1.0, 16));
@@ -264,7 +264,7 @@ function agmHall(o = {}) {
   for (let r = 0; r < 8; r++) for (const side of [-1, 1]) for (let c = 0; c < 6; c++) { const x = side * (1.05 + c * .62), z = -4.6 + r * 1.15; const g = new T.Group(); g.position.set(x, 0, z); scene.add(g);
     g.add(K.mesh(new T.BoxGeometry(.48, .07, .46), cm, 0, .46, 0)); g.add(K.mesh(new T.BoxGeometry(.48, .52, .06), cm, 0, .76, .22)); for (const [a, b] of [[-.2, -.18], [.2, -.18], [-.2, .18], [.2, .18]]) g.add(K.mesh(new T.CylinderGeometry(.012, .012, .44, 8), gm, a, .22, b)); scene.rowSeats.push({ x, z, r, side, c }); }
   // the back doors (double, open inward at o.doors 0..1) with the lobby blazing behind
-  const lob = new T.Mesh(new T.PlaneGeometry(4.8, 3.4), HDR(0xfff0dc, 1.35)); for (const x of [-1.6, 1.6]) { const pl = K.mesh(new T.CylinderGeometry(.22, .22, 3.2, 20), K.mat(0x8a7a6a, { roughness: .6 }), x, 1.6, 11.2); scene.add(pl); } lob.position.set(0, 1.6, 9.9); lob.rotation.y = PI; scene.add(lob);
+  lobby6(scene);
   scene.add(box(4.6, .25, .4, 0xd8b060, 0, 3.05, 9.55, { metalness: .7, roughness: .3 })); scene.add(box(4, .04, 1.2, 0x8a6a4a, 0, .0, 10.2)); scene.doors = []; for (const s of [-1, 1]) { const d = new T.Group(); d.position.set(s * 2.18, 0, 9.5); scene.add(d); d.add(K.mesh(new T.BoxGeometry(2.14, 2.95, .08), K.mat(0x5a3a28, { roughness: .5 }), -s * 1.08, 1.475, 0)); for (const yy of [.7, 2.2]) d.add(K.mesh(new T.BoxGeometry(1.7, .5, .02), K.mat(0x4a2e1e, { roughness: .5 }), -s * 1.08, yy, -.05)); d.add(K.mesh(new T.BoxGeometry(.03, .5, .04), K.mat(0xd8b060, { metalness: .8, roughness: .25 }), -s * 2.05, 1.2, -.06)); scene.doors.push(d); }
   const dl = new T.SpotLight(0xfff0dc, 0, 16, .55, .7, 1.3); dl.position.set(0, 2.6, 10.4); dl.target.position.set(0, 0, 3); scene.add(dl, dl.target); scene.doorLight = dl; scene.lobby = V3(0, 1.8, 9.85);
   scene.openDoors = k => { const e = clamp(k); scene.doors.forEach((d, i) => d.rotation.y = (i ? -1 : 1) * 1.45 * e); dl.intensity = 60 * e; };
@@ -273,6 +273,35 @@ function agmHall(o = {}) {
   // a registration table at the back, stands with roll-up banners
   scene.add(box(2.2, .75, .6, 0xf4efe6, -5.6, .375, 8.2)); for (const sx of [-1, 1]) { const rb = new T.Mesh(new T.PlaneGeometry(.8, 2.0), new T.MeshStandardMaterial({ map: ban, roughness: .8 })); rb.position.set(sx * 6.6, 1.1, -6.2); rb.rotation.y = -sx * .3; scene.add(rb); }
   return scene;
+}
+/** the lobby outside the hall doors (z 9.6 .. 18): marble floor, daylight windows, rows of pendant lamps (bokeh when the lens is on the
+    doorway), pillars, plants, the reception desk under a lit TERAJU sign, a few guests and a guard waiting. scene.lobbyLife(T0) keeps them breathing */
+function lobby6(scene) { const Z0 = 9.62, Z1 = 18;
+  const mt = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#e8e0d2'; g.fillRect(0, 0, w, h); const r = rng(21); g.strokeStyle = 'rgba(150,130,110,.35)'; for (let i = 0; i < 14; i++) { g.lineWidth = 1 + r() * 2; g.beginPath(); let x = r() * w, y = 0; g.moveTo(x, y); while (y < h) { x += (r() - .5) * 60; y += 30 + r() * 40; g.lineTo(x, y); } g.stroke(); } g.strokeStyle = 'rgba(120,100,80,.5)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } }, [5, 4]);
+  scene.add(K.mesh(new T.BoxGeometry(10, .02, Z1 - Z0), new T.MeshStandardMaterial({ map: mt, roughness: .25, metalness: .05 }), 0, -.0, (Z0 + Z1) / 2));
+  scene.add(K.mesh(new T.BoxGeometry(10, .05, Z1 - Z0), K.mat(0x2a2420, { roughness: .9 }), 0, 4.2, (Z0 + Z1) / 2));
+  const wm = K.mat(0x8a6a4e, { roughness: .6 }); for (const x of [-5, 5]) scene.add(K.mesh(new T.BoxGeometry(.1, 4.2, Z1 - Z0), wm, x, 2.1, (Z0 + Z1) / 2));
+  // back wall: wood panels, three tall daylight windows, the lit logo
+  scene.add(K.mesh(new T.BoxGeometry(10, 4.2, .1), wm, 0, 2.1, Z1));
+  for (const x of [-3.3, 0, 3.3]) { scene.add(K.mesh(new T.PlaneGeometry(2.2, 2.9), HDR(0xfff2dc, 1.9), x, 2.0, Z1 - .06, 0)); const fr = K.mesh(new T.BoxGeometry(2.3, 3.0, .06), K.mat(0x2a221c), x, 2.0, Z1 - .03); scene.add(fr); fr.renderOrder = -1;
+    for (const k of [-1, 0, 1]) scene.add(K.mesh(new T.BoxGeometry(.04, 2.9, .03), K.mat(0x2a221c), x + k * .73, 2.0, Z1 - .08)); }
+  for (const m of scene.children.slice(-13)) if (m.geometry && m.geometry.type === 'PlaneGeometry') m.rotation.y = PI;
+  const sg = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#1a1612'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd890'; g.font = 'bold 118px sans-serif'; g.textAlign = 'center'; g.fillText('TERAJU HOLDINGS', w / 2, 168); });
+  const sign = new T.Mesh(new T.PlaneGeometry(3.2, .8), new T.MeshBasicMaterial({ map: sg, toneMapped: false })); sign.position.set(3.3, 3.75, Z1 - .07); sign.rotation.y = PI; scene.add(sign);
+  // reception desk under the sign
+  const desk = new T.Group(); desk.position.set(3.3, 0, 16.6); scene.add(desk); desk.add(K.mesh(new T.BoxGeometry(2.6, 1.05, .6), K.mat(0x3a2a20, { roughness: .4 }), 0, .525, 0)); desk.add(K.mesh(new T.BoxGeometry(2.7, .05, .7), K.mat(0xe8e0d2, { roughness: .2 }), 0, 1.075, 0)); desk.add(K.mesh(new T.BoxGeometry(2.5, .04, .02), HDR(0xffd890, 3), 0, .12, -.31));
+  // pillars, plants, pendant lamps
+  for (const [x, z] of [[-1.6, 11.2], [1.6, 11.2], [-3.6, 13.4], [3.6, 13.4], [-3.6, 16.2]]) { scene.add(K.mesh(new T.CylinderGeometry(.24, .24, 4.2, 24), K.mat(0xd8cfc0, { roughness: .3 }), x, 2.1, z)); scene.add(K.mesh(new T.CylinderGeometry(.3, .3, .1, 24), K.mat(0x2a221c), x, .05, z)); }
+  for (const [x, z] of [[-4.4, 10.4], [4.4, 10.4], [-2.6, 17.4], [1.4, 17.4], [-4.4, 14.8]]) scene.add(plant(x, 0, z, 3.4));
+  const lamps = []; for (let i = 0; i < 4; i++) for (const x of [-2.6, -.9, .9, 2.6]) { const z = 11.0 + i * 1.9, l = new T.Group(); l.position.set(x + (i % 2) * .25, 3.25, z); scene.add(l);
+    l.add(K.mesh(new T.CylinderGeometry(.004, .004, .95, 4), K.mat(0x1a1612), 0, .475, 0)); l.add(K.mesh(new T.SphereGeometry(.1, 16, 12), HDR(0xffd8a0, 5), 0, 0, 0)); lamps.push(l); }
+  for (const [x, z] of [[0, 12.5], [0, 16]]) { const pl = new T.PointLight(0xffe0b0, 9, 9, 1.5); pl.position.set(x, 3.0, z); scene.add(pl); }
+  // people in the lobby: two guests by the pillar, a guard, a receptionist, a couple near the window
+  const ppl = [[guest(31), -2.9, 13.6, 2.1], [guest(32), -2.3, 13.9, -1.9], [staffer(1), 3.3, 17.05, PI], [guest(35), 1.9, 15.4, .6], [guest(36), 2.4, 15.8, -2.6]];
+  ppl.push([staffer(0), -2.4, 10.2, PI * .1]);
+  ppl.forEach(([p, x, z, ry]) => { scene.add(p); p.userData.lb = [x, z, ry]; });
+  scene.lobbyLife = T0 => ppl.forEach(([p], i) => { const [x, z, ry] = p.userData.lb; P.reset(p); at(p, x, z, ry); stand(p, T0 + i * 1.7, { sway: .5 }); });
+  scene.lobbyLife(0); scene.lobbyLamps = lamps;
 }
 /** seat the audience in the rows (deterministic), except the listed seats: 12 posed people, cloned (shared geometry + materials) */
 function fillAudience(scene, T0, skip = new Set(), seed = 61) { const r = rng(seed), tpl = [];
@@ -407,3 +436,68 @@ function cemetery() {
   addLife(scene, T0 => ms.forEach(([m, p0, ph]) => { m.position.set(p0.x + Math.sin(T0 * .3 + ph) * .15, p0.y + Math.sin(T0 * .21 + ph * 2) * .1, p0.z + Math.cos(T0 * .27 + ph) * .15); }));
   return scene;
 }
+
+/** LOKAP (the stinger after TAMAT): a police lockup cell at night. Concrete floor and bench, walls cream over a green dado, a small barred window
+    with the night outside, a steel-bar front with its door; outside, an empty corridor along x under one flickering fluorescent tube, a far doorway
+    with warm light (the duty desk). scene.tube = the tube's position (flare); scene.flick(T0) flickers it; scene.farDoor(k) closes the far door */
+function lokap() {
+  const scene = new T.Scene(); scene.background = new T.Color(0x07080a); scene.fog = new T.Fog(0x07080a, 7, 16);
+  scene.add(new T.HemisphereLight(0xb8c4d0, 0x20201c, .1));
+  const conc = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8c8a84'; g.fillRect(0, 0, w, h); const r = rng(7); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() > .5 ? '40,38,34' : '190,186,176'},${.05 + r() * .08})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } g.fillStyle = 'rgba(40,36,30,.18)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 40, 10 + r() * 20, r() * 3, 0, 7); g.fill(); } }, [6, 4]);
+  const floorM = new T.MeshStandardMaterial({ map: conc, roughness: .85 });
+  scene.add(K.mesh(new T.BoxGeometry(14, .04, 6), floorM, 0, -.02, .4));
+  // cell walls: cream above, green dado below, a dark skirting
+  const cream = K.mat(0xcfc6aa, { roughness: .95 }), green = K.mat(0x4e6a58, { roughness: .8 }), skirt = K.mat(0x2a2a26);
+  const wall = (w, x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); g.add(K.mesh(new T.BoxGeometry(w, 1.85, .12), cream, 0, 2.0, 0)); g.add(K.mesh(new T.BoxGeometry(w, 1.1, .13), green, 0, .55, 0)); g.add(K.mesh(new T.BoxGeometry(w, .03, .15), K.mat(0x2e4436), 0, 1.1, 0)); g.add(K.mesh(new T.BoxGeometry(w, .1, .15), skirt, 0, .05, 0)); return g; };
+  wall(14, 0, -1.7, 0); for (const x of [-5.1, -1.7, 1.7, 5.1]) wall(2.8, x, -.3, PI / 2);   // my cell, and the empty ones beside it
+  scene.add(K.mesh(new T.BoxGeometry(14, .08, 2.8), K.mat(0x9a9484), 0, 2.94, -.3));
+  // scuffs and scratched tally marks on the wall over the bench
+  const marks = canvasTex(512, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(40,40,36,.55)'; g.lineWidth = 3; const r = rng(3); for (let k = 0; k < 4; k++) { const x0 = 40 + k * 110, y0 = 60 + r() * 60; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x0 + i * 14, y0); g.lineTo(x0 + i * 14 + 2, y0 + 50); g.stroke(); } g.beginPath(); g.moveTo(x0 - 6, y0 + 40); g.lineTo(x0 + 52, y0 + 8); g.stroke(); } g.fillStyle = 'rgba(30,30,26,.25)'; g.fillRect(0, h - 40, w, 40); });
+  const mk = new T.Mesh(new T.PlaneGeometry(1.6, .8), new T.MeshStandardMaterial({ map: marks, transparent: true, roughness: 1 })); mk.position.set(-.4, 1.45, -1.63); scene.add(mk);
+  // the concrete bench along the back wall, a folded grey blanket, a plastic cup and a water bottle on the floor
+  scene.add(K.mesh(new T.BoxGeometry(3.2, .45, .55), new T.MeshStandardMaterial({ map: conc, color: 0xb0aca0, roughness: .9 }), 0, .225, -1.38));
+  scene.add(K.mesh(new T.BoxGeometry(3.24, .04, .6), K.mat(0x7a7870, { roughness: .8 }), 0, .46, -1.37));
+  { const bl = K.mesh(new T.BoxGeometry(.55, .1, .4), K.mat(0x5a5c60, { roughness: 1 }), -1.05, .53, -1.4); bl.rotation.y = .12; scene.add(bl); scene.add(K.mesh(new T.BoxGeometry(.52, .03, .38), K.mat(0x6a6c70, { roughness: 1 }), -1.05, .595, -1.4)); }
+  { const b = new T.Group(); b.position.set(.95, 0, -.95); scene.add(b); b.add(K.mesh(new T.CylinderGeometry(.035, .035, .22, 16), new T.MeshStandardMaterial({ color: 0xd8e8f0, transparent: true, opacity: .55, roughness: .1 }), 0, .11, 0)); b.add(cyl(.016, .016, .03, 0x2a6ac8, 0, .235, 0, 12)); }
+  scene.add(cyl(.04, .03, .09, 0xe8e4d8, .72, .045, -.82, 16));
+  // the high little window, barred, the night outside
+  scene.add(K.mesh(new T.BoxGeometry(.7, .42, .14), K.mat(0x3a3a36), .7, 2.45, -1.66)); { const gl = new T.Mesh(new T.PlaneGeometry(.62, .34), HDR(0x2a3e66, .9)); gl.position.set(.7, 2.45, -1.6); scene.add(gl); }
+  for (let i = -2; i <= 2; i++) scene.add(cyl(.012, .012, .36, 0x1c1c1a, .7 + i * .12, 2.45, -1.58, 8));
+  { const ml = new T.SpotLight(0x8aa4d8, 6, 5, .5, .8, 1.2); ml.position.set(.7, 2.45, -1.5); ml.target.position.set(.1, .4, .3); scene.add(ml, ml.target); }
+  // the bars: verticals, three cross bars, the door with its lock box and hinges
+  const steel = K.mat(0x3c3e40, { metalness: .7, roughness: .45 }), BZ = 1.1;
+  for (let x = -6.9; x <= 6.91; x += .15) scene.add(K.mesh(new T.CylinderGeometry(.018, .018, 2.9, 10), steel, x, 1.45, BZ));
+  for (const y of [.08, 1.05, 2.1, 2.86]) scene.add(K.mesh(new T.BoxGeometry(14, .05, .06), steel, 0, y, BZ));
+  scene.add(K.mesh(new T.BoxGeometry(.16, .26, .1), K.mat(0x2a2c2e, { metalness: .6, roughness: .4 }), .55, 1.08, BZ + .02), K.mesh(new T.BoxGeometry(.06, 2.9, .07), steel, .52, 1.45, BZ), K.mesh(new T.BoxGeometry(.06, 2.9, .07), steel, -.52, 1.45, BZ));
+  // the corridor: the opposite wall with a notice board, the far doorway, a chair, the tube
+  const cw = wall(14, 0, 2.75, 0); scene.add(K.mesh(new T.BoxGeometry(14, .08, 1.8), K.mat(0x9a9484), 0, 2.94, 1.95));
+  for (const x of [-7, 7]) scene.add(K.mesh(new T.BoxGeometry(.12, 2.9, 1.8), cream, x, 1.45, 1.95));
+  const nb = canvasTex(512, 384, (g, w, h) => { g.fillStyle = '#5a3e26'; g.fillRect(0, 0, w, h); g.fillStyle = '#b89a70'; g.fillRect(14, 14, w - 28, h - 28); const r = rng(9); for (let i = 0; i < 6; i++) { g.fillStyle = ['#f4f0e6', '#f2e6a8', '#e8eef4'][i % 3]; const x = 30 + (i % 3) * 155, y = 30 + Math.floor(i / 3) * 170; g.fillRect(x, y, 130, 150); g.fillStyle = 'rgba(30,30,30,.6)'; for (let l = 0; l < 7; l++) g.fillRect(x + 12, y + 18 + l * 17, 100 - r() * 40, 5); g.fillStyle = '#c83030'; g.beginPath(); g.arc(x + 65, y + 6, 6, 0, 7); g.fill(); } });
+  { const m = new T.Mesh(new T.PlaneGeometry(1.1, .82), new T.MeshStandardMaterial({ map: nb, roughness: .9 })); m.position.set(-1.6, 1.6, 2.68); m.rotation.y = PI; scene.add(m); }
+  const sg = canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#1a3a7a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4f0e6'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.fillText('LOKAP  ·  BLOK B', w / 2, 84); });
+  { const m = new T.Mesh(new T.PlaneGeometry(1.2, .3), new T.MeshStandardMaterial({ map: sg, roughness: .6 })); m.position.set(1.4, 2.35, 2.68); m.rotation.y = PI; scene.add(m); }
+  { const ch = new T.Group(); ch.position.set(2.6, 0, 2.35); ch.rotation.y = PI + .3; scene.add(ch); const pm = K.mat(0x2a4a8a, { roughness: .6 }); ch.add(K.mesh(new T.BoxGeometry(.42, .04, .4), pm, 0, .45, 0)); ch.add(K.mesh(new T.BoxGeometry(.42, .4, .03), pm, 0, .7, -.2)); for (const [x, z] of [[-.18, -.17], [.18, -.17], [-.18, .17], [.18, .17]]) ch.add(cyl(.012, .012, .45, 0x2a2a2a, x, .225, z, 6)); }
+  // the far doorway at the corridor's end (x -6.9): warm light from the duty desk; a door that can close
+  { const dw = K.mesh(new T.PlaneGeometry(1.0, 2.1), HDR(0xffd8a0, 1.6), -6.92, 1.05, 1.95); dw.rotation.y = PI / 2; scene.add(dw); }
+  const fd = new T.Group(); fd.position.set(-6.88, 0, 1.45); scene.add(fd); fd.add(K.mesh(new T.BoxGeometry(.05, 2.1, 1.0), K.mat(0x5a4632, { roughness: .6 }), 0, 1.05, .5));
+  const dl = new T.PointLight(0xffc88a, 4, 6, 1.6); dl.position.set(-6.4, 1.6, 1.95); scene.add(dl);
+  scene.farDoor = k => { fd.rotation.y = -1.35 * (1 - clamp(k)); dl.intensity = 4 * (1 - .85 * clamp(k)); }; scene.farDoor(0);
+  // the tube over the corridor, just outside the bars; and a second, dead one further down
+  const tubeM = HDR(0xe8f4ff, 4.2), tube = new T.Group(); tube.position.set(.2, 2.82, 1.7); scene.add(tube);
+  tube.add(K.mesh(new T.BoxGeometry(1.3, .05, .14), K.mat(0xd8d8d0), 0, .04, 0)); const tm = K.mesh(new T.CylinderGeometry(.025, .025, 1.2, 12), tubeM, 0, -.01, 0); tm.rotation.z = PI / 2; tube.add(tm);
+  { const d = new T.Group(); d.position.set(-3.6, 2.82, 1.7); scene.add(d); d.add(K.mesh(new T.BoxGeometry(1.3, .05, .14), K.mat(0xd8d8d0), 0, .04, 0)); const t2 = K.mesh(new T.CylinderGeometry(.025, .025, 1.2, 12), K.mat(0x8a9098), 0, -.01, 0); t2.rotation.z = PI / 2; d.add(t2); }
+  const tl = new T.SpotLight(0xd8ecff, 13, 9, .9, .7, 1.4); tl.position.set(.2, 2.7, 1.7); tl.target.position.set(.1, 0, -.4); scene.add(tl, tl.target);
+  const tl2 = new T.PointLight(0xd8ecff, 3, 6, 1.6); tl2.position.set(.2, 2.6, 2.1); scene.add(tl2);
+  scene.tube = tube.position.clone().add(V3(0, -.02, 0));
+  scene.flick = T0 => { const r = Math.sin(T0 * 37.1) * Math.sin(T0 * 11.3 + 1) > .93 ? .55 : 1, b = .92 + .08 * Math.sin(T0 * 120); tubeM.color.setRGB(.91 * 4.2 * r * b, .96 * 4.2 * r * b, 4.2 * r * b); tl.intensity = 13 * r * b; tl2.intensity = 1.6 * r * b; };
+  return scene;
+}
+/** Firdaus in the lockup, the same night: the jacket, tie and watch gone; the white shirt left, sleeves the same white */
+function firdausLokap() { const p = firdaus(); const shirt = K.mat(0xe6e4de, { roughness: .9 }), hide = [0x7a1a28, 0x8a1e2e, 0x18203a, 0x0e121e];
+  p.updateMatrixWorld(true); const kill = [];
+  p.traverse(o => { if (!o.isMesh || !o.material || !o.material.color) return; const hx = o.material.color.getHex();
+    if (hide.includes(hx)) kill.push(o);
+    else if (hx === 0xd8dade && o.material.metalness > .5) kill.push(o);
+    else if (hx === 0xf4f4f2 && o.parent === p && Math.abs(o.position.x + .15) < .01) kill.push(o);
+    else if (hx === 0x1d2640) { let q = o, arm = false; while (q && q !== p) { if (q === p.parts.armL || q === p.parts.armR) arm = true; q = q.parent; } const wy = o.getWorldPosition(V3()).y; if (arm || (o.parent === p && wy > .92)) o.material = shirt; } });
+  kill.forEach(o => o.visible = false); p.name = 'Firdaus (lokap)'; return p; }

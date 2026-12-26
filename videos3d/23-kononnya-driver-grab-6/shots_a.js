@@ -73,7 +73,7 @@ S(st => ({ caption: 'Kononnya Driver Grab.', cine: { fstop: 1.4, flare: () => SC
 function nikah6(o = {}) { const scene = nikahRoom(), c = { scene }; c.ts = youngTS(); c.r = rina(); scene.add(c.ts, c.r);
   c.pen = new T.Group(); c.pen.add(K.mesh(new T.CylinderGeometry(.005, .004, .13, 10), K.mat(0x1a1a1c, { metalness: .5, roughness: .3 }))); c.pen.children[0].rotation.x = PI / 2; scene.add(c.pen); return c; }
 function poseN(c, T0, o = {}) { const ts = c.ts, r = c.r, cert = c.scene.cert;
-  seat6(ts, -.4, -.13, PI, .485); sitLife(ts, T0); seat6(r, .4, -.13, PI, .485); sitLife(r, T0);
+  seat6(ts, -.53, -.13, PI, .485); sitLife(ts, T0); seat6(r, .53, -.13, PI, .485); sitLife(r, T0);
   const cp = cert.position.clone(), wr = o.write ?? 1, wob = V3(Math.sin(T0 * 7) * .012 * wr, 0, Math.cos(T0 * 9) * .006 * wr);
   const hp = holdObj(ts, 'armR', cp.clone().add(V3(-.09, .03, .12)).add(wob), c.pen); c.pen.rotation.set(-.5, 0, .5); reach(ts, 'armL', front6(ts, .42, .8, -.2));
   lookAt(ts, o.tsLook || cp, .8); hands6(r, .42, .8, .14, T0 + 2); lookAt(r, o.rLook || cp, .75); P.brows(r, .1); smirk(r, o.rSmile ?? .25, 1);
@@ -82,13 +82,13 @@ function poseN(c, T0, o = {}) { const ts = c.ts, r = c.r, cert = c.scene.cert;
 S(st => ({ caption: 'Tiga puluh tahun lepas…', filter: SEPIA6, noSafe: true, cine: { fstop: 1.6, bloom: .8 }, setup() { const c = nikah6(), scene = c.scene, cam = K.camera(32); scene.cert.rotation.z = PI + .2;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setT(chip6('KUALA LUMPUR · 1993', sm(T0, 11.2, .5)), 1);
     poseN(c, T0); const cp = c.scene.cert.position.clone();
-    cam6(cam, [lerp(-.3, -.36, ease(k)), lerp(1.9, 1.78, ease(k)), lerp(-1.22, -1.1, ease(k))], cp.clone().add(V3(.06, 0, -.02)), cp.clone().add(V3(.02, .03, .03))); camAlive(cam, T0, .15); } };
+    cam6(cam, [lerp(-.5, -.56, ease(k)), lerp(1.9, 1.78, ease(k)), lerp(-1.22, -1.1, ease(k))], cp.clone().add(V3(.06, 0, -.02)), cp.clone().add(V3(.02, .03, .03))); camAlive(cam, T0, .15); } };
 } }));
 // 4. "…ayah kau nikah dengan mak cik. Senyap-senyap." — the two of them side by side at the desk; he signs, she smiles at him
 S(st => ({ caption: 'ayah kau nikah dengan mak cik.<br>Senyap-senyap.', filter: SEPIA6, cine: { fstop: 1.4, bloom: .8 }, setup() { const c = nikah6(), scene = c.scene, cam = K.camera(38);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const lk = sm(T0, 14.6, .6); poseN(c, T0, { write: 1 - lk, rLook: c.scene.cert.position.clone().lerp(hd5(c.ts), lk), rSmile: .25 + .2 * lk });
     if (lk > 0) lookAt(c.ts, hd5(c.r), .6 * lk);
-    const L = V3(0, 1.22, -.2); K.dolly(cam, k, [.25, 1.55, -2.45], [.15, 1.5, -2.2], L.toArray()); cam.userData.look = L; cam.userData.focusPt = hd5(c.r).lerp(hd5(c.ts), .4); camAlive(cam, T0, .2); } };
+    const L = V3(0, 1.22, -.2); K.dolly(cam, k, [.08, 1.58, -2.95], [0, 1.52, -2.68], L.toArray()); cam.userData.look = L; cam.userData.focusPt = hd5(c.r).lerp(hd5(c.ts), .4); camAlive(cam, T0, .2); } };
 } }));
 // 5. "Bila arwah tahu… ayah kau ceraikan mak cik." — 1994: my mother at her dresser, the certificate in her hands; she lowers it
 S(st => ({ caption: 'Bila arwah tahu…<br>ayah kau ceraikan mak cik.', filter: SEPIA6, noSafe: true, cine: { fstop: 1.3, bloom: .9 }, setup() { const scene = puanSriRoom(), cam = K.camera(52); const ps = puanSri(); scene.add(ps);

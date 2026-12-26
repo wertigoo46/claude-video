@@ -10,7 +10,7 @@ here = pathlib.Path(__file__).parent; ep2 = here.parent / '18-kononnya-driver-gr
 tree = ast.parse((ep2 / 'sound.py').read_text())
 keep = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef))
         or (isinstance(n, ast.Assign) and all(isinstance(t, ast.Name) and t.id in ('SR', 'rng', 'IR') for t in n.targets))]
-DUR = 141.5; SR = 48000; N = int(SR * DUR)
+DUR = 153.0; SR = 48000; N = int(SR * DUR)
 g = {'__name__': 'ep2sound', 'here': ep2, 'N': N, 'DUR': DUR, 'SR': SR}
 exec(compile(ast.Module(keep, []), 'ep2sound', 'exec'), g)
 g['N'] = N; g['L'] = np.zeros(N); g['R'] = np.zeros(N); g['here'] = ep2
@@ -81,6 +81,18 @@ put(softhit(.3), 117.2, 1); put(softhit(.3), 120.3, 1); put(softhit(.3), 122.8, 
 put(softhit(.35), 124.6, 1); put(softhit(.35), 126.4, 1); put(softhit(.35), 128.1, 1); put(softhit(.3), 129.95, 1); put(cloth(.8), 130.1, .5)
 put(whoosh(), 132.9, .35); put(softhit(.3), 133.2, 1); put(motorpass(5.0), 133.2, .25); put(softhit(.3), 136.15, 1)
 put(hit(.8), 138.2, 1); put(subdrop(), 138.2, .45)
+# ---- the stinger after TAMAT: the lockup, the same night (VO from 142.5) ----
+def clang():   # the steel cell door slammed shut: a thud, ringing bar partials, the long echo of a concrete corridor
+    d = 3.2; tt = t_(d); x = lp(noise(d), 260) * np.exp(-tt * 18) * 1.3 + sum(a * np.sin(2 * np.pi * f * tt + k) * np.exp(-tt * dk) for k, (f, a, dk) in enumerate([(173, .5, 3.2), (431, .32, 4.5), (742, .22, 5.5), (1187, .14, 7), (1630, .08, 9)]))
+    y = x.copy(); [y.__setitem__(slice(int(dl * SR), None), y[int(dl * SR):] + x[:len(x) - int(dl * SR)] * g0) for dl, g0 in ((.11, .45), (.23, .3), (.41, .2), (.67, .12))]
+    return lp(y, 5000) * .55
+def tubehum(d): tt = t_(d); return (np.sin(2 * np.pi * 100 * tt) + .5 * np.sin(2 * np.pi * 200 * tt) + .2 * np.sin(2 * np.pi * 300 * tt)) * .012 + bp(noise(d), 3000, 7000) * .004
+def drip(): tt = t_(.25); return np.sin(2 * np.pi * (1400 + 900 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 28) * .12
+put(clang(), 141.62, 1.0); put(subdrop(), 141.62, .3)
+bed(142.0, DUR, tubehum, 1.0); bed(142.0, DUR, lambda d: lp(noise(d), 180) * .02, 1.0)
+for t0 in (144.3, 146.9, 149.8): put(drip(), t0, .6, .3)
+put(softhit(.22), 147.95, 1)
+put(lp(doors(), 900), 151.0, .35, -.4)                                                                 # far down the corridor the duty-room door shuts
 sfx = np.stack([g['L'], g['R']], 1); sfx /= max(1.0, np.abs(sfx).max() / .95)
 wavfile.write(here / 'sfx.wav', SR, (sfx * 32767).astype(np.int16))
 
@@ -118,8 +130,12 @@ ramp(124.0, 124.6, 1, .25); hold(124.6, 126.2, .25); ramp(126.2, 127.4, .25, .8)
 ramp(127.6, 128.2, .8, .2); hold(128.2, 129.7, .2); ramp(129.7, 131.2, .2, 1.0)    # "Maafkan ayah, Haziq."
 ramp(136.6, 137.6, 1.0, .35); hold(137.6, TAMAT, .35); hold(TAMAT, DUR, 1.35)        # a breath… the chord on TAMAT
 w = tt >= TAMAT; G[w] *= np.clip(1 - (tt[w] - 140.4) / 1.1, 0, 1)
-M = (A + B + C) * G[:, None]
+# the stinger: no score, only a low drone under the lockup; the series chord comes back once, quietly, on "Kali ini…", and dies in the dark
+D = place(S1, CH - 148.1, 148.1, DUR); D *= 10 ** (-30 / 20) / rms(D, 148.3, 150.5); D *= (fadein(148.05, 148.5) * fadeout(151.2, 152.9))[:, None]
+dr = (np.sin(2 * np.pi * 55 * tt) + .6 * np.sin(2 * np.pi * 82.4 * tt + 1)) * .01 * (fadein(142.2, 144.5) * fadeout(151.4, 152.9)); dr[tt < 142.2] = 0
+M = (A + B + C) * G[:, None] + D + np.stack([dr, dr], 1)
 VO = load(str(here / 'voice.wav'))[:, 0][:N]; VO = np.pad(VO, (0, N - len(VO)))
+V7 = load(str(here / 'voice_lokap.wav'))[:, 0]; i7 = int(142.5 * SR); V7 = V7[:N - i7]; VO[i7:i7 + len(V7)] += V7 * .85
 fr = int(.02 * SR); act = np.repeat(np.sqrt(np.add.reduceat(VO ** 2, np.arange(0, N, fr)) / fr) > .008, fr)[:N].astype(float); act = np.pad(act, (0, N - len(act)))
 gd = np.empty(N); y = 0.0; aa = 1 - np.exp(-1 / (.12 * SR)); rr = 1 - np.exp(-1 / (.45 * SR))
 for k in range(0, N, 48):

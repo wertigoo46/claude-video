@@ -2567,7 +2567,7 @@ function sleepIn(scene, nm) {
 }
 
 // ================= Episod 2 helpers =================
-const B = [0, 2.9, 5.6, 11.0, 13.3, 16.4, 20.0, 24.3, 26.2, 29.7, 32.2, 35.3, 39.0, 41.5, 44.35, 48.5, 49.95, 51.6, 52.85, 55.6, 57.6, 59.75, 61.55, 63.6, 67.5, 69.0, 73.1, 74.5, 75.75, 77.6, 78.9, 79.95, 81.2, 83.55, 85.4, 87.5, 89.65, 91.7, 93.75, 95.2, 96.9, 99.2, 101.9, 106.55, 109.3, 110.55, 111.7, 114.2, 117.2, 120.3, 122.8, 124.6, 126.4, 128.1, 129.95, 133.2, 136.15, 141.5];
+const B = [0, 2.9, 5.6, 11.0, 13.3, 16.4, 20.0, 24.3, 26.2, 29.7, 32.2, 35.3, 39.0, 41.5, 44.35, 48.5, 49.95, 51.6, 52.85, 55.6, 57.6, 59.75, 61.55, 63.6, 67.5, 69.0, 73.1, 74.5, 75.75, 77.6, 78.9, 79.95, 81.2, 83.55, 85.4, 87.5, 89.65, 91.7, 93.75, 95.2, 96.9, 99.2, 101.9, 106.55, 109.3, 110.55, 111.7, 114.2, 117.2, 120.3, 122.8, 124.6, 126.4, 128.1, 129.95, 133.2, 136.15, 141.5, 147.95, 153.0];
 let n = 0;
 const S = f => { const i = n++, st = B[i], d = f(st), su = d.setup;
   d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; setT('', 0); u && u(t, k); L.scene && L.scene.life && L.scene.life(st + t); if (typeof camSafe === 'function' && L.camera && L.scene && !d.noSafe) camSafe(L.scene, L.camera); if (window.DBG && L.scene && L.camera) dbgShot(i, L.scene, L.camera); }; return L; };
@@ -4532,7 +4532,7 @@ function polis(i = 0) {
 /** Firdaus' lawyer: grey suit, glasses, receding grey hair */
 function peguam() { const p = suitMan({ skin: 0xd9a27a, hair: 0x8a8884, suit: 0x4a4c52, tie: 0x2a3a5a, line: [64, 86, 132], recede: 12, glasses: true, s: [1.04, 1, 1.04] }); p.name = 'Peguam'; return shoulderFix(p); }
 /** Arwah Puan Sri Zarina: a soft cream tudung, a dusty-rose baju kurung; gentle */
-function puanSri() { const p = ladyDirector(0xe8dcc8, 0x9a5a6a, 0x5a3a44, 0xd9a882); p.name = 'Puan Sri'; return shoulderFix(p); }
+function puanSri() { const p = ladyDirector(0x7a8698, 0x9a5a6a, 0x5a3a44, 0xd9a882); p.name = 'Puan Sri'; return shoulderFix(p); }
 /** Tan Sri thirty years ago: black hair and moustache, no glasses, a slimmer navy suit */
 function youngTS() { const p = suitMan({ skin: 0xb07a56, hair: 0x16120e, suit: 0x2a2e3a, tie: 0x6a1a28, line: [64, 86, 132], top: .016, moustache: 0x1a1614, s: [1.03, 1, 1.03] }); p.name = 'Tan Sri (muda)'; return shoulderFix(p); }
 /** a swaddled baby (Firdaus, a few months old) */
@@ -4633,8 +4633,8 @@ function nikahRoom() {
   scene.add(K.mesh(new T.BoxGeometry(1.5, .05, .8), wood, 0, .76, -.8)); for (const [x, z] of [[-.7, -1.15], [.7, -1.15], [-.7, -.45], [.7, -.45]]) scene.add(K.mesh(new T.BoxGeometry(.06, .74, .06), wood, x, .37, z));
   scene.add(K.mesh(new T.BoxGeometry(1.4, .6, .02), wood, 0, .45, -1.18));
   const chair = (x, z, ry) => { const c = new T.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.add(K.mesh(new T.BoxGeometry(.44, .05, .44), wood, 0, .46, 0)); for (const [a, b] of [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]]) c.add(K.mesh(new T.BoxGeometry(.04, .46, .04), wood, a, .23, b)); c.add(K.mesh(new T.BoxGeometry(.44, .55, .04), wood, 0, .74, .21)); scene.add(c); return c; };
-  scene.chairs = [chair(-.4, -.1, 0), chair(.4, -.1, 0)];
-  const cert = nikahCert(); cert.rotation.x = -PI / 2; cert.rotation.z = .25; cert.position.set(-.42, .788, -.62); scene.add(cert); scene.cert = cert;
+  scene.chairs = [chair(-.53, -.1, 0), chair(.53, -.1, 0)];
+  const cert = nikahCert(); cert.rotation.x = -PI / 2; cert.rotation.z = .25; cert.position.set(-.62, .788, -.62); scene.add(cert); scene.cert = cert;
   const rb = new T.Group(); rb.position.set(.3, .785, -.66); scene.add(rb); rb.add(K.mesh(new T.BoxGeometry(.07, .045, .07), K.mat(0x8a1a2a, { roughness: .6 }), 0, .0225, 0)); const lid = K.mesh(new T.BoxGeometry(.07, .03, .012), K.mat(0x8a1a2a, { roughness: .6 }), 0, .07, -.03); lid.rotation.x = -.9; rb.add(lid);
   const ring = K.mesh(new T.TorusGeometry(.014, .0035, 10, 32), K.mat(0xe8c060, { metalness: .95, roughness: .15 }), 0, .055, 0); ring.rotation.x = -.5; rb.add(ring); scene.ring = rb;
   scene.add(K.mesh(new T.BoxGeometry(.18, .03, .12), K.mat(0x2a2a2a), .55, .8, -1.0)); scene.add(cyl(.03, .03, .1, 0x3a5a8a, -.55, .84, -1.0, 16));
@@ -4774,7 +4774,7 @@ function agmHall(o = {}) {
   for (let r = 0; r < 8; r++) for (const side of [-1, 1]) for (let c = 0; c < 6; c++) { const x = side * (1.05 + c * .62), z = -4.6 + r * 1.15; const g = new T.Group(); g.position.set(x, 0, z); scene.add(g);
     g.add(K.mesh(new T.BoxGeometry(.48, .07, .46), cm, 0, .46, 0)); g.add(K.mesh(new T.BoxGeometry(.48, .52, .06), cm, 0, .76, .22)); for (const [a, b] of [[-.2, -.18], [.2, -.18], [-.2, .18], [.2, .18]]) g.add(K.mesh(new T.CylinderGeometry(.012, .012, .44, 8), gm, a, .22, b)); scene.rowSeats.push({ x, z, r, side, c }); }
   // the back doors (double, open inward at o.doors 0..1) with the lobby blazing behind
-  const lob = new T.Mesh(new T.PlaneGeometry(4.8, 3.4), HDR(0xfff0dc, 1.35)); for (const x of [-1.6, 1.6]) { const pl = K.mesh(new T.CylinderGeometry(.22, .22, 3.2, 20), K.mat(0x8a7a6a, { roughness: .6 }), x, 1.6, 11.2); scene.add(pl); } lob.position.set(0, 1.6, 9.9); lob.rotation.y = PI; scene.add(lob);
+  lobby6(scene);
   scene.add(box(4.6, .25, .4, 0xd8b060, 0, 3.05, 9.55, { metalness: .7, roughness: .3 })); scene.add(box(4, .04, 1.2, 0x8a6a4a, 0, .0, 10.2)); scene.doors = []; for (const s of [-1, 1]) { const d = new T.Group(); d.position.set(s * 2.18, 0, 9.5); scene.add(d); d.add(K.mesh(new T.BoxGeometry(2.14, 2.95, .08), K.mat(0x5a3a28, { roughness: .5 }), -s * 1.08, 1.475, 0)); for (const yy of [.7, 2.2]) d.add(K.mesh(new T.BoxGeometry(1.7, .5, .02), K.mat(0x4a2e1e, { roughness: .5 }), -s * 1.08, yy, -.05)); d.add(K.mesh(new T.BoxGeometry(.03, .5, .04), K.mat(0xd8b060, { metalness: .8, roughness: .25 }), -s * 2.05, 1.2, -.06)); scene.doors.push(d); }
   const dl = new T.SpotLight(0xfff0dc, 0, 16, .55, .7, 1.3); dl.position.set(0, 2.6, 10.4); dl.target.position.set(0, 0, 3); scene.add(dl, dl.target); scene.doorLight = dl; scene.lobby = V3(0, 1.8, 9.85);
   scene.openDoors = k => { const e = clamp(k); scene.doors.forEach((d, i) => d.rotation.y = (i ? -1 : 1) * 1.45 * e); dl.intensity = 60 * e; };
@@ -4783,6 +4783,35 @@ function agmHall(o = {}) {
   // a registration table at the back, stands with roll-up banners
   scene.add(box(2.2, .75, .6, 0xf4efe6, -5.6, .375, 8.2)); for (const sx of [-1, 1]) { const rb = new T.Mesh(new T.PlaneGeometry(.8, 2.0), new T.MeshStandardMaterial({ map: ban, roughness: .8 })); rb.position.set(sx * 6.6, 1.1, -6.2); rb.rotation.y = -sx * .3; scene.add(rb); }
   return scene;
+}
+/** the lobby outside the hall doors (z 9.6 .. 18): marble floor, daylight windows, rows of pendant lamps (bokeh when the lens is on the
+    doorway), pillars, plants, the reception desk under a lit TERAJU sign, a few guests and a guard waiting. scene.lobbyLife(T0) keeps them breathing */
+function lobby6(scene) { const Z0 = 9.62, Z1 = 18;
+  const mt = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#e8e0d2'; g.fillRect(0, 0, w, h); const r = rng(21); g.strokeStyle = 'rgba(150,130,110,.35)'; for (let i = 0; i < 14; i++) { g.lineWidth = 1 + r() * 2; g.beginPath(); let x = r() * w, y = 0; g.moveTo(x, y); while (y < h) { x += (r() - .5) * 60; y += 30 + r() * 40; g.lineTo(x, y); } g.stroke(); } g.strokeStyle = 'rgba(120,100,80,.5)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } }, [5, 4]);
+  scene.add(K.mesh(new T.BoxGeometry(10, .02, Z1 - Z0), new T.MeshStandardMaterial({ map: mt, roughness: .25, metalness: .05 }), 0, -.0, (Z0 + Z1) / 2));
+  scene.add(K.mesh(new T.BoxGeometry(10, .05, Z1 - Z0), K.mat(0x2a2420, { roughness: .9 }), 0, 4.2, (Z0 + Z1) / 2));
+  const wm = K.mat(0x8a6a4e, { roughness: .6 }); for (const x of [-5, 5]) scene.add(K.mesh(new T.BoxGeometry(.1, 4.2, Z1 - Z0), wm, x, 2.1, (Z0 + Z1) / 2));
+  // back wall: wood panels, three tall daylight windows, the lit logo
+  scene.add(K.mesh(new T.BoxGeometry(10, 4.2, .1), wm, 0, 2.1, Z1));
+  for (const x of [-3.3, 0, 3.3]) { scene.add(K.mesh(new T.PlaneGeometry(2.2, 2.9), HDR(0xfff2dc, 1.9), x, 2.0, Z1 - .06, 0)); const fr = K.mesh(new T.BoxGeometry(2.3, 3.0, .06), K.mat(0x2a221c), x, 2.0, Z1 - .03); scene.add(fr); fr.renderOrder = -1;
+    for (const k of [-1, 0, 1]) scene.add(K.mesh(new T.BoxGeometry(.04, 2.9, .03), K.mat(0x2a221c), x + k * .73, 2.0, Z1 - .08)); }
+  for (const m of scene.children.slice(-13)) if (m.geometry && m.geometry.type === 'PlaneGeometry') m.rotation.y = PI;
+  const sg = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#1a1612'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd890'; g.font = 'bold 118px sans-serif'; g.textAlign = 'center'; g.fillText('TERAJU HOLDINGS', w / 2, 168); });
+  const sign = new T.Mesh(new T.PlaneGeometry(3.2, .8), new T.MeshBasicMaterial({ map: sg, toneMapped: false })); sign.position.set(3.3, 3.75, Z1 - .07); sign.rotation.y = PI; scene.add(sign);
+  // reception desk under the sign
+  const desk = new T.Group(); desk.position.set(3.3, 0, 16.6); scene.add(desk); desk.add(K.mesh(new T.BoxGeometry(2.6, 1.05, .6), K.mat(0x3a2a20, { roughness: .4 }), 0, .525, 0)); desk.add(K.mesh(new T.BoxGeometry(2.7, .05, .7), K.mat(0xe8e0d2, { roughness: .2 }), 0, 1.075, 0)); desk.add(K.mesh(new T.BoxGeometry(2.5, .04, .02), HDR(0xffd890, 3), 0, .12, -.31));
+  // pillars, plants, pendant lamps
+  for (const [x, z] of [[-1.6, 11.2], [1.6, 11.2], [-3.6, 13.4], [3.6, 13.4], [-3.6, 16.2]]) { scene.add(K.mesh(new T.CylinderGeometry(.24, .24, 4.2, 24), K.mat(0xd8cfc0, { roughness: .3 }), x, 2.1, z)); scene.add(K.mesh(new T.CylinderGeometry(.3, .3, .1, 24), K.mat(0x2a221c), x, .05, z)); }
+  for (const [x, z] of [[-4.4, 10.4], [4.4, 10.4], [-2.6, 17.4], [1.4, 17.4], [-4.4, 14.8]]) scene.add(plant(x, 0, z, 3.4));
+  const lamps = []; for (let i = 0; i < 4; i++) for (const x of [-2.6, -.9, .9, 2.6]) { const z = 11.0 + i * 1.9, l = new T.Group(); l.position.set(x + (i % 2) * .25, 3.25, z); scene.add(l);
+    l.add(K.mesh(new T.CylinderGeometry(.004, .004, .95, 4), K.mat(0x1a1612), 0, .475, 0)); l.add(K.mesh(new T.SphereGeometry(.1, 16, 12), HDR(0xffd8a0, 5), 0, 0, 0)); lamps.push(l); }
+  for (const [x, z] of [[0, 12.5], [0, 16]]) { const pl = new T.PointLight(0xffe0b0, 9, 9, 1.5); pl.position.set(x, 3.0, z); scene.add(pl); }
+  // people in the lobby: two guests by the pillar, a guard, a receptionist, a couple near the window
+  const ppl = [[guest(31), -2.9, 13.6, 2.1], [guest(32), -2.3, 13.9, -1.9], [staffer(1), 3.3, 17.05, PI], [guest(35), 1.9, 15.4, .6], [guest(36), 2.4, 15.8, -2.6]];
+  ppl.push([staffer(0), -2.4, 10.2, PI * .1]);
+  ppl.forEach(([p, x, z, ry]) => { scene.add(p); p.userData.lb = [x, z, ry]; });
+  scene.lobbyLife = T0 => ppl.forEach(([p], i) => { const [x, z, ry] = p.userData.lb; P.reset(p); at(p, x, z, ry); stand(p, T0 + i * 1.7, { sway: .5 }); });
+  scene.lobbyLife(0); scene.lobbyLamps = lamps;
 }
 /** seat the audience in the rows (deterministic), except the listed seats: 12 posed people, cloned (shared geometry + materials) */
 function fillAudience(scene, T0, skip = new Set(), seed = 61) { const r = rng(seed), tpl = [];
@@ -4918,6 +4947,71 @@ function cemetery() {
   return scene;
 }
 
+/** LOKAP (the stinger after TAMAT): a police lockup cell at night. Concrete floor and bench, walls cream over a green dado, a small barred window
+    with the night outside, a steel-bar front with its door; outside, an empty corridor along x under one flickering fluorescent tube, a far doorway
+    with warm light (the duty desk). scene.tube = the tube's position (flare); scene.flick(T0) flickers it; scene.farDoor(k) closes the far door */
+function lokap() {
+  const scene = new T.Scene(); scene.background = new T.Color(0x07080a); scene.fog = new T.Fog(0x07080a, 7, 16);
+  scene.add(new T.HemisphereLight(0xb8c4d0, 0x20201c, .1));
+  const conc = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8c8a84'; g.fillRect(0, 0, w, h); const r = rng(7); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() > .5 ? '40,38,34' : '190,186,176'},${.05 + r() * .08})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } g.fillStyle = 'rgba(40,36,30,.18)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 40, 10 + r() * 20, r() * 3, 0, 7); g.fill(); } }, [6, 4]);
+  const floorM = new T.MeshStandardMaterial({ map: conc, roughness: .85 });
+  scene.add(K.mesh(new T.BoxGeometry(14, .04, 6), floorM, 0, -.02, .4));
+  // cell walls: cream above, green dado below, a dark skirting
+  const cream = K.mat(0xcfc6aa, { roughness: .95 }), green = K.mat(0x4e6a58, { roughness: .8 }), skirt = K.mat(0x2a2a26);
+  const wall = (w, x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); g.add(K.mesh(new T.BoxGeometry(w, 1.85, .12), cream, 0, 2.0, 0)); g.add(K.mesh(new T.BoxGeometry(w, 1.1, .13), green, 0, .55, 0)); g.add(K.mesh(new T.BoxGeometry(w, .03, .15), K.mat(0x2e4436), 0, 1.1, 0)); g.add(K.mesh(new T.BoxGeometry(w, .1, .15), skirt, 0, .05, 0)); return g; };
+  wall(14, 0, -1.7, 0); for (const x of [-5.1, -1.7, 1.7, 5.1]) wall(2.8, x, -.3, PI / 2);   // my cell, and the empty ones beside it
+  scene.add(K.mesh(new T.BoxGeometry(14, .08, 2.8), K.mat(0x9a9484), 0, 2.94, -.3));
+  // scuffs and scratched tally marks on the wall over the bench
+  const marks = canvasTex(512, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(40,40,36,.55)'; g.lineWidth = 3; const r = rng(3); for (let k = 0; k < 4; k++) { const x0 = 40 + k * 110, y0 = 60 + r() * 60; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x0 + i * 14, y0); g.lineTo(x0 + i * 14 + 2, y0 + 50); g.stroke(); } g.beginPath(); g.moveTo(x0 - 6, y0 + 40); g.lineTo(x0 + 52, y0 + 8); g.stroke(); } g.fillStyle = 'rgba(30,30,26,.25)'; g.fillRect(0, h - 40, w, 40); });
+  const mk = new T.Mesh(new T.PlaneGeometry(1.6, .8), new T.MeshStandardMaterial({ map: marks, transparent: true, roughness: 1 })); mk.position.set(-.4, 1.45, -1.63); scene.add(mk);
+  // the concrete bench along the back wall, a folded grey blanket, a plastic cup and a water bottle on the floor
+  scene.add(K.mesh(new T.BoxGeometry(3.2, .45, .55), new T.MeshStandardMaterial({ map: conc, color: 0xb0aca0, roughness: .9 }), 0, .225, -1.38));
+  scene.add(K.mesh(new T.BoxGeometry(3.24, .04, .6), K.mat(0x7a7870, { roughness: .8 }), 0, .46, -1.37));
+  { const bl = K.mesh(new T.BoxGeometry(.55, .1, .4), K.mat(0x5a5c60, { roughness: 1 }), -1.05, .53, -1.4); bl.rotation.y = .12; scene.add(bl); scene.add(K.mesh(new T.BoxGeometry(.52, .03, .38), K.mat(0x6a6c70, { roughness: 1 }), -1.05, .595, -1.4)); }
+  { const b = new T.Group(); b.position.set(.95, 0, -.95); scene.add(b); b.add(K.mesh(new T.CylinderGeometry(.035, .035, .22, 16), new T.MeshStandardMaterial({ color: 0xd8e8f0, transparent: true, opacity: .55, roughness: .1 }), 0, .11, 0)); b.add(cyl(.016, .016, .03, 0x2a6ac8, 0, .235, 0, 12)); }
+  scene.add(cyl(.04, .03, .09, 0xe8e4d8, .72, .045, -.82, 16));
+  // the high little window, barred, the night outside
+  scene.add(K.mesh(new T.BoxGeometry(.7, .42, .14), K.mat(0x3a3a36), .7, 2.45, -1.66)); { const gl = new T.Mesh(new T.PlaneGeometry(.62, .34), HDR(0x2a3e66, .9)); gl.position.set(.7, 2.45, -1.6); scene.add(gl); }
+  for (let i = -2; i <= 2; i++) scene.add(cyl(.012, .012, .36, 0x1c1c1a, .7 + i * .12, 2.45, -1.58, 8));
+  { const ml = new T.SpotLight(0x8aa4d8, 6, 5, .5, .8, 1.2); ml.position.set(.7, 2.45, -1.5); ml.target.position.set(.1, .4, .3); scene.add(ml, ml.target); }
+  // the bars: verticals, three cross bars, the door with its lock box and hinges
+  const steel = K.mat(0x3c3e40, { metalness: .7, roughness: .45 }), BZ = 1.1;
+  for (let x = -6.9; x <= 6.91; x += .15) scene.add(K.mesh(new T.CylinderGeometry(.018, .018, 2.9, 10), steel, x, 1.45, BZ));
+  for (const y of [.08, 1.05, 2.1, 2.86]) scene.add(K.mesh(new T.BoxGeometry(14, .05, .06), steel, 0, y, BZ));
+  scene.add(K.mesh(new T.BoxGeometry(.16, .26, .1), K.mat(0x2a2c2e, { metalness: .6, roughness: .4 }), .55, 1.08, BZ + .02), K.mesh(new T.BoxGeometry(.06, 2.9, .07), steel, .52, 1.45, BZ), K.mesh(new T.BoxGeometry(.06, 2.9, .07), steel, -.52, 1.45, BZ));
+  // the corridor: the opposite wall with a notice board, the far doorway, a chair, the tube
+  const cw = wall(14, 0, 2.75, 0); scene.add(K.mesh(new T.BoxGeometry(14, .08, 1.8), K.mat(0x9a9484), 0, 2.94, 1.95));
+  for (const x of [-7, 7]) scene.add(K.mesh(new T.BoxGeometry(.12, 2.9, 1.8), cream, x, 1.45, 1.95));
+  const nb = canvasTex(512, 384, (g, w, h) => { g.fillStyle = '#5a3e26'; g.fillRect(0, 0, w, h); g.fillStyle = '#b89a70'; g.fillRect(14, 14, w - 28, h - 28); const r = rng(9); for (let i = 0; i < 6; i++) { g.fillStyle = ['#f4f0e6', '#f2e6a8', '#e8eef4'][i % 3]; const x = 30 + (i % 3) * 155, y = 30 + Math.floor(i / 3) * 170; g.fillRect(x, y, 130, 150); g.fillStyle = 'rgba(30,30,30,.6)'; for (let l = 0; l < 7; l++) g.fillRect(x + 12, y + 18 + l * 17, 100 - r() * 40, 5); g.fillStyle = '#c83030'; g.beginPath(); g.arc(x + 65, y + 6, 6, 0, 7); g.fill(); } });
+  { const m = new T.Mesh(new T.PlaneGeometry(1.1, .82), new T.MeshStandardMaterial({ map: nb, roughness: .9 })); m.position.set(-1.6, 1.6, 2.68); m.rotation.y = PI; scene.add(m); }
+  const sg = canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#1a3a7a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4f0e6'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.fillText('LOKAP  ·  BLOK B', w / 2, 84); });
+  { const m = new T.Mesh(new T.PlaneGeometry(1.2, .3), new T.MeshStandardMaterial({ map: sg, roughness: .6 })); m.position.set(1.4, 2.35, 2.68); m.rotation.y = PI; scene.add(m); }
+  { const ch = new T.Group(); ch.position.set(2.6, 0, 2.35); ch.rotation.y = PI + .3; scene.add(ch); const pm = K.mat(0x2a4a8a, { roughness: .6 }); ch.add(K.mesh(new T.BoxGeometry(.42, .04, .4), pm, 0, .45, 0)); ch.add(K.mesh(new T.BoxGeometry(.42, .4, .03), pm, 0, .7, -.2)); for (const [x, z] of [[-.18, -.17], [.18, -.17], [-.18, .17], [.18, .17]]) ch.add(cyl(.012, .012, .45, 0x2a2a2a, x, .225, z, 6)); }
+  // the far doorway at the corridor's end (x -6.9): warm light from the duty desk; a door that can close
+  { const dw = K.mesh(new T.PlaneGeometry(1.0, 2.1), HDR(0xffd8a0, 1.6), -6.92, 1.05, 1.95); dw.rotation.y = PI / 2; scene.add(dw); }
+  const fd = new T.Group(); fd.position.set(-6.88, 0, 1.45); scene.add(fd); fd.add(K.mesh(new T.BoxGeometry(.05, 2.1, 1.0), K.mat(0x5a4632, { roughness: .6 }), 0, 1.05, .5));
+  const dl = new T.PointLight(0xffc88a, 4, 6, 1.6); dl.position.set(-6.4, 1.6, 1.95); scene.add(dl);
+  scene.farDoor = k => { fd.rotation.y = -1.35 * (1 - clamp(k)); dl.intensity = 4 * (1 - .85 * clamp(k)); }; scene.farDoor(0);
+  // the tube over the corridor, just outside the bars; and a second, dead one further down
+  const tubeM = HDR(0xe8f4ff, 4.2), tube = new T.Group(); tube.position.set(.2, 2.82, 1.7); scene.add(tube);
+  tube.add(K.mesh(new T.BoxGeometry(1.3, .05, .14), K.mat(0xd8d8d0), 0, .04, 0)); const tm = K.mesh(new T.CylinderGeometry(.025, .025, 1.2, 12), tubeM, 0, -.01, 0); tm.rotation.z = PI / 2; tube.add(tm);
+  { const d = new T.Group(); d.position.set(-3.6, 2.82, 1.7); scene.add(d); d.add(K.mesh(new T.BoxGeometry(1.3, .05, .14), K.mat(0xd8d8d0), 0, .04, 0)); const t2 = K.mesh(new T.CylinderGeometry(.025, .025, 1.2, 12), K.mat(0x8a9098), 0, -.01, 0); t2.rotation.z = PI / 2; d.add(t2); }
+  const tl = new T.SpotLight(0xd8ecff, 13, 9, .9, .7, 1.4); tl.position.set(.2, 2.7, 1.7); tl.target.position.set(.1, 0, -.4); scene.add(tl, tl.target);
+  const tl2 = new T.PointLight(0xd8ecff, 3, 6, 1.6); tl2.position.set(.2, 2.6, 2.1); scene.add(tl2);
+  scene.tube = tube.position.clone().add(V3(0, -.02, 0));
+  scene.flick = T0 => { const r = Math.sin(T0 * 37.1) * Math.sin(T0 * 11.3 + 1) > .93 ? .55 : 1, b = .92 + .08 * Math.sin(T0 * 120); tubeM.color.setRGB(.91 * 4.2 * r * b, .96 * 4.2 * r * b, 4.2 * r * b); tl.intensity = 13 * r * b; tl2.intensity = 1.6 * r * b; };
+  return scene;
+}
+/** Firdaus in the lockup, the same night: the jacket, tie and watch gone; the white shirt left, sleeves the same white */
+function firdausLokap() { const p = firdaus(); const shirt = K.mat(0xe6e4de, { roughness: .9 }), hide = [0x7a1a28, 0x8a1e2e, 0x18203a, 0x0e121e];
+  p.updateMatrixWorld(true); const kill = [];
+  p.traverse(o => { if (!o.isMesh || !o.material || !o.material.color) return; const hx = o.material.color.getHex();
+    if (hide.includes(hx)) kill.push(o);
+    else if (hx === 0xd8dade && o.material.metalness > .5) kill.push(o);
+    else if (hx === 0xf4f4f2 && o.parent === p && Math.abs(o.position.x + .15) < .01) kill.push(o);
+    else if (hx === 0x1d2640) { let q = o, arm = false; while (q && q !== p) { if (q === p.parts.armL || q === p.parts.armR) arm = true; q = q.parent; } const wy = o.getWorldPosition(V3()).y; if (arm || (o.parent === p && wy > .92)) o.material = shirt; } });
+  kill.forEach(o => o.visible = false); p.name = 'Firdaus (lokap)'; return p; }
+
 // ================= Kononnya Driver Grab — Episod 6: "Penamat" =================
 // Rina's kitchen the same night (she tells the truth), the memories in sepia (1993, 1994, the hospital in 2016), the AGM in the morning,
 // the empty hall after, the afternoon ride, the cemetery at sunset. Every shot goes through the cinematic lens pass (cine.js).
@@ -4993,7 +5087,7 @@ S(st => ({ caption: 'Kononnya Driver Grab.', cine: { fstop: 1.4, flare: () => SC
 function nikah6(o = {}) { const scene = nikahRoom(), c = { scene }; c.ts = youngTS(); c.r = rina(); scene.add(c.ts, c.r);
   c.pen = new T.Group(); c.pen.add(K.mesh(new T.CylinderGeometry(.005, .004, .13, 10), K.mat(0x1a1a1c, { metalness: .5, roughness: .3 }))); c.pen.children[0].rotation.x = PI / 2; scene.add(c.pen); return c; }
 function poseN(c, T0, o = {}) { const ts = c.ts, r = c.r, cert = c.scene.cert;
-  seat6(ts, -.4, -.13, PI, .485); sitLife(ts, T0); seat6(r, .4, -.13, PI, .485); sitLife(r, T0);
+  seat6(ts, -.53, -.13, PI, .485); sitLife(ts, T0); seat6(r, .53, -.13, PI, .485); sitLife(r, T0);
   const cp = cert.position.clone(), wr = o.write ?? 1, wob = V3(Math.sin(T0 * 7) * .012 * wr, 0, Math.cos(T0 * 9) * .006 * wr);
   const hp = holdObj(ts, 'armR', cp.clone().add(V3(-.09, .03, .12)).add(wob), c.pen); c.pen.rotation.set(-.5, 0, .5); reach(ts, 'armL', front6(ts, .42, .8, -.2));
   lookAt(ts, o.tsLook || cp, .8); hands6(r, .42, .8, .14, T0 + 2); lookAt(r, o.rLook || cp, .75); P.brows(r, .1); smirk(r, o.rSmile ?? .25, 1);
@@ -5002,13 +5096,13 @@ function poseN(c, T0, o = {}) { const ts = c.ts, r = c.r, cert = c.scene.cert;
 S(st => ({ caption: 'Tiga puluh tahun lepas…', filter: SEPIA6, noSafe: true, cine: { fstop: 1.6, bloom: .8 }, setup() { const c = nikah6(), scene = c.scene, cam = K.camera(32); scene.cert.rotation.z = PI + .2;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setT(chip6('KUALA LUMPUR · 1993', sm(T0, 11.2, .5)), 1);
     poseN(c, T0); const cp = c.scene.cert.position.clone();
-    cam6(cam, [lerp(-.3, -.36, ease(k)), lerp(1.9, 1.78, ease(k)), lerp(-1.22, -1.1, ease(k))], cp.clone().add(V3(.06, 0, -.02)), cp.clone().add(V3(.02, .03, .03))); camAlive(cam, T0, .15); } };
+    cam6(cam, [lerp(-.5, -.56, ease(k)), lerp(1.9, 1.78, ease(k)), lerp(-1.22, -1.1, ease(k))], cp.clone().add(V3(.06, 0, -.02)), cp.clone().add(V3(.02, .03, .03))); camAlive(cam, T0, .15); } };
 } }));
 // 4. "…ayah kau nikah dengan mak cik. Senyap-senyap." — the two of them side by side at the desk; he signs, she smiles at him
 S(st => ({ caption: 'ayah kau nikah dengan mak cik.<br>Senyap-senyap.', filter: SEPIA6, cine: { fstop: 1.4, bloom: .8 }, setup() { const c = nikah6(), scene = c.scene, cam = K.camera(38);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const lk = sm(T0, 14.6, .6); poseN(c, T0, { write: 1 - lk, rLook: c.scene.cert.position.clone().lerp(hd5(c.ts), lk), rSmile: .25 + .2 * lk });
     if (lk > 0) lookAt(c.ts, hd5(c.r), .6 * lk);
-    const L = V3(0, 1.22, -.2); K.dolly(cam, k, [.25, 1.55, -2.45], [.15, 1.5, -2.2], L.toArray()); cam.userData.look = L; cam.userData.focusPt = hd5(c.r).lerp(hd5(c.ts), .4); camAlive(cam, T0, .2); } };
+    const L = V3(0, 1.22, -.2); K.dolly(cam, k, [.08, 1.58, -2.95], [0, 1.52, -2.68], L.toArray()); cam.userData.look = L; cam.userData.focusPt = hd5(c.r).lerp(hd5(c.ts), .4); camAlive(cam, T0, .2); } };
 } }));
 // 5. "Bila arwah tahu… ayah kau ceraikan mak cik." — 1994: my mother at her dresser, the certificate in her hands; she lowers it
 S(st => ({ caption: 'Bila arwah tahu…<br>ayah kau ceraikan mak cik.', filter: SEPIA6, noSafe: true, cine: { fstop: 1.3, bloom: .9 }, setup() { const scene = puanSriRoom(), cam = K.camera(52); const ps = puanSri(); scene.add(ps);
@@ -5221,22 +5315,22 @@ S(st => ({ caption: 'masuk syarikat Firdaus sendiri.', noSafe: true, cine: { fst
     const F = hd5(c.f); cam6(cam, [lerp(1.25, 1.18, ease(k)), F.y - .05, lerp(-7.05, -7.3, ease(k))], F.clone().add(V3(-.05, -.1, 0)), F); camAlive(cam, T0, .25); } };
 } }));
 // 29. "Pintu terbuka." — the doors at the back of the hall swing in; the lobby light floods down the aisle; heads turn
-S(st => ({ caption: 'Pintu terbuka.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 2.5, flare: () => SC29.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true }), scene = c.scene, cam = K.camera(42); window.SC29 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); scene.openDoors(es(T0, 77.85, .9)); const tn = sm(T0, 78.1, .6);
+S(st => ({ caption: 'Pintu terbuka.', noSafe: true, cine: { fstop: 3.2, maxBlur: 30, bokehBoost: 4, flare: () => SC29.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true }), scene = c.scene, cam = K.camera(42); window.SC29 = scene;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); scene.openDoors(es(T0, 77.85, .9)); const tn = sm(T0, 78.1, .6);
     poseA(c, T0, { fAt: 'seat', audLook: tn > 0 ? V3(0, 1.6, 9.5) : undefined }); 
     c.pol.forEach((p, i) => { P.reset(p); at(p, POLX[i][0], POLX[i][1] + .2, PI); stand(p, T0); }); P.reset(c.a); at(c.a, 0, 11.1, PI); stand(c.a, T0);
     cam6(cam, [lerp(.45, .35, ease(k)), 1.45, lerp(-.6, .3, ease(k))], V3(0, 1.7, 9.5), V3(0, 1.6, 9.5)); camAlive(cam, T0, .3); } };
 } }));
 // 30. "Polis." — three police officers walk in, backlit by the lobby
-S(st => ({ caption: 'Polis.', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2.5, flare: () => SC30.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(36); window.SC30 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: V3(0, 1.6, 6) });
+S(st => ({ caption: 'Polis.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC30.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(36); window.SC30 = scene;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: V3(0, 1.6, 6) });
     c.pol.forEach((p, i) => { const [x, z] = POLX[i]; walkPath(p, T0, 78.2 + i * .06, [[x, z], [x * .9, z - 7.4]], 1.25, .36); P.brows(p, -.3); }); walkPath(c.a, T0, 78.3, [[0, 10.9], [0, 3.5]], 1.25, .32);
     cam6(cam, [lerp(-.15, -.1, ease(k)), 1.0, lerp(3.4, 3.1, ease(k))], V3(0, 1.75, 8.4), hd5(c.pol[1])); camAlive(cam, T0, .3); } };
 } }));
 // 31. "Dengan Aina." — Aina among them, a folder held to her chest, eyes straight ahead
-S(st => ({ caption: 'Dengan Aina.', noSafe: true, cine: { fstop: 1.1, bokehBoost: 2.5, flare: () => SC31.lobby, flareGain: 1.0, streak: .6 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(38); window.SC31 = scene;
+S(st => ({ caption: 'Dengan Aina.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC31.lobby, flareGain: 1.0, streak: .6 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(38); window.SC31 = scene;
   const fd = recordFolder(); fd.rotation.order = 'YXZ'; scene.add(fd);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: hd5(c.a) });
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: hd5(c.a) });
     c.pol.forEach((p, i) => { const [x, z] = POLX[i]; walkPath(p, T0, 78.2 + i * .06, [[x, z], [x * .9, z - 9.4]], 1.25, .36); }); const w = walkPath(c.a, T0, 78.3, [[0, 10.9], [0, 1.5]], 1.25, .32);
     c.a.updateMatrixWorld(true); const cp = LW(c.a, 0, 1.18, .2); reach(c.a, 'armL', cp.clone().add(LW(c.a, -.09, 0, 0).sub(LW(c.a, 0, 0, 0)))); reach(c.a, 'armR', cp.clone().add(LW(c.a, .09, 0, 0).sub(LW(c.a, 0, 0, 0)))); fd.position.copy(cp).add(V3(0, .02, .03)); fd.rotation.set(PI / 2 - .2, 0, 0); P.brows(c.a, -.25);
     const A = hd5(c.a); cam6(cam, [A.x - .95, A.y - .15, A.z - 3.3], A.clone().add(V3(-.1, -.3, 0)), A); camAlive(cam, T0, .25); } };
@@ -5269,7 +5363,7 @@ S(st => ({ caption: '"Mak tak nak kau jadi lebih teruk, nak."', noSafe: true, ci
 
 // ---------- in front of the stage: the arrest ----------
 const FDF = [1.0, -6.05], HZF = [-.15, -5.95], TSF = [-1.1, -6.25], AIF = [-.8, -5.3];
-function arrest6(o = {}) { const c = agm6({ fAt: 'floor', police: true, aina: true, doors: 1 }); c.key = bmwKey(2.3); c.key.rotation.order = 'YXZ'; c.scene.add(c.key); c.ring = ring6(); c.ring.scale.setScalar(2.2); c.scene.add(c.ring); return c; }
+function arrest6(o = {}) { const c = agm6({ fAt: 'floor', police: true, aina: true, doors: 1 }); c.keyK = bmwKey(2.3); c.key = new T.Group(); c.key.rotation.order = 'YXZ'; c.keyK.position.set(0, -.1, 0); c.key.add(c.keyK); { const lp = K.mesh(new T.TorusGeometry(.022, .004, 8, 24), K.mat(0xc8ccd2, { metalness: .9, roughness: .25 }), 0, -.005, 0); c.key.add(lp); } c.scene.add(c.key); c.ring = ring6(); c.ring.scale.setScalar(2.2); c.scene.add(c.ring); return c; }
 const POLX = [[-.92, 10.4], [.92, 10.4], [0, 11.95]];
 function poseF(c, T0, o = {}) { const { h, f, ts, a, pol } = c;
   poseA(c, T0, { fAt: 'floor', audLook: hd5(f), hLook: hd5(f) }); c.letter.visible = false;
@@ -5285,54 +5379,57 @@ function poseF(c, T0, o = {}) { const { h, f, ts, a, pol } = c;
 // 36. "Aku hulur kunci BMW." — in front of the stage: I hold his BMW key out to him, between two police officers
 S(st => ({ caption: 'Aku hulur kunci BMW.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 2, flare: () => SC36.truss[6], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC36 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { fLook: c.key.position }); const h = c.h, u = es(T0, 89.85, .8);
-    h.updateMatrixWorld(true); const kp = LW(h, .22, .95, .18).lerp(LW(h, .14, 1.2, .5), u); holdObj(h, 'armR', kp, c.key, V3(0, -.05, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .3 * Math.sin(T0 * 3)); c.ring.visible = false;
+    h.updateMatrixWorld(true); const kp = LW(h, .22, .95, .18).lerp(LW(h, .14, 1.2, .5), u); holdObj(h, 'armR', kp, c.key, V3(0, -.075, .0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .1 * Math.sin(T0 * 3)); c.ring.visible = false;
     const M = c.key.position.clone(); cam6(cam, [lerp(.5, .4, ease(k)), 1.55, lerp(-2.6, -2.9, ease(k))], M.clone().add(V3(0, .35, 0)), M); camAlive(cam, T0, .2); } };
 } }));
 // 37. "Nak aku hantar, bang?" — me, over his shoulder: half a smile
 S(st => ({ caption: '"Nak aku hantar, bang?"', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2, flare: () => SC37.truss[3], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC37 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.05, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .3 * Math.sin(T0 * 3)); c.ring.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.075, .0)); c.key.rotation.set(0, h.rotation.y + PI / 2, .1 * Math.sin(T0 * 3)); c.ring.visible = false;
     speak(h, T0, 92.15, 93.55); smirk(h, .55, 1); P.brows(h, .1); const H = hd5(h), F = hd5(c.f), d = H.clone().sub(F).setY(0).normalize();
     cam6(cam, [lerp(2.05, 1.95, ease(k)), 1.85, lerp(-5.3, -5.4, ease(k))], H.clone().add(V3(0, -.12, 0)), H); camAlive(cam, T0, .2); } };
 } }));
 // 38. "Aku kan driver grab." — Firdaus, close; the officer's hand closes on his arm and turns him away
 S(st => ({ caption: '"Aku kan driver grab."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2, flare: () => SC38.truss[5], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC38 = scene;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.05, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, 0); c.ring.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0); const h = c.h; h.updateMatrixWorld(true); holdObj(h, 'armR', LW(h, .14, 1.2, .5), c.key, V3(0, -.075, 0)); c.key.rotation.set(0, h.rotation.y + PI / 2, 0); c.ring.visible = false;
     const f = c.f; P.brows(f, -.5); f.parts.head.rotation.x += .12 * es(T0, 94.6, .5); const H = hd5(h), F = hd5(f), d = F.clone().sub(H).setY(0).normalize();
     cam6(cam, [lerp(-.6, -.52, ease(k)), 1.9, lerp(-6.75, -6.68, ease(k))], F.clone().add(V3(0, -.12, 0)), F); camAlive(cam, T0, .2); } };
 } }));
 // 39. "Aina hulur cincin." — Aina opens her hand to my father: the ring Firdaus gave her
 S(st => ({ caption: 'Aina hulur cincin.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 2.5, flare: () => SC39.truss[4], flareGain: .5 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(34); window.SC39 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { aArms: true, aLook: hd5(c.ts), tsLook: hd5(c.a), hLook: hd5(c.a) }); c.key.visible = false;
-    const a = c.a, u = es(T0, 95.35, .8); a.updateMatrixWorld(true); const hp = LW(a, .2, .92, .15).lerp(LW(a, .1, 1.18, .48), u); reach(a, 'armR', hp); reach(a, 'armL', LW(a, -.2, .92, .1)); c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
+    const a = c.a, u = es(T0, 95.35, .8); a.updateMatrixWorld(true); const hp = LW(a, .2, .92, .15).lerp(LW(a, .1, 1.18, .48), u); reach(a, 'armR', hp); reach(a, 'armL', LW(a, -.2, .92, .1)); a.ring.visible = false; c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
     const R = c.ring.position.clone(); cam6(cam, [lerp(-2.75, -2.55, ease(k)), 1.45, lerp(-5.7, -5.8, ease(k))], R.clone().lerp(hd5(c.a), .3), R); camAlive(cam, T0, .15); } };
 } }));
 // 40. "Jual. Bayar balik syarikat." — Aina, close, steady
 S(st => ({ caption: '"Jual. Bayar balik syarikat."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 2.5, flare: () => SC40.lobby, flareGain: .6, streak: .4 }, setup() { const c = arrest6(), scene = c.scene, cam = K.camera(38); window.SC40 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.screen.draw('transfers', T0); poseF(c, T0, { aArms: true, aLook: hd5(c.ts), tsLook: hd5(c.a), hLook: hd5(c.a) }); c.key.visible = false;
-    const a = c.a; a.updateMatrixWorld(true); reach(a, 'armR', LW(a, .1, 1.18, .48)); reach(a, 'armL', LW(a, -.2, .92, .1)); c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
+    const a = c.a; a.updateMatrixWorld(true); reach(a, 'armR', LW(a, .1, 1.18, .48)); reach(a, 'armL', LW(a, -.2, .92, .1)); a.ring.visible = false; c.ring.position.copy(handAt(a, 'armR', a.parts.armR.userData.bend)).add(V3(0, .09, 0)); c.ring.rotation.set(PI / 2 - .4, 0, 0);
     speak(a, T0, 97.1, 98.95); P.brows(a, -.15); const A = hd5(a), d = hd5(c.ts).sub(A).setY(0).normalize(); cam6(cam, A.clone().addScaledVector(d, lerp(2.0, 1.8, ease(k))).add(V3(d.z * .9, -.05, -d.x * .9)), A.clone().add(V3(0, -.12, 0)), A); camAlive(cam, T0, .2); } };
 } }));
 
 // ---------- the empty hall, later ----------
+// after the AGM: Tan Sri beside the chairman's chair (not behind it), his right hand on its backrest; Haziq across from him, both behind the board
+const TSE = [1.0, -8.8], HZE = [-.85, -9.35];
+function emptyStage(scene) { const s5 = scene.seats[SEAT_F]; s5.position.x += .6; s5.position.z -= .55; s5.rotation.y = -.5; }
+function poseTS42(ts, h, big, T0, pat) { P.reset(ts); at(ts, TSE[0], TSE[1], 0, .6); ts.rotation.y = yawTo(ts, .1, -7.3); stand(ts, T0, { arms: true, sway: .3 }); ts.updateMatrixWorld(true); big.updateMatrixWorld(true);
+  const bk = big.top.localToWorld(V3(.34, .95, -.26)).add(V3(0, .1 + .025 * Math.max(0, Math.sin((T0 - 103.3) * 9)) * pat * (T0 < 104.6 ? 1 : 0), 0)); reach(ts, 'armL', bk); reach(ts, 'armR', LW(ts, .1, .98, -.24)); }
 // 41. "Kenapa ayah biar orang hina aku?" — the hall emptied, chairs left askew; on the stage, my father and me by the chairman's chair
 S(st => ({ caption: '"Kenapa ayah biar orang hina aku?"', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, flare: () => SC41.truss[4], flareGain: .7, streak: .5 }, setup() { const c = agm6({ audience: false, fAt: 'floor' }), scene = c.scene, cam = K.camera(40); window.SC41 = scene;
   scene.children.filter(o => o.isPointLight).forEach(l => l.intensity *= .35); c.ds.forEach(d => d.visible = false); c.f.visible = c.r.visible = c.law.visible = false; c.letter.visible = false; scene.screen.draw('title', 0); scene.screenMesh.material.color.setScalar(.5);
   const r = rng(5); scene.rowSeats.forEach((s0, i) => { const ch = scene.children.find(o => o.isGroup && Math.abs(o.position.x - s0.x) < .01 && Math.abs(o.position.z - s0.z) < .01); if (ch) { ch.rotation.y = (r() - .5) * .5; ch.position.x += (r() - .5) * .1; } });
-  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts);
+  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts); emptyStage(scene);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h;
-    P.reset(ts); at(ts, .75, -8.95, 0, .6); ts.rotation.y = yawTo(ts, -.5, -8.0); stand(ts, T0, { arms: true, sway: .4 }); ts.updateMatrixWorld(true); reach(ts, 'armR', LW(ts, .08, .98, -.24)); reach(ts, 'armL', big.top.localToWorld(V3(.25, 1.0, -.34)));
-    P.reset(h); at(h, -.6, -7.95, 0, .6); h.rotation.y = yawTo(h, .75, -8.95); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); speak(h, T0, 99.65, 101.15); P.brows(h, -.25); lookAt(ts, hd5(h), .6);
+    poseTS42(ts, h, big, T0, 0); P.reset(h); at(h, HZE[0], HZE[1], 0, .6); h.rotation.y = yawTo(h, TSE[0], TSE[1]); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); speak(h, T0, 99.65, 101.15); P.brows(h, -.25); lookAt(ts, hd5(h), .6);
     cam6(cam, [lerp(-1.6, -1.3, ease(k)), lerp(1.6, 1.75, ease(k)), lerp(-1.8, -2.6, ease(k))], V3(0, 1.9, -8.4), hd5(h)); camAlive(cam, T0, .25); } };
 } }));
 // 42. "Sebab orang yang duduk kerusi ni… kena tahu rasa jadi kecil." — his hand on the chair; he turns it toward me
 S(st => ({ caption: '"Sebab orang yang duduk kerusi ni…<br>kena tahu rasa jadi kecil."', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3, flare: () => SC42.truss[3], flareGain: .6, streak: .4 }, setup() { const c = agm6({ audience: false, fAt: 'floor' }), scene = c.scene, cam = K.camera(36); window.SC42 = scene;
   scene.children.filter(o => o.isPointLight).forEach(l => l.intensity *= .35); c.ds.forEach(d => d.visible = false); c.f.visible = c.r.visible = c.law.visible = false; c.letter.visible = false; scene.screen.draw('title', 0); scene.screenMesh.material.color.setScalar(.5);
-  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; const turn = es(T0, 104.6, 1.4); big.top.rotation.y = -.7 * turn;
-    P.reset(ts); at(ts, .75, -8.95, 0, .6); ts.rotation.y = yawTo(ts, -.5, -8.0); stand(ts, T0, { arms: true, sway: .4 }); ts.updateMatrixWorld(true); reach(ts, 'armR', LW(ts, .08, .98, -.24)); big.updateMatrixWorld(true); ts.updateMatrixWorld(true); reach(ts, 'armL', big.top.localToWorld(V3(.25, 1.0, -.34)).lerp(LW(ts, -.22, .95, .1), clamp((turn - .2) / .5, 0, 1)));
-    P.reset(h); at(h, -.6, -7.95, 0, .6); h.rotation.y = yawTo(h, .75, -8.95); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); P.brows(h, -.1 + .2 * turn);
-    lookAt(ts, hd5(h), .65); speak(ts, T0, 102.3, 106.25); const H = hd5(ts), Hz = hd5(h);
-    cam6(cam, [lerp(-1.7, -1.5, ease(k)), 2.35, lerp(-6.05, -6.4, ease(k))], H.clone().lerp(Hz, .35).add(V3(0, -.25, 0)), H); camAlive(cam, T0, .2); } };
+  const big = scene.seats[SEAT_TS]; const ts = c.ts; scene.attach(ts); emptyStage(scene);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const h = c.h; const turn = es(T0, 103.3, .6);
+    poseTS42(ts, h, big, T0, turn); P.reset(h); at(h, HZE[0], HZE[1], 0, .6); h.rotation.y = yawTo(h, TSE[0], TSE[1]); stand(h, T0, { arms: true }); restArms(h, T0, .09); lookAt(h, hd5(ts), .8); P.brows(h, -.1 + .2 * turn);
+    lookAt(ts, V3(.1, 1.35, -8.75).lerp(V3(-.7, 1.65, -8.3), sm(T0, 104.9, .7)), .7); speak(ts, T0, 102.3, 106.25); const H = hd5(ts), Hz = hd5(h);
+    cam6(cam, [lerp(1.0, .9, ease(k)), 1.8, lerp(-6.2, -6.42, ease(k))], H.clone().lerp(V3(.2, 1.45, -8.95), .3), H); camAlive(cam, T0, .2); } };
 } }));
 
 // ---------- that afternoon: the ride ----------
@@ -5442,4 +5539,29 @@ S(st => ({ caption: 'Untuk ayah aku.', noSafe: true, cine: { fstop: 1.6, flare: 
     const o = sm(T0, 138.2, 1.0), fade = sm(T0, 140.4, 1.0);
     setT(`<div style="position:absolute;inset:0;background:rgba(0,0,0,${.35 * o + .65 * fade})"></div><div style="position:absolute;top:38%;left:0;right:0;opacity:${o * (1 - fade)}"><div style="font-size:1.6em;letter-spacing:.3em;color:#ffd24a">TAMAT</div><div style="font-size:.46em;letter-spacing:.3em;color:#f6f0e2;margin-top:.9em">KONONNYA DRIVER GRAB</div><div style="font-size:.36em;letter-spacing:.26em;color:#f6f0e2;opacity:.7;margin-top:.5em">TERIMA KASIH SEBAB IKUT SAMPAI HABIS</div></div>`, 1);
     cam6(cam, [lerp(.6, .55, ease(k)), 1.6, lerp(-1.35, -1.2, ease(k))], V3(-.3, 1.3, 3), hd5(ts)); camAlive(cam, T0, .15); } };
+} }));
+
+// ============ STINGER after TAMAT: the lockup, the same night ============
+const VO7 = 142.5;   // the stinger's voice starts here (voice_lokap.wav)
+/** Firdaus on the bench, the same night: elbows in, eyes on his empty hands (no watch, no ring of keys, nothing) */
+function fLok(f, T0) { seat6(f, .15, -1.27, 0, .46); sitLife(f, T0, { br: .55, blink: 4.8, look: .004 }); f.updateMatrixWorld(true);
+  const j = .012 * Math.sin(T0 * .45); reach(f, 'armL', front6(f, .3, .7 + j, -.1)); reach(f, 'armR', front6(f, .3, .7 - j, .1));
+  lookAt(f, front6(f, .3, .66, 0), .95); f.parts.head.rotation.x += .22; P.brows(f, -.22); }
+// 57. "Dan Firdaus… malam tu… dia tidur dalam lokap." — black, the cell door clangs; then through the bars: Firdaus alone on the concrete bench
+S(st => ({ caption: '', noSafe: true, cine: { fstop: 3.2, maxBlur: 24, bokehBoost: 3, flare: () => SC57.tube, flareGain: .8, streak: .5 }, setup() { const scene = lokap(), cam = K.camera(40); window.SC57 = scene;
+  const f = firdausLokap(); scene.add(f);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.flick(T0); fLok(f, T0);
+    capAt(T0, [[0, ''], [VO7 - .05, 'Dan Firdaus…'], [VO7 + 2.0, 'malam tu…<br>dia tidur dalam lokap.']]);
+    const blk = 1 - sm(T0, 141.95, .8), lo = sm(T0, 142.7, .7) * (1 - sm(T0, 146.6, .8));
+    setT(`<div style="position:absolute;inset:0;background:rgba(0,0,0,${blk})"></div><div style="position:absolute;top:9%;left:0;right:0;opacity:${lo}"><div style="font-size:.34em;letter-spacing:.32em;color:#f6f0e2">LOKAP IPD DANG WANGI</div><div style="font-size:.26em;letter-spacing:.3em;color:#f6f0e2;opacity:.7;margin-top:.5em">MALAM YANG SAMA</div></div>`, 1);
+    const H = hd5(f); cam6(cam, [lerp(.5, .42, ease(k)), lerp(1.3, 1.24, ease(k)), lerp(1.85, 1.5, ease(k))], H.clone().add(V3(0, -.12, 0)), H); camAlive(cam, T0, .12); } };
+} }));
+// 58. "Kali ini… tak ada siapa datang jamin dia." — the camera drifts off him, down the empty corridor; at its far end the duty-room door swings shut; dark
+S(st => ({ caption: '', noSafe: true, cine: { fstop: 2.6, maxBlur: 24, bokehBoost: 3, flare: () => SC58.tube, flareGain: .7, streak: .5 }, setup() { const scene = lokap(), cam = K.camera(46); window.SC58 = scene;
+  const f = firdausLokap(); scene.add(f);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.flick(T0); fLok(f, T0); scene.farDoor(es(T0, 150.9, .9));
+    capAt(T0, [[0, 'Kali ini…'], [VO7 + 6.9, 'Kali ini…<br>tak ada siapa datang jamin dia.'], [151.7, '']]);
+    const blk = sm(T0, 151.8, 1.0); setT(`<div style="position:absolute;inset:0;background:rgba(0,0,0,${blk})"></div>`, 1);
+    const p = es(T0, 148.6, 2.4), H = hd5(f), D = V3(-6.9, 1.15, 1.95);
+    cam6(cam, [lerp(-.15, -.75, p), lerp(1.35, 1.5, p), lerp(1.7, 2.4, p)], H.clone().add(V3(0, -.1, 0)).lerp(D, p), H.clone().lerp(D, p)); camAlive(cam, T0, .1); } };
 } }));
