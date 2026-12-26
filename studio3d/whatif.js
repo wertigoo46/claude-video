@@ -1647,6 +1647,105 @@
   /** Steel plate (catching roti). */
   function steelPlate(r = .16) { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [r * .7, 0], [r, .025], [r * 1.02, .03]].map(([a, b]) => new THREE.Vector2(a, b)), 48), new THREE.MeshStandardMaterial({ color: 0xdfe4e8, metalness: .9, roughness: .18, side: THREE.DoubleSide }))); return g; }
   Object.assign(K, { DAL, rotiDisc, rotiRain, rotiDrape, dalRain, dalPuddle, oilPatch, longkang, stormCloud, tiffin, plasticBag, steelPlate });
+  // ---------- king crab (What If #11) ----------
+  const CRABC = { shell: new THREE.Color(0x9a2a26), deep: new THREE.Color(0x521418), plum: new THREE.Color(0x7e3846), belly: new THREE.Color(0xf0e0c8), spike: new THREE.Color(0xd2583a), tip: new THREE.Color(0x3a0c0c), joint: new THREE.Color(0xd8b8a0) };
+  const sstep = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  let crabMatC = null, crabEyeM = null; const crabGeoC = {};
+  function crabMat() { return crabMatC || (crabMatC = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .6, clearcoatRoughness: .28 })); }
+  function colorize(geo, fn) { const p = geo.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const col = fn(i); c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); return geo; }
+  /** shell colour from the surface normal (top dark red-plum, cream belly) and spike height (orange spike, dark tip) */
+  function crabColor(ny, sp, mottle = 0) { const c = CRABC.belly.clone().lerp(CRABC.plum, sstep(-.5, -.05, ny)).lerp(CRABC.shell, sstep(-.1, .45, ny)); c.lerp(CRABC.deep, .35 * sstep(.4, 1, ny) + mottle); if (sp > 0) { c.lerp(CRABC.spike, Math.min(1, sp * 1.6)); c.lerp(CRABC.tip, sstep(.55, 1, sp)); } return c; }
+  /** merge geometries (position, normal, color) into one non-indexed geometry */
+  function mergeGeos(list) { const gs = list.map(g => g.index ? g.toNonIndexed() : g); let n = 0; gs.forEach(g => n += g.attributes.position.count);
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0;
+    gs.forEach(g => { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); C.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; });
+    const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(P, 3)); m.setAttribute('normal', new THREE.BufferAttribute(N, 3)); m.setAttribute('color', new THREE.BufferAttribute(C, 3)); return m; }
+  /** one conical spike at point P along direction D (base radius rb, height h): orange base, dark tip; base sunk into the surface */
+  const _up = new THREE.Vector3(0, 1, 0);
+  function spikeGeo(P, D, rb, h, seg = 9) { const g = new THREE.ConeGeometry(rb, h, seg, 2); g.translate(0, h / 2 - h * .18, 0); const q = new THREE.Quaternion().setFromUnitVectors(_up, D.clone().normalize()); g.applyQuaternion(q); g.translate(P.x, P.y, P.z);
+    const p = g.attributes.position; colorize(g, i => { const k = new THREE.Vector3(p.getX(i) - P.x, p.getY(i) - P.y, p.getZ(i) - P.z).dot(D.clone().normalize()) / h; return CRABC.shell.clone().lerp(CRABC.spike, sstep(.1, .55, k)).lerp(CRABC.tip, sstep(.6, 1, k)); }); return g; }
+  /** carapace: pentagon/heart shell, narrower in front, studded with sharp spikes (bigger at the front, sides and centre) */
+  function carapaceGeo() { if (crabGeoC.cara) return crabGeoC.cara;
+    const base = new THREE.SphereGeometry(1, 96, 64), p = base.attributes.position, R = rng(21);
+    const shape = (x, y, z) => { let X = x, Y = y, Z = z; X *= 1 - .26 * Math.max(0, z) + .06 * Math.max(0, -z); if (Y < 0) Y *= .45; Y += .22 * (1 - x * x) * Math.max(0, y) + .04 * Math.sin(x * 9 + 1) * Math.sin(z * 7) * Math.max(0, y); return new THREE.Vector3(X * .17, Y * .078, Z * .155); };
+    for (let i = 0; i < p.count; i++) { const v = shape(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, v.x, v.y, v.z); }
+    base.computeVertexNormals(); colorize(base, i => { const ny = base.attributes.normal.getY(i), x = p.getX(i), z = p.getZ(i); return crabColor(ny, 0, .14 * (Math.sin(x * 90) * Math.sin(z * 70 + 2) * .5 + .5)); });
+    const list = [base], dirAt = (x, y, z) => { const e = 1e-3, a = shape(x, y, z), n = shape(x * (1 + e), y * (1 + e), z * (1 + e)).sub(a).normalize(); return [a, n]; };
+    for (let k = 0; k < 260; k++) { const th = Math.acos(1 - R() * 1.1), ph = R() * 6.283; const [P, N] = dirAt(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); list.push(spikeGeo(P, N.add(V3(0, .25, 0)), .005 + R() * .004, .008 + R() * .013)); }
+    [[.55, .3, .78, .036], [-.55, .3, .78, .036], [.3, .55, .78, .03], [-.3, .55, .78, .03], [.85, .25, .2, .03], [-.85, .25, .2, .03], [.7, .4, -.4, .026], [-.7, .4, -.4, .026], [0, .75, .2, .028], [.2, .8, -.3, .024], [-.2, .8, -.3, .024], [0, .6, -.75, .022]].forEach(([x, y, z, h]) => { const [P, N] = dirAt(...new THREE.Vector3(x, y, z).normalize().toArray()); list.push(spikeGeo(P, N.add(V3(0, .3, 0)), h * .32, h)); });
+    return crabGeoC.cara = mergeGeos(list); }
+  /** a leg/arm segment along +x (length L, radius r0 -> r1), slightly flattened, studded with sharp spikes on top and sides;
+   *  pointed = tapering leg tip / claw finger; pale = cream finger with white teeth on the inner edge */
+  function segGeo(L, r0, r1, nSp, seed, pointed = false, pale = false) { const key = [L, r0, r1, nSp, seed, pointed, pale].join(); if (crabGeoC[key]) return crabGeoC[key];
+    const base = new THREE.CylinderGeometry(1, 1, 1, 32, 24, false), p = base.attributes.position, R = rng(seed);
+    const rad = u => { let r = r0 + (r1 - r0) * u; if (pointed) r *= Math.max(.05, 1 - u ** 1.6) ** .6; return r * (1 + .1 * Math.sin(u * Math.PI) - .1 * sstep(.9, 1, u) - .1 * (1 - sstep(0, .1, u))); };
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = y + .5, r = rad(u); p.setXYZ(i, u * L, x * r, z * r * .86); }
+    base.computeVertexNormals();
+    colorize(base, i => { const ny = base.attributes.normal.getY(i), xu = p.getX(i) / L; if (pale) return CRABC.belly.clone().lerp(CRABC.spike, .45 * sstep(.1, 1, ny) * (1 - xu)).lerp(new THREE.Color(0xfffaf0), .4 * sstep(.3, 1, -ny)).lerp(CRABC.tip, .55 * sstep(.88, 1, xu));
+      const c = CRABC.belly.clone().lerp(CRABC.plum, sstep(-.85, -.45, ny)).lerp(CRABC.shell, sstep(-.5, .1, ny)).lerp(CRABC.deep, .3 * sstep(.4, 1, ny)); c.lerp(CRABC.joint, .65 * (sstep(.93, 1, xu) + 1 - sstep(0, .06, xu))); if (pointed) c.lerp(CRABC.tip, .85 * sstep(.75, 1, xu)); return c; });
+    const list = [base];
+    for (let k = 0; k < nSp; k++) { const u = .1 + R() * .8, a = (R() - .5) * (pale ? 1.2 : 3.3), r = rad(u); const D = V3(.35, Math.cos(a), Math.sin(a) * .86).normalize(); list.push(spikeGeo(V3(u * L, Math.cos(a) * r * .92, Math.sin(a) * r * .8), D, r * (.15 + R() * .08), r * (.28 + R() * .34))); }
+    if (pale) for (let k = 0; k < 6; k++) { const u = .15 + k * .12, r = rad(u); const t = spikeGeo(V3(u * L, -r * .9, 0), V3(.2, -1, 0), r * .22, r * .5, 6); colorize(t, () => new THREE.Color(0xfffcf4)); list.push(t); }
+    return crabGeoC[key] = mergeGeos(list); }
+  function knobGeo(r) { const key = 'k' + r; return crabGeoC[key] || (crabGeoC[key] = colorize(new THREE.SphereGeometry(r * .72, 24, 16), () => CRABC.plum.clone().lerp(CRABC.joint, .3))); }
+  function palmGeo() { if (crabGeoC.palm) return crabGeoC.palm; const base = new THREE.SphereGeometry(1, 64, 44), p = base.attributes.position, R = rng(33);
+    const shape = (x, y, z) => { const k = 1 + .25 * Math.max(0, x); return V3((x + 1) * .056, y * .042 * k, z * .036 * k); };
+    for (let i = 0; i < p.count; i++) { const v = shape(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, v.x, v.y, v.z); }
+    base.computeVertexNormals(); colorize(base, i => crabColor(base.attributes.normal.getY(i) * .9 + .15, 0));
+    const list = [base]; for (let k = 0; k < 46; k++) { const d = V3((R() - .5) * 1.8, -.15 + R() * 1.15, (R() - .5) * 1.7).normalize(), P = shape(d.x, d.y, d.z), N = shape(d.x * 1.001, d.y * 1.001, d.z * 1.001).sub(P).normalize(); list.push(spikeGeo(P, N, .005 + R() * .003, .008 + R() * .01)); }
+    return crabGeoC.palm = mergeGeos(list); }
+  /** Live king crab: spiky red shell, 6 jointed walking legs, two claws (right one bigger), eye stalks, antennae.
+   *  Origin on the ground under the shell. .update(t, { walk: 0..1, ph: gait phase, pinch: 0..1 closed, snap: 0..1, raise: 0..1, flail: 0..1, wave }) */
+  function kingCrab(s = 1) {
+    const g = new THREE.Group(), body = new THREE.Group(), M = crabMat(); body.position.y = .282; g.add(body); g.body = body;
+    const sh = new THREE.Mesh(carapaceGeo(), M); sh.castShadow = true; body.add(sh);
+    const ro = new THREE.Mesh(segGeo(.075, .016, .01, 6, 41, true), M); ro.position.set(0, .03, .13); ro.rotation.y = -Math.PI / 2; ro.rotation.z = .35; body.add(ro);
+    crabEyeM = crabEyeM || new THREE.MeshPhysicalMaterial({ color: 0x0a0606, roughness: .08, clearcoat: 1 });
+    const eyes = [-1, 1].map(m => { const st = new THREE.Mesh(segGeo(.045, .008, .007, 0, 1), M); st.position.set(m * .028, .035, .128); st.rotation.set(0, -Math.PI / 2 + m * .35, .9); body.add(st);
+      const e = new THREE.Mesh(new THREE.SphereGeometry(.012, 20, 14), crabEyeM); e.position.set(.045, 0, 0); st.add(e); return st; });
+    [-1, 1].forEach(m => { const c = new THREE.CatmullRomCurve3([V3(m * .02, .02, .14), V3(m * .05, .06, .22), V3(m * .09, .05, .3), V3(m * .12, .02, .34)]); const a = new THREE.Mesh(new THREE.TubeGeometry(c, 20, .0028, 6), M); colorize(a.geometry, () => CRABC.shell); body.add(a); });
+    const legs = [];
+    [1, -1].forEach(m => { const wr = new THREE.Group(); wr.rotation.y = m > 0 ? 0 : Math.PI; body.add(wr);
+      [[.075, -.55], [.005, -.05], [-.065, .42]].forEach(([z, fan], i) => {
+        const hip = new THREE.Group(); hip.position.set(.13, -.012, m > 0 ? z : -z); wr.add(hip);
+        const f = new THREE.Mesh(segGeo(.3, .034, .028, 26, 50 + i), M); f.castShadow = true; hip.add(f); hip.add(new THREE.Mesh(knobGeo(.03), M));
+        const knee = new THREE.Group(); knee.position.x = .3; hip.add(knee); knee.add(new THREE.Mesh(knobGeo(.026), M));
+        const tb = new THREE.Mesh(segGeo(.3, .029, .021, 24, 60 + i), M); tb.castShadow = true; knee.add(tb);
+        const an = new THREE.Group(); an.position.x = .3; knee.add(an); an.add(new THREE.Mesh(knobGeo(.019), M));
+        const dc = new THREE.Mesh(segGeo(.14, .021, .017, 8, 70 + i, true), M); an.add(dc);
+        legs.push({ hip, knee, an, m, fan, i, j: legs.length });
+      }); });
+    const claws = [1, -1].map(m => { const wr = new THREE.Group(); wr.rotation.y = m > 0 ? 0 : Math.PI; body.add(wr); const k = m > 0 ? 1.22 : 1;
+      const hip = new THREE.Group(); hip.position.set(.1, -.005, m > 0 ? .095 : -.095); hip.scale.setScalar(k); wr.add(hip); hip.add(new THREE.Mesh(knobGeo(.028), M));
+      hip.add(new THREE.Mesh(segGeo(.17, .032, .03, 16, 80), M));
+      const el = new THREE.Group(); el.position.x = .17; hip.add(el); el.add(new THREE.Mesh(knobGeo(.028), M)); el.add(new THREE.Mesh(segGeo(.12, .03, .033, 14, 81), M));
+      const wrist = new THREE.Group(); wrist.position.x = .12; el.add(wrist); const palm = new THREE.Mesh(palmGeo(), M); palm.castShadow = true; wrist.add(palm);
+      const fx = new THREE.Mesh(segGeo(.09, .02, .014, 3, 82, true, true), M); fx.position.set(.105, -.012, 0); fx.rotation.z = -.08; wrist.add(fx);
+      const mv = new THREE.Group(); mv.position.set(.1, .016, 0); wrist.add(mv); const mf = new THREE.Mesh(segGeo(.085, .017, .012, 3, 83, true, true), M); mf.rotation.set(Math.PI, 0, -.06); mv.add(mf);
+      return { hip, el, wrist, mv, m }; });
+    g.legs = legs; g.claws = claws; g.eyes = eyes; g.scale.setScalar(s); g.isCrab = true;
+    g.update = (t, o = {}) => { const w = o.walk || 0, ph = o.ph !== undefined ? o.ph : t * 9, fl = o.flail || 0, rz = o.raise || 0;
+      legs.forEach(L => { const off = (L.i + (L.m > 0 ? 0 : 1)) % 2 ? Math.PI : 0, sw = Math.sin(ph + off) * .32 * w, lf = Math.max(0, Math.cos(ph + off)) * .3 * w;
+        const fw = fl ? Math.sin(t * (11 + L.j * 1.7) + L.j * 2) * .5 * fl : 0;
+        L.hip.rotation.set(0, (L.fan + sw + fw * .6) * (L.m > 0 ? 1 : -1), .45 + lf + fl * .35 + fw * .3, 'YXZ'); L.knee.rotation.z = -1.9 + fl * .9 + fw * .4; L.an.rotation.z = -.4 + fl * .3; });
+      const pinch = o.snap ? .5 + .5 * Math.sin(t * 16 + 1) : (o.pinch !== undefined ? o.pinch : .3), wave = o.wave ? Math.sin(t * 6) * .2 * o.wave : 0;
+      claws.forEach((C, ci) => { const fw = fl ? Math.sin(t * 9 + ci * 3) * .4 * fl : 0; C.hip.rotation.set(0, (-1.0 - .2 * rz + fw * .5) * (C.m > 0 ? 1 : -1), .22 + 1.05 * rz + wave + fw, 'YXZ'); C.el.rotation.set(0, (-1.15 + .55 * rz) * (C.m > 0 ? 1 : -1), -.15 + .5 * rz, 'YXZ'); C.wrist.rotation.z = .1 - .35 * rz; C.mv.rotation.z = .55 * (1 - pinch); });
+      body.position.y = .282 + (w ? Math.abs(Math.sin(ph)) * .012 : 0) - fl * .02; body.rotation.z = w ? Math.sin(ph) * .03 : 0; eyes.forEach((e, i) => { e.rotation.z = .9 + Math.sin(t * 3 + i) * .12; });
+    };
+    g.update(0); return g;
+  }
+  /** Many crabs drawn with one InstancedMesh per crab part (cheap): items [{ x, y, z, ry, rx, rz, s, ph, walk, flail, raise }].
+   *  .update(t, fn(i, item, t) -> mutate item) */
+  function crabSwarm(items) {
+    const tpl = kingCrab(1), g = new THREE.Group(), parts = []; tpl.updateMatrixWorld(true);
+    tpl.traverse(o => { if (o.isMesh) { const im = new THREE.InstancedMesh(o.geometry, o.material, items.length); im.castShadow = true; im.frustumCulled = false; g.add(im); parts.push([o, im]); } });
+    const root = new THREE.Group(); root.add(tpl); g.items = items;
+    g.update = (t, fn) => { items.forEach((it, i) => { if (fn) fn(i, it, t); tpl.position.set(0, 0, 0); tpl.scale.setScalar(it.hide ? 1e-4 : (it.s || 1)); root.position.set(it.x, it.y || 0, it.z); root.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ');
+      tpl.update(t + (it.to || 0), { walk: it.walk || 0, ph: it.ph, flail: it.flail || 0, raise: it.raise || 0, pinch: it.pinch, snap: it.snap }); root.updateMatrixWorld(true); parts.forEach(([o, im]) => im.setMatrixAt(i, o.matrixWorld)); });
+      parts.forEach(([, im]) => im.instanceMatrix.needsUpdate = true); };
+    g.update(0); return g;
+  }
+  Object.assign(K, { kingCrab, crabSwarm });
   Object.assign(K, { riceCooker, tudungSaji, ricePlate, nasiLemakPlate, potato, potatoStall, breadShelf, kopiah, pedestal, lightBeam });
   Object.assign(K, { lumpy, ayamGepuk, sambal, chili, ayamGepukSet, lesung, flames, warung, toiletBlock, chickenStall, newsTV, calendar, kopitiamSet, milkCarton, bottle, can, chips, shelfUnit, conbini, stockShop, powerPole, wire, cloud, pottedPlant, busStop });
   Object.assign(K, { fitSign, plasticChair, plasticStool, mamakTable, tehTarik, rotiCanai, maggiGoreng, nasiLemak, tvSet, ceilingFan, shoplot, mamakShop, breadPack, motorbike, helmet, scarf, chatPhone, wallClock, teaStream, teaPuddle, steam });
