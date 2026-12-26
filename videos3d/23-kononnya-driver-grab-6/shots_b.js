@@ -109,20 +109,20 @@ S(st => ({ caption: 'masuk syarikat Firdaus sendiri.', noSafe: true, cine: { fst
     const F = hd5(c.f); cam6(cam, [lerp(1.25, 1.18, ease(k)), F.y - .05, lerp(-7.05, -7.3, ease(k))], F.clone().add(V3(-.05, -.1, 0)), F); camAlive(cam, T0, .25); } };
 } }));
 // 29. "Pintu terbuka." — the doors at the back of the hall swing in; the lobby light floods down the aisle; heads turn
-S(st => ({ caption: 'Pintu terbuka.', noSafe: true, cine: { fstop: 3.2, maxBlur: 30, bokehBoost: 4, flare: () => SC29.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true }), scene = c.scene, cam = K.camera(42); window.SC29 = scene;
+S(st => ({ caption: 'Pintu terbuka.', noSafe: true, cine: { fstop: 3.2, maxBlur: 30, bokehBoost: 4, flare: () => SC29.lobbyLamps[6].position, flareGain: .45, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true }), scene = c.scene, cam = K.camera(42); window.SC29 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); scene.openDoors(es(T0, 77.85, .9)); const tn = sm(T0, 78.1, .6);
     poseA(c, T0, { fAt: 'seat', audLook: tn > 0 ? V3(0, 1.6, 9.5) : undefined }); 
     c.pol.forEach((p, i) => { P.reset(p); at(p, POLX[i][0], POLX[i][1] + .2, PI); stand(p, T0); }); P.reset(c.a); at(c.a, 0, 11.1, PI); stand(c.a, T0);
     cam6(cam, [lerp(.45, .35, ease(k)), 1.45, lerp(-.6, .3, ease(k))], V3(0, 1.7, 9.5), V3(0, 1.6, 9.5)); camAlive(cam, T0, .3); } };
 } }));
 // 30. "Polis." — three police officers walk in, backlit by the lobby
-S(st => ({ caption: 'Polis.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC30.lobby, flareGain: 1.2, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(36); window.SC30 = scene;
+S(st => ({ caption: 'Polis.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC30.lobbyLamps[6].position, flareGain: .45, streak: .7 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(36); window.SC30 = scene;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: V3(0, 1.6, 6) });
     c.pol.forEach((p, i) => { const [x, z] = POLX[i]; walkPath(p, T0, 78.2 + i * .06, [[x, z], [x * .9, z - 7.4]], 1.25, .36); P.brows(p, -.3); }); walkPath(c.a, T0, 78.3, [[0, 10.9], [0, 3.5]], 1.25, .32);
     cam6(cam, [lerp(-.15, -.1, ease(k)), 1.0, lerp(3.4, 3.1, ease(k))], V3(0, 1.75, 8.4), hd5(c.pol[1])); camAlive(cam, T0, .3); } };
 } }));
 // 31. "Dengan Aina." — Aina among them, a folder held to her chest, eyes straight ahead
-S(st => ({ caption: 'Dengan Aina.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC31.lobby, flareGain: 1.0, streak: .6 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(38); window.SC31 = scene;
+S(st => ({ caption: 'Dengan Aina.', noSafe: true, cine: { fstop: 3.5, maxBlur: 30, bokehBoost: 4, flare: () => SC31.lobbyLamps[6].position, flareGain: .45, streak: .6 }, setup() { const c = agm6({ fAt: 'seat', police: true, aina: true, doors: 1 }), scene = c.scene, cam = K.camera(38); window.SC31 = scene;
   const fd = recordFolder(); fd.rotation.order = 'YXZ'; scene.add(fd);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.lobbyLife(T0); scene.screen.draw('transfers', T0); poseA(c, T0, { fAt: 'seat', audLook: hd5(c.a) });
     c.pol.forEach((p, i) => { const [x, z] = POLX[i]; walkPath(p, T0, 78.2 + i * .06, [[x, z], [x * .9, z - 9.4]], 1.25, .36); }); const w = walkPath(c.a, T0, 78.3, [[0, 10.9], [0, 1.5]], 1.25, .32);
