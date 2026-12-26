@@ -9,7 +9,7 @@ The user's decision: the series ends at **Episod 6**.
 | 3 | `19-kononnya-driver-grab-3` | done |
 | 4 | `21-kononnya-driver-grab-4` | done (cliffhanger: did Ayah know all along, or is he setting a trap?) |
 | 5 | `22-kononnya-driver-grab-5` | done (thumbnail, caption, poster, thank-you poster) |
-| 6 | — | concept agreed in part; script not written yet |
+| 6 | — | concept agreed (closed ending); script not written yet |
 
 ## Rough outline
 - **Ep5: Perangkap.**
@@ -21,7 +21,7 @@ The user's decision: the series ends at **Episod 6**.
   - Everything is exposed in front of everyone, and Firdaus falls.
   - The truth about Arwah Puan Sri comes out. Aina regrets it.
   - Ayah and Haziq are resolved.
-  - One last small chill that leaves room for a second season.
+  - One last soft chill that closes the story. The user wants no second season.
 
 ## Ep5 script facts (keep for Ep6)
 - Ayah's trap: Firdaus stole RM40 juta. Ayah lets him feel he has won until he signs it himself.
@@ -55,7 +55,9 @@ The user's decision: the series ends at **Episod 6**.
   - Haziq hands back the BMW key: "Nak aku hantar, bang? Aku kan driver grab."
   - Aina offers back the ring. Haziq: "Jual. Bayar balik syarikat."
   - Ayah: "Orang yang duduk kerusi ni… kena tahu rasa jadi kecil." He hands Haziq the chair.
-- **Last chill (pending the user's choice).**
-  - A: a second page of the will: "Haziq, ada seorang lagi anak ayah kau…" (recommended)
-  - B: Firdaus in the police car: "RM40 juta tu… bukan aku seorang yang ambil."
+- **Ending (the user's choice: closed, no season 2): "Satu trip terakhir".**
+  - That night Haziq drives his old car, as on the reunion night in Ep1. A Grab booking comes in, and the passenger is Ayah. From the back seat: "Hantar ayah… jumpa mak kau."
+  - At Arwah Puan Sri's grave there are already fresh flowers, with a card: "Terima kasih sebab maafkan saya. — R." This is a soft chill that closes Rina's story, not a new mystery.
+  - Ayah apologises for the first time, to Arwah Puan Sri and to Haziq.
+  - The last lines echo Ep1's opening: "Malam tu… dia orang panggil aku driver grab." / "Malam ni… aku memang driver." / "Untuk ayah aku."
 - No forced comment ending. About 200–230 words, roughly 2:00–2:20.
