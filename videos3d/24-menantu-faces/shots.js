@@ -5202,30 +5202,42 @@ function hairShell(p, spec) {
 }
 const lerpKeys = (keys, x) => { for (let i = 1; i < keys.length; i++) if (x <= keys[i][0]) { const [a, ya] = keys[i - 1], [b, yb] = keys[i], t = (x - a) / (b - a), u = t * t * (3 - 2 * t); return ya + (yb - ya) * u; } return keys[keys.length - 1][1]; };
 const GX = (x, c, s) => Math.exp(-(((x - c) / s) ** 2));
-/** DIN: a classy two-block. Short faded sides and back; a longer top with volume, swept up and over from a soft side part */
+/** DIN: two-block, after the user's reference. A full textured top in chunky locks, the fringe falling forward onto the forehead
+    to just above the brows with pointed tips; the top overhangs very short faded sides; a tapered nape */
 function twoBlock(p, hex, skinHex) {
-  const hc = new T.Color(hex), sc = new T.Color(hex).lerp(new T.Color(skinHex), .16), lt = new T.Color(hex).lerp(new T.Color(0x6a5040), .25);
-  const line = (a, X, Z) => lerpKeys([[0, .402], [.3, .398], [.5, .378], [.75, .35], [1.05, .305], [1.2, .23], [1.3, .3], [1.75, .22], [2.3, .11], [PI, .07]], a);
-  const block = a => lerpKeys([[0, .402], [.5, .392], [1.0, .392], [1.8, .375], [2.5, .35], [PI, .34]], a);
+  const hc = new T.Color(hex), lt = new T.Color(hex).lerp(new T.Color(0x6a4c3a), .32), sk = new T.Color(skinHex);
   const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  return hairShell(p, { rough: .55, line,
-    thick: (X, Y, Z, a) => { const B = sstep(-.003, .005, Y - block(a)), front = Z > 0 ? GX(a, 0, .55) : 0;
-      const top = .018 + .024 * front * GX(Y, .44, .045) + .011 * GX(Y, .5, .06) - .0045 * GX(X, -.072, .005) * (Z > -.05 ? 1 : 0) * sstep(.37, .4, Y);
-      const u = X - .45 * Math.max(Z, 0) + .02, groove = (.0008 * Math.sin(u * 300) + .0006 * Math.sin(u * 517 + 1.3) + .0005 * Math.sin(u * 190 + Z * 40)) * sstep(.39, .43, Y);
-      return .0075 + (top - .0075 + groove) * B; },
-    col: (X, Y, Z, a) => { const B = sstep(-.003, .005, Y - block(a)), f = sstep(line(a), block(a), Y), nz = ((Math.sin(X * 12.9898e3 + Y * 78.233e3 + Z * 37.719e3) * 43758.5453) % 1 + 1) % 1 * .12 - .06, c = hc.clone().lerp(new T.Color(skinHex), clamp(.06 + .42 * (1 - f) ** 1.5 + nz)).lerp(hc, B); if (B > .5) { const u = X - .45 * Math.max(Z, 0); c.lerp(lt, .35 * Math.max(0, Math.sin(u * 300) * .6 + Math.sin(u * 517 + 1.3) * .4)); } return [c.r, c.g, c.b]; } });
+  // chunky locks that curl as they come down from the crown (the angle twists with height), uneven sizes
+  const tw = (a, Y) => a + .9 * Math.max(0, .47 - Y) * (a < 1.2 ? 1 : .3);
+  const lock = (a, Y = .4) => { const b = tw(a, Y); return .55 * Math.sin(b * 9 + .4) + .3 * Math.sin(b * 16 + 2.3) + .15 * Math.sin(b * 27 + 1.1); };
+  const tips = a => { const b = tw(a, .35); return .016 * Math.max(0, Math.sin(b * 9 + .4)) ** 3 + .01 * Math.max(0, Math.sin(b * 16 + 2.3)) ** 3; };
+  const line = (a) => a < .8 ? lerpKeys([[0, .362], [.3, .354], [.55, .354], [.8, .362]], a) + .018 * GX(a, .16, .07) - tips(a) * (1 - sstep(.6, .8, a)) * (1 - GX(a, .16, .08))
+    : lerpKeys([[.8, .362], [1.0, .31], [1.15, .24], [1.3, .3], [1.75, .22], [2.3, .11], [PI, .075]], a);
+  const block = a => a < .7 ? line(a) - .002 : lerpKeys([[.7, line(.7) - .002], [.95, .372], [1.8, .372], [2.5, .345], [PI, .335]], a);
+  return hairShell(p, { rough: .62, line,
+    thick: (X, Y, Z, a) => { const B = sstep(-.004, .004, Y - block(a)), e = sstep(0, .025, Y - line(a)) * (a < .8 ? 1 : 0) + (a < .8 ? 0 : 1);
+      const top = .02 + .034 * GX(Y, .49, .085) + (Z > 0 ? .014 * GX(a, 0, .8) * GX(Y, .42, .05) : 0) + .006 * lock(a, Y) * sstep(.33, .41, Y) + .0009 * Math.sin(tw(a, Y) * 58);
+      return .0055 + (top * (.4 + .6 * e) - .0055) * B; },
+    col: (X, Y, Z, a) => { const B = sstep(-.004, .004, Y - block(a)), f = sstep(line(a), block(a), Y), nz = ((Math.sin(X * 12989.8 + Y * 78233 + Z * 37719) * 43758.5453) % 1 + 1) % 1 * .12 - .06;
+      const side = hc.clone().lerp(sk, clamp(.08 + .45 * (1 - f) ** 1.5 + nz)), topc = hc.clone().lerp(lt, clamp(.4 * (lock(a, Y) * .5 + .5) ** 2 + .12 * Math.max(0, Math.sin(tw(a, Y) * 58))));
+      const c = side.lerp(topc, B); return [c.r, c.g, c.b]; } });
 }
-/** ARIF: a classy middle part. A clean centre parting, two curtains curving down to the temples, tapered sides, a little sheen */
+/** ARIF: a classy middle part (reference: classic centre-part curtains). A neat centre parting with lift at the roots, two smooth
+    curtains falling either side of the forehead in a V to brow level at the temples, tapered low-faded sides, a pomade sheen */
 function middlePart(p, hex, skinHex) {
-  const hc = new T.Color(hex), lt = new T.Color(hex).lerp(new T.Color(0x7a5a48), .3), pc = new T.Color(hex).lerp(new T.Color(skinHex), .55);
-  const line = (a, X, Z) => lerpKeys([[0, .405], [.12, .39], [.32, .352], [.5, .345], [.72, .335], [1.0, .305], [1.35, .292], [1.75, .21], [2.3, .1], [PI, .065]], a);
+  const hc = new T.Color(hex), lt = new T.Color(hex).lerp(new T.Color(0x7a5a48), .3), sk = new T.Color(skinHex), pc = new T.Color(hex).lerp(sk, .6);
   const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  return hairShell(p, { rough: .38, metal: .06, line,
-    thick: (X, Y, Z, a) => { const top = sstep(.3, .42, Y), ax = Math.abs(X), part = Z > -.08 ? GX(X, 0, .0045) * sstep(.38, .43, Y) : 0;
-      const curtain = Z > .05 ? GX(ax, .085, .04) * GX(Y, .375, .035) : 0;
-      const w = Z - .3 * Math.max(0, .45 - Y) * (Z > 0 ? 1 : 0), groove = (.0008 * Math.sin(w * 320) + .0005 * Math.sin(w * 560 + 2.1)) * top;
-      return (.009 + .013 * top + .012 * curtain + groove) * (1 - .75 * part); },
-    col: (X, Y, Z, a) => { const ax = Math.abs(X), part = Z > -.08 ? GX(X, 0, .003) * sstep(.39, .43, Y) : 0, w = Z - .3 * Math.max(0, .45 - Y) * (Z > 0 ? 1 : 0), c = hc.clone().lerp(lt, .35 * Math.max(0, Math.sin(w * 320) * .6 + Math.sin(w * 560 + 2.1) * .4)).lerp(pc, .8 * part); return [c.r, c.g, c.b]; } });
+  const line = a => lerpKeys([[0, .41], [.1, .385], [.25, .348], [.42, .318], [.6, .306], [.78, .312], [1.0, .31], [1.15, .25], [1.3, .3], [1.75, .21], [2.3, .1], [PI, .068]], a);
+  const block = a => a < .75 ? line(a) - .002 : lerpKeys([[.75, line(.75) - .002], [1.0, .365], [1.8, .37], [2.5, .345], [PI, .33]], a);
+  const flow = (X, Y, Z) => Z - .35 * Math.max(0, .46 - Y) * (Z > 0 ? 1 : 0) + .15 * Math.abs(X);
+  return hairShell(p, { rough: .34, metal: .06, line,
+    thick: (X, Y, Z, a) => { const B = sstep(-.004, .004, Y - block(a)), ax = Math.abs(X), part = Z > -.08 ? GX(X, 0, .0045) * sstep(.39, .43, Y) : 0;
+      const e = a < .75 ? sstep(0, .03, Y - line(a)) : 1, w = flow(X, Y, Z);
+      const top = .015 + .01 * GX(ax, .03, .03) * sstep(.39, .45, Y) + (Z > .04 ? .007 * GX(ax, .08, .045) * GX(Y, .37, .04) : 0) + .006 * GX(Y, .48, .06) + .0006 * Math.sin(w * 320) + .0004 * Math.sin(w * 560 + 2.1);
+      return (.006 + (top * (.45 + .55 * e) - .006) * B) * (1 - .7 * part); },
+    col: (X, Y, Z, a) => { const B = sstep(-.004, .004, Y - block(a)), f = sstep(line(a), block(a), Y), part = Z > -.08 ? GX(X, 0, .003) * sstep(.4, .43, Y) : 0, w = flow(X, Y, Z);
+      const side = hc.clone().lerp(sk, clamp(.06 + .35 * (1 - f) ** 1.5)), topc = hc.clone().lerp(lt, .3 * Math.max(0, Math.sin(w * 320) * .6 + Math.sin(w * 560 + 2.1) * .4));
+      const c = side.lerp(topc, B).lerp(pc, .8 * part); return [c.r, c.g, c.b]; } });
 }
 /** modern short fade: skin-tinted sides and back, a textured top swept up and to the side */
 function fadeCut(p, hex, skinHex, fade = .3) { const h = p.parts.head, hr = h.children[2], bk = h.children[1];

@@ -16,8 +16,8 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Not the realistic face (rejected) and not the plain ink face.
 - Cast builders: `din(1)`, `izzah(1)`, `arif(1)`, `makMertua(1)`. Extras can keep the plain style.
 - Hair (the user asked for classy, a little realistic): sculpted shells (`hairShell` in chars.js).
-  - Din: **two-block** (`twoBlock`): faded short sides, swept top with comb lines.
-  - Arif: **middle part** (`middlePart`): centre parting, curtains, a little sheen, plus moustache. No songkok by default (it hid the hair).
+  - Din: **two-block** (`twoBlock`, after the user's reference photo): very short faded sides and nape, a full textured top in curling locks, fringe forward to just above the brows with pointed tips.
+  - Arif: **middle part** (`middlePart`): neat centre parting with root lift, V curtains to brow level at the temples, low-faded sides, a pomade sheen, plus moustache. No songkok by default (it hid the hair).
 - Mak has drawn age lines.
 
 ## Ep1 (script approved, waiting for the voiceover)
