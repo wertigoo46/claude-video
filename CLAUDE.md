@@ -92,4 +92,5 @@ When the user asks for a caption, keep it to 100 characters at most (huruf, not 
   - Malay: Malay design.
   - Chinese and Indian: their own design.
   - Chinese and Indian women: free hair, as neat as possible.
+- Extras' hair: my own designs, never the same as a main character's hair.
 

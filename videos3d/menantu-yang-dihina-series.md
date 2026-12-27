@@ -36,5 +36,6 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
   - Malay: Malay features and Malay clothing design.
   - Chinese and Indian: their own features and clothing design.
   - Chinese and Indian women: free hair (no tudung), styled as neatly as possible.
+- Hair: design my own styles for extras, never the same as any main character's hair (not Haziq side part, Firdaus slick, or the main women's tudung look).
 - Main cast stays exactly as approved.
 
