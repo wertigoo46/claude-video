@@ -2567,7 +2567,7 @@ function sleepIn(scene, nm) {
 }
 
 // ================= Episod 2 helpers =================
-const B = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const B = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 let n = 0;
 const S = f => { const i = n++, st = B[i], d = f(st), su = d.setup;
   d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; setT('', 0); u && u(t, k); L.scene && L.scene.life && L.scene.life(st + t); if (typeof camSafe === 'function' && L.camera && L.scene && !d.noSafe) camSafe(L.scene, L.camera); if (window.DBG && L.scene && L.camera) dbgShot(i, L.scene, L.camera); }; return L; };
@@ -5117,14 +5117,66 @@ function eyesAt(p, wp) { p.userData.gaze = wp; }
     if (any) s.updateMatrixWorld(); }; } }; }
 /** raise the hairline to a real forehead (the toy cap comes down to the brows) */
 function realHairline(p, hex) { const h = p.parts.head, hr = h.children[2]; hr.geometry = new T.SphereGeometry(.255, 64, 32, 0, PI * 2, 0, PI * .37); return p; }
+/** DETAIL face: the same toy head and proportions as everyone else, with a richer face drawn on it: glossy eyes (white, big
+    brown iris, pupil, two catch-lights) under a lash line, tapered brows, a smaller nose, shaped lips, a touch of blush,
+    optional age lines. Keeps parts.eyes / parts.mouth / parts.browL/R, so blink, talk and P.brows still work. */
+function detailFace(p, o = {}) {
+  const q = p.parts, h = q.head, skin = new T.Color(o.skin), female = !!o.female, R = .24;
+  const sz = (x, y) => Math.sqrt(Math.max(0, R * R - x * x - ((y - .24) / 1.12) ** 2));
+  const SM = (c, r = .5) => new T.MeshStandardMaterial({ color: c, roughness: r }), dark = k => skin.clone().multiplyScalar(k).getHex();
+  q.eyes.forEach(e => e.visible = false); if (q.browL) q.browL.visible = q.browR.visible = false;
+  const LASH = SM(0x16100c, .6), WH = SM(0xfaf6f0, .3), IR = new T.MeshStandardMaterial({ color: o.iris ?? 0x3a2214, roughness: .12, emissive: o.iris ?? 0x3a2214, emissiveIntensity: .25 }), PU = SM(0x060404, .1), HI = new T.MeshBasicMaterial({ color: 0xffffff });
+  q.eyes = [-1, 1].map(s => { const x = s * .086, y = .252, g = new T.Group(); g.position.set(x, y, sz(x, y) - .012); g.rotation.y = s * .32; h.add(g);
+    const ew = K.mesh(new T.SphereGeometry(.036, 40, 28), WH); ew.scale.set(1.12, 1.12, .42); g.add(ew); if (!female) g.scale.set(1, .92, 1);
+    const ir = K.mesh(new T.SphereGeometry(.027, 40, 28), IR, 0, -.002, .0068); ir.scale.set(1, 1.1, .4); g.add(ir);
+    const pu = K.mesh(new T.SphereGeometry(.0135, 32, 20), PU, 0, -.002, .011); pu.scale.set(1, 1.1, .35); g.add(pu);
+    g.add(K.mesh(new T.SphereGeometry(.0068, 16, 12), HI, .009, .01, .0155), K.mesh(new T.SphereGeometry(.0034, 12, 8), HI, -.008, -.011, .0152));
+    // upper lid: a skin cap over the top of the eye, the lash line on its edge (lower and calmer for the men)
+    const th = female ? PI * .36 : PI * .42, arch = female ? .38 : .2, tilt = female ? .05 : .2, rr = .0368, SCL = V3(1.12, 1.12, .44), LID = new T.Group(); LID.rotation.x = tilt; g.add(LID);
+    const edge = phi => th * (1 - arch * Math.max(0, Math.sin(phi)) ** 2);              // the edge arches up over the iris
+    const cg = new T.SphereGeometry(rr, 48, 14, 0, 2 * PI, 0, th), ca = cg.attributes.position;
+    for (let i = 0; i < ca.count; i++) { const x = ca.getX(i), y = ca.getY(i), z = ca.getZ(i), t0 = Math.acos(clamp(y / rr, -1, 1)), phi = Math.atan2(z, x), t1 = t0 / th * edge(phi), k = Math.hypot(x, z);
+      if (k > 1e-9) ca.setXYZ(i, x / k * rr * Math.sin(t1), rr * Math.cos(t1), z / k * rr * Math.sin(t1)); }
+    cg.computeVertexNormals(); const cap = new T.Mesh(cg, SM(skin.getHex(), .55)); cap.scale.copy(SCL); LID.add(cap);
+    const ep = phi => { const t = edge(phi); return V3(Math.cos(phi) * rr * Math.sin(t) * SCL.x, rr * Math.cos(t) * SCL.y, Math.sin(phi) * rr * Math.sin(t) * SCL.z + .0012); };
+    const lp = []; for (let i = 0; i <= 24; i++) lp.push(ep(.02 + i / 24 * (PI - .04)));
+    LID.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(lp), 48, female ? .0056 : .0042, 8), LASH));
+    if (female) { const e = ep(s < 0 ? .03 : PI - .03), w = K.mesh(new T.ConeGeometry(.0052, .016, 10), LASH, e.x - s * .004, e.y + .002, e.z); w.rotation.z = s * 1.05; LID.add(w); }
+    else { const cr = []; for (let i = 0; i <= 20; i++) { const e = ep(.25 + i / 20 * (PI - .5)); cr.push(e.add(V3(0, .009, 0))); } LID.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cr), 32, .0014, 6), SM(dark(.72)))); }
+    return g; });
+  // tapered brows on the skull surface
+  const BM = SM(o.brow ?? 0x15100c, .9);
+  const brow = s => { const cx = s * .088, cy = female ? .33 : .322, Gp = new T.Group(); Gp.position.set(cx, cy, sz(cx, cy)); h.add(Gp);
+    const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12, ax = .036 + .1 * u, y = female ? .016 * Math.sin(PI * Math.min(1, u * 1.3)) - .006 * u : .007 * Math.sin(PI * Math.min(1, u * 1.15)) + .001 * u; pts.push(V3(s * ax - cx, y, sz(s * ax, cy + y) - sz(cx, cy) + .003)); }
+    const cv = new T.CatmullRomCurve3(pts), TS = 48, RS = 8, tg = new T.TubeGeometry(cv, TS, 1, RS), ta = tg.attributes.position, r0 = female ? .0068 : .0115, c = V3();
+    for (let i = 0; i < ta.count; i++) { const j = Math.floor(i / (RS + 1)), u = j / TS; cv.getPointAt(u, c); const rr = r0 * (1 - (female ? .7 : .5) * u ** 1.4) * (u < .06 ? .6 + u / .06 * .4 : 1); ta.setXYZ(i, c.x + (ta.getX(i) - c.x) * rr, c.y + (ta.getY(i) - c.y) * rr, c.z + (ta.getZ(i) - c.z) * rr); }
+    tg.computeVertexNormals(); const m = new T.Mesh(tg, BM); m.scale.z = .6; Gp.add(m); return Gp; };
+  q.browL = brow(-1); q.browR = brow(1);
+  // a smaller, softer nose
+  if (p.userData.hp) p.userData.hp.nose.scale.set(.78, 1.0, .8);
+  // mouth: shaped lips (women) / a relaxed line with a lower-lip hint (men); the dark opening that talk() stretches sits between
+  const tube = (pts, r, m) => h.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x, y, dz = 0]) => V3(x, y, sz(x, y) + .003 + dz))), 32, r, 8), m));
+  if (female) { const LIP = SM(skin.clone().lerp(new T.Color(o.lip ?? 0xc0606a), .8).getHex(), .4);
+    tube([[-.032, .131], [-.016, .1365], [-.006, .1395], [0, .137], [.006, .1395], [.016, .1365], [.032, .131]], .0052, LIP);
+    tube([[-.03, .128], [-.015, .121], [0, .1185], [.015, .121], [.03, .128]], .0078, LIP);
+  } else { tube([[-.036, .131], [-.015, .128], [0, .1285], [.015, .128], [.036, .131]], .0028, SM(dark(.45), .6)); tube([[-.016, .121], [0, .1195], [.016, .121]], .0042, SM(dark(.82), .6)); }
+  q.mouth.geometry = new T.CapsuleGeometry(.0024, .058, 6, 16).rotateZ(PI / 2); q.mouth.material = new T.MeshBasicMaterial({ color: 0x3a1614 }); q.mouth.position.set(0, .1295, sz(0, .1295) + .002);
+  // blush
+  const BL = new T.MeshBasicMaterial({ color: 0xe8706a, transparent: true, opacity: female ? .26 : .035, depthWrite: false });
+  for (const s of [-1, 1]) { const b = K.mesh(new T.SphereGeometry(.036, 24, 16), BL, s * .13, .19, sz(.13, .19) - .002); b.scale.set(1.15, .72, .18); b.rotation.y = s * .55; h.add(b); }
+  // age lines (drawn, cartoon-style)
+  if (o.age) { const LM = SM(dark(.7), .9); for (const s of [-1, 1]) { tube([[s * .034, .176], [s * .05, .152], [s * .054, .126]], .0022, LM); tube([[s * .066, .222], [s * .088, .216], [s * .108, .224]], .0016, LM); } }
+  if (p.userData.hp) p.userData.hp.ears.forEach(e => { const i = K.mesh(new T.SphereGeometry(.03, 20, 14), SM(dark(.75)), e.position.x * 1.06, .225, .004); i.scale.set(.3, .78, .55); i.visible = e.visible; h.add(i); });
+  p.userData.faceZ = sz; return p;
+}
 /** strand texture for hair caps */
 function hairTex(hex) { const c = new T.Color(hex); return canvasTex(512, 512, (g, w, hh) => { g.fillStyle = '#' + c.getHexString(); g.fillRect(0, 0, w, hh); const r = rng(11);
   for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * hh, l = 20 + r() * 60, k = r() < .5 ? 'rgba(255,255,255,' + (r() * .06) + ')' : 'rgba(0,0,0,' + (r() * .25) + ')'; g.strokeStyle = k; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y + l); g.stroke(); } }); }
 function realHair(p, hex, gloss = .7) { const m = new T.MeshStandardMaterial({ map: hairTex(hex), roughness: gloss }); p.parts.head.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === new T.Color(hex).getHex() && o.material !== p.parts.browL?.children[0]?.material) o.material = m; }); return p; }
 
 /** modern short fade: skin-tinted sides and back, a textured top swept up and to the side */
-function fadeCut(p, hex, skinHex) { const h = p.parts.head, hr = h.children[2], bk = h.children[1];
-  const sc = new T.Color(hex).lerp(new T.Color(skinHex), .3), side = new T.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g) => { g.fillStyle = '#' + sc.getHexString(); g.fillRect(0, 0, 256, 256); const r = rng(5); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(10,8,6,${r() * .35})`; g.fillRect(r() * 256, r() * 256, 1, 1); } }) });
+function fadeCut(p, hex, skinHex, fade = .3) { const h = p.parts.head, hr = h.children[2], bk = h.children[1];
+  const sc = new T.Color(hex).lerp(new T.Color(skinHex), fade), side = new T.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g) => { g.fillStyle = '#' + sc.getHexString(); g.fillRect(0, 0, 256, 256); const r = rng(5); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(10,8,6,${r() * .35})`; g.fillRect(r() * 256, r() * 256, 1, 1); } }) });
   hr.geometry = new T.SphereGeometry(.2465, 64, 32, 0, PI * 2, 0, PI * .36); hr.position.set(0, .24, 0); hr.scale.set(1, 1.12, 1); hr.material = side; bk.material = side; bk.scale.multiplyScalar(.985);
   const top = new T.MeshStandardMaterial({ map: hairTex(hex), roughness: .7 });
   const cr = K.mesh(new T.SphereGeometry(.2, 64, 32), top, 0, .44, -.015); cr.scale.set(1.06, .46, 1.1); h.add(cr);
@@ -5132,17 +5184,18 @@ function fadeCut(p, hex, skinHex) { const h = p.parts.head, hr = h.children[2], 
   const q2 = K.mesh(new T.SphereGeometry(.09, 40, 20), top, -.075, .465, .125); q2.scale.set(1.15, .42, .72); q2.rotation.set(-.55, 0, .2); h.add(q2);
   return p; }
 /** DIN (Izzuddin): warm brown skin, short side-part, a faded grey-blue shirt, dark slacks: plain on purpose */
-function din(real) {
+function din(mode) { const real = mode === 2, det = mode === 1;
   const HC = 0x14100c, SKN = 0xa8744e;
   const p = boy({ skin: SKN, hair: HC, top: 0x6a7a88, bottom: 0x2a2c30, shoes: 0x3a2a1e });
-  if (!real) hairSide(p.parts.head, K.mat(HC, { roughness: .9 }));
+  if (!mode) hairSide(p.parts.head, K.mat(HC, { roughness: .9 }));
   for (const sx of [-1, 1]) { const c = addC(p, box(.13, .055, .025, 0x7a8a98, sx * .075, 1.41, .152)); c.rotation.z = sx * .45; }
   p.add(box(.034, .58, .006, 0x5e6e7c, 0, 1.12, .152));
   if (real) { fadeCut(p, HC, SKN); realFace(p, { skin: SKN, brow: 0x120e0a, stubble: true, iris: 0x2a180e }); }
+  if (det) { fadeCut(p, HC, SKN, 0); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
   p.name = 'Din'; return shoulderFix(p);
 }
 /** ARIF: fair skin, glossy slicked hair, thin moustache, maroon satin baju Melayu, black songkok: the show-off */
-function arif(real) {
+function arif(mode) { const real = mode === 2, det = mode === 1;
   const HC = 0x100c0a, SKN = 0xe2b48e;
   const p = boy({ skin: SKN, hair: HC, top: 0x6e1626, bottom: 0x6e1626, shoes: 0x0e0e10 });
   hairSlick(p.parts.head, HC);
@@ -5151,20 +5204,24 @@ function arif(real) {
   const mo = K.mesh(new T.CapsuleGeometry(.0042, .05, 6, 12).rotateZ(PI / 2), K.mat(HC, { roughness: .9 }), 0, .152, .228); h.add(mo);
   p.add(box(.06, .3, .006, 0x8a2a3a, 0, 1.25, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.008, .008, .005, 0xd8b060, 0, 1.36 - i * .08, .158, 12));
   const samp = K.mesh(new T.CylinderGeometry(.272, .3, .34, 56, 1, true), new T.MeshStandardMaterial({ color: 0x2a1a3a, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .82, 0); samp.scale.z = .66; p.add(samp);
-  if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .002, .1488], [s * .016, .1478], [s * .03, .1435], [s * .037, .1385]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
+  if (det) detailFace(p, { skin: SKN, brow: 0x0e0a08 });
+  if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); }
+  if (mode) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .002, .1488], [s * .016, .1478], [s * .03, .1435], [s * .037, .1385]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
     const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, .0052, 8), K.mat(HC, { roughness: .9 })); p.parts.head.add(m); } }
   p.name = 'Arif'; return shoulderFix(p);
 }
 /** IZZAH: fair warm skin, dusty-rose tudung, soft cream baju kurung */
-function izzah(real) {
+function izzah(mode) { const real = mode === 2;
   const SKN = 0xe6bc98, p = ladyDirector(0xc4949a, 0xece0d8, 0xece0d8, SKN);
   if (real) realFace(p, { skin: SKN, female: true, brow: 0x2a1a12, iris: 0x3a2414, lip: 0xb85a62 });
+  if (mode === 1) detailFace(p, { skin: SKN, female: true, brow: 0x2a1a12, iris: 0x3e2616, lip: 0xc8606c });
   p.name = 'Izzah'; return shoulderFix(p);
 }
 /** MAK MERTUA: deep-plum tudung, purple songket kurung, older: lines at the nose and eyes */
-function makMertua(real) {
+function makMertua(mode) { const real = mode === 2;
   const SKN = 0xc8946c, p = ladyDirector(0x3e2440, 0x6a3460, 0x6a3460, SKN);
   if (real) realFace(p, { skin: SKN, female: true, brow: 0x2a201a, iris: 0x2a1a10, lip: 0x8a4248, age: 1 });
+  if (mode === 1) detailFace(p, { skin: SKN, female: true, brow: 0x2a201a, iris: 0x2e1c10, lip: 0x9a4a52, age: 1 });
   p.name = 'Mak'; return shoulderFix(p);
 }
 
@@ -5179,7 +5236,7 @@ function studio() { const scene = new T.Scene();
   const rim = new T.DirectionalLight(0xffe0c0, 1.6); rim.position.set(-.6, 2.3, -2.5); scene.add(rim);
   return scene; }
 const CAST = [din, izzah, arif, makMertua];
-for (let i = 0; i < 8; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), real = i % 2 === 1, p = CAST[i >> 1](real); scene.add(p);
+for (let i = 0; i < 12; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), mode = i % 3, real = mode === 2, p = CAST[Math.floor(i / 3)](mode); scene.add(p);
   p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return { scene, camera: cam, update(t) { P.reset(p); p.rotation.y = .32; restArms(p); cam.position.set(.12, 1.7, 1.75); cam.lookAt(.02, 1.66, 0); if (real) eyesAt(p, cam.position); } };
 } }));

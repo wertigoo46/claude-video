@@ -1,21 +1,20 @@
-# Labelled comparison sheet: each character, current look (left) vs realistic (right), head-and-shoulders crops
+# Labelled comparison sheet: one row per character, three looks: current / detailed cartoon / realistic
 import sys
 from PIL import Image, ImageDraw, ImageFont
 F = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 names = ['DIN (Izzuddin)', 'IZZAH', 'ARIF', 'MAK MERTUA']
-cw, ch = 520, 640; top = 150
-W, H = cw * 4 + 50, top + (ch + 70) * 2 + 20
+labels = ['SEKARANG', 'DETAIL (baru)', 'REALISTIK']
+cw, ch, top, gap = 420, 500, 170, 64
+W, H = cw * 3 + 40, top + (ch + gap) * 4
 S = Image.new('RGB', (W, H), (18, 15, 13)); d = ImageDraw.Draw(S)
-d.text((W // 2, 50), 'MENANTU YANG DIHINA  ·  muka watak', font=ImageFont.truetype(F, 50), fill=(255, 210, 74), anchor='mm')
-d.text((W // 2, 105), 'kiri: gaya sekarang     kanan: lebih realistik', font=ImageFont.truetype(F, 32), fill=(220, 220, 220), anchor='mm')
+d.text((W // 2, 55), 'MENANTU YANG DIHINA', font=ImageFont.truetype(F, 54), fill=(255, 210, 74), anchor='mm')
+d.text((W // 2, 115), 'muka watak  ·  3 pilihan gaya', font=ImageFont.truetype(F, 34), fill=(220, 220, 220), anchor='mm')
 for i in range(4):
-    col, row = (i % 2) * 2, i // 2
-    for k in range(2):
-        im = Image.open(f'stills/shot{i * 2 + k:03d}.jpg').crop((70, 260, 1010, 1417)).resize((cw, ch), Image.LANCZOS)
-        x = 10 + (col + k) * (cw + 10); y = top + row * (ch + 70)
-        S.paste(im, (x, y))
-        d.rectangle((x, y + ch - 44, x + cw, y + ch), fill=(0, 0, 0))
-        d.text((x + cw // 2, y + ch - 22), ('SEKARANG' if k == 0 else 'REALISTIK'), font=ImageFont.truetype(F, 26), fill=(255, 210, 74) if k else (200, 200, 200), anchor='mm')
-    x = 10 + col * (cw + 10); y = top + row * (ch + 70) + ch + 34
-    d.text((x + cw + 5, y), names[i], font=ImageFont.truetype(F, 38), fill=(255, 255, 255), anchor='mm')
+    y = top + i * (ch + gap)
+    d.text((W // 2, y + 22), names[i], font=ImageFont.truetype(F, 34), fill=(255, 255, 255), anchor='mm')
+    for k in range(3):
+        im = Image.open(f'stills/shot{i * 3 + k:03d}.jpg').crop((70, 240, 1010, 1360)).resize((cw, ch - 44), Image.LANCZOS)
+        x = 10 + k * (cw + 10); S.paste(im, (x, y + 44))
+        d.rectangle((x, y + ch - 40, x + cw, y + ch), fill=(0, 0, 0))
+        d.text((x + cw // 2, y + ch - 20), labels[k], font=ImageFont.truetype(F, 26), fill=(255, 210, 74) if k == 1 else (200, 200, 200), anchor='mm')
 S.save(sys.argv[1], quality=92)

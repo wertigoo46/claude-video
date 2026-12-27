@@ -9,7 +9,7 @@ function studio() { const scene = new T.Scene();
   const rim = new T.DirectionalLight(0xffe0c0, 1.6); rim.position.set(-.6, 2.3, -2.5); scene.add(rim);
   return scene; }
 const CAST = [din, izzah, arif, makMertua];
-for (let i = 0; i < 8; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), real = i % 2 === 1, p = CAST[i >> 1](real); scene.add(p);
+for (let i = 0; i < 12; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), mode = i % 3, real = mode === 2, p = CAST[Math.floor(i / 3)](mode); scene.add(p);
   p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return { scene, camera: cam, update(t) { P.reset(p); p.rotation.y = .32; restArms(p); cam.position.set(.12, 1.7, 1.75); cam.lookAt(.02, 1.66, 0); if (real) eyesAt(p, cam.position); } };
 } }));
