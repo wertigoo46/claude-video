@@ -35,7 +35,7 @@ S(st => ({ caption: 'Mak mertua suruh aku<br>makan kat dapur…', cine: { fstop:
     P.reset(m); at(m, MAK_H[0], MAK_H[1], yawP(MAK_H[0], MAK_H[1], DIN_H[0], DIN_H[1])); stand(m, T0, { arms: true, sway: .3 }); restArms(m, T0, .08);
     const kd = V3(KDOOR[0], 1.45, KDOOR[1]), sh = LW(m, .25, 1.42, 0), pt = sh.clone().add(kd.clone().sub(sh).normalize().multiplyScalar(.62)); reach(m, nearArm(m, kd), pt);
     lookAt(m, hd5(c.d), .8); P.brows(m, -.5); speak(m, T0, 0, 2.4); lookAt(c.d, hd5(m), .7); P.brows(c.d, .15);
-    otsCam(cam, c.d, m, k, { b0: 1.2, b1: 1.0, side: .62 }); camAlive(cam, T0, .2); } };
+    otsCam(cam, c.d, m, k, { b0: 1.7, b1: 1.45, side: 1.05 }); camAlive(cam, T0, .2); } };
 } }));
 // 1. "Dalam dewan…" — the whole hall from the back: chandeliers, five hundred guests, the pelamin far away
 S(st => ({ caption: 'Dalam dewan…', noSafe: true, cine: { fstop: 2.0, bokehBoost: 2.5, bloom: .8 }, setup() { const c = hallSet(), scene = c.scene, cam = K.camera(40);
@@ -84,7 +84,7 @@ S(st => ({ caption: 'Mak mertua hulur apron.', cine: { fstop: 1.3, bokehBoost: 2
 S(st => ({ caption: '"Kau angkat lauk.<br>Jangan duduk depan…"', cine: { fstop: 1.2, bokehBoost: 2.5 }, setup() { const c = hallSet(), scene = c.scene, cam = K.camera(32), m = c.f.mak;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [m] }); P.reset(m); at(m, MAK_H[0], MAK_H[1], yawP(MAK_H[0], MAK_H[1], DIN_H[0], DIN_H[1])); stand(m, T0, { sway: .3 });
     lookAt(m, hd5(c.d), .8); P.brows(m, -.6); speak(m, T0, 22.2, 25.0); m.parts.head.rotation.z += .04;
-    closeCam(cam, m, k, { d0: 2.1, d1: 1.85, side: -.4 }); camAlive(cam, T0, .15); } };
+    otsCam(cam, c.d, m, k, { b0: 1.5, b1: 1.3, side: -1.0 }); camAlive(cam, T0, .15); } };
 } }));
 // 10. "…malu orang tengok." — me with the apron in my hands, looking down; she walks off
 S(st => ({ caption: '"malu orang tengok."', cine: { fstop: 1.2, bokehBoost: 2.5 }, setup() { const c = hallSet(), scene = c.scene, cam = K.camera(34), m = c.f.mak, ap = apronFolded(); scene.add(ap);
@@ -92,7 +92,7 @@ S(st => ({ caption: '"malu orang tengok."', cine: { fstop: 1.2, bokehBoost: 2.5 
     if (T0 < 26.5) { P.reset(m); at(m, MAK_H[0], MAK_H[1], yawP(MAK_H[0], MAK_H[1], DIN_H[0], DIN_H[1])); stand(m, T0); lookAt(m, hd5(c.d), .8); P.brows(m, -.55); speak(m, T0, 25.3, 26.4); } else walkPath(m, T0, 26.5, [[MAK_H[0], MAK_H[1]], [4.6, -1.8], [2.6, -2.6]], .9);
     P.reset(c.d); at(c.d, DIN_H[0], DIN_H[1], yawP(DIN_H[0], DIN_H[1], MAK_H[0], MAK_H[1])); stand(c.d, T0, { arms: true, sway: .3 }); const hp = front6(c.d, .3, 1.02); reach(c.d, 'armL', hp.clone().add(V3(0, 0, 0)).add(front6(c.d, 0, 0, -.09).sub(front6(c.d, 0, 0)))); reach(c.d, 'armR', hp.clone().add(front6(c.d, 0, 0, .09).sub(front6(c.d, 0, 0))));
     ap.position.copy(hp); ap.rotation.set(0, c.d.rotation.y, 0); c.d.parts.head.rotation.x += .38 * es(T0, 25.6, .8); P.brows(c.d, .35);
-    closeCam(cam, c.d, k, { d0: 2.4, d1: 2.1, side: .45, up: -.3, drop: .25 }); camAlive(cam, T0, .15); } };
+    otsCam(cam, m, c.d, k, { b0: 1.6, b1: 1.4, side: 1.0, drop: .3 }); camAlive(cam, T0, .15); } };
 } }));
 // 11. "Tapi itu… bukan yang paling sakit." — in the apron, carrying a tray of lauk between the tables; nobody looks up
 S(st => ({ caption: 'Tapi itu…<br>bukan yang paling sakit.', cine: { fstop: 1.4, bokehBoost: 2.5 }, setup() { const c = hallSet({ apron: true }), scene = c.scene, cam = K.camera(38), tr = tray(); scene.add(tr);

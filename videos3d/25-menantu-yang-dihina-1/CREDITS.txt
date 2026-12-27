@@ -1,0 +1,6 @@
+Menantu Yang Dihina - Episod 1: audio sources (all CC0 / public domain: no credit line needed)
+
+Music:
+  Series score: "cc0-music-captioned" dataset (Hugging Face, mrfakename), row 0
+    ("melancholic instrumental piece with a slow tempo featuring piano and strings"). CC0.
+Sound effects: synthesised in sound.py (no samples). No laughter.

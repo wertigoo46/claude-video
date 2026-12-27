@@ -5656,7 +5656,7 @@ S(st => ({ caption: 'Mak mertua suruh aku<br>makan kat dapur…', cine: { fstop:
     P.reset(m); at(m, MAK_H[0], MAK_H[1], yawP(MAK_H[0], MAK_H[1], DIN_H[0], DIN_H[1])); stand(m, T0, { arms: true, sway: .3 }); restArms(m, T0, .08);
     const kd = V3(KDOOR[0], 1.45, KDOOR[1]), sh = LW(m, .25, 1.42, 0), pt = sh.clone().add(kd.clone().sub(sh).normalize().multiplyScalar(.62)); reach(m, nearArm(m, kd), pt);
     lookAt(m, hd5(c.d), .8); P.brows(m, -.5); speak(m, T0, 0, 2.4); lookAt(c.d, hd5(m), .7); P.brows(c.d, .15);
-    otsCam(cam, c.d, m, k, { b0: 1.2, b1: 1.0, side: .62 }); camAlive(cam, T0, .2); } };
+    otsCam(cam, c.d, m, k, { b0: 1.7, b1: 1.45, side: 1.05 }); camAlive(cam, T0, .2); } };
 } }));
 // 1. "Dalam dewan…" — the whole hall from the back: chandeliers, five hundred guests, the pelamin far away
 S(st => ({ caption: 'Dalam dewan…', noSafe: true, cine: { fstop: 2.0, bokehBoost: 2.5, bloom: .8 }, setup() { const c = hallSet(), scene = c.scene, cam = K.camera(40);
@@ -5705,7 +5705,7 @@ S(st => ({ caption: 'Mak mertua hulur apron.', cine: { fstop: 1.3, bokehBoost: 2
 S(st => ({ caption: '"Kau angkat lauk.<br>Jangan duduk depan…"', cine: { fstop: 1.2, bokehBoost: 2.5 }, setup() { const c = hallSet(), scene = c.scene, cam = K.camera(32), m = c.f.mak;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [m] }); P.reset(m); at(m, MAK_H[0], MAK_H[1], yawP(MAK_H[0], MAK_H[1], DIN_H[0], DIN_H[1])); stand(m, T0, { sway: .3 });
     lookAt(m, hd5(c.d), .8); P.brows(m, -.6); speak(m, T0, 22.2, 25.0); m.parts.head.rotation.z += .04;
-    closeCam(cam, m, k, { d0: 2.1, d1: 1.85, side: -.4 }); camAlive(cam, T0, .15); } };
+    otsCam(cam, c.d, m, k, { b0: 1.5, b1: 1.3, side: -1.0 }); camAlive(cam, T0, .15); } };
 } }));
 // 10. "…malu orang tengok." — me with the apron in my hands, looking down; she walks off
 S(st => ({ caption: '"malu orang tengok."', cine: { fstop: 1.2, bokehBoost: 2.5 }, setup() { const c = hallSet(), scene = c.scene, cam = K.camera(34), m = c.f.mak, ap = apronFolded(); scene.add(ap);
@@ -5713,7 +5713,7 @@ S(st => ({ caption: '"malu orang tengok."', cine: { fstop: 1.2, bokehBoost: 2.5 
     if (T0 < 26.5) { P.reset(m); at(m, MAK_H[0], MAK_H[1], yawP(MAK_H[0], MAK_H[1], DIN_H[0], DIN_H[1])); stand(m, T0); lookAt(m, hd5(c.d), .8); P.brows(m, -.55); speak(m, T0, 25.3, 26.4); } else walkPath(m, T0, 26.5, [[MAK_H[0], MAK_H[1]], [4.6, -1.8], [2.6, -2.6]], .9);
     P.reset(c.d); at(c.d, DIN_H[0], DIN_H[1], yawP(DIN_H[0], DIN_H[1], MAK_H[0], MAK_H[1])); stand(c.d, T0, { arms: true, sway: .3 }); const hp = front6(c.d, .3, 1.02); reach(c.d, 'armL', hp.clone().add(V3(0, 0, 0)).add(front6(c.d, 0, 0, -.09).sub(front6(c.d, 0, 0)))); reach(c.d, 'armR', hp.clone().add(front6(c.d, 0, 0, .09).sub(front6(c.d, 0, 0))));
     ap.position.copy(hp); ap.rotation.set(0, c.d.rotation.y, 0); c.d.parts.head.rotation.x += .38 * es(T0, 25.6, .8); P.brows(c.d, .35);
-    closeCam(cam, c.d, k, { d0: 2.4, d1: 2.1, side: .45, up: -.3, drop: .25 }); camAlive(cam, T0, .15); } };
+    otsCam(cam, m, c.d, k, { b0: 1.6, b1: 1.4, side: 1.0, drop: .3 }); camAlive(cam, T0, .15); } };
 } }));
 // 11. "Tapi itu… bukan yang paling sakit." — in the apron, carrying a tray of lauk between the tables; nobody looks up
 S(st => ({ caption: 'Tapi itu…<br>bukan yang paling sakit.', cine: { fstop: 1.4, bokehBoost: 2.5 }, setup() { const c = hallSet({ apron: true }), scene = c.scene, cam = K.camera(38), tr = tray(); scene.add(tr);
@@ -5867,9 +5867,9 @@ S(st => ({ caption: 'Pengurus buka tablet dia.', cine: { fstop: 1.3, bokehBoost:
     { const F = FACE(m), [f, r] = bodyDir(m); cam6(cam, F.clone().addScaledVector(f, 1.7).addScaledVector(r, -1.1).add(V3(0, -.15, 0)), tb.position.clone().lerp(F, .45), tb.position); } camAlive(cam, T0, .12); } };
 } }));
 // 34. "Muka dia… terus pucat." — his face, close: the colour drains out of it
-S(st => ({ caption: 'Muka dia…<br>terus pucat.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = kitSet({ mgr: true, apron: false }), scene = c.scene, cam = K.camera(28), tb = landTablet('record'); scene.add(tb);
+S(st => ({ caption: 'Muka dia…<br>terus pucat.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = kitSet({ mgr: true, apron: false }), scene = c.scene, cam = K.camera(28), tb = landTablet('record'); scene.add(tb); c.d.visible = false;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; kitPose(c, T0, { free: [c.d] }); const m = c.m; tb.position.copy(front6(m, .4, 1.2)); tb.rotation.set(0, m.rotation.y + PI, 0); tb.rotateX(.25); tb.updateMatrixWorld(true); tb.draw(T0);
-    reach(m, 'armL', tb.localToWorld(V3(.1, -.06, 0))); reach(m, 'armR', tb.localToWorld(V3(-.1, -.06, 0))); const pz = es(T0, 99.0, 1.6); m.paleSkin(pz); lookAt(m, tb.position.clone().lerp(DINK3(), es(T0, 100.3, .5)), .8);
+    reach(m, 'armL', tb.localToWorld(V3(.1, -.06, 0))); reach(m, 'armR', tb.localToWorld(V3(-.1, -.06, 0))); const pz = es(T0, 99.0, 1.6); m.paleSkin(.7 * pz); lookAt(m, tb.position.clone().lerp(DINK3(), es(T0, 100.3, .5)), .8);
     P.brows(m, .4 + .5 * pz); m.parts.eyes.forEach(e => e.scale.multiplyScalar(1 + .14 * pz)); m.parts.mouth.scale.y *= 1 + 2.4 * pz;
     closeCam(cam, m, k, { d0: 1.85, d1: 1.6, side: -.45, up: -.15 }); camAlive(cam, T0, .08); } };
 } }));
@@ -5905,10 +5905,9 @@ S(st => ({ caption: 'Kenapa isteri aku sendiri…<br>jual tanah aku…', noSafe:
     const H = hd5(z); cam6(cam, [KDOOR[0] - .45, 2.75, KDOOR[1] + .25], H.clone().add(V3(0, -.12, 0)), H); cam.fov = lerp(16, 12, ease(k)); cam.updateProjectionMatrix(); camAlive(cam, T0, .05); } };
 } }));
 // 41. "…pada lelaki yang hina aku?" — Arif beside her, his arm along the back of her chair, glass raised, grinning; she won't look at him
-S(st => ({ caption: 'pada lelaki<br>yang hina aku?', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hallSet({ mak: false }), scene = c.scene, cam = K.camera(32), z = c.f.izzah, a = c.f.arif, gl = K.mesh(new T.CylinderGeometry(.035, .03, .13, 20), new T.MeshStandardMaterial({ color: 0xe8f0f8, transparent: true, opacity: .5, roughness: .05 })); scene.add(gl); c.d.visible = false;
+S(st => ({ caption: 'pada lelaki<br>yang hina aku?', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hallSet({ mak: false }), scene = c.scene, cam = K.camera(32), z = c.f.izzah, a = c.f.arif, gl = K.mesh(new T.CylinderGeometry(.05, .042, .17, 24), new T.MeshStandardMaterial({ color: 0xe0485a, transparent: true, opacity: .85, roughness: .1 })); scene.add(gl); c.d.visible = false;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z, a] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002 }); hands6(z, .3, .72, .05, T0); z.parts.head.rotation.x += .3; P.brows(z, .5);
-    turnSeat(c, a, -2.4); sitLife(a, T0); const back = z.localToWorld ? LW(z, 0, 1.38, -.3) : null; reach(a, nearArm(a, back), back);
-    const ga = other(nearArm(a, back)), gp = front6(a, .28, 1.35 + .12 * es(T0, 122.0, .6), ga === 'armR' ? .12 : -.12); reach(a, ga, gp); gl.position.copy(gp).add(V3(0, .05, 0));
+    turnSeat(c, a, -2.4); sitLife(a, T0); hands6(a, .32, .78, .12, T0); gl.position.copy(front6(a, .36, .8, .26)).setY(.85); a.parts.torso.rotation.x -= .08; a.parts.head.rotation.z += .06 * es(T0, 122.0, .6);
     smirk(a, .9); lookAt(a, V3(2, 1.6, 0), .5); P.brows(a, .3);
     if (T0 > 123.4) setT(chip6('BERSAMBUNG…', sm(T0, 123.5, .6), '#ffd24a'), 1);
     const M = FACE(z).lerp(FACE(a), .5); cam6(cam, [M.x + lerp(3.4, 3.0, ease(k)), M.y - .25, M.z + .9], M.clone().add(V3(0, -.2, 0)), FACE(z)); camAlive(cam, T0, .1); } };

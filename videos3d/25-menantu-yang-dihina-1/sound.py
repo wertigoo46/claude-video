@@ -1,0 +1,90 @@
+"""Sound for 25-menantu-yang-dihina-1 (Menantu Yang Dihina, Episod 1): SFX + room tone (sfx.wav) and the score (music.wav).
+Score: the new series cue, a CC0 melancholic piano-and-strings piece (cc0-music-captioned row 0). Its quiet opening sits under
+the cold open and the title; it swells through the humiliation in the hall; its quiet last section carries the reveal in the
+kitchen. It drops to near silence before "kecuali aku", "Hentikan kenduri ni", "Arif" (the new owner) and "Izzah", with a low
+drone and a slow heartbeat under the tablet. Every cut and re-hook lands on a soft hit. No laugh SFX (the hall laughs in silence
+under the music). Helpers are reused from the Driver Grab Episod 2 sound.py."""
+import ast, pathlib, subprocess, numpy as np
+from scipy.io import wavfile
+
+here = pathlib.Path(__file__).parent; ep2 = here.parent / '18-kononnya-driver-grab-2'
+tree = ast.parse((ep2 / 'sound.py').read_text())
+keep = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef))
+        or (isinstance(n, ast.Assign) and all(isinstance(t, ast.Name) and t.id in ('SR', 'rng', 'IR') for t in n.targets))]
+DUR = 126.0; SR = 48000; N = int(SR * DUR)
+g = {'__name__': 'ep2sound', 'here': ep2, 'N': N, 'DUR': DUR, 'SR': SR}
+exec(compile(ast.Module(keep, []), 'ep2sound', 'exec'), g)
+g['N'] = N; g['L'] = np.zeros(N); g['R'] = np.zeros(N); g['here'] = ep2
+G_ = lambda names: [g[k] for k in names.split()]
+put, hit, whoosh, heart, subdrop, load, noise, lp, hp, bp, t_, env = G_('put hit whoosh heart subdrop load noise lp hp bp t_ env')
+cloth, paperslide, tap, door, shoestep, aircon, clap1, applause, hall, fanhum, clink = G_('cloth paperslide tap door shoestep aircon clap1 applause hall fanhum clink')
+
+def softhit(v=.3): return hit(v) * .9
+def bed(a, b, x, gn=1.): d = b - a; n = int(d * SR); put(x(d)[:n] * env(n, .4, .4), a, gn)
+def murmur(d): tt = t_(d); return bp(noise(d), 250, 1100) * .02 * (1 + .35 * np.sin(2 * np.pi * .17 * tt) + .2 * np.sin(2 * np.pi * .61 * tt))
+def kitchenbed(d): tt = t_(d); return lp(noise(d), 260) * .03 + bp(noise(d), 1800, 5000) * .004 * (1 + .5 * np.sin(2 * np.pi * .3 * tt))   # burners, extractor
+def pot(): tt = t_(.5); return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * d) for f, d in ((620, 9), (1460, 12), (2310, 16))) * .04
+def micthump(): tt = t_(.35); return (lp(noise(.35), 160) * 1.2 + np.sin(2 * np.pi * 70 * tt)) * np.exp(-tt * 14) * .5
+def swing(): tt = t_(.9); return (lp(noise(.9), 500) * .5 * np.exp(-tt * 4) + np.sin(2 * np.pi * (120 - 40 * tt) * tt) * .15 * np.exp(-tt * 5))
+
+# ---- room tone: the hall (a full house, low), the kitchen (burners, fluorescent hum), back to the hall
+bed(0, 64.7, murmur, 1.0); hall(0, 64.7, .45); bed(64.7, 115.7, kitchenbed, 1.0); bed(64.7, 115.7, fanhum, .8)
+bed(115.7, DUR, murmur, .8); hall(115.7, DUR, .35)
+[put(pot(), t, .5, -.4) for t in (66.2, 70.1, 81.7, 90.4, 103.0)]
+# ---- cold open; the title
+put(hit(.5), 0.0, 1); put(softhit(.3), 2.6, 1); put(softhit(.35), 4.5, 1); put(whoosh(), 6.9, .45); put(hit(.5), 7.2, 1)
+# ---- the hall: the pelamin, five hundred guests, "kecuali aku"
+put(softhit(.3), 11.9, 1); put(softhit(.3), 14.2, 1); put(softhit(.3), 16.05, 1); put(hit(.55), 17.95, 1)
+put(softhit(.35), 19.85, 1); put(cloth(.6), 20.3, .6); put(softhit(.3), 22.05, 1); put(softhit(.3), 25.15, 1); put(hit(.5), 27.9, 1)
+[put(clink(2400 + 300 * i), 28.6 + i * .9, .3, .4) for i in range(3)]
+put(softhit(.35), 31.4, 1); put(micthump(), 32.6, .7); put(softhit(.3), 35.25, 1); put(softhit(.3), 37.0, 1)
+[put(clap1(), t, .8) for t in (38.3, 38.7)]; put(applause(2.4), 38.4, .35)
+put(hit(.55), 40.55, 1); put(softhit(.3), 41.9, 1); put(softhit(.3), 43.55, 1); put(softhit(.3), 46.85, 1); put(softhit(.35), 50.5, 1)
+put(softhit(.35), 53.25, 1); put(softhit(.3), 55.6, 1); put(softhit(.3), 57.4, 1); put(hit(.55), 61.9, 1)
+# ---- the kitchen
+put(whoosh(), 64.4, .4); put(softhit(.35), 64.7, 1); put(softhit(.3), 68.6, 1); put(clink(3100), 69.3, .4)
+put(softhit(.35), 72.5, 1); put(swing(), 73.6, .8); [put(shoestep(), 73.95 + i * .52, .55, .2) for i in range(4)]
+put(softhit(.3), 75.95, 1); put(cloth(.8), 76.4, .5); put(hit(.55), 79.1, 1); put(softhit(.3), 84.9, 1); put(hit(.6), 88.3, 1)
+put(softhit(.3), 91.9, 1); put(cloth(.9), 92.2, .6)
+put(hit(.85), 94.15, 1); put(subdrop(), 94.15, .45)
+put(softhit(.3), 95.95, 1); put(tap(), 96.9, .9); put(tap(), 97.15, .7); put(softhit(.35), 98.0, 1)
+put(hit(.6), 101.05, 1); put(softhit(.3), 105.75, 1); put(hit(.85), 107.45, 1); put(subdrop(), 107.45, .4)
+put(softhit(.3), 108.55, 1); put(paperslide(.8), 108.9, .4); put(softhit(.3), 112.25, 1)
+heart(109.5, 115.6, 62, .45)
+# ---- "Izzah." and the cliffhanger
+put(hit(1.0), 115.7, 1); put(subdrop(), 115.7, .6); put(softhit(.35), 117.2, 1); put(softhit(.35), 121.4, 1); put(hit(.6), 123.45, 1)
+sfx = np.stack([g['L'], g['R']], 1); sfx /= max(1.0, np.abs(sfx).max() / .95)
+wavfile.write(here / 'sfx.wav', SR, (sfx * 32767).astype(np.int16))
+
+# ================= the score =================
+def dec(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+def place(src, off, a, b):
+    out = np.zeros((N, 2)); i0, i1 = int(a * SR), min(N, int(b * SR)); s0 = int((a + off) * SR); n = max(0, min(i1 - i0, len(src) - s0)); out[i0:i0 + n] = src[s0:s0 + n]; return out
+def rms(x, a, b): return np.sqrt((x[int(a * SR): int(b * SR)] ** 2).mean()) + 1e-9
+tt = np.arange(N) / SR
+S1 = dec(here / 'sfx_src/score_menantu_r0.wav')
+A = place(S1, 0.0, 0, DUR); A *= 10 ** (-24 / 20) / rms(A, 60, 100)
+A[: int(30 * SR)] *= np.clip(1.0 + 1.2 * (1 - tt[: int(30 * SR)] / 30), 1, 2.2)[:, None]          # lift the quiet intro a little
+G = np.ones(N)
+def ramp(a, b, g0, g1): w = (tt >= a) & (tt < b); G[w] *= g0 + (g1 - g0) * ((tt[w] - a) / (b - a)) ** 1.2
+def hold(a, b, v): G[(tt >= a) & (tt < b)] *= v
+def dip(t0, depth, pre=1.2, back=.9): ramp(t0 - pre, t0 - pre + .4, 1, depth); hold(t0 - pre + .4, t0, depth); ramp(t0, t0 + back, depth, 1)
+for t0, d in ((7.2, .55), (17.95, .35), (27.9, .5), (40.55, .45), (61.9, .5), (79.1, .5), (88.3, .5)): dip(t0, d)
+ramp(93.3, 93.7, 1, .05); hold(93.7, 94.15, .05); ramp(94.15, 95.4, .05, 1)                    # "Hentikan kenduri ni."
+ramp(106.6, 107.0, 1, .06); hold(107.0, 107.45, .06); ramp(107.45, 108.6, .06, 1)              # "…Arif."
+ramp(114.4, 114.9, 1, .03); hold(114.9, 115.7, .03); hold(115.7, 117.2, 1.25)                   # silence… "Izzah."
+w = tt >= 124.2; G[w] *= np.clip(1 - (tt[w] - 124.2) / 1.7, 0, 1)
+dr = (np.sin(2 * np.pi * 55 * tt) + .6 * np.sin(2 * np.pi * 82.4 * tt + 1)) * .012 * np.clip((tt - 98) / 4, 0, 1) * np.clip((115.0 - tt) / .5, 0, 1)
+dr += (np.sin(2 * np.pi * 49 * tt) + .5 * np.sin(2 * np.pi * 73.4 * tt)) * .01 * np.clip((tt - 115.7) / .3, 0, 1) * np.clip((DUR - .5 - tt) / 2, 0, 1)
+M = A * G[:, None] + np.stack([dr, dr], 1)
+VO = load(str(here / 'voice.wav'))[:, 0][:N]; VO = np.pad(VO, (0, N - len(VO)))
+fr = int(.02 * SR); act = np.repeat(np.sqrt(np.add.reduceat(VO ** 2, np.arange(0, N, fr)) / fr) > .008, fr)[:N].astype(float); act = np.pad(act, (0, N - len(act)))
+gd = np.empty(N); y = 0.0; aa = 1 - np.exp(-1 / (.12 * SR)); rr = 1 - np.exp(-1 / (.45 * SR))
+for k in range(0, N, 48):
+    tg = act[k]; y += (tg - y) * (1 - (1 - (aa if tg > y else rr)) ** 48); gd[k:k + 48] = y
+M *= (1 - .5 * gd)[:, None]
+M = hp(M.T, 45).T; M /= max(1.0, np.abs(M).max() / .95)
+wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
+print('ok', N / SR)
