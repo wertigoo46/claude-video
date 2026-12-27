@@ -4,7 +4,7 @@
 // (kit2.js hallDress). Then the night: my living room, the bank's call; last, Arif in his.
 const G2 = { D: [.9, -1.3], M: [-.75, -1.75], A: [-.85, -.45], Z: [-.3, -2.75], G: [1.65, -.6] };
 const G2C = V3(0, 1.5, -1.45);
-function hall2(o = {}) { const c = hallSet({ apron: true }); hallDress(c.scene, { clear: [-3.3, 1.2] }); const scene = c.scene;
+function hall2(o = {}) { const c = hallSet({ apron: true }); hallDress(c.scene, { clear: [-3.3, 1.2] }); hallTex(c.scene); const scene = c.scene; c.b.userData.seat[3] = c.g.userData.seat[3] = .96;   // the throne cushion top is .95: sit on it
   c.m = manager(); scene.add(c.m); c.tb = landTablet('record'); scene.add(c.tb);
   // the guests nearest the aisle film on their phones
   const near = scene.guests.map(g => [g, Math.hypot(g.userData.seat[0] - G2C.x, g.userData.seat[1] - G2C.z)]).sort((a, b) => a[1] - b[1]);

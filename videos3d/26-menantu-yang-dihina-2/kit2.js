@@ -9,7 +9,7 @@
 function chair(scene, x, z, ry) { const ch = new T.Group(); ch.position.set(x, 0, z); ch.rotation.y = ry; scene.add(ch);
   const cv = K.mat(0xf6f1e8, { roughness: .82 }), sash = K.mat(0xd8b46a, { roughness: .45, metalness: .25 });
   { const sk = K.mesh(new T.CylinderGeometry(.27, .3, .47, 4, 1, false, PI / 4), cv, 0, .235, -.02); sk.scale.set(1, 1, .92); ch.add(sk); }
-  ch.add(box(.5, .06, .48, 0xf9f5ee, 0, .49, -.02, { roughness: .8 }));
+  ch.add(box(.5, .06, .48, 0xf9f5ee, 0, .45, -.02, { roughness: .8 }));
   const bk = K.mesh(new T.BoxGeometry(.48, .84, .08), cv, 0, .9, -.27); ch.add(bk);
   ch.add(box(.5, .09, .09, 0xd8b46a, 0, .78, -.27, { roughness: .45, metalness: .25 }));
   const bow = new T.Group(); bow.position.set(0, .78, -.33); ch.add(bow); for (const s of [-1, 1]) { const l = K.mesh(new T.SphereGeometry(.07, 12, 8), sash, s * .07, 0, 0); l.scale.set(1.2, .7, .35); bow.add(l);
@@ -176,7 +176,7 @@ function homeNight(o = {}) { const A = !!o.arif;
   if (!A) { const kf = khatFrame(); kf.position.set(0, 2.2, -2.53); scene.add(kf); plant(.85, .47, -2.33, .9); scene.add(box(.2, .26, .05, 0x2a2a2a, -.8, .6, -2.35)); }
   else { const art = new T.Mesh(new T.PlaneGeometry(1.6, .8), new T.MeshStandardMaterial({ map: canvasTex(320, 160, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#1a1a2a'); g.addColorStop(1, '#5a3a1a'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = '#d8b060'; c.lineWidth = 3; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(w * .7, h * .5, 20 + i * 18, 0, 7); c.stroke(); } }), roughness: .4 })); art.position.set(0, 2.25, -2.54); scene.add(art); }
   const ph = new T.Group(); ph.position.set(-3.13, 1.7, -.6); ph.rotation.y = PI / 2; scene.add(ph); ph.add(box(.5, .62, .04, A ? 0xc8a060 : 0x6a4428, 0, 0, 0, { roughness: .5, metalness: A ? .7 : 0 }));
-  const pim = new T.Mesh(new T.PlaneGeometry(.42, .54), new T.MeshStandardMaterial({ map: A ? canvasTex(200, 250, (c, w, h) => { c.fillStyle = '#2a1a1a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c99470'; c.beginPath(); c.arc(w / 2, 110, 50, 0, 7); c.fill(); c.fillStyle = '#100c0a'; c.fillRect(50, 50, 100, 30); c.fillStyle = '#6e1626'; c.fillRect(40, 165, 120, 85); }) : weddingPhotoTex(), roughness: .5 })); pim.position.z = .021; ph.add(pim); scene.photo = ph;
+  const pim = new T.Mesh(new T.PlaneGeometry(.42, .54), new T.MeshStandardMaterial({ map: A ? charPhoto('arifWife') : charPhoto('dinIzzah'), roughness: .5 })); pim.position.z = .021; ph.add(pim); scene.photo = ph;
   const clk = wallClock(); clk.position.set(-3.13, 2.3, .9); clk.rotation.y = PI / 2; scene.add(clk);
   const ac = splitAircond(); ac.position.set(-3.05, 2.45, -1.6); ac.rotation.y = PI / 2; scene.add(ac);
   if (!A) { const cal = wallCalendar(-3.13, 1.55, 1.9, PI / 2, '2026', 'DISEMBER'); scene.add(cal); }
@@ -195,7 +195,7 @@ function homeNight(o = {}) { const A = !!o.arif;
   for (let z = -3.5; z <= 3.5; z += .22) out.add(box(.03, 1.4, .03, 0x2a2a2c, 2.6, .7, z, { metalness: .6 })); out.add(box(.06, .06, 7.2, 0x2a2a2c, 2.6, 1.42, 0)); out.add(box(.06, .06, 7.2, 0x2a2a2c, 2.6, .1, 0));
   const sl = glowSprite(1.4, '255,190,110', .7); sl.position.set(4.5, 4, -2.5); out.add(sl); const sl2 = new T.PointLight(0xffb060, 3, 9, 1.5); sl2.position.set(4.5, 3.8, -2.5); out.add(sl2);
   for (let i = 0; i < 4; i++) { const hb = box(3.5, 3, 3, 0x2a2a34, 7, 1.5, -6 + i * 4, { roughness: .9 }); out.add(hb); const w = K.mesh(new T.PlaneGeometry(.6, .5), new T.MeshBasicMaterial({ color: i % 2 ? 0xffd890 : 0x8a9ab8, toneMapped: false }), 5.24, 1.8, -6 + i * 4); w.rotation.y = -PI / 2; out.add(w); }
-  scene.door = { x: gx }; return scene; }
+  scene.door = { x: gx }; homeTex(scene, A); return scene; }
 /** a surat kuasa: a document with a crest, a title and a signature */
 function suratKuasa() { const t = canvasTex(420, 594, (c, w, h) => { c.fillStyle = '#f8f5ec'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a2a4a'; c.textAlign = 'center'; c.font = '700 30px "Liberation Serif", serif'; c.fillText('SURAT KUASA WAKIL', w / 2, 90); c.font = '18px "Liberation Serif", serif'; c.fillText('(POWER OF ATTORNEY)', w / 2, 118);
   c.fillStyle = '#6a6a6a'; for (let i = 0; i < 14; i++) c.fillRect(50, 160 + i * 22, w - 100 - (i % 3) * 40, 6); c.strokeStyle = '#1a3a8a'; c.lineWidth = 3; c.beginPath(); c.moveTo(70, 520); c.bezierCurveTo(110, 480, 140, 560, 180, 505); c.bezierCurveTo(200, 490, 220, 530, 250, 510); c.stroke(); c.fillStyle = '#8a1a1a'; c.globalAlpha = .7; c.beginPath(); c.arc(330, 510, 34, 0, 7); c.fill(); });
@@ -207,3 +207,46 @@ function bankCallTex(mode) { return canvasTex(360, 720, (c, w, h) => { const g =
     c.fillStyle = '#e8403a'; c.beginPath(); c.arc(w * .28, 600, 38, 0, 7); c.fill(); c.fillStyle = '#3ac060'; c.beginPath(); c.arc(w * .72, 600, 38, 0, 7); c.fill(); }
   else { c.fillStyle = '#ffffff'; c.font = '700 26px Inter, Arial'; c.fillText('Akaun Syarikat', w / 2, 110); c.fillStyle = '#16202e'; c.fillRect(24, 170, w - 48, 300); c.fillStyle = '#e8403a'; c.font = '700 22px Inter, Arial'; c.fillText('PENGELUARAN', w / 2, 220);
     c.fillStyle = '#ffffff'; c.font = '800 31px Inter, Arial'; c.fillText('- RM 2,000,000.00', w / 2, 288); c.fillStyle = '#8a9ab8'; c.font = '500 20px Inter, Arial'; c.fillText('Kaedah: Surat Kuasa Wakil', w / 2, 350); c.fillText('23:41  ·  Hari ini', w / 2, 384); c.fillStyle = '#e8b040'; c.fillText('Penerima: A**F B** ****', w / 2, 430); } }); }
+
+// ---------------------------------------------------------------- textures (studio3d/tex_recipe.js, MIT) ----------------------------------------------------------------
+const texRep = (t, x, y) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(x, y); return c; };
+/** swap a mesh's flat colour for a recipe texture (tint multiplies it) */
+function texOn(o, t, sx, sy, tint = 0xffffff) { const m = o.material.clone(); m.map = texRep(t, sx, sy); m.color.setHex(tint); m.needsUpdate = true; o.material = m; }
+function texWalk(scene, fn) { scene.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && o.material.color) fn(o, o.material.color.getHex(), o.geometry.parameters || {}, o.geometry.type); }); }
+/** the living rooms: plank floor (Din) or kept gloss tiles (Arif), wood furniture, plaster walls, pavers in the porch, painted house fronts across the street */
+function homeTex(scene, A) { let hi = 0;
+  texWalk(scene, (o, c, g, ty) => {
+    if (ty === 'PlaneGeometry' && g.width === 8 && g.height === 8) { if (!A) texOn(o, PR.planksHD(), 4, 4, 0xf2e8de); }
+    else if (ty === 'BoxGeometry' && c === 0x8a6a4a) texOn(o, PR.beamHD(), g.width / 3, Math.max(g.height, g.depth), 0xc8b0a0);
+    else if (ty === 'BoxGeometry' && c === 0x6a4a32) texOn(o, PR.planksHD(), Math.max(g.width, .1) / 2, Math.max(g.depth, g.height) / 2, 0xa88a78);
+    else if (ty === 'BoxGeometry' && c === 0xbfb4a2) texOn(o, PR.beamHD(), Math.max(g.width, g.depth) / 3, .1, 0xe0d0c0);
+    else if (ty === 'BoxGeometry' && c === 0xe8e0d2) texOn(o, PR.plasterHD('w', '#ece4d6'), Math.max(g.width, g.depth) / 4, g.height / 4, 0xf4efe6);
+    else if (ty === 'BoxGeometry' && c === 0x3a3634) texOn(o, PR.plasterHD('wa', '#4a4542'), Math.max(g.width, g.depth) / 4, g.height / 4, 0xffffff);
+    else if (ty === 'BoxGeometry' && c === 0x2a2a34) { texOn(o, PR.facadeHD('h' + (hi % 3), 3.5, 3, { wall: ['#e8dcc6', '#cfd8cf', '#e6cfc0'][hi % 3], shutter: '#5a5f9a', door: hi % 2 === 0 }), 1, 1, 0x6a6e80); hi++; }
+    else if (ty === 'BoxGeometry' && c === 0x5a5a5c) texOn(o, PR.cobbleHD(), 1.5, 2, 0x9a9a9e);
+  }); }
+/** the hall: walnut dado and pilasters, the stage deck in dark planks */
+function hallTex(scene) {
+  texWalk(scene, (o, c, g, ty) => {
+    if (ty !== 'BoxGeometry') return;
+    if (c === 0x4a3428) texOn(o, PR.beamHD(), Math.max(g.width, g.depth) / 3, 1, 0x6a5040);
+    else if (c === 0x8a6a50) texOn(o, PR.beamHD(), .25, g.height / 1, 0xb09080);
+    else if (c === 0x3a2420 && g.width === 8) texOn(o, PR.planksHD(), 4, 1.4, 0x5a4034);
+  }); }
+/** a framed photo of the cast: the real 3D characters posed in a little studio, rendered once to a texture (cached).
+ *  'dinIzzah': our wedding photo (cream baju Melayu and songkok, Izzah in white, a flower wall); 'arifWife': Arif and his wife, dark and glossy */
+const _photos = {};
+function charPhoto(key) { if (_photos[key]) return _photos[key];
+  const W = 480, H = 620, rt = new T.WebGLRenderTarget(W, H, { samples: 4 }); const sc = new T.Scene(), A = key === 'arifWife';
+  sc.background = new T.Color(A ? 0x241618 : 0xf2e4d6); sc.add(new T.HemisphereLight(0xfff4e8, A ? 0x3a2020 : 0xb09080, 1.3)); const kl = new T.DirectionalLight(0xfff0e0, 2.2); kl.position.set(1.2, 2.4, 3); sc.add(kl);
+  const wall = new T.Mesh(new T.PlaneGeometry(4, 3), new T.MeshStandardMaterial({ map: canvasTex(512, 384, (c, w, h) => { const r = rng(A ? 9 : 4); c.fillStyle = A ? '#2a1a1c' : '#f6ece2'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < (A ? 40 : 260); i++) { const x = r() * w, y = r() * h, rr = A ? 20 + r() * 50 : 10 + r() * 16; c.globalAlpha = A ? .12 : .85; c.fillStyle = A ? '#c8a060' : pick(r, ['#f4c8d0', '#fbe4e8', '#ffffff', '#e8a8b8', '#f0d8c8']); c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill(); } c.globalAlpha = 1; }), roughness: .9 }));
+  wall.position.set(0, 1.4, -.6); sc.add(wall);
+  const a = A ? arif(1) : din(1), b = A ? arifWife() : izzah(1); sc.add(a, b);
+  if (!A) { a.traverse(o => { if (o.isMesh && o.material && o.material.color) { const h = o.material.color.getHex(); if (h === 0x6a7a88 || h === 0x7a8a98 || h === 0x5e6e7c) { o.material = o.material.clone(); o.material.color.setHex(h === 0x5e6e7c ? 0xd8c8a0 : 0xf2ead8); } if (h === 0x2a2c30) { o.material = o.material.clone(); o.material.color.setHex(0xc8a050); } } });
+  }
+  [[a, -.2, .12], [b, .2, -.12]].forEach(([p, x, ry]) => { P.reset(p); at(p, x, 0, ry); p.updateMatrixWorld(true); lookAt(p, V3(0, 1.5, 3), .7); P.brows(p, .1); });
+  a.updateMatrixWorld(true); reach(a, 'armL', LW(b, -.12, 1.05, .1)); reach(b, 'armR', LW(a, .12, 1.05, .1));
+  const cam = new T.PerspectiveCamera(26, W / H, .1, 20); cam.position.set(0, 1.4, 3.15); cam.lookAt(0, 1.27, 0);
+  const prev = K.renderer.getRenderTarget(); K.renderer.setRenderTarget(rt); K.renderer.render(sc, cam); K.renderer.setRenderTarget(prev);
+  return (_photos[key] = rt.texture); }

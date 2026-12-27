@@ -102,3 +102,16 @@ When the user asks for a caption, keep it to 100 characters at most (huruf, not 
   and extra objects the references show. The video should feel lived-in, not empty.
 - Keep a short `REFERENCES.md` in the episode folder: what I looked up, the source pages and what I took from each.
 
+## Every video: quality rules (user, from Menantu Ep2)
+- **Textures:** use the hand-painted texture painters in `studio3d/tex_recipe.js` (`PR.planksHD`, `beamHD`, `stoneHD`, `cobbleHD`,
+  `roofHD`, `grassHD`, `facadeHD`, `plasterHD`; MIT, from mromidev/claude-animated-shorts) on floors, wood, walls, roofs, paving and
+  house fronts, not flat colours. See `texOn`/`homeTex`/`hallTex` in `videos3d/26-menantu-yang-dihina-2/kit2.js` for how to apply them.
+- **Seated characters sit ON the seat, never sunk into it.** Pass the real cushion top to `seat6(p, x, z, ry, top)` (sofa .55,
+  banquet chair .48), and check every sitting shot in the QC stills (thighs on top of the cushion, no hips inside it).
+- **No "woo woo woo" sounds, ever.** That means:
+  - no synth pads that swell or pulse;
+  - no tremolo or wobble beds;
+  - no synthesised crowd voices or drones.
+  Use proper music: real piano, strings, orchestra and percussion cues. Look at a cue's caption and its spectrogram before using it. Avoid captions with synth, ambient, drone, haunting or ethereal.
+- **Pictures in frames, posters and screens must show the real cast as they look in the video.** Render them from the 3D characters
+  (`charPhoto()` in Ep2 kit2.js renders the models into a texture). Never draw stand-in faces on a canvas.

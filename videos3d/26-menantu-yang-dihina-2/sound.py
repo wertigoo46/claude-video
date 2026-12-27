@@ -1,7 +1,7 @@
 """Sound for 26-menantu-yang-dihina-2 (Menantu Yang Dihina, Episod 2): SFX + room tone (sfx.wav) and the score (music.wav).
 Score: three CC0 cues, levelled well up: the hall confrontation (row 68, somber piano, strings and drums: the series' hall theme),
-Mak's "ceraikan je dia" to the end of the hall (the Driver Grab series score, shard 159 row 7), and the night (row 57, mysterious slow
-strings and synth) into a riser and a cinematic braam on BERSAMBUNG. The music dips before "Hutang?" and the re-hooks and drops to near
+Mak's "ceraikan je dia" to the end of the hall (the Driver Grab series score, shard 159 row 7), and the night (row 266, a dramatic cinematic
+orchestral piece: real strings, no synth pad) into a riser and a cinematic braam on BERSAMBUNG. The music dips before "Hutang?" and the re-hooks and drops to near
 silence before "Izzah, kau ceraikan je dia" and the bank's number. No synthesised crowd voices, drones or heartbeat. Every cut lands on a
 soft hit. Arif's laugh and the guests' chuckles are real recordings (Freesound CC0, see CREDITS.txt). Helpers from the Driver Grab Episod 2 sound.py."""
 import ast, pathlib, subprocess, numpy as np
@@ -54,7 +54,7 @@ def alertping(): tt = t_(.7); return (np.sin(2 * np.pi * 1320 * tt) * np.exp(-tt
 
 CUT = [3.0, 6.6, 12.0, 14.15, 16.05, 17.6, 21.9, 24.2, 27.75, 36.45, 38.25, 43.3, 47.3, 50.75, 66.65, 69.0, 77.0, 79.7, 87.8, 91.8]
 # ---- room tone: the hall (a full house, low), then the house at night
-bed(0, 81.85, roomtone, 1.0); cutlery(8.5, 12.0, .35); bed(81.85, DUR, nightbed, 1.0); crickets(81.9, 91.8, .8)
+bed(0, 81.85, roomtone, 1.0); cutlery(8.5, 12.0, .35); bed(81.85, DUR, nightbed, 1.0)
 # ---- cold open ("Tanah tu memang patut jadi milik Arif."), the title
 put(hit(.55), 0.0, 1); put(whoosh(), 8.2, .45); put(hit(.5), 8.5, 1)
 for c in CUT: put(softhit(.3), c, 1)
@@ -89,7 +89,7 @@ def cue(name, off, a, b, fi=1.2, fo=1.2, lv=-24):
     x = place(dec(here / 'sfx_src' / name), off - a, a, b); x *= 10 ** (lv / 20) / rms(x, a + 1, b - 1)
     w = np.clip((tt - a) / fi, 0, 1) * np.clip((b - tt) / fo, 0, 1); return x * w[:, None]
 A = (cue('score_hall_r68.wav', 0.0, 0, 61.0, fi=.05, fo=.6, lv=-17) + cue('score_m159_7.wav', 30.0, 61.3, 82.4, fi=.2, fo=.6, lv=-17)
-     + cue('score_night_r57.wav', 20.0, 81.85, DUR, fi=.6, fo=.3, lv=-17))
+     + cue('score_night_r266.wav', 8.0, 81.85, DUR, fi=.6, fo=.3, lv=-16.5))
 G = np.ones(N)
 def ramp(a, b, g0, g1): w = (tt >= a) & (tt < b); G[w] *= g0 + (g1 - g0) * ((tt[w] - a) / (b - a)) ** 1.2
 def hold(a, b, v): G[(tt >= a) & (tt < b)] *= v

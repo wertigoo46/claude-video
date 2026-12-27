@@ -11,5 +11,5 @@ libs = ['lib.js','lib2.js','lib3.js','lib4.js','helpers_ep1.js','ep3kit.js','set
 shared = open(E + '/shots_a.js').read().split('// ---------- the kitchen (tonight)')[0]
 h1 = re.sub(r'^S\(st[\s\S]*?^\} \}\)\);\n', '', open(P1 + '/shots1a.js').read(), flags=re.M)
 shots = [test] if test else [f for f in ['shots2a.js', 'shots2b.js', 'shots2c.js'] if os.path.exists(f)]
-open('shots.js','w').write('\n'.join([b, open('../../studio3d/qcprobe.js').read()] + [open(E + '/' + f).read() for f in libs] + [shared, open('../24-menantu-faces/chars.js').read(), open(P1 + '/kit1.js').read(), h1, open('kit2.js').read()] + [open(f).read() for f in shots]))
+open('shots.js','w').write('\n'.join([b, open('../../studio3d/qcprobe.js').read()] + [open(E + '/' + f).read() for f in libs] + [shared, open('../24-menantu-faces/chars.js').read(), open(P1 + '/kit1.js').read(), h1, open('../../studio3d/tex_recipe.js').read(), open('kit2.js').read()] + [open(f).read() for f in shots]))
 PY

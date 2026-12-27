@@ -3,10 +3,10 @@ Menantu Yang Dihina - Episod 2: credits for third-party sound
 Music: the "cc0-music-captioned" dataset (Hugging Face, mrfakename), CC0:
   the hall: row 68 ("somber instrumental piece, piano, strings and drums"), the series' hall theme
   "Izzah, kau ceraikan je dia" to the end of the hall: shard 159 row 7, the Kononnya Driver Grab series score
-  the night: row 57 (mysterious, slow strings and synth)
+  the night: row 266 ("a dramatic, cinematic orchestral piece with a sense of impending danger")
 Laughter: Freesound clips via the FSD50K dataset (Hugging Face, Fhrozen/FSD50k), the same files as Kononnya Driver Grab Episod 2:
   166138  "Laugh_cocky_male.wav" by Adam_N  (CC0)  https://freesound.org/s/166138/   (Arif's laugh)
   399089  "3 people laughing together.mp3" by rwan0731  (CC0)  https://freesound.org/s/399089/
   333403  "Laugh 1 pun dad joke.wav" by jayfrosting  (CC0)  https://freesound.org/s/333403/
   242231  "LongSoftChuckle1.wav" by ehohnke  (CC0)  https://freesound.org/s/242231/
-Everything else (hits, whooshes, the riser and braam, the phone's buzz, the room tone, crickets) is synthesised in sound.py.
+Everything else (hits, whooshes, the riser and braam, the phone's buzz, the room tone) is synthesised in sound.py.
