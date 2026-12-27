@@ -154,11 +154,26 @@ function detailFace(p, o = {}) {
     for (const s of [-1, 1]) add(new T.Mesh(new T.SphereGeometry(.0038, 12, 8), SM(dark(.55), .9)), s * .0092, .1778, sz(.0092, .1778) + nd(.0092, .1778) - .0014, 1.4, .5, .6); }
   // mouth: shaped lips (women) / a relaxed line with a lower-lip hint (men); the dark opening that talk() stretches sits between
   const tube = (pts, r, m) => h.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x, y, dz = 0]) => V3(x, y, sz(x, y) + .003 + dz))), 32, r, 8), m));
-  if (female) { const LIP = SM(skin.clone().lerp(new T.Color(o.lip ?? 0xc0606a), .8).getHex(), .4);
-    tube([[-.032, .131], [-.016, .1365], [-.006, .1395], [0, .137], [.006, .1395], [.016, .1365], [.032, .131]], .0052, LIP);
-    tube([[-.03, .128], [-.015, .121], [0, .1185], [.015, .121], [.03, .128]], .0078, LIP);
+  if (female) {
+    // neat lips: two pillow-shaped surfaces that follow the face and taper to sharp corners (top lip with a cupid's bow, fuller lower lip)
+    const lipHex = skin.clone().lerp(new T.Color(o.lip ?? 0xc0606a), o.age ? .62 : .78), W = o.age ? .031 : .029, ML = .1292;
+    const pillow = (lo, hi, bul, mat) => { const NU = 48, NV = 10, pos = [], idx = [];
+      for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const t = i / NU * 2 - 1, x = t * W, v = j / NV, a = lo(x), b = hi(x), y = a + (b - a) * v;
+        const z = sz(x, y) + .0009 + bul * Math.sin(PI * v) ** .7 * (1 - Math.abs(t) ** 2.2); pos.push(x, y, z); }
+      for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, mat); h.add(m); return m; };
+    const env = x => Math.max(0, 1 - (Math.abs(x) / W) ** 2);
+    const line = x => ML + .0012 * env(x) - .0008 * (Math.abs(x) / W) ** 4;                                           // mouth line, corners turned slightly up
+    const bow = x => { const ax = Math.abs(x) / W; return .0088 * Math.pow(env(x), .55) * (1 - .32 * Math.exp(-(((ax) / .12) ** 2))) + .0012 * Math.exp(-(((ax - .3) / .14) ** 2)); };
+    const up = pillow(line, x => line(x) + bow(x) * (o.age ? .75 : 1), .0028, SM(new T.Color(lipHex).multiplyScalar(.9).getHex(), .45));                 // upper lip, a shade darker
+    const dn = pillow(x => line(x) - .0112 * (o.age ? .78 : 1) * Math.pow(env(x * 1.06), .7), line, .0042, SM(lipHex, .32));                               // lower lip, catches the light
+    tube([[-W * .82, line(-W * .82)], [-W * .5, line(-W * .5)], [0, line(0)], [W * .5, line(W * .5)], [W * .82, line(W * .82)]].map(([x, y]) => [x, y, -.0024]), .00055, SM(new T.Color(lipHex).multiplyScalar(.45).getHex(), .6));
+    up.add(h.children[h.children.length - 1]);   // the fine mouth line rides with the upper lip, so it never crosses the opening
+    // talking: the lips part around the dark opening as talk() stretches it
+    const gap = () => .0016 * Math.max(0, q.mouth.scale.y - 1);
+    q.upLip = up; q.dnLip = dn; up.onBeforeRender = () => { up.position.y = gap() * .35; up.updateMatrixWorld(); }; dn.onBeforeRender = () => { dn.position.y = -gap() * .9; dn.updateMatrixWorld(); };
   } else { tube([[-.036, .131], [-.015, .128], [0, .1285], [.015, .128], [.036, .131]], .0028, SM(dark(.45), .6)); tube([[-.016, .121], [0, .1195], [.016, .121]], .0042, SM(dark(.82), .6)); }
-  q.mouth.geometry = new T.CapsuleGeometry(.0024, .058, 6, 16).rotateZ(PI / 2); q.mouth.material = new T.MeshBasicMaterial({ color: 0x3a1614 }); q.mouth.position.set(0, .1295, sz(0, .1295) + .002);
+  q.mouth.geometry = female ? new T.CapsuleGeometry(.0016, .046, 6, 16).rotateZ(PI / 2) : new T.CapsuleGeometry(.0024, .058, 6, 16).rotateZ(PI / 2); q.mouth.material = new T.MeshBasicMaterial({ color: 0x3a1614 }); q.mouth.position.set(0, .1295, sz(0, .1295) + (female ? .0004 : .002));
   // blush
   const BL = new T.MeshBasicMaterial({ color: 0xe8706a, transparent: true, opacity: female ? .26 : .035, depthWrite: false });
   for (const s of [-1, 1]) { const b = K.mesh(new T.SphereGeometry(.036, 24, 16), BL, s * .13, .19, sz(.13, .19) - .002); b.scale.set(1.15, .72, .18); b.rotation.y = s * .55; h.add(b); }

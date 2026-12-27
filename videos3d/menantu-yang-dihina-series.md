@@ -18,6 +18,7 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Hair (approved, option A): the Driver Grab hair model (`hairCap`). Din = `capSidePart` (Haziq's side part),
   Arif = `capSlick` (Firdaus's slicked pompadour). These are the defaults; `window.HAIRV = 'cap'` gives the unused two-block/middle-part caps.
 - Skin: Din brightened to 0xbd8a63; Arif warmer Malay sawo matang 0xc99470 (the old 0xe2b48e read Chinese). Approved. `window.SKINV = 'old'` gives the old tones.
+- Women's lips (Izzah, Mak): neat tapered pillow lips with a cupid's bow, a fine mouth line, and lips that part around the opening when talking (`detailFace`). Mak's are thinner and less pink.
 - Mak has drawn age lines.
 
 ## Ep1 (script approved, waiting for the voiceover)
