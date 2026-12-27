@@ -151,9 +151,9 @@ function wallClock(hh = 11, mm = 47) { const g = new T.Group(); { const rm = K.m
 function splitAircond() { const g = new T.Group(); const b = K.mesh(new T.BoxGeometry(.9, .28, .22), K.mat(0xf4f4f2, { roughness: .4 })); g.add(b); g.add(box(.86, .02, .02, 0xd8d8d6, 0, -.1, .11)); g.add(K.mesh(new T.PlaneGeometry(.04, .012), new T.MeshBasicMaterial({ color: 0x40ff80, toneMapped: false }), .36, -.06, .111)); return g; }
 /** the room. o.arif: Arif's flashier version (dark marble, leather, a big TV, his car outside under a brighter light) */
 function homeNight(o = {}) { const A = !!o.arif;
-  const scene = new T.Scene(); scene.background = new T.Color(0x07090e); scene.add(new T.HemisphereLight(0x9aaad0, 0x3a2a20, .75)); scene.add(new T.AmbientLight(0x505868, .35));
-  const down = new T.SpotLight(0xffe2b8, A ? 30 : 22, 8, .9, .7, 1.4); down.position.set(-.3, 2.85, .2); down.target.position.set(-.3, 0, .2); down.castShadow = true; scene.add(down, down.target);
-  const lamp = new T.PointLight(0xffc88a, A ? 14 : 12, 8, 1.5); lamp.position.set(-1.9, 1.3, -1.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); scene.add(lamp); scene.lamp = lamp;
+  const scene = new T.Scene(); scene.background = new T.Color(0x07090e); scene.add(new T.HemisphereLight(0x9aaad0, 0x3a2a20, A ? .3 : .75)); scene.add(new T.AmbientLight(0x505868, A ? .15 : .35));
+  const down = new T.SpotLight(0xffe2b8, A ? 3 : 22, 8, .9, .7, 1.4); down.position.set(-.3, 2.85, .2); down.target.position.set(-.3, 0, .2); down.castShadow = true; scene.add(down, down.target);
+  const lamp = new T.PointLight(0xffc88a, A ? 3 : 12, 8, 1.5); lamp.position.set(-1.9, 1.3, -1.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); scene.add(lamp); scene.lamp = lamp;
   const cove = new T.RectAreaLight ? null : null;
   const tv = new T.PointLight(0x8ab0ff, A ? 3 : 0, 4, 1.5); tv.position.set(0, 1.1, -2.0); scene.add(tv); scene.tvLight = tv;
   const fl = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshStandardMaterial({ map: A ? tileTex('#2a2a2e', '#1a1a1c') : tileTex(), roughness: A ? .18 : .35, metalness: A ? .3 : .05 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; scene.add(fl);

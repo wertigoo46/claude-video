@@ -75,12 +75,12 @@ S(st => ({ caption: 'Mak cakap…<br>abang banyak hutang.', noSafe: true, cine: 
 // 8. "Hutang?" — me: a fast push in
 S(st => ({ caption: 'Hutang?', noSafe: true, cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0, { dLook: c.f.izzah }); P.brows(c.d, .15); c.d.parts.eyes.forEach(e => e.scale.y *= 1.12);
-    closeCam(cam, c.d, ease(clamp(k * 1.6, 0, 1)), { d0: 1.6, d1: .95, side: .1, yaw: -.15 }); camAlive(cam, T0, .1); } };
+    closeCam(cam, c.d, ease(clamp(k * 1.4, 0, 1)), { d0: 1.85, d1: 1.45, side: .2, yaw: -.6, up: -.06 }); camAlive(cam, T0, .1); } };
 } }));
 // 9. "Aku tak pernah berhutang… satu sen pun." — side on: me, the manager and his tablet behind me, guests blurred
 S(st => ({ caption: 'Aku tak pernah berhutang…<br>satu sen pun.', noSafe: true, cine: { fstop: 1.5, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0, { dLook: c.f.izzah }); P.brows(c.d, .05);
-    closeCam(cam, c.d, k, { d0: 1.7, d1: 1.5, side: .1, yaw: -.75, up: -.1 }); camAlive(cam, T0, .15); } };
+    closeCam(cam, c.d, k, { d0: 1.45, d1: 1.35, side: .15, yaw: -.95, up: -.1 }); camAlive(cam, T0, .15); } };
 } }));
 // 10. "Siapa yang bagitahu Mak?" — over my shoulder onto Mak; her eyes flick to Arif
 S(st => ({ caption: 'Siapa yang bagitahu Mak?', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34), m = c.f.mak;
@@ -103,5 +103,5 @@ S(st => ({ caption: 'Arif ketawa.', noSafe: true, cine: { fstop: 1.5, bokehBoost
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif ketawa.'], [33.9, 'Pengurus tu kau bayar berapa…<br>nak berlakon?']]); pose2(c, T0, { dLook: a });
     const lg = es(T0, 32.5, .3) * (1 - es(T0, 33.8, .3)); a.parts.head.rotation.x -= .25 * lg; a.parts.mouth.scale.y *= 1 + 2.2 * lg * (.6 + .4 * Math.abs(Math.sin(T0 * 14))); smirk(a, .8); speak(a, T0, 34.05, 35.95);
     lookAt(a, hd5(c.m), .6 * es(T0, 33.8, .4)); reach(a, 'armL', hd5(c.m).lerp(hd5(a), .62).add(V3(0, -.25, 0))); lookAt(c.m, hd5(a), .6); P.brows(c.m, -.4);
-    closeCam(cam, a, k, { d0: 2.0, d1: 1.8, side: .2, yaw: .75, up: -.4, drop: -.05 }); camAlive(cam, T0, .15); } };
+    closeCam(cam, a, k, { d0: 2.6, d1: 2.35, side: .15, yaw: .3, up: -.25, drop: .05 }); camAlive(cam, T0, .15); } };
 } }));

@@ -22,14 +22,14 @@ S(st => ({ caption: 'Mak terus sindir.', noSafe: true, cine: { fstop: 1.4, bokeh
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Mak terus sindir.'], [48.9, 'Tengok…<br>takut kantoi.']]); pose2(c, T0); const aunt = c.f.fam[0];
     m.rotation.y += -.6 * es(T0, 47.6, .6); lookAt(m, hd5(aunt), .7 * es(T0, 47.6, .5)); smirk(m, .8); P.brows(m, .35); speak(m, T0, 49.0, 50.3);
     reach(m, 'armL', LW(m, .14, 1.12, .2)); reach(m, 'armR', LW(m, -.14, 1.1, .21)); lookAt(aunt, hd5(m), .6); smirk(aunt, .5);
-    closeCam(cam, m, k, { d0: 1.8, d1: 1.6, side: .35, up: -.05, yaw: -.35 }); camAlive(cam, T0, .15); } };
+    closeCam(cam, m, k, { d0: 1.6, d1: 1.45, side: .3, up: -.05, yaw: -.1 - .55 * es(T0, 47.6, .8) }); camAlive(cam, T0, .15); } };
 } }));
 // 18. "Arif tepuk bahu aku." — two shot: his hand comes down on my shoulder, twice
 S(st => ({ caption: 'Arif tepuk bahu aku.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34), a = c.f.arif;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const D = G2.D; P.reset(a); pose2(c, T0, { dLook: a });
     const ap = [D[0] - .62, D[1] + .42]; at(a, ap[0], ap[1], yawP(ap[0], ap[1], D[0], D[1])); stand(a, T0, { arms: true }); lookAt(a, hd5(c.d), .7); smirk(a, .8); P.brows(a, .3);
     const tap = Math.max(0, Math.sin((T0 - 51.0) * 9)) * (T0 > 51.0 && T0 < 52.2 ? 1 : 0); c.d.updateMatrixWorld(true); reach(a, 'armL', LW(c.d, .2, 1.5 + .06 * tap, 0)); P.brows(c.d, -.25);
-    closeCam(cam, a, k, { d0: 1.9, d1: 1.7, side: -.5, yaw: .6 }); camAlive(cam, T0, .15); } };
+    { const A = FACE(a), Dd = FACE(c.d), M = A.clone().lerp(Dd, .45), dir = Dd.clone().sub(A).setY(0).normalize(), r = V3(dir.z, 0, -dir.x).multiplyScalar(1); cam6(cam, M.clone().addScaledVector(r, lerp(2.0, 1.8, ease(k))).addScaledVector(dir, -.25).add(V3(0, -.08, 0)), M.clone().add(V3(0, -.16, 0)), A); }; camAlive(cam, T0, .15); } };
 } }));
 // 19. "Minggu depan, aku robohkan dewan ni. Buat parking, kereta aku banyak." — low and wide: Arif sweeps an arm at the chandeliers, his car key swinging
 S(st => ({ caption: 'Minggu depan,<br>aku robohkan dewan ni.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const c = hall2({ key: true }), scene = c.scene, cam = K.camera(30), a = c.f.arif;
@@ -42,7 +42,7 @@ S(st => ({ caption: 'Minggu depan,<br>aku robohkan dewan ni.', noSafe: true, cin
 // 20. "Tapi Mak cakap satu ayat… yang buat aku terdiam." — a slow push on me; the room goes quiet
 S(st => ({ caption: 'Tapi Mak cakap satu ayat…<br>yang buat aku terdiam.', noSafe: true, cine: { fstop: 1.1, bokehBoost: 3.5 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0); P.brows(c.d, -.2);
-    closeCam(cam, c.d, k, { d0: 1.9, d1: 1.2, side: -.15, yaw: -.15 }); camAlive(cam, T0, .08); } };
+    closeCam(cam, c.d, k, { d0: 1.75, d1: 1.4, side: .1, yaw: .55 }); camAlive(cam, T0, .08); } };
 } }));
 // Mak beside Izzah, holding her hands; both three-quarter to me
 const MZP = [G2.Z[0] - .62, G2.Z[1] + .12];
@@ -73,7 +73,7 @@ S(st => ({ caption: 'Dia cuma cakap…', noSafe: true, cine: { fstop: 1.3, bokeh
     makZ(c, T0); P.brows(m, .3); lookAt(m, hd5(z), .6);
     z.parts.torso.rotation.z += -.08; speak(z, T0, 70.3, 73.5); P.brows(z, -.55);
     lookAt(z, hd5(m).lerp(V3(3, 1.2, 1), es(T0, 72.6, .3)), .35); 
-    camMZ(cam, c, k, 1.75, 1.55, -.5); camAlive(cam, T0, .12); } };
+    camMZ(cam, c, k, 2.35, 2.15, -.3); camAlive(cam, T0, .12); } };
 } }));
 // 24. "Kuat-kuat? Itu je?" — me: the disbelief, then my eyes go down to the apron
 S(st => ({ caption: 'Kuat-kuat?', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);

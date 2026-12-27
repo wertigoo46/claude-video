@@ -6378,9 +6378,9 @@ function wallClock(hh = 11, mm = 47) { const g = new T.Group(); { const rm = K.m
 function splitAircond() { const g = new T.Group(); const b = K.mesh(new T.BoxGeometry(.9, .28, .22), K.mat(0xf4f4f2, { roughness: .4 })); g.add(b); g.add(box(.86, .02, .02, 0xd8d8d6, 0, -.1, .11)); g.add(K.mesh(new T.PlaneGeometry(.04, .012), new T.MeshBasicMaterial({ color: 0x40ff80, toneMapped: false }), .36, -.06, .111)); return g; }
 /** the room. o.arif: Arif's flashier version (dark marble, leather, a big TV, his car outside under a brighter light) */
 function homeNight(o = {}) { const A = !!o.arif;
-  const scene = new T.Scene(); scene.background = new T.Color(0x07090e); scene.add(new T.HemisphereLight(0x9aaad0, 0x3a2a20, .75)); scene.add(new T.AmbientLight(0x505868, .35));
-  const down = new T.SpotLight(0xffe2b8, A ? 30 : 22, 8, .9, .7, 1.4); down.position.set(-.3, 2.85, .2); down.target.position.set(-.3, 0, .2); down.castShadow = true; scene.add(down, down.target);
-  const lamp = new T.PointLight(0xffc88a, A ? 14 : 12, 8, 1.5); lamp.position.set(-1.9, 1.3, -1.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); scene.add(lamp); scene.lamp = lamp;
+  const scene = new T.Scene(); scene.background = new T.Color(0x07090e); scene.add(new T.HemisphereLight(0x9aaad0, 0x3a2a20, A ? .3 : .75)); scene.add(new T.AmbientLight(0x505868, A ? .15 : .35));
+  const down = new T.SpotLight(0xffe2b8, A ? 3 : 22, 8, .9, .7, 1.4); down.position.set(-.3, 2.85, .2); down.target.position.set(-.3, 0, .2); down.castShadow = true; scene.add(down, down.target);
+  const lamp = new T.PointLight(0xffc88a, A ? 3 : 12, 8, 1.5); lamp.position.set(-1.9, 1.3, -1.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); scene.add(lamp); scene.lamp = lamp;
   const cove = new T.RectAreaLight ? null : null;
   const tv = new T.PointLight(0x8ab0ff, A ? 3 : 0, 4, 1.5); tv.position.set(0, 1.1, -2.0); scene.add(tv); scene.tvLight = tv;
   const fl = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshStandardMaterial({ map: A ? tileTex('#2a2a2e', '#1a1a1c') : tileTex(), roughness: A ? .18 : .35, metalness: A ? .3 : .05 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; scene.add(fl);
@@ -6555,12 +6555,12 @@ S(st => ({ caption: 'Mak cakap…<br>abang banyak hutang.', noSafe: true, cine: 
 // 8. "Hutang?" — me: a fast push in
 S(st => ({ caption: 'Hutang?', noSafe: true, cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0, { dLook: c.f.izzah }); P.brows(c.d, .15); c.d.parts.eyes.forEach(e => e.scale.y *= 1.12);
-    closeCam(cam, c.d, ease(clamp(k * 1.6, 0, 1)), { d0: 1.6, d1: .95, side: .1, yaw: -.15 }); camAlive(cam, T0, .1); } };
+    closeCam(cam, c.d, ease(clamp(k * 1.4, 0, 1)), { d0: 1.85, d1: 1.45, side: .2, yaw: -.6, up: -.06 }); camAlive(cam, T0, .1); } };
 } }));
 // 9. "Aku tak pernah berhutang… satu sen pun." — side on: me, the manager and his tablet behind me, guests blurred
 S(st => ({ caption: 'Aku tak pernah berhutang…<br>satu sen pun.', noSafe: true, cine: { fstop: 1.5, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0, { dLook: c.f.izzah }); P.brows(c.d, .05);
-    closeCam(cam, c.d, k, { d0: 1.7, d1: 1.5, side: .1, yaw: -.75, up: -.1 }); camAlive(cam, T0, .15); } };
+    closeCam(cam, c.d, k, { d0: 1.45, d1: 1.35, side: .15, yaw: -.95, up: -.1 }); camAlive(cam, T0, .15); } };
 } }));
 // 10. "Siapa yang bagitahu Mak?" — over my shoulder onto Mak; her eyes flick to Arif
 S(st => ({ caption: 'Siapa yang bagitahu Mak?', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34), m = c.f.mak;
@@ -6583,7 +6583,7 @@ S(st => ({ caption: 'Arif ketawa.', noSafe: true, cine: { fstop: 1.5, bokehBoost
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif ketawa.'], [33.9, 'Pengurus tu kau bayar berapa…<br>nak berlakon?']]); pose2(c, T0, { dLook: a });
     const lg = es(T0, 32.5, .3) * (1 - es(T0, 33.8, .3)); a.parts.head.rotation.x -= .25 * lg; a.parts.mouth.scale.y *= 1 + 2.2 * lg * (.6 + .4 * Math.abs(Math.sin(T0 * 14))); smirk(a, .8); speak(a, T0, 34.05, 35.95);
     lookAt(a, hd5(c.m), .6 * es(T0, 33.8, .4)); reach(a, 'armL', hd5(c.m).lerp(hd5(a), .62).add(V3(0, -.25, 0))); lookAt(c.m, hd5(a), .6); P.brows(c.m, -.4);
-    closeCam(cam, a, k, { d0: 2.0, d1: 1.8, side: .2, yaw: .75, up: -.4, drop: -.05 }); camAlive(cam, T0, .15); } };
+    closeCam(cam, a, k, { d0: 2.6, d1: 2.35, side: .15, yaw: .3, up: -.25, drop: .05 }); camAlive(cam, T0, .15); } };
 } }));
 
 // 14. "Mak tunjuk muka aku." — side on, both of us: her finger a hand's width from my face
@@ -6610,14 +6610,14 @@ S(st => ({ caption: 'Mak terus sindir.', noSafe: true, cine: { fstop: 1.4, bokeh
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Mak terus sindir.'], [48.9, 'Tengok…<br>takut kantoi.']]); pose2(c, T0); const aunt = c.f.fam[0];
     m.rotation.y += -.6 * es(T0, 47.6, .6); lookAt(m, hd5(aunt), .7 * es(T0, 47.6, .5)); smirk(m, .8); P.brows(m, .35); speak(m, T0, 49.0, 50.3);
     reach(m, 'armL', LW(m, .14, 1.12, .2)); reach(m, 'armR', LW(m, -.14, 1.1, .21)); lookAt(aunt, hd5(m), .6); smirk(aunt, .5);
-    closeCam(cam, m, k, { d0: 1.8, d1: 1.6, side: .35, up: -.05, yaw: -.35 }); camAlive(cam, T0, .15); } };
+    closeCam(cam, m, k, { d0: 1.6, d1: 1.45, side: .3, up: -.05, yaw: -.1 - .55 * es(T0, 47.6, .8) }); camAlive(cam, T0, .15); } };
 } }));
 // 18. "Arif tepuk bahu aku." — two shot: his hand comes down on my shoulder, twice
 S(st => ({ caption: 'Arif tepuk bahu aku.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34), a = c.f.arif;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; const D = G2.D; P.reset(a); pose2(c, T0, { dLook: a });
     const ap = [D[0] - .62, D[1] + .42]; at(a, ap[0], ap[1], yawP(ap[0], ap[1], D[0], D[1])); stand(a, T0, { arms: true }); lookAt(a, hd5(c.d), .7); smirk(a, .8); P.brows(a, .3);
     const tap = Math.max(0, Math.sin((T0 - 51.0) * 9)) * (T0 > 51.0 && T0 < 52.2 ? 1 : 0); c.d.updateMatrixWorld(true); reach(a, 'armL', LW(c.d, .2, 1.5 + .06 * tap, 0)); P.brows(c.d, -.25);
-    closeCam(cam, a, k, { d0: 1.9, d1: 1.7, side: -.5, yaw: .6 }); camAlive(cam, T0, .15); } };
+    { const A = FACE(a), Dd = FACE(c.d), M = A.clone().lerp(Dd, .45), dir = Dd.clone().sub(A).setY(0).normalize(), r = V3(dir.z, 0, -dir.x).multiplyScalar(1); cam6(cam, M.clone().addScaledVector(r, lerp(2.0, 1.8, ease(k))).addScaledVector(dir, -.25).add(V3(0, -.08, 0)), M.clone().add(V3(0, -.16, 0)), A); }; camAlive(cam, T0, .15); } };
 } }));
 // 19. "Minggu depan, aku robohkan dewan ni. Buat parking, kereta aku banyak." — low and wide: Arif sweeps an arm at the chandeliers, his car key swinging
 S(st => ({ caption: 'Minggu depan,<br>aku robohkan dewan ni.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const c = hall2({ key: true }), scene = c.scene, cam = K.camera(30), a = c.f.arif;
@@ -6630,7 +6630,7 @@ S(st => ({ caption: 'Minggu depan,<br>aku robohkan dewan ni.', noSafe: true, cin
 // 20. "Tapi Mak cakap satu ayat… yang buat aku terdiam." — a slow push on me; the room goes quiet
 S(st => ({ caption: 'Tapi Mak cakap satu ayat…<br>yang buat aku terdiam.', noSafe: true, cine: { fstop: 1.1, bokehBoost: 3.5 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0); P.brows(c.d, -.2);
-    closeCam(cam, c.d, k, { d0: 1.9, d1: 1.2, side: -.15, yaw: -.15 }); camAlive(cam, T0, .08); } };
+    closeCam(cam, c.d, k, { d0: 1.75, d1: 1.4, side: .1, yaw: .55 }); camAlive(cam, T0, .08); } };
 } }));
 // Mak beside Izzah, holding her hands; both three-quarter to me
 const MZP = [G2.Z[0] - .62, G2.Z[1] + .12];
@@ -6661,7 +6661,7 @@ S(st => ({ caption: 'Dia cuma cakap…', noSafe: true, cine: { fstop: 1.3, bokeh
     makZ(c, T0); P.brows(m, .3); lookAt(m, hd5(z), .6);
     z.parts.torso.rotation.z += -.08; speak(z, T0, 70.3, 73.5); P.brows(z, -.55);
     lookAt(z, hd5(m).lerp(V3(3, 1.2, 1), es(T0, 72.6, .3)), .35); 
-    camMZ(cam, c, k, 1.75, 1.55, -.5); camAlive(cam, T0, .12); } };
+    camMZ(cam, c, k, 2.35, 2.15, -.3); camAlive(cam, T0, .12); } };
 } }));
 // 24. "Kuat-kuat? Itu je?" — me: the disbelief, then my eyes go down to the apron
 S(st => ({ caption: 'Kuat-kuat?', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
@@ -6706,11 +6706,11 @@ S(st => ({ caption: 'Guna surat kuasa…', noSafe: true, cine: { fstop: 1.6, bok
     K.dolly(cam, k, [1.25, 1.55, 2.25], [.95, 1.52, 2.0], [-3.13, 1.6, -.6]); cam.userData.look = V3(-3.13, 1.62, -.6); cam.userData.focusPt = V3(-3.13, 1.7, -.6); camAlive(cam, T0, .08); } };
 } }));
 // 30. "Berapa banyak lagi… yang Izzah dah bagi pada Arif… tanpa tanya aku." — Arif's house: the dark sofa, the TV's blue light, the surat kuasa in one hand, the phone in the other. He smiles. BERSAMBUNG…
-S(st => ({ caption: 'Berapa banyak lagi…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .9 }, setup() { const scene = homeNight({ arif: true }), cam = K.camera(32), a = arif(1), doc = suratKuasa(), ph = phone5(bankCallTex('alert'), .35); scene.add(a, doc, ph);
+S(st => ({ caption: 'Berapa banyak lagi…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .35 }, setup() { const scene = homeNight({ arif: true }), cam = K.camera(32), a = arif(1), doc = suratKuasa(), ph = phone5(bankCallTex('alert'), .12); scene.add(a, doc, ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Berapa banyak lagi…'], [93.9, 'Berapa banyak lagi…<br>yang Izzah dah bagi pada Arif…'], [95.6, 'Tanpa tanya aku.'], [96.9, '']]);
     seat6(a, -.3, .85, PI, SOFA_TOP); sitLife(a, T0); a.rotation.y += .12; a.updateMatrixWorld(true); smirk(a, .5 + .5 * es(T0, 93.0, 1.5)); P.brows(a, .25);
     holdPhone(a, ph, .1, 1.0, .38); const dh = LW(a, -.22, 1.0, .36); holdObj(a, 'armL', dh, doc); doc.rotation.set(-.35, PI + .15, .08);
     lookAt(a, doc.position.clone().lerp(LW(a, .3, 1.3, 2), es(T0, 95.6, .8)), .8); scene.tvLight.intensity = 3 + .8 * Math.sin(T0 * 3.1) * Math.sin(T0 * 1.3);
     setT(chip6('BERSAMBUNG…', sm(T0, 96.9, .6)), 1);
-    closeCam(cam, a, k, { d0: 2.1, d1: 1.45, side: -.2, up: -.15, drop: .05 }); camAlive(cam, T0, .08); } };
+    closeCam(cam, a, k, { d0: 2.1, d1: 1.7, side: -.2, up: -.15, drop: .05 }); camAlive(cam, T0, .08); } };
 } }));
