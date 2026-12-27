@@ -37,16 +37,16 @@ function freeHair(p, HC, o = {}) { const h = p.parts.head; stripHair(p, HC); con
 
 // ---------- bodies ----------
 function bajuMelayu(p, col, samp) { p.add(box(.05, .26, .006, new T.Color(col).multiplyScalar(.86).getHex(), 0, 1.27, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.007, .007, .005, 0xd8b060, 0, 1.37 - i * .07, .158, 12));
-  if (samp) { const s = K.mesh(new T.CylinderGeometry(.272, .3, .32, 56, 1, true), new T.MeshStandardMaterial({ color: samp, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .83, 0); s.scale.z = .66; p.add(s); } return p; }
+  if (samp) samping(p, '#' + new T.Color(samp).getHexString(), '#c8a050'); return p; }
 function batik(p, a, b, c) { const bm = new T.MeshStandardMaterial({ map: batikTex(a, b, c), roughness: .85 }); p.parts.torso.material = bm; [p.parts.armL, p.parts.armR].forEach(m => { [0, 2, 3].forEach(k => m.children[k] && (m.children[k].material = bm)); m.userData.sh && (m.userData.sh.material = bm); }); return p; }
 /** an extra man: race, clothes, hair; o.lite uses the plain ball nose (cheaper, for the far tables) */
 function xMan(o) { const r = rng(o.seed || 1), race = o.race || 'malay', skin = o.skin ?? pick(r, SKN[race]), HC = o.hc ?? (o.grey ? 0x6a6662 : race === 'chinese' ? 0x0e0c0a : 0x15110e);
-  const top = o.top ?? 0x2a4a6a, p = boy({ skin, hair: HC, top, bottom: o.bottom ?? (o.dress === 'baju' ? top : 0x26262c), shoes: 0x16120e, glasses: !!o.glasses, s: o.s || [1, 1, 1] });
+  const top = o.top ?? 0x2a4a6a, p = boy({ skin, hair: HC, top, bottom: o.bottom ?? (o.dress === 'baju' ? top : 0x26262c), shoes: 0x16120e, glasses: false, s: o.s || [1, 1, 1] });
   if (o.dress === 'baju') bajuMelayu(p, top, o.samp ?? 0x2a1a2a); else if (o.dress === 'batik') batik(p, ...(o.batik || ['#2f4a8a', '#e8c060', '#f2f2f2']));
   else if (o.dress === 'kurta') { const k = K.mesh(new T.CylinderGeometry(.27, .29, .3, 48, 1, true), new T.MeshStandardMaterial({ color: top, roughness: .8, side: T.DoubleSide }), 0, .8, 0); k.scale.z = .64; p.add(k); p.add(box(.04, .22, .006, 0xd8b060, 0, 1.3, .153)); }
   else if (o.dress === 'shirt') { for (const sx of [-1, 1]) { const c = addC(p, box(.12, .05, .022, new T.Color(top).multiplyScalar(1.1).getHex(), sx * .072, 1.41, .152)); c.rotation.z = sx * .45; } p.add(box(.03, .56, .005, new T.Color(top).multiplyScalar(.85).getHex(), 0, 1.13, .152)); }
   xHair(p, HC, o.hair || 'crop', o.gloss ?? .6); if (o.songkok) songkok(p); if (o.kopiah) kopiah(p);
-  detailFace(p, { skin, brow: o.grey ? 0x4a4642 : 0x120e0a, iris: race === 'indian' ? 0x24140c : 0x2e1c10, nose: o.lite ? 'ball' : (o.nose || 'button'), age: o.age });
+  detailFace(p, { skin, brow: o.grey ? 0x4a4642 : 0x120e0a, iris: race === 'indian' ? 0x24140c : 0x2e1c10, nose: o.lite ? 'ball' : (o.nose || 'button'), age: o.age }); if (o.glasses) neatGlasses(p);
   if (o.moustache) { const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .002, .1488], [s * .018, .1475], [s * .033, .142]].map(([x, y]) => V3(x, y, fz(x, y) + .0015)); p.parts.head.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 16, .006, 8), K.mat(HC, { roughness: .9 }))); } }
   if (o.beard) { const fz = p.userData.faceZ, pts = []; for (let i = 0; i <= 16; i++) { const a = -1.15 + i / 16 * 2.3; pts.push(V3(Math.sin(a) * .1, .085 - Math.cos(a) * .035 + .01, 0)); } pts.forEach(v => v.z = fz(v.x, v.y) + .002); p.parts.head.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 32, .011, 8), K.mat(HC, { roughness: .95 }))); }
   p.scale.setScalar(o.sc || 1); return shoulderFix(p); }
@@ -91,8 +91,8 @@ function groom() { const skin = 0xc08a62, p = xMan({ seed: 77, skin, dress: 'baj
   const tk = K.mesh(new T.CylinderGeometry(.238, .246, .14, 64), G, 0, .44, -.005); tk.scale.z = .88; h.add(tk); const pk = K.mesh(new T.ConeGeometry(.09, .2, 4), G, .1, .55, -.02); pk.rotation.z = -.5; h.add(pk);
   p.name = 'Pengantin lelaki'; return p; }
 function arifWife() { return xLady({ seed: 5, drape: 0x7a1a2c, top: 0x6e1626, brooch: true, lip: 0xb04a5a }); }
-function manager() { const skin = 0xbf8a62, p = suitMan({ skin, hair: 0x2c2a28, suit: 0x23262e, tie: 0x2a4a6a, glasses: true, line: [54, 84, 136], recede: 6, top: .011, gloss: false });
-  detailFace(p, { skin, brow: 0x24201c, iris: 0x2a1a10, nose: 'mancung' }); p.add(box(.07, .022, .006, 0xd8b060, -.13, 1.32, .157));
+function manager() { const skin = 0xbf8a62, p = suitMan({ skin, hair: 0x2c2a28, suit: 0x23262e, tie: 0x2a4a6a, glasses: false, line: [54, 84, 136], recede: 6, top: .011, gloss: false });
+  detailFace(p, { skin, brow: 0x24201c, iris: 0x2a1a10, nose: 'mancung' }); neatGlasses(p); p.add(box(.07, .022, .006, 0xd8b060, -.13, 1.32, .157));
   p.paleSkin = paleRig(p, skin, 0xc8c2b8); p.name = 'Pengurus'; return p; }
 function cateringStaff(i) { const r = rng(40 + i);
   const p = i === 1 ? xLady({ seed: 41, drape: 0x161618, top: 0x1c1c20, lite: false }) : xMan({ seed: 42 + i, race: i === 2 ? 'indian' : 'malay', dress: 'shirt', top: 0x1a1a1e, bottom: 0x1a1a1e, hair: i === 2 ? 'curly' : 'buzz', moustache: i === 2, nose: 'button' });
@@ -244,3 +244,5 @@ function dapurK() {
 const DINK = [-.4, -.25];                       // Din on the stool (faces +z)
 // eyes back to their rest scale on every reset (blink() multiplies, shots widen them)
 { const _r2 = P.reset; P.reset = g => { _r2(g); (g.parts.eyes || []).forEach(e => { const b = e.userData.bs || (e.userData.bs = e.scale.clone()); e.scale.copy(b); }); }; }
+// smirk on the detail faces: a small lift at one corner, not the old cartoon tilt (the lips ride with it)
+{ const _sm = smirk; smirk = function (p, k, side = 1) { _sm(p, k, side); if (p.userData.faceZ) { const m = p.parts.mouth; m.rotation.z *= .3; m.position.x *= .35; } }; }

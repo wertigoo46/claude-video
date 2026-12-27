@@ -12,6 +12,12 @@ function otsCam(cam, fg, bg, k, o = {}) { const A = FACE(fg), B = FACE(bg), dir 
   cam6(cam, A.clone().addScaledVector(dir, -back).addScaledVector(r, o.side ?? .55).add(V3(0, o.up ?? .02, 0)), B.clone().add(V3(0, -(o.drop ?? .15), 0)), B); }
 /** turn a seated family member (and her chair) by dry */
 function turnSeat(c, p, dry) { const s = p.userData.seat, i = [c.f.wife, c.f.arif, c.f.izzah, c.f.mak].indexOf(p); seat6(p, s[0], s[1], s[2] + dry); if (i >= 0) c.scene.vipChairs[i].rotation.y = s[2] + dry; }
+/** stand up from the seat (userData.seat) to (x, z, ry): hips rise, legs straighten, a forward lean at mid-rise, a half step out and a turn */
+function riseFrom(p, T0, u, x, z, ry) { const s = p.userData.seat, d = ((ry - s[2] + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI, uu = sstep(0, 1, u), uh = sstep(.1, .8, u), ut = sstep(.35, 1, u);
+  P.reset(p); at(p, lerp(s[0], x, ut), lerp(s[1], z, ut), s[2] + d * ut, lerp(.48 - .825, 0, uh)); K.sit(p);
+  ['legL', 'legR'].forEach(n => p.parts[n].rotation.x *= 1 - uh); ['kneeL', 'kneeR'].forEach(n => p.parts[n] && (p.parts[n].rotation.x *= 1 - uh));
+  p.parts.armL.rotation.x = p.parts.armR.rotation.x = -.12 * (1 - uu); p.parts.torso.rotation.x += .38 * Math.sin(PI * uh); p.parts.head.rotation.x -= .25 * Math.sin(PI * uh);
+  blink(p, T0, 3.6); }
 const yawP = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 function hallSet(o = {}) { const scene = kenduri(o), c = { scene }; c.f = vipFamily(scene, { mak: o.mak !== false }); c.d = din(1); scene.add(c.d); if (o.apron) c.ap = apronOn(c.d);
   c.b = bride(); c.g = groom(); scene.add(c.b, c.g); c.b.userData.seat = [-.42, -7.3, 0, .93]; c.g.userData.seat = [.42, -7.3, 0, .93]; return c; }
@@ -115,8 +121,8 @@ S(st => ({ caption: '"Terima kasih Arif…"', cine: { fstop: 1.2, bokehBoost: 3,
 } }));
 // 14. "…menantu mak… sebab tanggung dewan ni." — Arif rises at the family table and waves to the hall; they clap
 S(st => ({ caption: '"menantu mak…<br>sebab tanggung dewan ni."', cine: { fstop: 1.5, bokehBoost: 2.5 }, setup() { const c = hallSet({ apron: true }), scene = c.scene, cam = K.camera(38), a = c.f.arif;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [a, c.f.mak] }); const up = es(T0, 37.2, .8);
-    if (up < .5) seatAll([a], T0); else { P.reset(a); at(a, ARIF_UP[0], ARIF_UP[1], yawP(ARIF_UP[0], ARIF_UP[1], 3, .5)); stand(a, T0, { arms: true }); restArms(a, T0, .08); a.parts.armR.rotation.z = lerp(.08, 2.5, es(T0, 38.0, .5)) + .15 * Math.sin(T0 * 6) * sm(T0, 38.4, .3); smirk(a, .6); lookAt(a, V3(4, 1.6, 2), .5); }
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [a, c.f.mak] }); const up = es(T0, 37.05, 1.0);
+    if (up < 1) riseFrom(a, T0, up, ARIF_UP[0], ARIF_UP[1], yawP(ARIF_UP[0], ARIF_UP[1], 3, .5)); else { P.reset(a); at(a, ARIF_UP[0], ARIF_UP[1], yawP(ARIF_UP[0], ARIF_UP[1], 3, .5)); stand(a, T0, { arms: true }); restArms(a, T0, .08); a.parts.armR.rotation.z = lerp(.08, 2.5, es(T0, 38.0, .5)) + .15 * Math.sin(T0 * 6) * sm(T0, 38.4, .3); smirk(a, .6); lookAt(a, V3(4, 1.6, 2), .5); }
     c.f.fam.concat([c.f.wife]).forEach((p, i) => clap(p, T0, i, sm(T0, 38.2, .4))); c.f.mak && (c.f.mak.visible = false);
     cam6(cam, [lerp(1.5, 1.2, ease(k)), 1.5, lerp(1.4, 1.0, ease(k))], V3(-1.3, 1.45, -2.0), hd5(a)); camAlive(cam, T0, .2); } };
 } }));

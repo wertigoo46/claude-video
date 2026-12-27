@@ -5226,8 +5226,16 @@ function detailFace(p, o = {}) {
     // talking: the lips part around the dark opening as talk() stretches it
     const gap = () => .0016 * Math.max(0, q.mouth.scale.y - 1);
     q.upLip = up; q.dnLip = dn; up.onBeforeRender = () => { up.position.y = gap() * .35; up.updateMatrixWorld(); }; dn.onBeforeRender = () => { dn.position.y = -gap() * .9; dn.updateMatrixWorld(); };
-  } else { tube([[-.036, .131], [-.015, .128], [0, .1285], [.015, .128], [.036, .131]], .0028, SM(dark(.45), .6)); tube([[-.016, .121], [0, .1195], [.016, .121]], .0042, SM(dark(.82), .6)); }
-  q.mouth.geometry = female ? new T.CapsuleGeometry(.0016, .046, 6, 16).rotateZ(PI / 2) : new T.CapsuleGeometry(.0024, .058, 6, 16).rotateZ(PI / 2); q.mouth.material = new T.MeshBasicMaterial({ color: 0x3a1614 }); q.mouth.position.set(0, .1295, sz(0, .1295) + (female ? .0004 : .002));
+  } else {
+    // men: a fine mouth line and a soft lower lip that ride with the dark opening (smirk shifts and tilts it, talk opens it), so they never come apart
+    tube([[-.034, .1302], [-.015, .128], [0, .1285], [.015, .128], [.034, .1302]], .0021, SM(dark(.45), .6)); const ln = h.children[h.children.length - 1];
+    tube([[-.015, .1215], [0, .1198], [.015, .1215]], .0038, SM(dark(.82), .6)); const lw = h.children[h.children.length - 1];
+    const MY = .1288, MZ = sz(0, MY); [ln, lw].forEach(m => { m.geometry.translate(0, -MY, -MZ); m.position.set(0, MY, MZ); });
+    const ride = (m, k) => { m.onBeforeRender = () => { const q0 = q.mouth, b = q0.userData.base, sy = Math.min(1.9, q0.scale.y / (b ? b.s.y : 1)), g = .0024 * Math.max(0, sy - 1);
+      m.position.x = q0.position.x - (b ? b.x : 0); m.rotation.z = q0.rotation.z - (b ? b.z : 0); m.scale.x = q0.scale.x / (b ? b.s.x : 1); m.position.y = MY + k * g; m.updateMatrixWorld(); }; };
+    ride(ln, .35); ride(lw, -.9);
+    q.mouth.onBeforeRender = () => { const q0 = q.mouth, b = q0.userData.base, by = b ? b.s.y : 1; if (q0.scale.y > 1.9 * by) { q0.scale.y = 1.9 * by; q0.updateMatrixWorld(); } }; }
+  q.mouth.geometry = female ? new T.CapsuleGeometry(.0016, .046, 6, 16).rotateZ(PI / 2) : new T.CapsuleGeometry(.0024, .058, 6, 16).rotateZ(PI / 2); q.mouth.material = new T.MeshBasicMaterial({ color: female ? 0x3a1614 : 0x4a1c18 }); q.mouth.position.set(0, .1295, sz(0, .1295) + (female ? .0004 : .002));
   // blush
   const BL = new T.MeshBasicMaterial({ color: 0xe8706a, transparent: true, opacity: female ? .26 : .035, depthWrite: false });
   for (const s of [-1, 1]) { const b = K.mesh(new T.SphereGeometry(.036, 24, 16), BL, s * .13, .19, sz(.13, .19) - .002); b.scale.set(1.15, .72, .18); b.rotation.y = s * .55; h.add(b); }
@@ -5277,6 +5285,33 @@ function twoBlock(p, hex, skinHex) {
       const side = hc.clone().lerp(sk, clamp(.08 + .45 * (1 - f) ** 1.5 + nz)), topc = hc.clone().lerp(lt, clamp(.4 * (lock(a, Y) * .5 + .5) ** 2 + .12 * Math.max(0, Math.sin(tw(a, Y) * 58))));
       const c = side.lerp(topc, B); return [c.r, c.g, c.b]; } });
 }
+/** a neat songket samping: a rounded-square wrap from the waist to above the knee that encloses the shirt hem (no corners poking
+ *  through), a gold waistband, small gold motifs and a gold hem band. Sitting, it shortens into a band around the hips. */
+const _sampTex = {};
+function samping(p, base = '#24163a', gold = '#d8b060') { const key = base + gold;
+  const tex = _sampTex[key] || (_sampTex[key] = canvasTex(512, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
+    g.fillStyle = gold; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 34, w, 22); g.fillRect(0, h - 8, w, 8);
+    g.globalAlpha = .85; for (let y = 34; y < h - 50; y += 30) for (let x = (y / 30 % 2) * 16; x < w; x += 32) { g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5, y); g.lineTo(x, y + 6); g.lineTo(x - 5, y); g.closePath(); g.fill(); }
+    g.globalAlpha = 1; g.strokeStyle = base; g.lineWidth = 3; for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, h - 34); g.lineTo(x + 8, h - 24); g.lineTo(x + 16, h - 34); g.stroke(); }
+  }));
+  const NU = 72, NV = 6, pos = [], uv = [], idx = [], TOP = 1.0, BOT = .62;
+  for (let j = 0; j <= NV; j++) { const v = j / NV, y = TOP - (TOP - BOT) * v, a = .305 + .02 * v, b = .186 + .016 * v;
+    for (let i = 0; i <= NU; i++) { const th = i / NU * 2 * PI, c = Math.cos(th), s = Math.sin(th);
+      pos.push(Math.sign(c) * a * Math.abs(c) ** .5, y, Math.sign(s) * b * Math.abs(s) ** .5); uv.push(i / NU * 3, 1 - v); } }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const q0 = j * (NU + 1) + i; idx.push(q0, q0 + NU + 1, q0 + 1, q0 + 1, q0 + NU + 1, q0 + NU + 2); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  g.translate(0, -TOP, 0); const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: tex, roughness: .45, metalness: .25, side: T.DoubleSide })); m.position.y = TOP; m.castShadow = true; p.add(m);
+  m.onBeforeRender = () => { const sit = p.parts.legL.rotation.x < -1; m.scale.set(1, sit ? .5 : 1, sit ? 1.08 : 1); m.updateMatrixWorld(); };
+  return m; }
+/** thin round glasses fitted to the detail face: rims over the eyes, a bridge, temples that follow the side of the head to the ear */
+function neatGlasses(p, o = {}) { const h = p.parts.head, gm = K.mat(o.col ?? 0x141416, { roughness: .35, metalness: .3 }), r = o.r ?? .043, Z = .247, Y = .252, X = .087, G = new T.Group(); h.add(G);
+  for (const s of [-1, 1]) { const rim = K.mesh(new T.TorusGeometry(r, .0036, 10, 48), gm, s * X, Y, Z); rim.rotation.y = s * .14; G.add(rim);
+    const lens = new T.Mesh(new T.CircleGeometry(r, 40), new T.MeshStandardMaterial({ color: 0xc8dcf0, transparent: true, opacity: .14, roughness: .05, metalness: .4, depthWrite: false })); lens.position.set(s * X, Y, Z - .001); lens.rotation.y = s * .14; G.add(lens);
+    const ex = s * (X + r * Math.cos(.14)), ez = Z - r * Math.sin(.14) * 1, pts = [V3(ex, Y + .002, ez), V3(s * .138, Y + .005, .222)];
+    for (const [th, rr, y] of [[.72, .252, .259], [.98, .254, .258], [1.24, .254, .256], [1.5, .252, .252], [1.7, .248, .244], [1.82, .242, .232]]) pts.push(V3(s * rr * Math.sin(th), y, rr * Math.cos(th)));
+    G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .0032, 8), gm)); }
+  const br = [V3(-X + r * .96, Y + .006, Z - .003), V3(-.02, Y + .013, Z + .006), V3(.02, Y + .013, Z + .006), V3(X - r * .96, Y + .006, Z - .003)];
+  G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(br), 16, .003, 8), gm)); p.parts.glasses = G; return G; }
 /** ARIF: a classy middle part (reference: classic centre-part curtains). A neat centre parting with lift at the roots, two smooth
     curtains falling either side of the forehead in a V to brow level at the temples, tapered low-faded sides, a pomade sheen */
 function middlePart(p, hex, skinHex) {
@@ -5350,11 +5385,13 @@ function arif(mode) { const real = mode === 2, det = mode === 1;
   if (det) (window.HAIRV === 'cap' ? capMiddlePart : capSlick)(p, HC); else { hairSlick(h, HC); const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg); }
   const mo = K.mesh(new T.CapsuleGeometry(.0042, .05, 6, 12).rotateZ(PI / 2), K.mat(HC, { roughness: .9 }), 0, .152, .228); h.add(mo);
   p.add(box(.06, .3, .006, 0x8a2a3a, 0, 1.25, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.008, .008, .005, 0xd8b060, 0, 1.36 - i * .08, .158, 12));
-  const samp = K.mesh(new T.CylinderGeometry(.272, .3, .34, 56, 1, true), new T.MeshStandardMaterial({ color: 0x2a1a3a, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .82, 0); samp.scale.z = .66; p.add(samp);
+  const samp = samping(p, '#24163a', '#d8b060');
   if (det) detailFace(p, { skin: SKN, brow: 0x0e0a08 });
   if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); }
-  if (mode) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .002, .1488], [s * .016, .1478], [s * .03, .1435], [s * .037, .1385]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
-    const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, .0052, 8), K.mat(HC, { roughness: .9 })); p.parts.head.add(m); } }
+  if (mode) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .005, .1492], [s * .017, .1484], [s * .028, .1452], [s * .034, .1418]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
+    const tg = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 1, 8), ta = tg.attributes.position, cv = tg.parameters.path, cc = V3();
+    for (let i = 0; i < ta.count; i++) { const u = Math.floor(i / 9) / 24, r = .0046 * (1 - .65 * u ** 1.3) * (u < .1 ? .55 + 4.5 * u : 1); cv.getPointAt(u, cc); ta.setXYZ(i, cc.x + (ta.getX(i) - cc.x) * r, cc.y + (ta.getY(i) - cc.y) * r, cc.z + (ta.getZ(i) - cc.z) * r * .6); }
+    tg.computeVertexNormals(); const m = new T.Mesh(tg, K.mat(HC, { roughness: .9 })); p.parts.head.add(m); } }
   p.name = 'Arif'; return shoulderFix(p);
 }
 /** IZZAH: fair warm skin, dusty-rose tudung, soft cream baju kurung */
@@ -5411,16 +5448,16 @@ function freeHair(p, HC, o = {}) { const h = p.parts.head; stripHair(p, HC); con
 
 // ---------- bodies ----------
 function bajuMelayu(p, col, samp) { p.add(box(.05, .26, .006, new T.Color(col).multiplyScalar(.86).getHex(), 0, 1.27, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.007, .007, .005, 0xd8b060, 0, 1.37 - i * .07, .158, 12));
-  if (samp) { const s = K.mesh(new T.CylinderGeometry(.272, .3, .32, 56, 1, true), new T.MeshStandardMaterial({ color: samp, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .83, 0); s.scale.z = .66; p.add(s); } return p; }
+  if (samp) samping(p, '#' + new T.Color(samp).getHexString(), '#c8a050'); return p; }
 function batik(p, a, b, c) { const bm = new T.MeshStandardMaterial({ map: batikTex(a, b, c), roughness: .85 }); p.parts.torso.material = bm; [p.parts.armL, p.parts.armR].forEach(m => { [0, 2, 3].forEach(k => m.children[k] && (m.children[k].material = bm)); m.userData.sh && (m.userData.sh.material = bm); }); return p; }
 /** an extra man: race, clothes, hair; o.lite uses the plain ball nose (cheaper, for the far tables) */
 function xMan(o) { const r = rng(o.seed || 1), race = o.race || 'malay', skin = o.skin ?? pick(r, SKN[race]), HC = o.hc ?? (o.grey ? 0x6a6662 : race === 'chinese' ? 0x0e0c0a : 0x15110e);
-  const top = o.top ?? 0x2a4a6a, p = boy({ skin, hair: HC, top, bottom: o.bottom ?? (o.dress === 'baju' ? top : 0x26262c), shoes: 0x16120e, glasses: !!o.glasses, s: o.s || [1, 1, 1] });
+  const top = o.top ?? 0x2a4a6a, p = boy({ skin, hair: HC, top, bottom: o.bottom ?? (o.dress === 'baju' ? top : 0x26262c), shoes: 0x16120e, glasses: false, s: o.s || [1, 1, 1] });
   if (o.dress === 'baju') bajuMelayu(p, top, o.samp ?? 0x2a1a2a); else if (o.dress === 'batik') batik(p, ...(o.batik || ['#2f4a8a', '#e8c060', '#f2f2f2']));
   else if (o.dress === 'kurta') { const k = K.mesh(new T.CylinderGeometry(.27, .29, .3, 48, 1, true), new T.MeshStandardMaterial({ color: top, roughness: .8, side: T.DoubleSide }), 0, .8, 0); k.scale.z = .64; p.add(k); p.add(box(.04, .22, .006, 0xd8b060, 0, 1.3, .153)); }
   else if (o.dress === 'shirt') { for (const sx of [-1, 1]) { const c = addC(p, box(.12, .05, .022, new T.Color(top).multiplyScalar(1.1).getHex(), sx * .072, 1.41, .152)); c.rotation.z = sx * .45; } p.add(box(.03, .56, .005, new T.Color(top).multiplyScalar(.85).getHex(), 0, 1.13, .152)); }
   xHair(p, HC, o.hair || 'crop', o.gloss ?? .6); if (o.songkok) songkok(p); if (o.kopiah) kopiah(p);
-  detailFace(p, { skin, brow: o.grey ? 0x4a4642 : 0x120e0a, iris: race === 'indian' ? 0x24140c : 0x2e1c10, nose: o.lite ? 'ball' : (o.nose || 'button'), age: o.age });
+  detailFace(p, { skin, brow: o.grey ? 0x4a4642 : 0x120e0a, iris: race === 'indian' ? 0x24140c : 0x2e1c10, nose: o.lite ? 'ball' : (o.nose || 'button'), age: o.age }); if (o.glasses) neatGlasses(p);
   if (o.moustache) { const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .002, .1488], [s * .018, .1475], [s * .033, .142]].map(([x, y]) => V3(x, y, fz(x, y) + .0015)); p.parts.head.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 16, .006, 8), K.mat(HC, { roughness: .9 }))); } }
   if (o.beard) { const fz = p.userData.faceZ, pts = []; for (let i = 0; i <= 16; i++) { const a = -1.15 + i / 16 * 2.3; pts.push(V3(Math.sin(a) * .1, .085 - Math.cos(a) * .035 + .01, 0)); } pts.forEach(v => v.z = fz(v.x, v.y) + .002); p.parts.head.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 32, .011, 8), K.mat(HC, { roughness: .95 }))); }
   p.scale.setScalar(o.sc || 1); return shoulderFix(p); }
@@ -5465,8 +5502,8 @@ function groom() { const skin = 0xc08a62, p = xMan({ seed: 77, skin, dress: 'baj
   const tk = K.mesh(new T.CylinderGeometry(.238, .246, .14, 64), G, 0, .44, -.005); tk.scale.z = .88; h.add(tk); const pk = K.mesh(new T.ConeGeometry(.09, .2, 4), G, .1, .55, -.02); pk.rotation.z = -.5; h.add(pk);
   p.name = 'Pengantin lelaki'; return p; }
 function arifWife() { return xLady({ seed: 5, drape: 0x7a1a2c, top: 0x6e1626, brooch: true, lip: 0xb04a5a }); }
-function manager() { const skin = 0xbf8a62, p = suitMan({ skin, hair: 0x2c2a28, suit: 0x23262e, tie: 0x2a4a6a, glasses: true, line: [54, 84, 136], recede: 6, top: .011, gloss: false });
-  detailFace(p, { skin, brow: 0x24201c, iris: 0x2a1a10, nose: 'mancung' }); p.add(box(.07, .022, .006, 0xd8b060, -.13, 1.32, .157));
+function manager() { const skin = 0xbf8a62, p = suitMan({ skin, hair: 0x2c2a28, suit: 0x23262e, tie: 0x2a4a6a, glasses: false, line: [54, 84, 136], recede: 6, top: .011, gloss: false });
+  detailFace(p, { skin, brow: 0x24201c, iris: 0x2a1a10, nose: 'mancung' }); neatGlasses(p); p.add(box(.07, .022, .006, 0xd8b060, -.13, 1.32, .157));
   p.paleSkin = paleRig(p, skin, 0xc8c2b8); p.name = 'Pengurus'; return p; }
 function cateringStaff(i) { const r = rng(40 + i);
   const p = i === 1 ? xLady({ seed: 41, drape: 0x161618, top: 0x1c1c20, lite: false }) : xMan({ seed: 42 + i, race: i === 2 ? 'indian' : 'malay', dress: 'shirt', top: 0x1a1a1e, bottom: 0x1a1a1e, hair: i === 2 ? 'curly' : 'buzz', moustache: i === 2, nose: 'button' });
@@ -5618,6 +5655,8 @@ function dapurK() {
 const DINK = [-.4, -.25];                       // Din on the stool (faces +z)
 // eyes back to their rest scale on every reset (blink() multiplies, shots widen them)
 { const _r2 = P.reset; P.reset = g => { _r2(g); (g.parts.eyes || []).forEach(e => { const b = e.userData.bs || (e.userData.bs = e.scale.clone()); e.scale.copy(b); }); }; }
+// smirk on the detail faces: a small lift at one corner, not the old cartoon tilt (the lips ride with it)
+{ const _sm = smirk; smirk = function (p, k, side = 1) { _sm(p, k, side); if (p.userData.faceZ) { const m = p.parts.mouth; m.rotation.z *= .3; m.position.x *= .35; } }; }
 
 // ================= Menantu Yang Dihina — Episod 1: the hall =================
 // Cold open by the buffet (Mak sends me to the kitchen), the title over the full hall, the pelamin, the apron, Mak on stage
@@ -5633,6 +5672,12 @@ function otsCam(cam, fg, bg, k, o = {}) { const A = FACE(fg), B = FACE(bg), dir 
   cam6(cam, A.clone().addScaledVector(dir, -back).addScaledVector(r, o.side ?? .55).add(V3(0, o.up ?? .02, 0)), B.clone().add(V3(0, -(o.drop ?? .15), 0)), B); }
 /** turn a seated family member (and her chair) by dry */
 function turnSeat(c, p, dry) { const s = p.userData.seat, i = [c.f.wife, c.f.arif, c.f.izzah, c.f.mak].indexOf(p); seat6(p, s[0], s[1], s[2] + dry); if (i >= 0) c.scene.vipChairs[i].rotation.y = s[2] + dry; }
+/** stand up from the seat (userData.seat) to (x, z, ry): hips rise, legs straighten, a forward lean at mid-rise, a half step out and a turn */
+function riseFrom(p, T0, u, x, z, ry) { const s = p.userData.seat, d = ((ry - s[2] + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI, uu = sstep(0, 1, u), uh = sstep(.1, .8, u), ut = sstep(.35, 1, u);
+  P.reset(p); at(p, lerp(s[0], x, ut), lerp(s[1], z, ut), s[2] + d * ut, lerp(.48 - .825, 0, uh)); K.sit(p);
+  ['legL', 'legR'].forEach(n => p.parts[n].rotation.x *= 1 - uh); ['kneeL', 'kneeR'].forEach(n => p.parts[n] && (p.parts[n].rotation.x *= 1 - uh));
+  p.parts.armL.rotation.x = p.parts.armR.rotation.x = -.12 * (1 - uu); p.parts.torso.rotation.x += .38 * Math.sin(PI * uh); p.parts.head.rotation.x -= .25 * Math.sin(PI * uh);
+  blink(p, T0, 3.6); }
 const yawP = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 function hallSet(o = {}) { const scene = kenduri(o), c = { scene }; c.f = vipFamily(scene, { mak: o.mak !== false }); c.d = din(1); scene.add(c.d); if (o.apron) c.ap = apronOn(c.d);
   c.b = bride(); c.g = groom(); scene.add(c.b, c.g); c.b.userData.seat = [-.42, -7.3, 0, .93]; c.g.userData.seat = [.42, -7.3, 0, .93]; return c; }
@@ -5736,8 +5781,8 @@ S(st => ({ caption: '"Terima kasih Arif…"', cine: { fstop: 1.2, bokehBoost: 3,
 } }));
 // 14. "…menantu mak… sebab tanggung dewan ni." — Arif rises at the family table and waves to the hall; they clap
 S(st => ({ caption: '"menantu mak…<br>sebab tanggung dewan ni."', cine: { fstop: 1.5, bokehBoost: 2.5 }, setup() { const c = hallSet({ apron: true }), scene = c.scene, cam = K.camera(38), a = c.f.arif;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [a, c.f.mak] }); const up = es(T0, 37.2, .8);
-    if (up < .5) seatAll([a], T0); else { P.reset(a); at(a, ARIF_UP[0], ARIF_UP[1], yawP(ARIF_UP[0], ARIF_UP[1], 3, .5)); stand(a, T0, { arms: true }); restArms(a, T0, .08); a.parts.armR.rotation.z = lerp(.08, 2.5, es(T0, 38.0, .5)) + .15 * Math.sin(T0 * 6) * sm(T0, 38.4, .3); smirk(a, .6); lookAt(a, V3(4, 1.6, 2), .5); }
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [a, c.f.mak] }); const up = es(T0, 37.05, 1.0);
+    if (up < 1) riseFrom(a, T0, up, ARIF_UP[0], ARIF_UP[1], yawP(ARIF_UP[0], ARIF_UP[1], 3, .5)); else { P.reset(a); at(a, ARIF_UP[0], ARIF_UP[1], yawP(ARIF_UP[0], ARIF_UP[1], 3, .5)); stand(a, T0, { arms: true }); restArms(a, T0, .08); a.parts.armR.rotation.z = lerp(.08, 2.5, es(T0, 38.0, .5)) + .15 * Math.sin(T0 * 6) * sm(T0, 38.4, .3); smirk(a, .6); lookAt(a, V3(4, 1.6, 2), .5); }
     c.f.fam.concat([c.f.wife]).forEach((p, i) => clap(p, T0, i, sm(T0, 38.2, .4))); c.f.mak && (c.f.mak.visible = false);
     cam6(cam, [lerp(1.5, 1.2, ease(k)), 1.5, lerp(1.4, 1.0, ease(k))], V3(-1.3, 1.45, -2.0), hd5(a)); camAlive(cam, T0, .2); } };
 } }));
