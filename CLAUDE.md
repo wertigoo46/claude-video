@@ -62,6 +62,14 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
   mode (varied skin, hair, long hair, tudung, trousers). A shot's `caption` may be a function of time
   (`lines(st, [[absTime, text], ...])`) so long lines switch on the word and stay two lines.
 
+- `studio3d/world.js` (ep12+): `K.rig` realistic camera (`move`, `orbit`, `handheld`, `impact`, `whip`, `focus`, eased),
+  `K.petronasHD` (reference-accurate twin towers: star plan with lobes, setbacks, drum crown, ring-ball pinnacle, skybridge on arch legs,
+  bustles; `klccPark` uses it), `K.earth({ klUp, cut, hl })` (Natural Earth texture from `tools/make_earth.js` → `assets/earth/`, needs
+  `K.PRELOAD = K.PRELOAD_EARTH`; layered wedge cutaway to scale, pins, `K.beam`), `K.tunnel` (zones soil/rock/mantle/outer/inner, scroll,
+  streaks), `K.depthRing`, `K.digSite` + `K.excavator`, `K.cutGround(scene, [[x,z,r]])` (holes in ground planes), `K.kolaCap`, `K.sunBall`,
+  `K.amazonSet` (kapok, heliconia, bromeliads, tree ferns, toucan, morpho, river, Andes mist), `K.workerKit`. Textures: `K.PRELOAD` urls
+  under `/assets/` or `/proj/` are loaded before shots run, then `K.img(url)`. Hair/tudung use `K.hairMat` / `K.fabricMat`.
+
 ## What If standard (the user's defaults — apply every time, they will say if they want something extra)
 1. **Title**: user gives a title (or asks for a title analysis: ~10 ideas scored on curiosity, Malaysian
    relevance, comment bait, 3D visual, risk; recommend top 3). Malay audience, casual BM.
