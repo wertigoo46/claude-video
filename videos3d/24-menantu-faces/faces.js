@@ -9,9 +9,9 @@ function studio() { const scene = new T.Scene();
   const rim = new T.DirectionalLight(0xffe0c0, 1.6); rim.position.set(-.6, 2.3, -2.5); scene.add(rim);
   return scene; }
 const CAST = [din, izzah, arif, makMertua];
-// hair check: Din and Arif, front and three-quarter
-const HAIR = [[din, 0], [din, 1], [arif, 0], [arif, 1]];
-for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), [fn, side] = HAIR[i], p = fn(1); scene.add(p);
+// hair options, built the Driver Grab way: [character, 'drama' = the Driver Grab hair (Haziq / Firdaus) or 'cap' = two-block / middle part]
+const HAIR = [[din, 'drama'], [din, 'cap'], [arif, 'drama'], [arif, 'cap']];
+for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), [fn, hv] = HAIR[i]; window.HAIRV = hv; const p = fn(1); scene.add(p);
   p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { scene, camera: cam, update(t) { P.reset(p); restArms(p); if (side) { cam.position.set(1.05, 1.86, 1.55); cam.lookAt(0, 1.76, 0); } else { cam.position.set(.1, 1.8, 1.85); cam.lookAt(.01, 1.75, 0); } } };
+  return { scene, camera: cam, update(t) { P.reset(p); restArms(p); cam.position.set(.55, 1.84, 1.75); cam.lookAt(.01, 1.75, 0); } };
 } }));

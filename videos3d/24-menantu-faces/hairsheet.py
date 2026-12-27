@@ -2,7 +2,7 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 F = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
-labels = [('DIN', 'two block classy'), ('DIN', 'sisi'), ('ARIF', 'middle part classy'), ('ARIF', 'sisi')]
+labels = [('DIN  A', 'rambut Haziq (Driver Grab)'), ('DIN  B', 'two block, gaya Driver Grab'), ('ARIF  A', 'rambut Firdaus (Driver Grab)'), ('ARIF  B', 'middle part, gaya Driver Grab')]
 cw, ch, top = 520, 750, 150
 W, H = cw * 2 + 30, top + (ch + 20) * 2
 S = Image.new('RGB', (W, H), (18, 15, 13)); d = ImageDraw.Draw(S)

@@ -15,9 +15,9 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
   - **Nose A, "kecil kemas"**: sculpted into the head. It is the default (`nose: 'button'`).
 - Not the realistic face (rejected) and not the plain ink face.
 - Cast builders: `din(1)`, `izzah(1)`, `arif(1)`, `makMertua(1)`. Extras can keep the plain style.
-- Hair (the user asked for classy, a little realistic): sculpted shells (`hairShell` in chars.js).
-  - Din: **two-block** (`twoBlock`, after the user's reference photo): very short faded sides and nape, a full textured top in curling locks, fringe forward to just above the brows with pointed tips.
-  - Arif: **middle part** (`middlePart`): neat centre parting with root lift, V curtains to brow level at the temples, low-faded sides, a pomade sheen, plus moustache. No songkok by default (it hid the hair).
+- Hair: the user rejected the sculpted-shell cuts (`twoBlock`, `middlePart`) and asked for the Driver Grab hair model
+  (`hairCap`, smooth matte cap). Options in chars.js: `capSidePart` (Haziq) / `capTwoBlock` for Din, `capSlick` (Firdaus) /
+  `capMiddlePart` for Arif. `window.HAIRV = 'drama'` picks the Haziq/Firdaus ones. Awaiting the user's pick (A or B).
 - Mak has drawn age lines.
 
 ## Ep1 (script approved, waiting for the voiceover)

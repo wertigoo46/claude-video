@@ -225,6 +225,34 @@ function middlePart(p, hex, skinHex) {
       const side = hc.clone().lerp(sk, clamp(.06 + .35 * (1 - f) ** 1.5)), topc = hc.clone().lerp(lt, .3 * Math.max(0, Math.sin(w * 320) * .6 + Math.sin(w * 560 + 2.1) * .4));
       const c = side.lerp(topc, B).lerp(pc, .8 * part); return [c.r, c.g, c.b]; } });
 }
+// ---- hair built the Driver Grab way (hairCap: a smooth matte cap from a hairline + thickness field) ----
+/** Haziq's side part (Driver Grab), for any hair colour */
+function capSidePart(p, hex) { stripHair(p, hex);
+  const base = hl3(60, 80, 136), part = .62, line = phi => base(phi) + deg(7) * gs(angD(phi, -.45) / .45);
+  const thick = (phi, v) => { const top = .02 + .018 * Math.pow(1 - v, .7), sweep = .016 * gs(angD(phi, -.25) / .75) * gs((v - .62) / .22);
+    const groove = -.009 * gs(angD(phi, part) / .05) * sstep(.95, .55, v) * sstep(.05, .25, v);
+    const sides = -.008 * Math.pow(Math.abs(Math.sin(phi)), 3) * v - .006 * sstep(.6, 1, v) * Math.max(0, -Math.cos(phi)); return Math.max(.004, top + sweep + groove + sides); };
+  p.hair = hairCap(p.parts.head, K.mat(new T.Color(hex).lerp(new T.Color(0x2b1e15), .7).getHex(), { roughness: .5, metalness: .08 }), line, thick); return p; }
+/** Firdaus's slicked pompadour (Driver Grab) */
+function capSlick(p, hex) { stripHair(p, hex);
+  const line = hl3(54, 82, 136), thick = (phi, v) => { const top = .014 + .012 * Math.pow(1 - v, .8), pomp = .03 * gs(angD(phi, 0) / .85) * gs((v - .58) / .2);
+    const comb = .0012 * Math.sin(phi * 44) * sstep(.95, .7, v) * sstep(.08, .3, v), sides = -.006 * Math.pow(Math.abs(Math.sin(phi)), 3) * v; return Math.max(.004, top + pomp + comb + sides); };
+  p.hair = hairCap(p.parts.head, K.mat(0x0d0b09, { roughness: .26, metalness: .2 }), line, thick); return p; }
+/** two-block, Driver Grab finish: full rounded top with the fringe brushed forward onto the forehead, the top stepping out over short sides */
+function capTwoBlock(p, hex) { stripHair(p, hex);
+  const line = phi => hl3(70, 80, 136)(phi) - deg(4) * gs(angD(Math.abs(phi), .9) / .35);
+  const thick = (phi, v) => { const s = Math.abs(Math.sin(phi)), back = Math.max(0, -Math.cos(phi));
+    const top = .024 + .024 * Math.pow(1 - v, .7), fringe = .012 * gs(angD(phi, .15) / .8) * gs((v - .8) / .22);
+    const block = -.02 * sstep(.5, .66, v) * Math.min(1, s * 1.6 + back * 1.2);           // the step: short sides and back under the top
+    return Math.max(.0045, top + fringe + block); };
+  p.hair = hairCap(p.parts.head, K.mat(new T.Color(hex).lerp(new T.Color(0x2b1e15), .6).getHex(), { roughness: .55, metalness: .06 }), line, thick); return p; }
+/** middle part, Driver Grab finish: a centre parting, two curtains falling to the temples, tapered sides, a soft sheen */
+function capMiddlePart(p, hex) { stripHair(p, hex);
+  const line = phi => hl3(64, 80, 136)(phi) - deg(9) * gs(phi / .13) + deg(5) * gs((Math.abs(angD(phi, 0)) - .55) / .25);
+  const thick = (phi, v) => { const ap = Math.abs(angD(phi, 0)), top = .018 + .016 * Math.pow(1 - v, .75);
+    const part = -.012 * gs(angD(phi, 0) / .06) * sstep(.95, .45, v), curtain = .014 * gs((ap - .45) / .3) * gs((v - .78) / .2);
+    const sides = -.009 * Math.pow(Math.abs(Math.sin(phi)), 3) * sstep(.4, .9, v) - .005 * sstep(.6, 1, v) * Math.max(0, -Math.cos(phi)); return Math.max(.004, top + part + curtain + sides); };
+  p.hair = hairCap(p.parts.head, K.mat(0x0e0b09, { roughness: .34, metalness: .14 }), line, thick); return p; }
 /** modern short fade: skin-tinted sides and back, a textured top swept up and to the side */
 function fadeCut(p, hex, skinHex, fade = .3) { const h = p.parts.head, hr = h.children[2], bk = h.children[1];
   const sc = new T.Color(hex).lerp(new T.Color(skinHex), fade), side = new T.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g) => { g.fillStyle = '#' + sc.getHexString(); g.fillRect(0, 0, 256, 256); const r = rng(5); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(10,8,6,${r() * .35})`; g.fillRect(r() * 256, r() * 256, 1, 1); } }) });
@@ -242,7 +270,7 @@ function din(mode) { const real = mode === 2, det = mode === 1;
   for (const sx of [-1, 1]) { const c = addC(p, box(.13, .055, .025, 0x7a8a98, sx * .075, 1.41, .152)); c.rotation.z = sx * .45; }
   p.add(box(.034, .58, .006, 0x5e6e7c, 0, 1.12, .152));
   if (real) { fadeCut(p, HC, SKN); realFace(p, { skin: SKN, brow: 0x120e0a, stubble: true, iris: 0x2a180e }); }
-  if (det) { twoBlock(p, HC, SKN); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
+  if (det) { (window.HAIRV === 'drama' ? capSidePart : capTwoBlock)(p, HC); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
   p.name = 'Din'; return shoulderFix(p);
 }
 /** ARIF: fair skin, glossy slicked hair, thin moustache, maroon satin baju Melayu, black songkok: the show-off */
@@ -250,7 +278,7 @@ function arif(mode) { const real = mode === 2, det = mode === 1;
   const HC = 0x100c0a, SKN = 0xe2b48e;
   const p = boy({ skin: SKN, hair: HC, top: 0x6e1626, bottom: 0x6e1626, shoes: 0x0e0e10 });
   const h = p.parts.head, sm = K.mat(0x0c0c0e, { roughness: .55 });
-  if (det) middlePart(p, HC, SKN); else { hairSlick(h, HC); const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg); }
+  if (det) (window.HAIRV === 'drama' ? capSlick : capMiddlePart)(p, HC); else { hairSlick(h, HC); const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg); }
   const mo = K.mesh(new T.CapsuleGeometry(.0042, .05, 6, 12).rotateZ(PI / 2), K.mat(HC, { roughness: .9 }), 0, .152, .228); h.add(mo);
   p.add(box(.06, .3, .006, 0x8a2a3a, 0, 1.25, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.008, .008, .005, 0xd8b060, 0, 1.36 - i * .08, .158, 12));
   const samp = K.mesh(new T.CylinderGeometry(.272, .3, .34, 56, 1, true), new T.MeshStandardMaterial({ color: 0x2a1a3a, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .82, 0); samp.scale.z = .66; p.add(samp);
