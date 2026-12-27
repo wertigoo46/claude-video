@@ -2002,7 +2002,7 @@
       float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){ vec2 uv = vUv, cd = uv - .5; float r2 = dot(cd, cd);
         vec3 c = vec3(texture2D(hdr, uv - cd * ca * r2).r, texture2D(hdr, uv).g, texture2D(hdr, uv + cd * ca * r2).b);
-        float z = lin(texture2D(depth, uv).x); float coc = aper > 0. ? clamp(abs(z - focus) / max(focus, .01) * aper, 0., maxCoc) : 0.;
+        float z = lin(texture2D(depth, uv).x); float coc = aper > 0. ? clamp(abs(1. - focus / max(z, .01)) * aper * 2., 0., maxCoc) : 0.;
         c = mix(c, texture2D(soft, uv).rgb, smoothstep(0., 1., coc));
         vec3 b = texture2D(bloomQ, uv).rgb * .6 + texture2D(bloomE, uv).rgb * .8; vec3 f = texture2D(fl, uv).rgb;
         vec3 dirtM = vec3(1.) + texture2D(dirt, uv).rgb * dirtI;
@@ -2122,10 +2122,10 @@
     const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0, normalMap: n1, normalScale: new THREE.Vector2(.55, .55), clearcoat: 1, clearcoatRoughness: .02, clearcoatNormalMap: n2, clearcoatNormalScale: new THREE.Vector2(.4, .4), envMapIntensity: 1.4, transparent: opacity < 1, opacity });
     m.tick = t => { n1.offset.set(t * .012, t * .02); n2.offset.set(-t * .018, t * .01); }; return m; }
   /** water jets (fountain): n jets on a ring of radius r, height h. .update(t) */
-  function fountain(n = 12, r = 4, h = 8, { seed = 4, drops = 26 } = {}) { const g = new THREE.Group(), dm = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .55, roughness: .1, emissive: 0xbfe8ff, emissiveIntensity: .25, depthWrite: false });
+  function fountain(n = 12, r = 4, h = 8, { seed = 4, drops = 70 } = {}) { const g = new THREE.Group(), dm = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .32, roughness: .1, emissive: 0xbfe8ff, emissiveIntensity: .35, depthWrite: false });
     const geo = new THREE.SphereGeometry(1, 8, 6), im = new THREE.InstancedMesh(geo, dm, n * drops + drops * 2), o = new THREE.Object3D(), R = rng(seed); im.frustumCulled = false; g.add(im);
     const jets = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283; jets.push([Math.cos(a) * r, Math.sin(a) * r, h * (.7 + R() * .3), -Math.cos(a) * .12, -Math.sin(a) * .12]); } jets.push([0, 0, h * 1.6, 0, 0]); jets.push([0, 0, h * 1.2, 0, 0]);
-    g.update = t => { let k = 0; jets.forEach(([x, z, hh, vx, vz], j) => { const T = Math.sqrt(2 * hh / 9.8) * 2, v0 = 9.8 * T / 2; for (let i = 0; i < drops; i++) { const u = ((t / T + i / drops + j * .13) % 1) * T, y = v0 * u - 4.9 * u * u, s = .05 + .14 * (u / T); o.position.set(x + vx * u * 3 + Math.sin(i * 7) * .06 * u, Math.max(0, y), z + vz * u * 3 + Math.cos(i * 5) * .06 * u); o.scale.setScalar(s * (hh / 8 + .4)); o.updateMatrix(); im.setMatrixAt(k++, o.matrix); } }); im.count = k; im.instanceMatrix.needsUpdate = true; };
+    g.update = t => { let k = 0; jets.forEach(([x, z, hh, vx, vz], j) => { const T = Math.sqrt(2 * hh / 9.8) * 2, v0 = 9.8 * T / 2; for (let i = 0; i < drops; i++) { const u = ((t / T + i / drops + j * .13) % 1) * T, y = v0 * u - 4.9 * u * u, s = .025 + .05 * (u / T); o.position.set(x + vx * u * 3 + Math.sin(i * 7) * .06 * u, Math.max(0, y), z + vz * u * 3 + Math.cos(i * 5) * .06 * u); o.scale.setScalar(s * (hh / 8 + .4)); o.updateMatrix(); im.setMatrixAt(k++, o.matrix); } }); im.count = k; im.instanceMatrix.needsUpdate = true; };
     g.update(0); return g; }
   // facades
   const _facade = {};
