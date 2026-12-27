@@ -11,6 +11,7 @@ videos3d/*/* - Thumbnail.png
 *.jpg
 !assets/*
 !assets/music/*
+!assets/earth/*
 
 # graphify: keep graph.json, graph.html, GRAPH_REPORT.md; ignore working files
 graphify-out/cache/

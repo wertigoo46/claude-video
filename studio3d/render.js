@@ -29,7 +29,7 @@ const threePath = [path.join(studio, 'node_modules/three/build/three.min.js'), p
 if (!threePath) die('three.js is missing — run "npm install" inside the studio folder first');
 let chromium; try { ({ chromium } = require('playwright')); } catch { die('Playwright is missing — run "npm install playwright && npx playwright install chromium"'); }
 
-const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js'), '/whatif.js': path.join(studio, 'whatif.js'), '/shots.js': path.join(project, 'shots.js') };
+const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/dizzo.js': path.join(studio, 'dizzo.js'), '/whatif.js': path.join(studio, 'whatif.js'), '/world.js': path.join(studio, 'world.js'), '/shots.js': path.join(project, 'shots.js') };
 // voice data from tools/transcribe.py, read straight from the project folder (no pasting into shots.js):
 // KAZ.ENV = envelope.json (mouth-open 0..1 at 30 fps), KAZ.WORDS = transcript.json; null when missing.
 const readJSON = n => { const f = path.join(project, n); if (!fs.existsSync(f)) return null; try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { die(`${n} is not valid JSON: ${e.message}`); } };
@@ -39,9 +39,14 @@ console.log(ENV ? `lip-sync: envelope.json, ${ENV.length} frames (${(ENV.length 
 const srv = http.createServer((q, r) => {
   const u = q.url.split('?')[0];
   if (u === '/voice.js') { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(voiceJS); }
-  const f = files[u] || (u === '/' ? path.join(studio, 'page.html') : null);
+  let f = files[u] || (u === '/' ? path.join(studio, 'page.html') : null);
+  // textures: /assets/... from the repo's assets folder, /proj/... from the project folder (preloaded via KAZ.PRELOAD)
+  const safe = (root, rel) => { const q = path.normalize(path.join(root, decodeURIComponent(rel))); return q.startsWith(root) && fs.existsSync(q) ? q : null; };
+  if (!f && u.startsWith('/assets/')) f = safe(path.join(studio, '../assets'), u.slice(8));
+  if (!f && u.startsWith('/proj/')) f = safe(project, u.slice(6));
   if (!f) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); fs.createReadStream(f).pipe(r);
+  const ct = { '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.json': 'application/json' }[path.extname(f).toLowerCase()] || 'text/html';
+  r.writeHead(200, { 'Content-Type': ct }); fs.createReadStream(f).pipe(r);
 });
 const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v', 'error', ...a], { stdio: ['ignore', 'inherit', 'inherit'] }); p.on('exit', c => c === 0 ? res() : rej(new Error('ffmpeg exited ' + c))); });
 

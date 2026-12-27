@@ -2170,8 +2170,8 @@
   Object.assign(K, { windTime, grassField, leafyTree, bush, waterMat, waterNormals, fountain, cityTower, hills, birdFlock, helicopter, dustCloud, facadeTex });
   /** KLCC park + city: twin towers at (0,0,-150) (s 1.6), Suria podium, lake with fountains in front (centre 0,-10),
    *  grass/trees/footpaths, city towers on both sides and behind, roads, hills, birds. mood: 'dusk' | 'storm'. Returns { towers, lake, fountain, update(t) } */
-  function klccPark(sc, { mood = 'dusk', grassNear = [0, 110], seed = 3, grassDensity = 30, grassH = .26 } = {}) { const r = rng(seed), lit = mood === 'storm' ? .55 : .35, out = {};
-    const tw = petronas(1.6, { lit: mood === 'storm' ? 1 : .5 }); tw.position.set(0, 0, -150); sc.add(tw); out.towers = tw;
+  function klccPark(sc, { mood = 'dusk', grassNear = [0, 110], seed = 3, grassDensity = 30, grassH = .26, grassSkip = null } = {}) { const r = rng(seed), lit = mood === 'storm' ? .55 : .35, out = {};
+    const tw = (K.petronasHD || petronas)(1.6, { lit: mood === 'storm' ? 1 : mood === 'night' ? 1 : .35, crownGlow: mood === 'night' || mood === 'blue' ? 1 : 0 }); tw.position.set(0, 0, -150); sc.add(tw); out.towers = tw;
     // Suria podium (curved glass mall at the base, park side)
     const pod = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 14, 64, 1, false, Math.PI * .15, Math.PI * .7), new THREE.MeshStandardMaterial({ color: 0xb8c6d2, metalness: .5, roughness: .25 })); pod.position.set(0, 7, -175); pod.rotation.y = Math.PI; sc.add(pod);
     sc.add(box(90, 1.2, 4, 0xe8e4dc, 0, 14.6, -131), box(90, .6, 3, 0xffd8a0, 0, 4.4, -131.5, { emissive: 0xffc880, emissiveIntensity: mood === 'storm' ? 1.5 : .6 }));
@@ -2192,7 +2192,7 @@
     // lamps + benches along paths
     for (let z = 100; z > -100; z -= 16) [-37, 37].forEach(x => { const l = lampPost(5, 0xffd8a0, mood === 'storm' ? 4 : 2); l.position.set(x, 0, z); sc.add(l); });
     // grass blades in the foreground band
-    sc.add(grassField(120, grassNear[1] - grassNear[0], { cx: 0, cz: (grassNear[0] + grassNear[1]) / 2, density: grassDensity, h: grassH, colors: [0x2f5a1e, 0x3a6a24, 0x467a2a, 0x2a4f1a, 0x527f30], skip: (x, z) => Math.abs(Math.abs(x) - 34 - (z - 18) * (x > 0 ? -.3 : .3) * 0) < 3.2 || (z > 72 && z < 78 && Math.abs(x) < 35), max: 160000 }));
+    sc.add(grassField(120, grassNear[1] - grassNear[0], { cx: 0, cz: (grassNear[0] + grassNear[1]) / 2, density: grassDensity, h: grassH, colors: [0x2f5a1e, 0x3a6a24, 0x467a2a, 0x2a4f1a, 0x527f30], skip: (x, z) => Math.abs(Math.abs(x) - 34 - (z - 18) * (x > 0 ? -.3 : .3) * 0) < 3.2 || (z > 72 && z < 78 && Math.abs(x) < 35) || (grassSkip && grassSkip(x, z)), max: 160000 }));
     // city around
     const styles = ['glass', 'beige', 'white', 'teal', 'brown'];
     const place = (x, z, w, d, h, i) => { const b = cityTower(w, d, h, { style: styles[i % 5], seed: i + 40, lit, glow: mood === 'storm' ? 1.6 : 1.1 }); b.position.set(x, 0, z); sc.add(b); };

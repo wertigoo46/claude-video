@@ -205,10 +205,32 @@
       const tip = blunt ? 1 - blunt * Math.max(0, (u - .9) / .1) ** 2 * .5 : Math.min(1, (1 - u) * 6) ** .6, w = (w0 + (w1 - w0) * u) * tip * .5, th = t * .5 * Math.max(.25, tip);
       for (let j = 0; j < r; j++) { const a = j / r * Math.PI * 2, q = P.clone().addScaledVector(B, Math.cos(a) * w).addScaledVector(N, Math.sin(a) * th * (Math.sin(a) < 0 ? .4 : 1)); pos.push(q.x, q.y, q.z); } }
     for (let i = 0; i < n; i++) for (let j = 0; j < r; j++) { const a = i * r + j, b = i * r + (j + 1) % r, c2 = a + r, d = b + r; idx.push(a, c2, b, b, c2, d); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const uv = []; for (let i = 0; i <= n; i++) for (let j = 0; j < r; j++) uv.push(j / r * w0 * 4, i / n * 1.6);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; return mesh;
   }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  /** hair: fine strand streaks (colour + normal), anisotropic highlight along the strands, soft sheen. Strands run along v. */
+  const _hairTex = {};
+  function hairTextures() { if (_hairTex.map) return _hairTex; const W = 512, H = 512, R = (() => { let a = 99; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, W, H);
+    const h = new Float32Array(W); for (let i = 0; i < W; i++) h[i] = .78 + R() * .3; for (let k = 0; k < 3; k++) for (let i = 0; i < W; i++) h[i] = (h[i] + h[(i + 1) % W] * .5 + h[(i + W - 1) % W] * .5) / 2;
+    for (let i = 0; i < W; i++) { const v = Math.round(255 * Math.min(1, h[i] * (R() < .08 ? 1.18 : 1))); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(i, 0, 1, H); }
+    for (let k = 0; k < 260; k++) { const x0 = R() * W, w = .6 + R() * 1.2; x.strokeStyle = R() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.18)'; x.lineWidth = w; x.beginPath(); x.moveTo(x0, 0); x.bezierCurveTo(x0 + (R() - .5) * 10, H * .33, x0 + (R() - .5) * 10, H * .66, x0 + (R() - .5) * 6, H); x.stroke(); }
+    const n = document.createElement('canvas'); n.width = W; n.height = 8; const nx = n.getContext('2d'); for (let i = 0; i < W; i++) { const d = (h[(i + 1) % W] - h[(i + W - 1) % W]) * 4; const r = Math.round(128 + Math.max(-1, Math.min(1, d)) * 110); nx.fillStyle = `rgb(${r},128,255)`; nx.fillRect(i, 0, 1, 8); }
+    const t1 = new THREE.CanvasTexture(c), t2 = new THREE.CanvasTexture(n); t1.colorSpace = THREE.SRGBColorSpace; [t1, t2].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }); t1.repeat.set(3, 1); t2.repeat.set(3, 1);
+    _hairTex.map = t1; _hairTex.normal = t2; return _hairTex; }
+  function hairMat(color, o = {}) { const T = hairTextures(); return new THREE.MeshPhysicalMaterial(Object.assign({ color, map: T.map, normalMap: T.normal, normalScale: new THREE.Vector2(.55, .55), roughness: .42, metalness: 0,
+    anisotropy: .75, anisotropyRotation: Math.PI / 2, sheen: .35, sheenRoughness: .4, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), .35), clearcoat: .15, clearcoatRoughness: .4 }, o)); }
+  /** tudung fabric: fine plain-weave normal map, soft sheen at grazing angles, matte core. */
+  let _weave = null;
+  function weaveTex() { if (_weave) return _weave; const W = 256, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d');
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const cell = ((i >> 2) + (j >> 2)) & 1, u = (i % 4) / 3 - .5, v = (j % 4) / 3 - .5; const nx = cell ? Math.cos(u * Math.PI) * u * .9 : 0, ny = cell ? 0 : Math.cos(v * Math.PI) * v * .9;
+      x.fillStyle = `rgb(${Math.round(128 + nx * 120)},${Math.round(128 + ny * 120)},255)`; x.fillRect(i, j, 1, 1); }
+    _weave = new THREE.CanvasTexture(c); _weave.wrapS = _weave.wrapT = THREE.RepeatWrapping; _weave.repeat.set(10, 10); _weave.anisotropy = 8; return _weave; }
+  function fabricMat(color, o = {}) { return new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: .78, metalness: 0, normalMap: weaveTex(), normalScale: new THREE.Vector2(.35, .35),
+    sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), .5) }, o)); }
+  K.hairMat = hairMat; K.fabricMat = fabricMat;
   function dizzoHD({ shirt, shorts = SHORTS, skin = SKIN, pants = false, shoes = 0xff7a1a, soles = 0x16161c, watch = 0x16161c, logo = 'orbitSpiralClean', palette = 'oren3', dizzoCap = true, badge = true, hair = 0x2a1d14, longHair = false, hijab = null, longSleeves = false } = {}) {
     if (shirt === undefined) shirt = (PALETTES[palette] && PALETTES[palette].shirt) || YELLOW;
     const g = new THREE.Group(), p = {};
@@ -279,7 +301,7 @@
     p.mouth = put(mg, sm(0x5a1f18, { roughness: .4 }), 0, .105, .205); head.add(p.mouth);
     if (!dizzoCap) {   // extras: short hair, long hair or a tudung instead of the Dizzo cap
       if (hijab !== null) {   // tudung bawal: smooth shell framing the face, anak tudung band, labuh drape (longer in front), kerongsang
-        const hm = sm(hijab, { roughness: .78, side: THREE.DoubleSide }), hc = new THREE.Color(hijab), inner = sm(hc.clone().multiplyScalar(hc.getHSL({}).l > .7 ? .82 : 1.35).getHex(), { roughness: .7 });
+        const hm = fabricMat(hijab, { side: THREE.DoubleSide }), hc = new THREE.Color(hijab), inner = fabricMat(hc.clone().multiplyScalar(hc.getHSL({}).l > .7 ? .82 : 1.35).getHex(), { roughness: .7 });
         const shell = put(new THREE.SphereGeometry(.245, 64, 40, Math.PI / 2 + .95, Math.PI * 2 - 1.9, Math.PI * .2, Math.PI * .62), hm, 0, .24, -.01); shell.scale.set(1.03, 1.15, 1.07); head.add(shell);
         const crown = put(new THREE.SphereGeometry(.245, 64, 24, 0, Math.PI * 2, 0, Math.PI * .22), hm, 0, .24, -.01); crown.scale.copy(shell.scale); head.add(crown);
         // anak tudung: a thin band across the forehead, framing the face opening
@@ -290,12 +312,12 @@
         const chin = put(new THREE.CylinderGeometry(.13, .19, .2, 48, 1, true), hm, 0, .03, -.005); chin.scale.z = .9; head.add(chin);
         const prof = [[.18, .1], [.235, .035], [.345, -.02], [.405, -.07], [.422, -.14], [.418, -.27], [.41, -.38]].map(([r, y]) => new THREE.Vector2(r, y));
         const dg = new THREE.LatheGeometry(prof, 72); const pa = dg.attributes.position;
-        for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const f = clamp01((-.04 - y) / .34); const zs = lerp01(.82, .62, clamp01((-.02 - y) / .16)); pa.setY(i, y - f * .07 * Math.max(0, z / .42) - f * .025 * Math.max(0, -z / .42)); pa.setZ(i, z * zs + .012 * f); }
+        for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const f = clamp01((-.04 - y) / .34); const zs = lerp01(.82, .62, clamp01((-.02 - y) / .16)); const an = Math.atan2(z, x), fold = 1 + f * f * (.05 * Math.sin(an * 9 + 1.3) + .025 * Math.sin(an * 17 + .4)); pa.setX(i, x * fold); pa.setY(i, y - f * .07 * Math.max(0, z / .42) - f * .025 * Math.max(0, -z / .42) + f * f * .012 * Math.sin(an * 9 + 1.3)); pa.setZ(i, z * fold * zs + .012 * f); }
         dg.computeVertexNormals(); const drape = put(dg, hm, 0, 0, -.01); head.add(drape);
         const hem = put(new THREE.TorusGeometry(.42, .012, 8, 96), sm(hc.clone().multiplyScalar(.85).getHex(), { roughness: .8 }), 0, -.4, -.01); hem.rotation.x = Math.PI / 2; hem.scale.y = .74; hem.visible = false; head.add(hem);
         const pin = put(new THREE.SphereGeometry(.018, 20, 14), sm(0xe8c46a, { roughness: .25, metalness: .8 }), .085, .02, .16); head.add(pin);
       } else {
-        const hc = sm(hair, { roughness: longHair ? .5 : .85 });
+        const hc = hairMat(hair, longHair ? {} : { roughness: .6, anisotropy: .5, clearcoat: 0 });
         const top = put(new THREE.SphereGeometry(.232, 48, 32, 0, Math.PI * 2, 0, Math.PI * (longHair ? .34 : .42)), hc, 0, .25, -.012); top.scale.set(1.02, 1.12, 1.05); head.add(top);
         const back = put(new THREE.SphereGeometry(.226, 40, 28, Math.PI, Math.PI, 0, Math.PI * .7), hc, 0, .24, -.01); back.scale.set(1.03, 1.12, 1.06); head.add(back);
         if (longHair) {   // neat long free hair: high hairline, side-swept fringe, sides over the ears, long fall down the back

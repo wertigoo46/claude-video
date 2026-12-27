@@ -54,7 +54,9 @@
 <script src="/kit.js"></script>
 <script src="/dizzo.js"></script>
 <script src="/whatif.js"></script>
+<script src="/world.js"></script>
 <script src="/voice.js"></script>
 <script src="/shots.js"></script>
-<script>window.KAZ_READY = true;</script>
+<script>(async () => { KAZ.IMG = {}; await Promise.all((KAZ.PRELOAD || []).map(u => new Promise(r => { const i = new Image(); i.onload = () => { KAZ.IMG[u] = i; r(); }; i.onerror = () => { console.log('dbg missing texture ' + u); r(); }; i.src = u; })));
+  window.KAZ_READY = true; })();</script>
 </body></html>
