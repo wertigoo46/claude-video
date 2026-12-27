@@ -9,7 +9,8 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - **Mak mertua**: status-conscious. Does NOT secretly know who Din is. The user rejected that concept.
 
 ## Look (approved by the user)
-- The 3D Kaz toy bodies and heads, with the **DETAIL face**: `detailFace()` in `videos3d/24-menantu-faces/chars.js`.
+- The 3D Kaz toy bodies and heads, with the **simple Driver Grab face** (ink eyes, brows, ball nose, mouth line). The user changed this after Episod 1:
+  the DETAIL face did not satisfy. `kit1.js` sets `window.FACEV = 'plain'`, so `detailFace()` keeps the base face (it still provides `faceZ`).
   - Glossy eyes under arched lids with lash lines.
   - Tapered brows; shaped lips for the women; light blush.
   - **Nose A, "kecil kemas"**: sculpted into the head. It is the default (`nose: 'button'`).
@@ -30,7 +31,7 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 ## Open for Ep2: why Izzah signed (the user hasn't chosen yet)
 
 ## Extras (orang awam, staff, tetamu): user rule
-- Same concept as the main cast: DETAIL face (`detailFace`), Driver Grab hair model (`hairCap`), neat lips, the same finish.
+- Same concept as the main cast: the simple Driver Grab face, Driver Grab hair model (`hairCap`), the same finish.
 - Don't copy the main cast 100%. Vary face, hair, skin and clothes by my own taste so every extra looks different.
 - Follow each race's own features and dress, using reference photos I find myself:
   - Malay: Malay features and Malay clothing design.
@@ -39,3 +40,8 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Hair: design my own styles for extras, never the same as any main character's hair (not Haziq side part, Firdaus slick, or the main women's tudung look).
 - Main cast stays exactly as approved.
 
+
+## Sound (user rule after Episod 1)
+- Background music that suits each scene, all the way through: one cue per part (e.g. hall / kitchen / reveal), levelled and crossfaded.
+  Pick cues with a steady sound (measure tremolo; avoid wobbly pads).
+- No "wo wo wo" sounds: no synthesised crowd chatter (gliding voiced blips) and no wobbling noise beds or drones.

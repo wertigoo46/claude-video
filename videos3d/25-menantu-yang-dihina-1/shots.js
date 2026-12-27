@@ -5161,6 +5161,8 @@ function realHairline(p, hex) { const h = p.parts.head, hr = h.children[2]; hr.g
     brown iris, pupil, two catch-lights) under a lash line, tapered brows, a smaller nose, shaped lips, a touch of blush,
     optional age lines. Keeps parts.eyes / parts.mouth / parts.browL/R, so blink, talk and P.brows still work. */
 function detailFace(p, o = {}) {
+  // FACEV 'plain': keep the simple Driver Grab face of the base model (ink eyes, brows, ball nose, mouth line); only faceZ is provided
+  if (window.FACEV === 'plain') { const R0 = .24; p.userData.faceZ = (x, y) => Math.sqrt(Math.max(0, R0 * R0 - x * x - ((y - .24) / 1.12) ** 2)); return p; }
   const q = p.parts, h = q.head, skin = new T.Color(o.skin), female = !!o.female, R = .24;
   const sz = (x, y) => Math.sqrt(Math.max(0, R * R - x * x - ((y - .24) / 1.12) ** 2));
   const SM = (c, r = .5) => new T.MeshStandardMaterial({ color: c, roughness: r }), dark = k => skin.clone().multiplyScalar(k).getHex();
@@ -5242,7 +5244,7 @@ function detailFace(p, o = {}) {
   // age lines (drawn, cartoon-style)
   if (o.age) { const LM = SM(dark(.7), .9); for (const s of [-1, 1]) { tube([[s * .034, .176], [s * .05, .152], [s * .054, .126]], .0022, LM); tube([[s * .066, .222], [s * .088, .216], [s * .108, .224]], .0016, LM); } }
   if (p.userData.hp) p.userData.hp.ears.forEach(e => { const i = K.mesh(new T.SphereGeometry(.03, 20, 14), SM(dark(.75)), e.position.x * 1.06, .225, .004); i.scale.set(.3, .78, .55); i.visible = e.visible; h.add(i); });
-  p.userData.faceZ = sz; return p;
+  p.userData.faceZ = sz; p.userData.detail = true; return p;
 }
 /** strand texture for hair caps */
 function hairTex(hex) { const c = new T.Color(hex); return canvasTex(512, 512, (g, w, hh) => { g.fillStyle = '#' + c.getHexString(); g.fillRect(0, 0, w, hh); const r = rng(11);
@@ -5388,7 +5390,7 @@ function arif(mode) { const real = mode === 2, det = mode === 1;
   const samp = samping(p, '#24163a', '#d8b060');
   if (det) detailFace(p, { skin: SKN, brow: 0x0e0a08 });
   if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); }
-  if (mode) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .005, .1492], [s * .017, .1484], [s * .028, .1452], [s * .034, .1418]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
+  if (mode && p.userData.detail) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .005, .1492], [s * .017, .1484], [s * .028, .1452], [s * .034, .1418]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
     const tg = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 1, 8), ta = tg.attributes.position, cv = tg.parameters.path, cc = V3();
     for (let i = 0; i < ta.count; i++) { const u = Math.floor(i / 9) / 24, r = .0046 * (1 - .65 * u ** 1.3) * (u < .1 ? .55 + 4.5 * u : 1); cv.getPointAt(u, cc); ta.setXYZ(i, cc.x + (ta.getX(i) - cc.x) * r, cc.y + (ta.getY(i) - cc.y) * r, cc.z + (ta.getZ(i) - cc.z) * r * .6); }
     tg.computeVertexNormals(); const m = new T.Mesh(tg, K.mat(HC, { roughness: .9 })); p.parts.head.add(m); } }
@@ -5409,6 +5411,8 @@ function makMertua(mode) { const real = mode === 2;
   p.name = 'Mak'; return shoulderFix(p);
 }
 
+// the series uses the simple Driver Grab face (the user's call after Episod 1); detailFace() keeps the base face in this mode
+window.FACEV = 'plain';
 // ================= Menantu Yang Dihina — Episod 1: kit =================
 // Extras in the approved look (DETAIL face, Driver Grab hair model, neat lips), each one different from the main cast and from
 // each other: Malay guests (tudung, baju Melayu, songkok), a few Chinese and Indian friends (free hair for the women), catering
@@ -5656,7 +5660,7 @@ const DINK = [-.4, -.25];                       // Din on the stool (faces +z)
 // eyes back to their rest scale on every reset (blink() multiplies, shots widen them)
 { const _r2 = P.reset; P.reset = g => { _r2(g); (g.parts.eyes || []).forEach(e => { const b = e.userData.bs || (e.userData.bs = e.scale.clone()); e.scale.copy(b); }); }; }
 // smirk on the detail faces: a small lift at one corner, not the old cartoon tilt (the lips ride with it)
-{ const _sm = smirk; smirk = function (p, k, side = 1) { _sm(p, k, side); if (p.userData.faceZ) { const m = p.parts.mouth; m.rotation.z *= .3; m.position.x *= .35; } }; }
+{ const _sm = smirk; smirk = function (p, k, side = 1) { _sm(p, k, side); if (p.userData.detail) { const m = p.parts.mouth; m.rotation.z *= .3; m.position.x *= .35; } }; }
 
 // ================= Menantu Yang Dihina — Episod 1: the hall =================
 // Cold open by the buffet (Mak sends me to the kitchen), the title over the full hall, the pelamin, the apron, Mak on stage
@@ -5836,7 +5840,7 @@ S(st => ({ caption: 'Izzah…<br>dia tunduk. Diam.', cine: { fstop: 1.2, bokehBo
 S(st => ({ caption: 'Mata dia… merah.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(26), z = c.f.izzah, re = redEyes(scene, z);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002, br: .3 }); hands6(z, .3, .72, .05, T0);
     z.parts.head.rotation.x += .3; P.brows(z, .5); re(T0, .4 + .6 * es(T0, 62.6, 1.2), es(T0, 63.6, .6));
-    closeCam(cam, z, k, { d0: 1.25, d1: 1.05, side: .05, up: -.2, drop: -.02 }); camAlive(cam, T0, .08); } };
+    closeCam(cam, z, k, { d0: 1.7, d1: 1.45, side: .05, up: -.2, drop: .02 }); camAlive(cam, T0, .08); } };
 } }));
 
 // ================= Episod 1: the catering kitchen =================
@@ -5915,7 +5919,7 @@ S(st => ({ caption: 'Pengurus buka tablet dia.', cine: { fstop: 1.3, bokehBoost:
 S(st => ({ caption: 'Muka dia…<br>terus pucat.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = kitSet({ mgr: true, apron: false }), scene = c.scene, cam = K.camera(28), tb = landTablet('record'); scene.add(tb); c.d.visible = false;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; kitPose(c, T0, { free: [c.d] }); const m = c.m; tb.position.copy(front6(m, .4, 1.2)); tb.rotation.set(0, m.rotation.y + PI, 0); tb.rotateX(.25); tb.updateMatrixWorld(true); tb.draw(T0);
     reach(m, 'armL', tb.localToWorld(V3(.1, -.06, 0))); reach(m, 'armR', tb.localToWorld(V3(-.1, -.06, 0))); const pz = es(T0, 99.0, 1.6); m.paleSkin(.7 * pz); lookAt(m, tb.position.clone().lerp(DINK3(), es(T0, 100.3, .5)), .8);
-    P.brows(m, .4 + .5 * pz); m.parts.eyes.forEach(e => e.scale.multiplyScalar(1 + .14 * pz)); m.parts.mouth.scale.y *= 1 + 2.4 * pz;
+    P.brows(m, -.25 - .45 * pz); m.parts.eyes.forEach(e => e.scale.multiplyScalar(1 + .14 * pz)); m.parts.mouth.scale.y *= 1 + 2.4 * pz;
     closeCam(cam, m, k, { d0: 1.85, d1: 1.6, side: -.45, up: -.15 }); camAlive(cam, T0, .08); } };
 } }));
 const DINK3 = () => V3(DINK[0], 1.85, DINK[1] + .12);

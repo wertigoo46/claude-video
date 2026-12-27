@@ -176,5 +176,5 @@ S(st => ({ caption: 'Izzah…<br>dia tunduk. Diam.', cine: { fstop: 1.2, bokehBo
 S(st => ({ caption: 'Mata dia… merah.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(26), z = c.f.izzah, re = redEyes(scene, z);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002, br: .3 }); hands6(z, .3, .72, .05, T0);
     z.parts.head.rotation.x += .3; P.brows(z, .5); re(T0, .4 + .6 * es(T0, 62.6, 1.2), es(T0, 63.6, .6));
-    closeCam(cam, z, k, { d0: 1.25, d1: 1.05, side: .05, up: -.2, drop: -.02 }); camAlive(cam, T0, .08); } };
+    closeCam(cam, z, k, { d0: 1.7, d1: 1.45, side: .05, up: -.2, drop: .02 }); camAlive(cam, T0, .08); } };
 } }));

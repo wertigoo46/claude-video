@@ -107,6 +107,8 @@ function realHairline(p, hex) { const h = p.parts.head, hr = h.children[2]; hr.g
     brown iris, pupil, two catch-lights) under a lash line, tapered brows, a smaller nose, shaped lips, a touch of blush,
     optional age lines. Keeps parts.eyes / parts.mouth / parts.browL/R, so blink, talk and P.brows still work. */
 function detailFace(p, o = {}) {
+  // FACEV 'plain': keep the simple Driver Grab face of the base model (ink eyes, brows, ball nose, mouth line); only faceZ is provided
+  if (window.FACEV === 'plain') { const R0 = .24; p.userData.faceZ = (x, y) => Math.sqrt(Math.max(0, R0 * R0 - x * x - ((y - .24) / 1.12) ** 2)); return p; }
   const q = p.parts, h = q.head, skin = new T.Color(o.skin), female = !!o.female, R = .24;
   const sz = (x, y) => Math.sqrt(Math.max(0, R * R - x * x - ((y - .24) / 1.12) ** 2));
   const SM = (c, r = .5) => new T.MeshStandardMaterial({ color: c, roughness: r }), dark = k => skin.clone().multiplyScalar(k).getHex();
@@ -188,7 +190,7 @@ function detailFace(p, o = {}) {
   // age lines (drawn, cartoon-style)
   if (o.age) { const LM = SM(dark(.7), .9); for (const s of [-1, 1]) { tube([[s * .034, .176], [s * .05, .152], [s * .054, .126]], .0022, LM); tube([[s * .066, .222], [s * .088, .216], [s * .108, .224]], .0016, LM); } }
   if (p.userData.hp) p.userData.hp.ears.forEach(e => { const i = K.mesh(new T.SphereGeometry(.03, 20, 14), SM(dark(.75)), e.position.x * 1.06, .225, .004); i.scale.set(.3, .78, .55); i.visible = e.visible; h.add(i); });
-  p.userData.faceZ = sz; return p;
+  p.userData.faceZ = sz; p.userData.detail = true; return p;
 }
 /** strand texture for hair caps */
 function hairTex(hex) { const c = new T.Color(hex); return canvasTex(512, 512, (g, w, hh) => { g.fillStyle = '#' + c.getHexString(); g.fillRect(0, 0, w, hh); const r = rng(11);
@@ -334,7 +336,7 @@ function arif(mode) { const real = mode === 2, det = mode === 1;
   const samp = samping(p, '#24163a', '#d8b060');
   if (det) detailFace(p, { skin: SKN, brow: 0x0e0a08 });
   if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); }
-  if (mode) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .005, .1492], [s * .017, .1484], [s * .028, .1452], [s * .034, .1418]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
+  if (mode && p.userData.detail) { mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .005, .1492], [s * .017, .1484], [s * .028, .1452], [s * .034, .1418]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
     const tg = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 1, 8), ta = tg.attributes.position, cv = tg.parameters.path, cc = V3();
     for (let i = 0; i < ta.count; i++) { const u = Math.floor(i / 9) / 24, r = .0046 * (1 - .65 * u ** 1.3) * (u < .1 ? .55 + 4.5 * u : 1); cv.getPointAt(u, cc); ta.setXYZ(i, cc.x + (ta.getX(i) - cc.x) * r, cc.y + (ta.getY(i) - cc.y) * r, cc.z + (ta.getZ(i) - cc.z) * r * .6); }
     tg.computeVertexNormals(); const m = new T.Mesh(tg, K.mat(HC, { roughness: .9 })); p.parts.head.add(m); } }

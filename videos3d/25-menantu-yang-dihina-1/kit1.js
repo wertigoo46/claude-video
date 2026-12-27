@@ -1,3 +1,5 @@
+// the series uses the simple Driver Grab face (the user's call after Episod 1); detailFace() keeps the base face in this mode
+window.FACEV = 'plain';
 // ================= Menantu Yang Dihina — Episod 1: kit =================
 // Extras in the approved look (DETAIL face, Driver Grab hair model, neat lips), each one different from the main cast and from
 // each other: Malay guests (tudung, baju Melayu, songkok), a few Chinese and Indian friends (free hair for the women), catering
@@ -245,4 +247,4 @@ const DINK = [-.4, -.25];                       // Din on the stool (faces +z)
 // eyes back to their rest scale on every reset (blink() multiplies, shots widen them)
 { const _r2 = P.reset; P.reset = g => { _r2(g); (g.parts.eyes || []).forEach(e => { const b = e.userData.bs || (e.userData.bs = e.scale.clone()); e.scale.copy(b); }); }; }
 // smirk on the detail faces: a small lift at one corner, not the old cartoon tilt (the lips ride with it)
-{ const _sm = smirk; smirk = function (p, k, side = 1) { _sm(p, k, side); if (p.userData.faceZ) { const m = p.parts.mouth; m.rotation.z *= .3; m.position.x *= .35; } }; }
+{ const _sm = smirk; smirk = function (p, k, side = 1) { _sm(p, k, side); if (p.userData.detail) { const m = p.parts.mouth; m.rotation.z *= .3; m.position.x *= .35; } }; }

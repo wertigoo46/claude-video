@@ -74,7 +74,7 @@ S(st => ({ caption: 'Pengurus buka tablet dia.', cine: { fstop: 1.3, bokehBoost:
 S(st => ({ caption: 'Muka dia…<br>terus pucat.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = kitSet({ mgr: true, apron: false }), scene = c.scene, cam = K.camera(28), tb = landTablet('record'); scene.add(tb); c.d.visible = false;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; kitPose(c, T0, { free: [c.d] }); const m = c.m; tb.position.copy(front6(m, .4, 1.2)); tb.rotation.set(0, m.rotation.y + PI, 0); tb.rotateX(.25); tb.updateMatrixWorld(true); tb.draw(T0);
     reach(m, 'armL', tb.localToWorld(V3(.1, -.06, 0))); reach(m, 'armR', tb.localToWorld(V3(-.1, -.06, 0))); const pz = es(T0, 99.0, 1.6); m.paleSkin(.7 * pz); lookAt(m, tb.position.clone().lerp(DINK3(), es(T0, 100.3, .5)), .8);
-    P.brows(m, .4 + .5 * pz); m.parts.eyes.forEach(e => e.scale.multiplyScalar(1 + .14 * pz)); m.parts.mouth.scale.y *= 1 + 2.4 * pz;
+    P.brows(m, -.25 - .45 * pz); m.parts.eyes.forEach(e => e.scale.multiplyScalar(1 + .14 * pz)); m.parts.mouth.scale.y *= 1 + 2.4 * pz;
     closeCam(cam, m, k, { d0: 1.85, d1: 1.6, side: -.45, up: -.15 }); camAlive(cam, T0, .08); } };
 } }));
 const DINK3 = () => V3(DINK[0], 1.85, DINK[1] + .12);

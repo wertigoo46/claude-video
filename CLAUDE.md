@@ -86,7 +86,9 @@ Use this only for Special Jumaat videos. Do not use it for the mystery or drama 
 When the user asks for a caption, keep it to 100 characters at most (huruf, not words), hashtags and emoji included.
 
 ## Malay drama series characters (Menantu Yang Dihina and later): look rule
-- Main cast look is approved in `videos3d/menantu-yang-dihina-series.md`: DETAIL face, nose A, Driver Grab hair model, neat lips.
+- Main cast look is in `videos3d/menantu-yang-dihina-series.md`: the simple face from the earlier drama (Driver Grab), not the DETAIL face,
+  with the Driver Grab hair model.
+- Music: background music that suits each scene, all the way through. No "wo wo wo" sounds (no synthesised crowd chatter, wobbly beds or drones).
 - Extras (public, staff, guests) use the same concept but are not copies. Vary faces, hair, skin and clothes by my own taste.
 - Follow each race's own features and dress, from reference photos I look up myself:
   - Malay: Malay design.
