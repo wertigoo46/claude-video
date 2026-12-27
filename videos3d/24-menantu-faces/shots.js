@@ -5022,28 +5022,32 @@ function realFace(p, o = {}) {
   const female = !!o.female, R = .24;
   // ---- sculpt: gaussian bumps on a dense head sphere, so the face is one smooth surface ----
   const G = (x, y, cx, cy, sx, sy, a) => a * Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
-  const disp = (x, y) => { let d = 0; const ax = Math.abs(x);
-    d += G(ax, y, .085, .262, .05, .032, -.012);                 // eye sockets
-    d += G(ax, y, .082, .31, .06, .016, female ? .004 : .009);   // brow ridge
-    d += G(x, y, 0, .236, .017, .042, .017) + G(x, y, 0, .275, .022, .02, -.003);   // nose bridge, the dip between the eyes
-    d += G(x, y, 0, .19, .016, .019, .036);                      // nose tip
-    d += G(ax, y, .021, .183, .011, .011, .016);                 // nose wings
-    d += G(x, y, 0, .139, .028, .0075, .009) + G(x, y, 0, .12, .025, .009, .011) + G(x, y, 0, .129, .033, .0028, -.0035);   // lips, mouth line
-    d += G(x, y, 0, .156, .006, .01, -.0025);                    // philtrum groove
-    d += G(x, y, 0, .098, .024, .008, -.004) + G(x, y, 0, .062, .036, .03, female ? .01 : .012);    // chin
-    d += G(ax, y, .118, .212, .04, .028, .011);                  // cheekbones
-    if (female) d += G(ax, y, .095, .165, .04, .035, .007); else d += G(ax, y, .118, .1, .05, .05, .005);    // soft cheeks / a hint of jaw
-    d += G(ax, y, .205, .3, .04, .06, -.008);                    // temples
-    d += G(ax, y, .2, .03, .08, .11, female ? -.024 : -.018);   // taper the jaw to the chin
+  const disp = (x, y) => { let d = 0; const ax = Math.abs(x), M = female ? 0 : 1;
+    d += G(ax, y, .085, .262, .05, .032, female ? -.011 : -.017);    // eye sockets (deeper for the men: a set-in, defined eye)
+    d += G(ax, y, .08, .308, .065, .017, female ? .005 : .013);      // brow ridge
+    d += G(x, y, 0, .243, .0135, .05, .026) + G(x, y, 0, .285, .02, .016, -.002);   // a high, straight nose bridge
+    d += G(x, y, 0, .193, .0145, .017, .031);                        // a refined tip
+    d += G(ax, y, .0195, .184, .0105, .0105, .012);                  // narrower wings
+    d += G(x, y, 0, .14, .03, .008, female ? .011 : .009) + G(x, y, 0, .119, .027, .0105, female ? .015 : .011) + G(x, y, 0, .129, .034, .0028, -.0038);   // lips, mouth line
+    d += G(x, y, 0, .157, .0065, .011, -.003);                       // philtrum groove
+    d += G(x, y, 0, .096, .024, .008, -.0045);                       // fold under the lower lip
+    d += female ? G(x, y, 0, .058, .028, .03, .012) : G(x, y, 0, .055, .036, .028, .012);   // chin
+    d += G(ax, y, .118, .218, .038, .026, female ? .012 : .01);       // cheekbones
+    d += G(ax, y, .13, .15, .045, .04, female ? -.004 : -.011);       // hollow under the cheekbone
+    d += G(ax, y, .205, .3, .04, .06, -.008);                          // temples
+    d += G(ax, y, .2, .03, .08, .11, female ? -.03 : -.024);          // taper to the chin (a V for the women)
     return d; };
   const sz0 = (x, y) => Math.sqrt(Math.max(0, R * R - x * x - ((y - .24) / 1.12) ** 2)), sz = (x, y) => sz0(x, y) + disp(x, y);
   const geo = new T.SphereGeometry(R, 384, 256), pa = geo.attributes.position;
-  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y0 = pa.getY(i), z = pa.getZ(i); if (z <= 0) continue; const Y = y0 * 1.12 + .24, d = disp(x, Y) * Math.min(1, z / .08);
-    const k = 1 + d / R; pa.setXYZ(i, x * k, y0 * k, z * k); }
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y0 = pa.getY(i), z = pa.getZ(i), Y = y0 * 1.12 + .24; let k = 1;
+    if (z > 0) k = 1 + disp(x, Y) * Math.min(1, z / .08) / R;
+    let X = x * k, Yn = y0 * k, Z = z * k; const Yw = Yn * 1.12 + .24;
+    if (Yw < .1) { const t = clamp((.1 - Yw) / .16); Yn = ((.1 + (Yw - .1) * 1.13) - .24) / 1.12; const nk = 1 - (female ? .16 : .1) * t * t; X *= nk; Z *= nk > 0 ? 1 - (1 - nk) * .35 : 1; }   // a longer, slimmer lower face
+    pa.setXYZ(i, X, Yn, Z); }
   geo.computeVertexNormals(); sk.geometry = geo;
   // ---- painted skin: uv of a face point, then warmth, blush, lips, nostrils, stubble, lines ----
   const TW = 2048, TH = 1024, uv = (x, y) => { const ny = clamp((y - .24) / (1.12 * R), -1, 1), th = Math.acos(ny), ph = Math.acos(clamp(-x / (R * Math.sin(th)), -1, 1)); return [ph / (2 * PI) * TW, th / PI * TH]; };
-  const lipC = skin.clone().lerp(new T.Color(o.lip ?? 0x9a4848), female ? .78 : .45);
+  const lipC = skin.clone().lerp(new T.Color(o.lip ?? 0x9a4848), female ? .85 : .4);
   const tex = canvasTex(TW, TH, (g) => {
     g.fillStyle = '#' + skin.getHexString(); g.fillRect(0, 0, TW, TH);
     const blob = (x, y, r, col) => { const [u, v] = uv(x, y), rr = r / (2 * PI * R) * TW, gr = g.createRadialGradient(u, v, 0, u, v, rr); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(u - rr, v - rr, rr * 2, rr * 2); };
@@ -5053,11 +5057,11 @@ function realFace(p, o = {}) {
       for (let i = 0; i < 60000; i++) { const x = (r() - .5) * .3, y = -.03 + r() * .21, ax = Math.abs(x);
         let m = (1 - sm2(.13, .175, y)) * (1 - sm2(.11, .15, ax + Math.max(0, y - .05) * .25));          // fade out up the cheeks and at the sides
         if (y > .108 && y < .149 && ax < .038) m *= .15; if (y > .1 && y < .2 && ax > .035 && ax < .06 && y > .16) m *= .5;
-        if (r() > m) continue; const [u, v] = uv(x, y); g.fillStyle = `rgba(25,16,10,${.08 + r() * .16})`; g.fillRect(u, v, 1.5, 1.5); } }
+        if (r() > m) continue; const [u, v] = uv(x, y); g.fillStyle = `rgba(25,16,10,${.05 + r() * .1})`; g.fillRect(u, v, 1.4, 1.4); } }
     // lips: upper with a cupid's bow, fuller lower
     const L = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => { const [u, v] = uv(x, y); i ? g.lineTo(u, v) : g.moveTo(u, v); }); g.closePath(); };
     g.fillStyle = '#' + lipC.getHexString(); L([[-.036, .129], [-.024, .1375], [-.009, .1465], [0, .1425], [.009, .1465], [.024, .1375], [.036, .129], [.02, .1275], [0, .128], [-.02, .1275]]); g.fill();
-    g.fillStyle = '#' + lipC.clone().multiplyScalar(1.04).getHexString(); L([[-.034, .129], [-.022, .1225], [-.009, .1105], [0, .109], [.009, .1105], [.022, .1225], [.034, .129], [0, .1295]]); g.fill();
+    g.fillStyle = '#' + lipC.clone().multiplyScalar(1.04).getHexString(); L((female ? [[-.035, .129], [-.023, .121], [-.01, .1075], [0, .106], [.01, .1075], [.023, .121], [.035, .129], [0, .1295]] : [[-.034, .129], [-.022, .1225], [-.009, .1105], [0, .109], [.009, .1105], [.022, .1225], [.034, .129], [0, .1295]])); g.fill();
     g.strokeStyle = 'rgba(60,20,18,.85)'; g.lineWidth = 3; L([[-.034, .129], [-.015, .1283], [0, .1287], [.015, .1283], [.034, .129]]); g.stroke();
     for (const s of [-1, 1]) { const [u, v] = uv(s * .0105, .1735); g.fillStyle = 'rgba(40,18,12,.85)'; g.beginPath(); g.ellipse(u, v, 9, 4, 0, 0, 2 * PI); g.fill(); }
     if (o.age) { g.strokeStyle = `rgba(80,40,30,${.26 * o.age})`; g.lineWidth = 3; for (const s of [-1, 1]) { L([[s * .03, .178], [s * .046, .152], [s * .05, .122]]); g.stroke(); L([[s * .062, .232], [s * .085, .226], [s * .106, .234]]); g.stroke(); L([[s * .125, .27], [s * .137, .258]]); g.stroke(); } }
@@ -5069,12 +5073,12 @@ function realFace(p, o = {}) {
   // ---- eyes ----
   const WH = SM(0xf1ebe4, .25), IR = new T.MeshStandardMaterial({ color: o.iris ?? 0x2c1a10, roughness: .15, emissive: o.iris ?? 0x2c1a10, emissiveIntensity: .2 }), PU = SM(0x050403, .1), LASH = SM(0x1a120c, .7);
   q.eyes = [-1, 1].map(s => {
-    const x = s * .082, y = .26, g = new T.Group(); g.position.set(x, y, sz(x, y) - .029); g.scale.setScalar(1.1); h.add(g);
+    const x = s * .082, y = .26, g = new T.Group(); g.position.set(x, y, sz(x, y) - .03); g.scale.setScalar(female ? 1.24 : 1.17); h.add(g);
     g.add(new T.Mesh(new T.SphereGeometry(.034, 40, 28), WH));
     const ir = new T.Mesh(new T.SphereGeometry(.0342, 40, 10, 0, 2 * PI, 0, .5), IR); ir.rotation.x = PI / 2; g.add(ir);
     const pu = new T.Mesh(new T.SphereGeometry(.0344, 40, 8, 0, 2 * PI, 0, .21), PU); pu.rotation.x = PI / 2; g.add(pu);
     g.add(K.mesh(new T.SphereGeometry(.0045, 12, 8), new T.MeshBasicMaterial({ color: 0xffffff }), .008, .009, .0332));
-    const lid = top => { const L = new T.Group(), th = top ? PI * .46 : PI * .35, r = top ? .0366 : .0356, arch = top ? .2 : .12;
+    const lid = top => { const L = new T.Group(), th = top ? PI * .41 : PI * .33, r = top ? .0366 : .0356, arch = top ? .17 : .1;
       // a cap whose edge arches over the iris (almond eye): coverage shrinks toward the front (+z)
       const edge = phi => th * (1 - arch * Math.max(0, Math.sin(phi)) ** 2);
       const cg = new T.SphereGeometry(r, 48, 14, 0, 2 * PI, top ? 0 : PI - th, th), ca = cg.attributes.position;
@@ -5083,16 +5087,17 @@ function realFace(p, o = {}) {
       cg.computeVertexNormals(); L.add(new T.Mesh(cg, SKM));
       const ep = (phi, rr, lift = 0) => { const t1 = edge(phi) - lift; return V3(Math.cos(phi) * rr * Math.sin(t1), (top ? 1 : -1) * rr * Math.cos(t1), Math.sin(phi) * rr * Math.sin(t1)); };
       const line = (rr, lift, rad, m) => { const pts = []; for (let i = 0; i <= 24; i++) pts.push(ep(.08 + i / 24 * (PI - .16), rr, lift)); L.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, rad, 8), m)); };
-      if (top) { line(r * 1.01, 0, female ? .0036 : .0026, LASH); line(r * 1.02, .2, .001, SM(dark(.8))); } else line(r * 1.005, 0, .0013, SM(dark(.72)));
+      if (top) { line(r * 1.01, 0, female ? .0038 : .0028, LASH); line(r * 1.03, .3, .0014, SM(dark(.66))); line(r * 1.02, .2, .0022, SKM); } else line(r * 1.005, 0, .0013, SM(dark(.72)));
+      if (top && female) for (let i = 0; i < 9; i++) { const ph = .5 + i / 8 * (PI - 1), w = ep(ph, r * 1.01), c = K.mesh(new T.ConeGeometry(.0011, .006, 5), LASH, w.x, w.y + .0025, w.z + .001); c.rotation.set(-.6, 0, (ph - PI / 2) * .6); L.add(c); }
       if (top && female) { const w = ep(s < 0 ? .1 : PI - .1, r * 1.01), wing = K.mesh(new T.ConeGeometry(.0032, .011, 8), LASH, w.x - s * .003, w.y + .002, w.z); wing.rotation.z = s * 1.15; L.add(wing); }
       L.rotation.x = top ? .04 : -.3; g.add(L); return L; };
     g.userData.lids = [lid(true), lid(false)]; return g; });
   // ---- brows: tapered, on the sculpted ridge; P.brows rotates the groups ----
   const BM = SM(hairC.getHex(), .9);
-  const brow = s => { const cx = s * .088, cy = .325, Gp = new T.Group(); Gp.position.set(cx, cy, sz(cx, cy)); h.add(Gp);
-    const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12, ax = .036 + .102 * u, y = (female ? .015 : .008) * Math.sin(PI * Math.min(1, u * 1.3)) - .007 * u; pts.push(V3(s * ax - cx, y, sz(s * ax, cy + y) - sz(cx, cy) + .0015)); }
-    const cv = new T.CatmullRomCurve3(pts), TS = 48, RS = 8, tg = new T.TubeGeometry(cv, TS, 1, RS), ta = tg.attributes.position, r0 = female ? .0058 : .0088, c = V3();
-    for (let i = 0; i < ta.count; i++) { const j = Math.floor(i / (RS + 1)), u = j / TS; cv.getPointAt(u, c); const rr = r0 * (1 - .72 * u ** 1.4) * (u < .06 ? .55 + u / .06 * .45 : 1); ta.setXYZ(i, c.x + (ta.getX(i) - c.x) * rr, c.y + (ta.getY(i) - c.y) * rr, c.z + (ta.getZ(i) - c.z) * rr); }
+  const brow = s => { const cx = s * .088, cy = female ? .328 : .318, Gp = new T.Group(); Gp.position.set(cx, cy, sz(cx, cy)); h.add(Gp);
+    const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12, ax = .034 + .104 * u, y = female ? .017 * Math.sin(PI * Math.min(1, u * 1.3)) - .007 * u : .006 * Math.sin(PI * Math.min(1, u * 1.15)) + .002 * u; pts.push(V3(s * ax - cx, y, sz(s * ax, cy + y) - sz(cx, cy) + .0015)); }
+    const cv = new T.CatmullRomCurve3(pts), TS = 48, RS = 8, tg = new T.TubeGeometry(cv, TS, 1, RS), ta = tg.attributes.position, r0 = female ? .0058 : .0112, c = V3();
+    for (let i = 0; i < ta.count; i++) { const j = Math.floor(i / (RS + 1)), u = j / TS; cv.getPointAt(u, c); const rr = r0 * (1 - (female ? .72 : .55) * u ** 1.4) * (u < .06 ? .55 + u / .06 * .45 : 1); ta.setXYZ(i, c.x + (ta.getX(i) - c.x) * rr, c.y + (ta.getY(i) - c.y) * rr, c.z + (ta.getZ(i) - c.z) * rr); }
     tg.computeVertexNormals(); Gp.add(new T.Mesh(tg, BM));
     Gp.scale.z = .6; return Gp; };
   q.browL = brow(-1); q.browR = brow(1);
@@ -5117,14 +5122,23 @@ function hairTex(hex) { const c = new T.Color(hex); return canvasTex(512, 512, (
   for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * hh, l = 20 + r() * 60, k = r() < .5 ? 'rgba(255,255,255,' + (r() * .06) + ')' : 'rgba(0,0,0,' + (r() * .25) + ')'; g.strokeStyle = k; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y + l); g.stroke(); } }); }
 function realHair(p, hex, gloss = .7) { const m = new T.MeshStandardMaterial({ map: hairTex(hex), roughness: gloss }); p.parts.head.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === new T.Color(hex).getHex() && o.material !== p.parts.browL?.children[0]?.material) o.material = m; }); return p; }
 
+/** modern short fade: skin-tinted sides and back, a textured top swept up and to the side */
+function fadeCut(p, hex, skinHex) { const h = p.parts.head, hr = h.children[2], bk = h.children[1];
+  const sc = new T.Color(hex).lerp(new T.Color(skinHex), .3), side = new T.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g) => { g.fillStyle = '#' + sc.getHexString(); g.fillRect(0, 0, 256, 256); const r = rng(5); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(10,8,6,${r() * .35})`; g.fillRect(r() * 256, r() * 256, 1, 1); } }) });
+  hr.geometry = new T.SphereGeometry(.2465, 64, 32, 0, PI * 2, 0, PI * .36); hr.position.set(0, .24, 0); hr.scale.set(1, 1.12, 1); hr.material = side; bk.material = side; bk.scale.multiplyScalar(.985);
+  const top = new T.MeshStandardMaterial({ map: hairTex(hex), roughness: .7 });
+  const cr = K.mesh(new T.SphereGeometry(.2, 64, 32), top, 0, .44, -.015); cr.scale.set(1.06, .46, 1.1); h.add(cr);
+  const q1 = K.mesh(new T.SphereGeometry(.12, 48, 24), top, .03, .475, .12); q1.scale.set(1.4, .46, .78); q1.rotation.set(-.5, 0, -.1); h.add(q1);
+  const q2 = K.mesh(new T.SphereGeometry(.09, 40, 20), top, -.075, .465, .125); q2.scale.set(1.15, .42, .72); q2.rotation.set(-.55, 0, .2); h.add(q2);
+  return p; }
 /** DIN (Izzuddin): warm brown skin, short side-part, a faded grey-blue shirt, dark slacks: plain on purpose */
 function din(real) {
   const HC = 0x14100c, SKN = 0xa8744e;
   const p = boy({ skin: SKN, hair: HC, top: 0x6a7a88, bottom: 0x2a2c30, shoes: 0x3a2a1e });
-  hairSide(p.parts.head, K.mat(HC, { roughness: .9 }));
+  if (!real) hairSide(p.parts.head, K.mat(HC, { roughness: .9 }));
   for (const sx of [-1, 1]) { const c = addC(p, box(.13, .055, .025, 0x7a8a98, sx * .075, 1.41, .152)); c.rotation.z = sx * .45; }
   p.add(box(.034, .58, .006, 0x5e6e7c, 0, 1.12, .152));
-  if (real) { realHairline(p); p.parts.head.children.slice(3).forEach(o => { if (o.position.y > .4 && o.position.z > .1) o.position.y += .03; }); realHair(p, HC, .85); realFace(p, { skin: SKN, brow: 0x120e0a, stubble: true, iris: 0x2a180e }); }
+  if (real) { fadeCut(p, HC, SKN); realFace(p, { skin: SKN, brow: 0x120e0a, stubble: true, iris: 0x2a180e }); }
   p.name = 'Din'; return shoulderFix(p);
 }
 /** ARIF: fair skin, glossy slicked hair, thin moustache, maroon satin baju Melayu, black songkok: the show-off */
@@ -5137,7 +5151,8 @@ function arif(real) {
   const mo = K.mesh(new T.CapsuleGeometry(.0042, .05, 6, 12).rotateZ(PI / 2), K.mat(HC, { roughness: .9 }), 0, .152, .228); h.add(mo);
   p.add(box(.06, .3, .006, 0x8a2a3a, 0, 1.25, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.008, .008, .005, 0xd8b060, 0, 1.36 - i * .08, .158, 12));
   const samp = K.mesh(new T.CylinderGeometry(.272, .3, .34, 56, 1, true), new T.MeshStandardMaterial({ color: 0x2a1a3a, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .82, 0); samp.scale.z = .66; p.add(samp);
-  if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); mo.geometry = new T.CapsuleGeometry(.0034, .046, 6, 12).rotateZ(PI / 2); mo.position.set(0, .1495, p.userData.faceZ(0, .1495) + .001); }
+  if (real) { realHairline(p); realFace(p, { skin: SKN, brow: 0x0e0a08, iris: 0x22140c }); mo.visible = false; const fz = p.userData.faceZ; for (const s of [-1, 1]) { const pts = [[s * .002, .1488], [s * .016, .1478], [s * .03, .1435], [s * .037, .1385]].map(([x, y]) => V3(x, y, fz(x, y) + .0015));
+    const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, .0052, 8), K.mat(HC, { roughness: .9 })); p.parts.head.add(m); } }
   p.name = 'Arif'; return shoulderFix(p);
 }
 /** IZZAH: fair warm skin, dusty-rose tudung, soft cream baju kurung */
