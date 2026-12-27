@@ -144,3 +144,14 @@ so it never needs a fix round after delivery. Check every point below before the
    - Check every shot on the QC sheet, then re-check the shots you fixed.
 6. **Render**: max quality `--ss 2`, split over 4 processes with `--noconcat` (staggered 30 s), rebalance when one lags
    (≈ 8–14 s per frame with the cinematic pipeline, ≈ 1.5 h for a 56 s video), then join + `tools/tiktok_encode.sh`.
+7. **Reference-accurate models and textures**: for every object used in a video (buildings, props, food, vehicles,
+   plants, small items), look up reference images or written descriptions first, and match the shape, proportions,
+   materials and textures. Landmarks (KLCC, Menara KL, etc.) from every angle: plan shape, setbacks, facade pattern,
+   skybridge, spire, podium. List the sources to the user.
+8. **Hair and tudung**: smooth, neat, high-poly and soft (no stiff or blocky shapes). Tudung drape with soft folds and
+   fabric sheen; long hair with flowing locks, strand texture and highlights; check them in close-up stills.
+9. **Realistic camera movement** that fits each scene: eased dolly and push-in, crane, orbit, tracking/follow,
+   handheld micro-shake for action, whip pans or shake for impacts, focus pulls, never a dead static frame.
+10. **Upgrade every video**: each new video must look clearly better than the last. Add at least one new
+    quality improvement each episode (models, textures, light, camera, effects), keep everything that was approved, and
+    tell the user what was upgraded.
