@@ -28,7 +28,13 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Din: "Hentikan kenduri ni." The manager's tablet shows the land changed hands that morning. The new owner is Arif, signed using Din's power of attorney, and only Izzah holds it.
 - Cliffhanger: why would his own wife sell his land to the man who humiliates him?
 
-## Open for Ep2: why Izzah signed (the user hasn't chosen yet)
+## Ep2 (script written, waiting for the user's OK and the voiceover): `26-menantu-yang-dihina-2/script.txt`
+- The user wants viewers furious at Arif and Mak (many insults at Din), and frustrated with Izzah: kind but slow and passive.
+- Why Izzah signed (my proposal): Mak told her Din was deep in debt and the land would be seized; Arif had told Mak that. Izzah trusted them and never asked Din.
+- Insults: "menumpang je dalam keluarga ni", "Pengurus tu kau bayar berapa… nak berlakon?", "menantu pembawa malu", "Takut kantoi",
+  Arif will knock the hall down for parking, Mak tells Izzah to divorce Din "macam Arif". Izzah only says "janganlah cakap kuat-kuat".
+- Din lets the kenduri go on (his adik ipar did nothing wrong). Izzah gave the surat kuasa to Arif to keep.
+- Cliffhanger: the bank calls that night: RM2 juta out of Din's company account with that surat kuasa. How much more has Izzah given Arif?
 
 ## Extras (orang awam, staff, tetamu): user rule
 - Same concept as the main cast: the simple Driver Grab face, Driver Grab hair model (`hairCap`), the same finish.
