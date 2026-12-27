@@ -2,9 +2,10 @@ Menantu Yang Dihina - Episod 1: audio sources (all CC0 / public domain: no credi
 
 Music:
   "cc0-music-captioned" dataset (Hugging Face, mrfakename), CC0:
-    hall: row 64 ("haunting, slow classical piece, piano and violin")
-    kitchen: row 124 ("contemplative, slow piano and strings")
-    reveal and cliffhanger: row 57 ("mysterious, slow, synth and strings")
+    hall: row 68 ("somber instrumental piece, piano, strings and drums")
+    kitchen: row 8 ("builds tension with increasing complexity to an intense climax")
+    reveal: shard 450 row 2 ("driving epic strings, brass, choir, percussion"), the Driver Grab "comeback" cue
+    cliffhanger: row 57 ("mysterious, slow, synth and strings")
 Laughter (the hall): Freesound clips via the FSD50K dataset (Hugging Face, Fhrozen/FSD50k), the same clips as Kononnya Driver Grab Episod 2:
   262979  "Audience_Laughing41.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262979/
   262980  "Audience_Laughing23.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262980/

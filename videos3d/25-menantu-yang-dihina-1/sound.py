@@ -1,6 +1,7 @@
 """Sound for 25-menantu-yang-dihina-1 (Menantu Yang Dihina, Episod 1): SFX + room tone (sfx.wav) and the score (music.wav).
-Score: three CC0 cues (cc0-music-captioned rows 64, 124, 57), one per part: the hall, the kitchen, the reveal. Each is levelled
-and crossfaded; the music dips before "kecuali aku" and the re-hooks and drops to near silence before "Hentikan kenduri ni", "Arif"
+Score: four CC0 cues, one per part, levelled well up (the music carries the energy): the hall (row 68, somber piano, strings and
+drums), the kitchen (row 8, a build that climbs to "Hentikan kenduri ni"), the reveal (the epic "comeback" cue, shard 450 row 2,
+strings, brass and percussion, as in the Driver Grab AGM), the cliffhanger (row 57, dark mysterious strings). Crossfaded; the music dips before "kecuali aku" and the re-hooks and drops to near silence before "Hentikan kenduri ni", "Arif"
 (the new owner) and "Izzah". No synthesised crowd voices, drones or heartbeat. Every cut and re-hook lands on a soft hit.
 The hall's laughter is real recorded laughter (Freesound CC0, the Episod 2 clips; see CREDITS.txt). Helpers are reused from the Driver Grab Episod 2 sound.py."""
 import ast, pathlib, subprocess, numpy as np
@@ -80,12 +81,13 @@ tt = np.arange(N) / SR
 def cue(name, off, a, b, fi=1.2, fo=1.2, lv=-24):
     x = place(dec(here / 'sfx_src' / name), off - a, a, b); x *= 10 ** (lv / 20) / rms(x, a + 1, b - 1)
     w = np.clip((tt - a) / fi, 0, 1) * np.clip((b - tt) / fo, 0, 1); return x * w[:, None]
-A = cue('score_hall_r64.wav', 0.0, 0, 65.4, fi=.05, fo=1.4) + cue('score_kitchen_r124.wav', 8.0, 64.0, 94.0, fi=1.4, fo=.4, lv=-25) + cue('score_reveal_r57.wav', 20.0, 93.6, DUR, fi=.5, fo=1.0, lv=-23)
+A = (cue('score_hall_r68.wav', 0.0, 0, 65.4, fi=.05, fo=1.4, lv=-17) + cue('score_kitchen_r8.wav', 0.0, 64.0, 94.4, fi=1.2, fo=.3, lv=-17.5)
+     + cue('score_comeback_c450_2.wav', 15.0, 93.9, 115.2, fi=.25, fo=.4, lv=-16) + cue('score_reveal_r57.wav', 20.0, 115.0, DUR, fi=.3, fo=1.0, lv=-17))
 G = np.ones(N)
 def ramp(a, b, g0, g1): w = (tt >= a) & (tt < b); G[w] *= g0 + (g1 - g0) * ((tt[w] - a) / (b - a)) ** 1.2
 def hold(a, b, v): G[(tt >= a) & (tt < b)] *= v
 def dip(t0, depth, pre=1.2, back=.9): ramp(t0 - pre, t0 - pre + .4, 1, depth); hold(t0 - pre + .4, t0, depth); ramp(t0, t0 + back, depth, 1)
-for t0, d in ((7.2, .55), (17.95, .35), (27.9, .5), (40.55, .45), (61.9, .5), (79.1, .5), (88.3, .5)): dip(t0, d)
+for t0, d in ((7.2, .6), (17.95, .45), (27.9, .65), (40.55, .6), (61.9, .6), (79.1, .7), (88.3, .7)): dip(t0, d)
 ramp(93.3, 93.7, 1, .05); hold(93.7, 94.15, .05); ramp(94.15, 95.4, .05, 1)                    # "Hentikan kenduri ni."
 ramp(106.6, 107.0, 1, .06); hold(107.0, 107.45, .06); ramp(107.45, 108.6, .06, 1)              # "…Arif."
 ramp(114.4, 114.9, 1, .03); hold(114.9, 115.7, .03); hold(115.7, 117.2, 1.25)                   # silence… "Izzah."
@@ -96,7 +98,7 @@ fr = int(.02 * SR); act = np.repeat(np.sqrt(np.add.reduceat(VO ** 2, np.arange(0
 gd = np.empty(N); y = 0.0; aa = 1 - np.exp(-1 / (.12 * SR)); rr = 1 - np.exp(-1 / (.45 * SR))
 for k in range(0, N, 48):
     tg = act[k]; y += (tg - y) * (1 - (1 - (aa if tg > y else rr)) ** 48); gd[k:k + 48] = y
-M *= (1 - .5 * gd)[:, None]
+M *= (1 - .38 * gd)[:, None]
 M = hp(M.T, 45).T; M /= max(1.0, np.abs(M).max() / .95)
 wavfile.write(here / 'music.wav', SR, (M * 32767).astype(np.int16))
 print('ok', N / SR)
