@@ -96,3 +96,9 @@ When the user asks for a caption, keep it to 100 characters at most (huruf, not 
   - Chinese and Indian women: free hair, as neat as possible.
 - Extras' hair: my own designs, never the same as a main character's hair.
 
+## Every new video: richer, reference-based environments (user rule, from Menantu Ep2)
+- Before building sets, look up reference photos myself (web search, then download and view them) for every place, object, texture and look in the episode.
+- Use them to add environment detail: real textures (carpet, songket, tiles, steel, wood, fabric), more set dressing and props,
+  and extra objects the references show. The video should feel lived-in, not empty.
+- Keep a short `REFERENCES.md` in the episode folder: what I looked up, the source pages and what I took from each.
+
