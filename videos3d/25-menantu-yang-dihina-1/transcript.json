@@ -1,0 +1,932 @@
+[
+ {
+  "text": "Mak",
+  "start": 0.0,
+  "end": 0.14
+ },
+ {
+  "text": "mentua",
+  "start": 0.14,
+  "end": 0.6
+ },
+ {
+  "text": "suruh",
+  "start": 0.6,
+  "end": 0.9
+ },
+ {
+  "text": "aku",
+  "start": 0.9,
+  "end": 1.08
+ },
+ {
+  "text": "makan",
+  "start": 1.08,
+  "end": 1.32
+ },
+ {
+  "text": "kat",
+  "start": 1.32,
+  "end": 1.52
+ },
+ {
+  "text": "dapur.",
+  "start": 1.52,
+  "end": 1.88
+ },
+ {
+  "text": "Dalam",
+  "start": 2.76,
+  "end": 3.4
+ },
+ {
+  "text": "dewan,",
+  "start": 3.4,
+  "end": 3.82
+ },
+ {
+  "text": "milik",
+  "start": 4.7,
+  "end": 5.16
+ },
+ {
+  "text": "aku",
+  "start": 5.16,
+  "end": 5.34
+ },
+ {
+  "text": "sendiri.",
+  "start": 5.34,
+  "end": 5.66
+ },
+ {
+  "text": "Menantu",
+  "start": 7.46,
+  "end": 8.1
+ },
+ {
+  "text": "yang",
+  "start": 8.1,
+  "end": 8.26
+ },
+ {
+  "text": "dihina.",
+  "start": 8.26,
+  "end": 8.58
+ },
+ {
+  "text": "Episod",
+  "start": 9.42,
+  "end": 9.78
+ },
+ {
+  "text": "satu.",
+  "start": 9.78,
+  "end": 10.04
+ },
+ {
+  "text": "Kenduri",
+  "start": 12.19,
+  "end": 12.45
+ },
+ {
+  "text": "kahwin",
+  "start": 12.45,
+  "end": 12.77
+ },
+ {
+  "text": "adik",
+  "start": 12.77,
+  "end": 12.95
+ },
+ {
+  "text": "-ipa",
+  "start": 12.95,
+  "end": 13.15
+ },
+ {
+  "text": "aku.",
+  "start": 13.15,
+  "end": 13.39
+ },
+ {
+  "text": "500",
+  "start": 14.45,
+  "end": 14.79
+ },
+ {
+  "text": "setamu.",
+  "start": 14.79,
+  "end": 15.45
+ },
+ {
+  "text": "Semua",
+  "start": 16.27,
+  "end": 16.61
+ },
+ {
+  "text": "dapat",
+  "start": 16.61,
+  "end": 16.77
+ },
+ {
+  "text": "meja.",
+  "start": 16.77,
+  "end": 17.07
+ },
+ {
+  "text": "Kecuali",
+  "start": 18.21,
+  "end": 18.63
+ },
+ {
+  "text": "aku.",
+  "start": 18.63,
+  "end": 18.83
+ },
+ {
+  "text": "Mak",
+  "start": 20.15,
+  "end": 20.53
+ },
+ {
+  "text": "mentua",
+  "start": 20.53,
+  "end": 20.85
+ },
+ {
+  "text": "hulu",
+  "start": 20.85,
+  "end": 21.07
+ },
+ {
+  "text": "apron.",
+  "start": 21.07,
+  "end": 21.33
+ },
+ {
+  "text": "Kau",
+  "start": 22.29,
+  "end": 22.53
+ },
+ {
+  "text": "orang",
+  "start": 22.53,
+  "end": 22.59
+ },
+ {
+  "text": "kat",
+  "start": 22.59,
+  "end": 22.69
+ },
+ {
+  "text": "laut.",
+  "start": 22.69,
+  "end": 22.85
+ },
+ {
+  "text": "Jangan",
+  "start": 23.75,
+  "end": 23.99
+ },
+ {
+  "text": "duduk",
+  "start": 23.99,
+  "end": 24.19
+ },
+ {
+  "text": "depan.",
+  "start": 24.19,
+  "end": 24.47
+ },
+ {
+  "text": "Malu",
+  "start": 25.39,
+  "end": 25.79
+ },
+ {
+  "text": "orang",
+  "start": 25.79,
+  "end": 25.89
+ },
+ {
+  "text": "tengok.",
+  "start": 25.89,
+  "end": 26.19
+ },
+ {
+  "text": "Tapi",
+  "start": 28.31,
+  "end": 28.95
+ },
+ {
+  "text": "itu...",
+  "start": 28.95,
+  "end": 29.59
+ },
+ {
+  "text": "Bukan",
+  "start": 29.59,
+  "end": 30.37
+ },
+ {
+  "text": "yang",
+  "start": 30.37,
+  "end": 30.53
+ },
+ {
+  "text": "paling",
+  "start": 30.53,
+  "end": 30.67
+ },
+ {
+  "text": "sakit.",
+  "start": 30.67,
+  "end": 31.07
+ },
+ {
+  "text": "Atas",
+  "start": 31.71,
+  "end": 32.25
+ },
+ {
+  "text": "bentas,",
+  "start": 32.25,
+  "end": 32.75
+ },
+ {
+  "text": "Mak",
+  "start": 33.49,
+  "end": 33.73
+ },
+ {
+  "text": "pegang",
+  "start": 33.73,
+  "end": 34.07
+ },
+ {
+  "text": "mikrofon.",
+  "start": 34.07,
+  "end": 34.59
+ },
+ {
+  "text": "Terima",
+  "start": 35.53,
+  "end": 35.93
+ },
+ {
+  "text": "kasih,",
+  "start": 35.93,
+  "end": 36.15
+ },
+ {
+  "text": "Arif.",
+  "start": 36.31,
+  "end": 36.51
+ },
+ {
+  "text": "Menantu",
+  "start": 37.17,
+  "end": 37.61
+ },
+ {
+  "text": "Mak",
+  "start": 37.61,
+  "end": 37.89
+ },
+ {
+  "text": "sebab",
+  "start": 37.89,
+  "end": 38.93
+ },
+ {
+  "text": "tanggung",
+  "start": 38.93,
+  "end": 39.35
+ },
+ {
+  "text": "dewan",
+  "start": 39.35,
+  "end": 39.71
+ },
+ {
+  "text": "ini.",
+  "start": 39.71,
+  "end": 39.85
+ },
+ {
+  "text": "Arif.",
+  "start": 40.83,
+  "end": 41.39
+ },
+ {
+  "text": "Birat",
+  "start": 42.15,
+  "end": 42.61
+ },
+ {
+  "text": "aku.",
+  "start": 42.61,
+  "end": 42.85
+ },
+ {
+  "text": "Di",
+  "start": 43.81,
+  "end": 44.05
+ },
+ {
+  "text": "pandang",
+  "start": 44.05,
+  "end": 44.37
+ },
+ {
+  "text": "aku...",
+  "start": 44.37,
+  "end": 45.41
+ },
+ {
+  "text": "Senyum.",
+  "start": 45.41,
+  "end": 45.97
+ },
+ {
+  "text": "Din.",
+  "start": 47.17,
+  "end": 47.69
+ },
+ {
+  "text": "Keja",
+  "start": 48.69,
+  "end": 49.05
+ },
+ {
+  "text": "apa",
+  "start": 49.05,
+  "end": 49.19
+ },
+ {
+  "text": "sekarang?",
+  "start": 49.19,
+  "end": 49.47
+ },
+ {
+  "text": "Masih...",
+  "start": 50.65,
+  "end": 51.57
+ },
+ {
+  "text": "Juan",
+  "start": 51.57,
+  "end": 51.87
+ },
+ {
+  "text": "nasi",
+  "start": 51.87,
+  "end": 52.07
+ },
+ {
+  "text": "lemak.",
+  "start": 52.07,
+  "end": 52.31
+ },
+ {
+  "text": "Satu",
+  "start": 53.55,
+  "end": 54.03
+ },
+ {
+  "text": "dewan",
+  "start": 54.03,
+  "end": 54.37
+ },
+ {
+  "text": "ketawal.",
+  "start": 54.37,
+  "end": 54.85
+ },
+ {
+  "text": "Dan",
+  "start": 55.89,
+  "end": 56.25
+ },
+ {
+  "text": "isteri",
+  "start": 56.25,
+  "end": 56.51
+ },
+ {
+  "text": "aku.",
+  "start": 56.51,
+  "end": 56.75
+ },
+ {
+  "text": "Izah.",
+  "start": 57.65,
+  "end": 58.15
+ },
+ {
+  "text": "Dia",
+  "start": 58.15,
+  "end": 59.47
+ },
+ {
+  "text": "tunduk.",
+  "start": 59.47,
+  "end": 59.85
+ },
+ {
+  "text": "Diem.",
+  "start": 60.57,
+  "end": 61.27
+ },
+ {
+  "text": "Mata",
+  "start": 62.19,
+  "end": 62.63
+ },
+ {
+  "text": "dia...",
+  "start": 62.63,
+  "end": 63.15
+ },
+ {
+  "text": "Merah.",
+  "start": 63.81,
+  "end": 64.15
+ },
+ {
+  "text": "Aku",
+  "start": 64.97,
+  "end": 65.37
+ },
+ {
+  "text": "makan",
+  "start": 65.37,
+  "end": 65.57
+ },
+ {
+  "text": "kat",
+  "start": 65.57,
+  "end": 65.77
+ },
+ {
+  "text": "dapur.",
+  "start": 65.77,
+  "end": 66.07
+ },
+ {
+  "text": "Dengan",
+  "start": 66.95,
+  "end": 67.25
+ },
+ {
+  "text": "pekerja",
+  "start": 67.25,
+  "end": 67.57
+ },
+ {
+  "text": "catering.",
+  "start": 67.57,
+  "end": 67.97
+ },
+ {
+  "text": "Pinggan",
+  "start": 68.87,
+  "end": 69.45
+ },
+ {
+  "text": "plastik.",
+  "start": 69.45,
+  "end": 69.91
+ },
+ {
+  "text": "Nasib",
+  "start": 71.05,
+  "end": 71.31
+ },
+ {
+  "text": "sujuk.",
+  "start": 71.31,
+  "end": 71.55
+ },
+ {
+  "text": "Lepas",
+  "start": 72.75,
+  "end": 73.23
+ },
+ {
+  "text": "itu...",
+  "start": 73.23,
+  "end": 74.13
+ },
+ {
+  "text": "Pengurus",
+  "start": 74.13,
+  "end": 74.67
+ },
+ {
+  "text": "dewan",
+  "start": 74.67,
+  "end": 74.93
+ },
+ {
+  "text": "masuk.",
+  "start": 74.93,
+  "end": 75.13
+ },
+ {
+  "text": "Dia",
+  "start": 76.15,
+  "end": 76.49
+ },
+ {
+  "text": "tunduk.",
+  "start": 76.49,
+  "end": 76.81
+ },
+ {
+  "text": "Pada",
+  "start": 77.61,
+  "end": 77.91
+ },
+ {
+  "text": "aku.",
+  "start": 77.91,
+  "end": 78.15
+ },
+ {
+  "text": "Tuan",
+  "start": 79.35,
+  "end": 79.61
+ },
+ {
+  "text": "ni",
+  "start": 79.61,
+  "end": 79.71
+ },
+ {
+  "text": "sudin.",
+  "start": 79.71,
+  "end": 79.99
+ },
+ {
+  "text": "Dewan",
+  "start": 80.83,
+  "end": 81.35
+ },
+ {
+  "text": "ni",
+  "start": 81.35,
+  "end": 81.45
+ },
+ {
+  "text": "pucuma.",
+  "start": 81.45,
+  "end": 81.83
+ },
+ {
+  "text": "Macam",
+  "start": 82.69,
+  "end": 83.27
+ },
+ {
+  "text": "tuan",
+  "start": 83.27,
+  "end": 83.45
+ },
+ {
+  "text": "pesan.",
+  "start": 83.45,
+  "end": 83.75
+ },
+ {
+  "text": "Tapi...",
+  "start": 85.21,
+  "end": 86.09
+ },
+ {
+  "text": "Kenapa",
+  "start": 86.09,
+  "end": 86.65
+ },
+ {
+  "text": "Encik",
+  "start": 86.65,
+  "end": 86.87
+ },
+ {
+  "text": "Arif",
+  "start": 86.87,
+  "end": 86.97
+ },
+ {
+  "text": "cakap",
+  "start": 86.97,
+  "end": 87.19
+ },
+ {
+  "text": "dia",
+  "start": 87.19,
+  "end": 87.39
+ },
+ {
+  "text": "yang",
+  "start": 87.39,
+  "end": 87.55
+ },
+ {
+  "text": "bayar?",
+  "start": 87.55,
+  "end": 87.79
+ },
+ {
+  "text": "Sebab",
+  "start": 88.53,
+  "end": 89.11
+ },
+ {
+  "text": "dewan",
+  "start": 89.11,
+  "end": 89.45
+ },
+ {
+  "text": "ni...",
+  "start": 89.45,
+  "end": 90.49
+ },
+ {
+  "text": "Atas",
+  "start": 90.49,
+  "end": 90.73
+ },
+ {
+  "text": "tanah",
+  "start": 90.73,
+  "end": 90.95
+ },
+ {
+  "text": "aku.",
+  "start": 90.95,
+  "end": 91.19
+ },
+ {
+  "text": "Aku",
+  "start": 92.15,
+  "end": 92.53
+ },
+ {
+  "text": "cakap",
+  "start": 92.53,
+  "end": 92.73
+ },
+ {
+  "text": "satu",
+  "start": 92.73,
+  "end": 92.93
+ },
+ {
+  "text": "ayah",
+  "start": 92.93,
+  "end": 93.15
+ },
+ {
+  "text": "aja.",
+  "start": 93.15,
+  "end": 93.33
+ },
+ {
+  "text": "Hantikan",
+  "start": 94.37,
+  "end": 94.77
+ },
+ {
+  "text": "kenduri",
+  "start": 94.77,
+  "end": 95.11
+ },
+ {
+  "text": "ni.",
+  "start": 95.11,
+  "end": 95.33
+ },
+ {
+  "text": "Pengurus",
+  "start": 96.19,
+  "end": 96.59
+ },
+ {
+  "text": "buka",
+  "start": 96.59,
+  "end": 96.83
+ },
+ {
+  "text": "tablet",
+  "start": 96.83,
+  "end": 97.11
+ },
+ {
+  "text": "dia.",
+  "start": 97.11,
+  "end": 97.29
+ },
+ {
+  "text": "Muka",
+  "start": 98.25,
+  "end": 98.57
+ },
+ {
+  "text": "dia...",
+  "start": 98.57,
+  "end": 99.57
+ },
+ {
+  "text": "Terus",
+  "start": 99.57,
+  "end": 99.93
+ },
+ {
+  "text": "pucat.",
+  "start": 99.93,
+  "end": 100.25
+ },
+ {
+  "text": "Tuan.",
+  "start": 101.31,
+  "end": 101.57
+ },
+ {
+  "text": "Tanah",
+  "start": 102.47,
+  "end": 103.07
+ },
+ {
+  "text": "ni",
+  "start": 103.07,
+  "end": 103.19
+ },
+ {
+  "text": "dah",
+  "start": 103.19,
+  "end": 103.31
+ },
+ {
+  "text": "tukar",
+  "start": 103.31,
+  "end": 103.47
+ },
+ {
+  "text": "nama.",
+  "start": 103.47,
+  "end": 103.71
+ },
+ {
+  "text": "Pagi",
+  "start": 104.57,
+  "end": 104.89
+ },
+ {
+  "text": "tadi.",
+  "start": 104.89,
+  "end": 105.15
+ },
+ {
+  "text": "Pemilik",
+  "start": 105.99,
+  "end": 106.37
+ },
+ {
+  "text": "baru.",
+  "start": 106.37,
+  "end": 106.63
+ },
+ {
+  "text": "Arif.",
+  "start": 107.51,
+  "end": 108.05
+ },
+ {
+  "text": "Yang",
+  "start": 108.77,
+  "end": 109.21
+ },
+ {
+  "text": "sign...",
+  "start": 109.21,
+  "end": 110.49
+ },
+ {
+  "text": "Guna",
+  "start": 110.49,
+  "end": 110.87
+ },
+ {
+  "text": "surat",
+  "start": 110.87,
+  "end": 111.11
+ },
+ {
+  "text": "kuasa",
+  "start": 111.11,
+  "end": 111.37
+ },
+ {
+  "text": "aku.",
+  "start": 111.37,
+  "end": 111.63
+ },
+ {
+  "text": "Cuma",
+  "start": 112.51,
+  "end": 112.83
+ },
+ {
+  "text": "seorang...",
+  "start": 112.83,
+  "end": 114.15
+ },
+ {
+  "text": "Pegang",
+  "start": 114.15,
+  "end": 114.51
+ },
+ {
+  "text": "surat",
+  "start": 114.51,
+  "end": 114.75
+ },
+ {
+  "text": "kuasa",
+  "start": 114.75,
+  "end": 114.99
+ },
+ {
+  "text": "itu.",
+  "start": 114.99,
+  "end": 115.17
+ },
+ {
+  "text": "Izah.",
+  "start": 115.91,
+  "end": 116.57
+ },
+ {
+  "text": "Kenapa",
+  "start": 117.43,
+  "end": 117.91
+ },
+ {
+  "text": "isteri",
+  "start": 117.91,
+  "end": 118.19
+ },
+ {
+  "text": "aku",
+  "start": 118.19,
+  "end": 118.39
+ },
+ {
+  "text": "sendiri...",
+  "start": 118.39,
+  "end": 119.57
+ },
+ {
+  "text": "Jua",
+  "start": 119.57,
+  "end": 120.15
+ },
+ {
+  "text": "tanah",
+  "start": 120.15,
+  "end": 120.45
+ },
+ {
+  "text": "aku...",
+  "start": 120.45,
+  "end": 121.57
+ },
+ {
+  "text": "Pada",
+  "start": 121.57,
+  "end": 121.95
+ },
+ {
+  "text": "lelaki",
+  "start": 121.95,
+  "end": 122.31
+ },
+ {
+  "text": "yang",
+  "start": 122.31,
+  "end": 122.47
+ },
+ {
+  "text": "hina",
+  "start": 122.47,
+  "end": 122.75
+ },
+ {
+  "text": "aku.",
+  "start": 122.75,
+  "end": 122.97
+ }
+]
