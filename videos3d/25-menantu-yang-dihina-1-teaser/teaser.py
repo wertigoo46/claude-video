@@ -1,10 +1,10 @@
 """Teaser poster "Dah ready ke belum?" for the new series Menantu Yang Dihina: one gold pelamin chair under a spotlight, the kitchen apron
 over its back and a plastic plate of rice on the seat. Light beam, gold dust, cool-black grade; Anton headline, Playfair Display italic,
 Montserrat for the series line and date (all SIL OFL, in fonts/). IG safe zone: text in y 250..1600.
-usage: python3 teaser.py <stills dir> <out base> "<date line>" """
+usage: python3 teaser.py <stills dir> <out base> ["<date line>"]"""
 import numpy as np, sys
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageCms
-S, outbase, DATE = sys.argv[1], sys.argv[2], sys.argv[3]
+S, outbase = sys.argv[1], sys.argv[2]; DATE = sys.argv[3] if len(sys.argv) > 3 else ""   # no date line until the launch is set
 W, H = 1080, 1920
 A = np.asarray(Image.open(f'{S}/shot000.jpg').convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -55,7 +55,7 @@ def bottom(d, col, off):
     x, sw = ctext(d, 1408 + off, 'SIRI BARU', fS, col or (226, 52, 56, 255), 16)
     if col is None: d.line([(x - 120, 1424), (x - 26, 1424)], fill=(226, 52, 56, 220), width=2); d.line([(x + sw + 26, 1424), (x + sw + 120, 1424)], fill=(226, 52, 56, 220), width=2)
     ctext(d, 1446 + off, 'MENANTU YANG DIHINA', fT, col or (248, 246, 242, 255), 5)
-    ctext(d, 1528 + off, DATE, fD, col or (240, 196, 110, 255), 9)
+    if DATE: ctext(d, 1528 + off, DATE, fD, col or (240, 196, 110, 255), 9)
 img = shadowed(img, bottom, 9, 5)
 icc = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 img = img.convert('RGB'); img.save(outbase + '.png', icc_profile=icc); img.save(outbase + '.jpg', quality=93, subsampling=0, icc_profile=icc)
