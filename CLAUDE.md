@@ -84,3 +84,12 @@ Use this only for Special Jumaat videos. Do not use it for the mystery or drama 
 
 ## TikTok captions (all Malay TikTok videos)
 When the user asks for a caption, keep it to 100 characters at most (huruf, not words), hashtags and emoji included.
+
+## Malay drama series characters (Menantu Yang Dihina and later): look rule
+- Main cast look is approved in `videos3d/menantu-yang-dihina-series.md`: DETAIL face, nose A, Driver Grab hair model, neat lips.
+- Extras (public, staff, guests) use the same concept but are not copies. Vary faces, hair, skin and clothes by my own taste.
+- Follow each race's own features and dress, from reference photos I look up myself:
+  - Malay: Malay design.
+  - Chinese and Indian: their own design.
+  - Chinese and Indian women: free hair, as neat as possible.
+

@@ -18,7 +18,7 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Hair (approved, option A): the Driver Grab hair model (`hairCap`). Din = `capSidePart` (Haziq's side part),
   Arif = `capSlick` (Firdaus's slicked pompadour). These are the defaults; `window.HAIRV = 'cap'` gives the unused two-block/middle-part caps.
 - Skin: Din brightened to 0xbd8a63; Arif warmer Malay sawo matang 0xc99470 (the old 0xe2b48e read Chinese). Approved. `window.SKINV = 'old'` gives the old tones.
-- Women's lips (Izzah, Mak): neat tapered pillow lips with a cupid's bow, a fine mouth line, and lips that part around the opening when talking (`detailFace`). Mak's are thinner and less pink.
+- Women's lips (Izzah, Mak), approved: neat tapered pillow lips with a cupid's bow, a fine mouth line, and lips that part around the opening when talking (`detailFace`). Mak's are thinner and less pink.
 - Mak has drawn age lines.
 
 ## Ep1 (script approved, waiting for the voiceover)
@@ -28,3 +28,13 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Cliffhanger: why would his own wife sell his land to the man who humiliates him?
 
 ## Open for Ep2: why Izzah signed (the user hasn't chosen yet)
+
+## Extras (orang awam, staff, tetamu): user rule
+- Same concept as the main cast: DETAIL face (`detailFace`), Driver Grab hair model (`hairCap`), neat lips, the same finish.
+- Don't copy the main cast 100%. Vary face, hair, skin and clothes by my own taste so every extra looks different.
+- Follow each race's own features and dress, using reference photos I find myself:
+  - Malay: Malay features and Malay clothing design.
+  - Chinese and Indian: their own features and clothing design.
+  - Chinese and Indian women: free hair (no tudung), styled as neatly as possible.
+- Main cast stays exactly as approved.
+
