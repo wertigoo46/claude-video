@@ -5,16 +5,18 @@ Open loop (2–5 s): "ada satu benda yang buat kau takkan boleh balik", paid off
 Last line loops back to the first shot (falling into the hole again).
 
 ```
-[excited] Aku terjun dalam lubang… yang tembus terus ke hujung dunia!
-[serious] Dari KL, terus ke seberang Bumi. Dan bila sampai hujung nanti… ada satu benda yang buat kau takkan boleh balik.
-Dua belas kilometer pertama, dah pecah rekod lubang paling dalam manusia pernah korek. [laughs] Tapi baru nol perpuluhan dua peratus!
-Tapi lima minit kemudian… badan kau dah laju macam roket.
-[gasps] Masuk teras Bumi, suhu lima ribu lima ratus darjah… panas macam permukaan matahari!
-[whispers] Kat tengah-tengah, laju kau lebih dua puluh lapan ribu kilometer sejam.
-Tiga puluh lapan minit lepas tu, kau terkeluar… [excited] dalam hutan Ecuador!
-[pause] Tapi masalahnya… kau berhenti kat situ sekejap je. Lepas tu kau jatuh balik ke KL. Ulang-alik… selama-lamanya!
-[chuckles] Kalau lubang ni wujud, kau berani terjun tak? Komen kat bawah. Follow Dizzo untuk What If seterusnya! [whispers] Eh… aku jatuh lagi ke ni…
+Eh, eh… aku terjun dalam lubang yang tembus terus ke hujung dunia!
+Dari KL, terus ke seberang Bumi. Dan bila sampai hujung nanti… ada satu benda yang buat kau takkan boleh balik.
+Dua belas kilometer pertama, dah pecah rekod lubang paling dalam manusia pernah korek. Hahaha! Tapi baru nol perpuluhan dua peratus je!
+Tapi lima minit kemudian… badan kau dah laju macam roket!
+Haaa?! Masuk teras Bumi, suhu lima ribu lima ratus darjah… panas macam permukaan matahari!
+Kat tengah-tengah Bumi… laju kau lebih dua puluh lapan ribu kilometer sejam.
+Tiga puluh lapan minit lepas tu, kau terkeluar… dalam hutan Ecuador!
+Tapi masalahnya… kau berhenti kat situ sekejap je. Lepas tu, kau jatuh balik ke KL. Ulang-alik… selama-lamanya!
+Hehe… kalau lubang ni wujud, kau berani terjun tak? Komen kat bawah. Follow Dizzo untuk What If seterusnya! Eh… aku jatuh lagi ke ni?
 ```
+
+Style instruction (optional, for the TTS style box): "Pencerita lelaki Malaysia, santai dan teruja, macam bercerita pada kawan; perlahan dan berbisik pada ayat misteri, ketawa kecil pada 'Hahaha' dan 'Hehe'."
 
 Facts (checked):
 - Antipode of Kuala Lumpur ≈ 3.14°S 78.31°W, Morona-Santiago, Ecuador (geodatos.net).
