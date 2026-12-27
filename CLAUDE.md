@@ -106,3 +106,38 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
 8. **File names**: every file sent to the user carries the full video title so it is easy to find on their PC:
    `<Title>.mp4`, `<Title> - Thumbnail.png`, `<Title> - Caption.txt` (e.g. "Apa Jadi Kalau Malaysia Turun Salji
    Seminggu - Thumbnail.png"). Never send generic names like `render.mp4`, `thumbnail.jpg` or `caption.txt`.
+
+## What If visual quality standard (approved by the user on ep11 — apply every video, no need to be asked)
+The user wants every video to look like a high-quality cinematic camera filmed it, with full, lively sets and zero defects,
+so it never needs a fix round after delivery. Check every point below before the full render.
+1. **Cinematic camera, always on**: `K.cinematic()` right after `K.config(...)` in every `shots.js`
+   (HDR render → bloom, screen-space lens flare + ghosts + halo, sun starburst that is occlusion-tested, god rays, depth
+   of field auto-focused on the dolly target, lens dirt, chromatic aberration, ACES + teal/orange grade, film grain).
+   Tune per shot by returning `cine: { bloom, flare, rays, star, aperture, focus, threshold, grade, sun }` from setup
+   (`post: null` turns it off). Put `K.hdrSun(scene, pos)` in shots where the sun is in frame (and pass the same `sun`),
+   `K.dustMotes(scene, …)` (updated with the camera) in most shots. Night scenes: lower bloom (≈ .3, threshold 1.6).
+2. **Beautiful light, never flat**: warm low key light + cool sky fill + `K.envLight`; golden hour / dramatic storm
+   light / dusk / blue hour moods (see `taman11` moods `golden`, `drama`, `dusk`, `storm`, `night` in
+   `videos3d/11-hujan-king-crab/shots.js`). Avoid plain grey overcast unless the story needs it, then add contrast.
+3. **Full, alive environments in every shot**, both foreground and background:
+   - Nature: instanced grass blades `K.grassField` (wind via `K.windTime(t)`), leaf-card trees `K.leafyTree`, bushes and
+     bougainvillea `K.bush(s, seed, flowers)`, rippling water `K.waterMat` (lakes, sea, puddles; `.tick(t)`), `K.fountain`, `K.hills`.
+   - City: `K.klccPark(scene, {mood})` (twin towers, Suria podium, lake + fountains, paths, trees, lamps, city towers
+     with lit windows, roads, Menara KL, hills), `K.cityTower`, `K.birdFlock`, `K.helicopter`, `K.dustCloud`.
+   - Street life (taman): lawn verge, trees, bushes at fences, ampaian `K.clothesline`, tong sampah `K.wheelieBin`,
+     motosikal in porches, `K.satDish` on roofs, `K.streetSign`, birds on wires (on the wire curve), power poles, lamps,
+     parked cars. Big scenes: set `cam.near = .3; cam.far = 2600; cam.updateProjectionMatrix()` (default far is 400 and
+     clips distant towers, hills and the sun).
+4. **Reference for every object**: look up reference photos of each building, house, prop and small item before
+   modelling. Wikimedia Commons (direct file paths) first. If it is rate-limited, use WebSearch for written descriptions
+   and tell the user the sources. Never spoof user agents to get past limits.
+5. **Zero defects**:
+   - No clipping or poking through.
+   - Feet always on the floor, including raised floors. `plantAll` / `floorAt(scene, x, z, r, soleY)` cast from the
+     sole height, so jetties, stages and porches work.
+   - Floor decals never z-fight: the kit's ground plane has a polygon offset.
+   - No camera inside houses, trees, poles or fences, and no big object blocking the subject in the foreground.
+   - Tags and text sit inside the narrow 9:16 frame, clear of the HUD.
+   - Check every shot on the QC sheet, then re-check the shots you fixed.
+6. **Render**: max quality `--ss 2`, split over 4 processes with `--noconcat` (staggered 30 s), rebalance when one lags
+   (≈ 8–14 s per frame with the cinematic pipeline, ≈ 1.5 h for a 56 s video), then join + `tools/tiktok_encode.sh`.
