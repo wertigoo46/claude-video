@@ -1,0 +1,1 @@
+Fonts: Anton, Playfair Display Italic, Montserrat, from github.com/google/fonts. All SIL Open Font License 1.1.
