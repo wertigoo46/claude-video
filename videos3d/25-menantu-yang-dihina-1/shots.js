@@ -5828,18 +5828,18 @@ S(st => ({ caption: 'Satu dewan ketawa.', noSafe: true, cine: { fstop: 1.6, boke
 } }));
 // 21. "Dan isteri aku…" — Izzah at the table, the only one not laughing
 S(st => ({ caption: 'Dan isteri aku…', cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(34), z = c.f.izzah;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .004 }); hands6(z, .3, .72, .08, T0); P.brows(z, .3);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .004 }); hands6(z, .3, .72, .08, T0); P.brows(z, -.3);
     c.f.fam.concat([c.f.wife]).forEach((g, i) => laugh(g, T0, i * 1.7, .5)); closeCam(cam, z, k, { d0: 2.6, d1: 2.25, side: .3, up: -.25, drop: .25 }); camAlive(cam, T0, .15); } };
 } }));
 // 22. "Izzah… dia tunduk. Diam." — closer: her head goes down; her hands tighten in her lap
 S(st => ({ caption: 'Izzah…<br>dia tunduk. Diam.', cine: { fstop: 1.2, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(30), z = c.f.izzah;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002, br: .3 }); hands6(z, .3, .72, .05, T0);
-    z.parts.head.rotation.x += .42 * es(T0, 58.6, 1.1); P.brows(z, .45); closeCam(cam, z, k, { d0: 2.0, d1: 1.75, side: .2, up: -.3, drop: .15 }); camAlive(cam, T0, .1); } };
+    z.parts.head.rotation.x += .42 * es(T0, 58.6, 1.1); P.brows(z, -.45); closeCam(cam, z, k, { d0: 2.0, d1: 1.75, side: .2, up: -.3, drop: .15 }); camAlive(cam, T0, .1); } };
 } }));
 // 23. "Mata dia… merah." — very close: wet, red eyes
 S(st => ({ caption: 'Mata dia… merah.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(26), z = c.f.izzah, re = redEyes(scene, z);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002, br: .3 }); hands6(z, .3, .72, .05, T0);
-    z.parts.head.rotation.x += .3; P.brows(z, .5); re(T0, .4 + .6 * es(T0, 62.6, 1.2), es(T0, 63.6, .6));
+    z.parts.head.rotation.x += .3; P.brows(z, -.5); re(T0, .4 + .6 * es(T0, 62.6, 1.2), es(T0, 63.6, .6));
     closeCam(cam, z, k, { d0: 1.7, d1: 1.45, side: .05, up: -.2, drop: .02 }); camAlive(cam, T0, .08); } };
 } }));
 
@@ -5944,18 +5944,18 @@ S(st => ({ caption: 'Cuma seorang…<br>pegang surat kuasa tu.', cine: { fstop: 
 // 39. "Izzah." — the hall: Izzah lifts her head and looks toward the kitchen door, as if she heard her name
 S(st => ({ caption: 'Izzah.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hallSet({ mak: false }), scene = c.scene, cam = K.camera(30), z = c.f.izzah, re = redEyes(scene, z); c.d.visible = false;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002 }); hands6(z, .3, .72, .05, T0);
-    const u = es(T0, 115.95, .5); z.parts.head.rotation.x += .32 * (1 - u); lookAt(z, V3(KDOOR[0], 1.7, KDOOR[1]), .7 * u); P.brows(z, .45); re(T0, .7, 0);
+    const u = es(T0, 115.95, .5); z.parts.head.rotation.x += .32 * (1 - u); lookAt(z, V3(KDOOR[0], 1.7, KDOOR[1]), .7 * u); P.brows(z, -.45); re(T0, .7, 0);
     closeCam(cam, z, k, { d0: 1.9, d1: 1.75, side: .25, up: -.2 }); camAlive(cam, T0, .06); } };
 } }));
 // 40. "Kenapa isteri aku sendiri… jual tanah aku…" — from the kitchen doorway, long lens across the hall: Izzah at the family table
 S(st => ({ caption: 'Kenapa isteri aku sendiri…<br>jual tanah aku…', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3, focus: () => hd5(SC40.f.izzah) }, setup() { const c = hallSet({ mak: false }), scene = c.scene, cam = K.camera(16), z = c.f.izzah; c.d.visible = false; window.SC40 = c;
   const leaf = box(.72, 2.2, .06, 0x6a5038, KDOOR[0] - .3, 1.1, KDOOR[1] + .62, { roughness: .6 }); leaf.rotation.y = .9; scene.add(leaf);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002 }); hands6(z, .3, .72, .05, T0); z.parts.head.rotation.x += .25; P.brows(z, .45);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002 }); hands6(z, .3, .72, .05, T0); z.parts.head.rotation.x += .25; P.brows(z, -.45);
     const H = hd5(z); cam6(cam, [KDOOR[0] - .45, 2.75, KDOOR[1] + .25], H.clone().add(V3(0, -.12, 0)), H); cam.fov = lerp(16, 12, ease(k)); cam.updateProjectionMatrix(); camAlive(cam, T0, .05); } };
 } }));
 // 41. "…pada lelaki yang hina aku?" — Arif beside her, his arm along the back of her chair, glass raised, grinning; she won't look at him
 S(st => ({ caption: 'pada lelaki<br>yang hina aku?', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hallSet({ mak: false }), scene = c.scene, cam = K.camera(32), z = c.f.izzah, a = c.f.arif, gl = K.mesh(new T.CylinderGeometry(.05, .042, .17, 24), new T.MeshStandardMaterial({ color: 0xe0485a, transparent: true, opacity: .85, roughness: .1 })); scene.add(gl); c.d.visible = false;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z, a] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002 }); hands6(z, .3, .72, .05, T0); z.parts.head.rotation.x += .3; P.brows(z, .5);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z, a] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002 }); hands6(z, .3, .72, .05, T0); z.parts.head.rotation.x += .3; P.brows(z, -.5);
     turnSeat(c, a, -2.4); sitLife(a, T0); hands6(a, .32, .78, .12, T0); gl.position.copy(front6(a, .36, .8, .26)).setY(.85); a.parts.torso.rotation.x -= .08; a.parts.head.rotation.z += .06 * es(T0, 122.0, .6);
     smirk(a, .9); lookAt(a, V3(2, 1.6, 0), .5); P.brows(a, .3);
     if (T0 > 123.4) setT(chip6('BERSAMBUNG…', sm(T0, 123.5, .6), '#ffd24a'), 1);

@@ -164,17 +164,17 @@ S(st => ({ caption: 'Satu dewan ketawa.', noSafe: true, cine: { fstop: 1.6, boke
 } }));
 // 21. "Dan isteri aku…" — Izzah at the table, the only one not laughing
 S(st => ({ caption: 'Dan isteri aku…', cine: { fstop: 1.3, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(34), z = c.f.izzah;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .004 }); hands6(z, .3, .72, .08, T0); P.brows(z, .3);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .004 }); hands6(z, .3, .72, .08, T0); P.brows(z, -.3);
     c.f.fam.concat([c.f.wife]).forEach((g, i) => laugh(g, T0, i * 1.7, .5)); closeCam(cam, z, k, { d0: 2.6, d1: 2.25, side: .3, up: -.25, drop: .25 }); camAlive(cam, T0, .15); } };
 } }));
 // 22. "Izzah… dia tunduk. Diam." — closer: her head goes down; her hands tighten in her lap
 S(st => ({ caption: 'Izzah…<br>dia tunduk. Diam.', cine: { fstop: 1.2, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(30), z = c.f.izzah;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002, br: .3 }); hands6(z, .3, .72, .05, T0);
-    z.parts.head.rotation.x += .42 * es(T0, 58.6, 1.1); P.brows(z, .45); closeCam(cam, z, k, { d0: 2.0, d1: 1.75, side: .2, up: -.3, drop: .15 }); camAlive(cam, T0, .1); } };
+    z.parts.head.rotation.x += .42 * es(T0, 58.6, 1.1); P.brows(z, -.45); closeCam(cam, z, k, { d0: 2.0, d1: 1.75, side: .2, up: -.3, drop: .15 }); camAlive(cam, T0, .1); } };
 } }));
 // 23. "Mata dia… merah." — very close: wet, red eyes
 S(st => ({ caption: 'Mata dia… merah.', cine: { fstop: 1.1, bokehBoost: 3 }, setup() { const c = hallSet({ apron: true, mak: false }), scene = c.scene, cam = K.camera(26), z = c.f.izzah, re = redEyes(scene, z);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; hallPose(c, T0, { free: [z] }); turnSeat(c, z, -2.2); sitLife(z, T0, { look: .002, br: .3 }); hands6(z, .3, .72, .05, T0);
-    z.parts.head.rotation.x += .3; P.brows(z, .5); re(T0, .4 + .6 * es(T0, 62.6, 1.2), es(T0, 63.6, .6));
+    z.parts.head.rotation.x += .3; P.brows(z, -.5); re(T0, .4 + .6 * es(T0, 62.6, 1.2), es(T0, 63.6, .6));
     closeCam(cam, z, k, { d0: 1.7, d1: 1.45, side: .05, up: -.2, drop: .02 }); camAlive(cam, T0, .08); } };
 } }));
