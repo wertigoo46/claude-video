@@ -138,8 +138,20 @@ function detailFace(p, o = {}) {
     for (let i = 0; i < ta.count; i++) { const j = Math.floor(i / (RS + 1)), u = j / TS; cv.getPointAt(u, c); const rr = r0 * (1 - (female ? .7 : .5) * u ** 1.4) * (u < .06 ? .6 + u / .06 * .4 : 1); ta.setXYZ(i, c.x + (ta.getX(i) - c.x) * rr, c.y + (ta.getY(i) - c.y) * rr, c.z + (ta.getZ(i) - c.z) * rr); }
     tg.computeVertexNormals(); const m = new T.Mesh(tg, BM); m.scale.z = .6; Gp.add(m); return Gp; };
   q.browL = brow(-1); q.browR = brow(1);
-  // a smaller, softer nose
+  // nose: 'ball' (the toy nose, smaller), 'button' (small neat tip + wings), 'mancung' (a clear straight bridge)
+  const NS = o.nose || window.NOSE || 'ball', NM = h.children[0].material, add = (m, x, y, z, sx = 1, sy = 1, sz2 = 1) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz2); h.add(m); return m; };
   if (p.userData.hp) p.userData.hp.nose.scale.set(.78, 1.0, .8);
+  if (NS !== 'ball' && p.userData.hp) { p.userData.hp.nose.visible = false; const mc = NS === 'mancung', sk = h.children[0];
+    // sculpted into the head itself, so the nose is one smooth form with the face (no seams, no stuck-on parts)
+    const G = (x, y, cx, cy, sx, sy, a) => a * Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+    const nd = (x, y) => { const ax = Math.abs(x); return mc
+      ? G(x, y, 0, .238, .012, .042, .02) + G(x, y, 0, .192, .015, .016, .03) + G(ax, y, .018, .184, .0105, .0105, .011) - G(x, y, 0, .176, .01, .005, .004)
+      : G(x, y, 0, .226, .011, .026, .007) + G(x, y, 0, .193, .0165, .016, .03) + G(ax, y, .0175, .185, .011, .0105, .011) - G(x, y, 0, .177, .01, .005, .004); };
+    const geo = new T.SphereGeometry(R, 320, 220), pa = geo.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y0 = pa.getY(i), z = pa.getZ(i); if (z <= 0) continue; const Y = y0 * 1.12 + .24; if (Math.abs(x) > .08 || Y < .12 || Y > .32) continue;
+      const k = 1 + nd(x, Y) / R; pa.setXYZ(i, x * k, y0 * k, z * k); }
+    geo.computeVertexNormals(); sk.geometry = geo;
+    for (const s of [-1, 1]) add(new T.Mesh(new T.SphereGeometry(.0038, 12, 8), SM(dark(.55), .9)), s * .0092, .1778, sz(.0092, .1778) + nd(.0092, .1778) - .0014, 1.4, .5, .6); }
   // mouth: shaped lips (women) / a relaxed line with a lower-lip hint (men); the dark opening that talk() stretches sits between
   const tube = (pts, r, m) => h.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x, y, dz = 0]) => V3(x, y, sz(x, y) + .003 + dz))), 32, r, 8), m));
   if (female) { const LIP = SM(skin.clone().lerp(new T.Color(o.lip ?? 0xc0606a), .8).getHex(), .4);
