@@ -2567,7 +2567,7 @@ function sleepIn(scene, nm) {
 }
 
 // ================= Episod 2 helpers =================
-const B = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const B = [0, 1, 2, 3, 4];
 let n = 0;
 const S = f => { const i = n++, st = B[i], d = f(st), su = d.setup;
   d.setup = (...x) => { const L = su(...x), u = L.update; L.update = (t, k) => { document.getElementById('c').style.filter = d.filter || ''; setT('', 0); u && u(t, k); L.scene && L.scene.life && L.scene.life(st + t); if (typeof camSafe === 'function' && L.camera && L.scene && !d.noSafe) camSafe(L.scene, L.camera); if (window.DBG && L.scene && L.camera) dbgShot(i, L.scene, L.camera); }; return L; };
@@ -5153,7 +5153,7 @@ function detailFace(p, o = {}) {
     tg.computeVertexNormals(); const m = new T.Mesh(tg, BM); m.scale.z = .6; Gp.add(m); return Gp; };
   q.browL = brow(-1); q.browR = brow(1);
   // nose: 'ball' (the toy nose, smaller), 'button' (small neat tip + wings), 'mancung' (a clear straight bridge)
-  const NS = o.nose || window.NOSE || 'ball', NM = h.children[0].material, add = (m, x, y, z, sx = 1, sy = 1, sz2 = 1) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz2); h.add(m); return m; };
+  const NS = o.nose || window.NOSE || 'button', NM = h.children[0].material, add = (m, x, y, z, sx = 1, sy = 1, sz2 = 1) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz2); h.add(m); return m; };
   if (p.userData.hp) p.userData.hp.nose.scale.set(.78, 1.0, .8);
   if (NS !== 'ball' && p.userData.hp) { p.userData.hp.nose.visible = false; const mc = NS === 'mancung', sk = h.children[0];
     // sculpted into the head itself, so the nose is one smooth form with the face (no seams, no stuck-on parts)
@@ -5248,8 +5248,8 @@ function studio() { const scene = new T.Scene();
   const rim = new T.DirectionalLight(0xffe0c0, 1.6); rim.position.set(-.6, 2.3, -2.5); scene.add(rim);
   return scene; }
 const CAST = [din, izzah, arif, makMertua];
-const NOSES = ['ball', 'button', 'mancung'];
-for (let i = 0; i < 12; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), mode = 1, real = false; window.NOSE = NOSES[i % 3]; const p = CAST[Math.floor(i / 3)](mode); scene.add(p);
+// the approved look: DETAIL face with nose A (small neat). One portrait per character.
+for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), real = false, p = CAST[i](1); scene.add(p);
   p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return { scene, camera: cam, update(t) { P.reset(p); p.rotation.y = .32; restArms(p); cam.position.set(.12, 1.7, 1.75); cam.lookAt(.02, 1.66, 0); if (real) eyesAt(p, cam.position); } };
 } }));

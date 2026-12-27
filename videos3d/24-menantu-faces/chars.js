@@ -139,7 +139,7 @@ function detailFace(p, o = {}) {
     tg.computeVertexNormals(); const m = new T.Mesh(tg, BM); m.scale.z = .6; Gp.add(m); return Gp; };
   q.browL = brow(-1); q.browR = brow(1);
   // nose: 'ball' (the toy nose, smaller), 'button' (small neat tip + wings), 'mancung' (a clear straight bridge)
-  const NS = o.nose || window.NOSE || 'ball', NM = h.children[0].material, add = (m, x, y, z, sx = 1, sy = 1, sz2 = 1) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz2); h.add(m); return m; };
+  const NS = o.nose || window.NOSE || 'button', NM = h.children[0].material, add = (m, x, y, z, sx = 1, sy = 1, sz2 = 1) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz2); h.add(m); return m; };
   if (p.userData.hp) p.userData.hp.nose.scale.set(.78, 1.0, .8);
   if (NS !== 'ball' && p.userData.hp) { p.userData.hp.nose.visible = false; const mc = NS === 'mancung', sk = h.children[0];
     // sculpted into the head itself, so the nose is one smooth form with the face (no seams, no stuck-on parts)

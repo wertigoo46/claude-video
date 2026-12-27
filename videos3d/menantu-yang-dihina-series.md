@@ -8,6 +8,15 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - **Arif**: biras, mak's favourite menantu. Mocks Din.
 - **Mak mertua**: status-conscious. Does NOT secretly know who Din is. The user rejected that concept.
 
+## Look (approved by the user)
+- The 3D Kaz toy bodies and heads, with the **DETAIL face**: `detailFace()` in `videos3d/24-menantu-faces/chars.js`.
+  - Glossy eyes under arched lids with lash lines.
+  - Tapered brows; shaped lips for the women; light blush.
+  - **Nose A, "kecil kemas"**: sculpted into the head. It is the default (`nose: 'button'`).
+- Not the realistic face (rejected) and not the plain ink face.
+- Cast builders: `din(1)`, `izzah(1)`, `arif(1)`, `makMertua(1)`. Extras can keep the plain style.
+- Din wears a short neat cut (`fadeCut`), Arif a songkok and moustache. Mak has drawn age lines.
+
 ## Ep1 (script approved, waiting for the voiceover)
 - At the wedding of Din's adik ipar, mak makes Din eat in the kitchen and wear an apron. On the mic, mak thanks Arif for "paying for the hall". Arif mocks Din for selling nasi lemak.
 - The hall manager bows to Din: the hall was free on his orders, so why does Arif claim he paid? The hall stands on Din's land.
