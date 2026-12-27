@@ -1,15 +1,15 @@
 """Sound for 25-menantu-yang-dihina-1 (Menantu Yang Dihina, Episod 1): SFX + room tone (sfx.wav) and the score (music.wav).
 Score: three CC0 cues (cc0-music-captioned rows 64, 124, 57), one per part: the hall, the kitchen, the reveal. Each is levelled
 and crossfaded; the music dips before "kecuali aku" and the re-hooks and drops to near silence before "Hentikan kenduri ni", "Arif"
-(the new owner) and "Izzah". No synthesised crowd voices, drones or heartbeat. Every cut and re-hook lands on a soft hit. No laugh SFX (the hall laughs in silence
-under the music). Helpers are reused from the Driver Grab Episod 2 sound.py."""
+(the new owner) and "Izzah". No synthesised crowd voices, drones or heartbeat. Every cut and re-hook lands on a soft hit.
+The hall's laughter is real recorded laughter (Freesound CC0, the Episod 2 clips; see CREDITS.txt). Helpers are reused from the Driver Grab Episod 2 sound.py."""
 import ast, pathlib, subprocess, numpy as np
 from scipy.io import wavfile
 
 here = pathlib.Path(__file__).parent; ep2 = here.parent / '18-kononnya-driver-grab-2'
 tree = ast.parse((ep2 / 'sound.py').read_text())
 keep = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef))
-        or (isinstance(n, ast.Assign) and all(isinstance(t, ast.Name) and t.id in ('SR', 'rng', 'IR') for t in n.targets))]
+        or (isinstance(n, ast.Assign) and all(isinstance(t, ast.Name) and t.id in ('SR', 'rng', 'IR', 'CROWD', 'GROUP') for t in n.targets))]
 DUR = 126.0; SR = 48000; N = int(SR * DUR)
 g = {'__name__': 'ep2sound', 'here': ep2, 'N': N, 'DUR': DUR, 'SR': SR}
 exec(compile(ast.Module(keep, []), 'ep2sound', 'exec'), g)
@@ -17,6 +17,7 @@ g['N'] = N; g['L'] = np.zeros(N); g['R'] = np.zeros(N); g['here'] = ep2
 G_ = lambda names: [g[k] for k in names.split()]
 put, hit, whoosh, heart, subdrop, load, noise, lp, hp, bp, t_, env = G_('put hit whoosh heart subdrop load noise lp hp bp t_ env')
 cloth, paperslide, tap, door, shoestep, aircon, clap1, applause, hall, fanhum, clink = G_('cloth paperslide tap door shoestep aircon clap1 applause hall fanhum clink')
+crowdlaugh, manlaugh, chain, smp = G_('crowdlaugh manlaugh chain smp')   # real recorded laughter (Freesound CC0, Episod 2's clips)
 
 def softhit(v=.3): return hit(v) * .9
 def bed(a, b, x, gn=1.): d = b - a; n = int(d * SR); put(x(d)[:n] * env(n, .4, .4), a, gn)
@@ -44,7 +45,13 @@ put(softhit(.35), 19.85, 1); put(cloth(.6), 20.3, .6); put(softhit(.3), 22.05, 1
 put(softhit(.35), 31.4, 1); put(micthump(), 32.6, .7); put(softhit(.3), 35.25, 1); put(softhit(.3), 37.0, 1)
 [put(clap1(), t, .8) for t in (38.3, 38.7)]; put(applause(2.4), 38.4, .35)
 put(hit(.55), 40.55, 1); put(softhit(.3), 41.9, 1); put(softhit(.3), 43.55, 1); put(softhit(.3), 46.85, 1); put(softhit(.35), 50.5, 1)
-put(softhit(.35), 53.25, 1); put(softhit(.3), 55.6, 1); put(softhit(.3), 57.4, 1); put(hit(.55), 61.9, 1)
+put(softhit(.35), 53.25, 1);
+# the hall laughs at me (real recordings): a few chuckles at "Din, kerja apa sekarang?", Arif's own smug laugh after "nasi lemak?",
+# then the whole hall, swelling on "Satu dewan ketawa" and dying away under "Dan isteri aku…"
+put(chain(['399089', '333403', '242231'], 1.6, 49) * env(int(1.6 * SR), .2, .8), 49.35, .32, .2)
+manlaugh(52.75, .55, '166138')
+crowdlaugh(53.15, 57.2, .62, fin=.35, fout=1.6)
+put(softhit(.3), 55.6, 1); put(softhit(.3), 57.4, 1); put(hit(.55), 61.9, 1)
 # ---- the kitchen
 put(whoosh(), 64.4, .4); put(softhit(.35), 64.7, 1); put(softhit(.3), 68.6, 1); put(clink(3100), 69.3, .4)
 put(softhit(.35), 72.5, 1); put(swing(), 73.6, .8); [put(shoestep(), 73.95 + i * .52, .55, .2) for i in range(4)]

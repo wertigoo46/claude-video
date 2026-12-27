@@ -1,6 +1,24 @@
 Menantu Yang Dihina - Episod 1: audio sources (all CC0 / public domain: no credit line needed)
 
 Music:
-  Series score: "cc0-music-captioned" dataset (Hugging Face, mrfakename), row 0
-    ("melancholic instrumental piece with a slow tempo featuring piano and strings"). CC0.
-Sound effects: synthesised in sound.py (no samples). No laughter.
+  "cc0-music-captioned" dataset (Hugging Face, mrfakename), CC0:
+    hall: row 64 ("haunting, slow classical piece, piano and violin")
+    kitchen: row 124 ("contemplative, slow piano and strings")
+    reveal and cliffhanger: row 57 ("mysterious, slow, synth and strings")
+Laughter (the hall): Freesound clips via the FSD50K dataset (Hugging Face, Fhrozen/FSD50k), the same clips as Kononnya Driver Grab Episod 2:
+  262979  "Audience_Laughing41.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262979/
+  262980  "Audience_Laughing23.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262980/
+  262981  "Audience_Laughing22.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262981/
+  262982  "Audience_Laughing51.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262982/
+  262983  "Audience_laughing50.wav" by Alcappuccino  (CC0)  https://freesound.org/s/262983/
+  138112  "Small Crowd Laughing" by snakebarney  (CC0)  https://freesound.org/s/138112/
+  324894  "Crowd laugh.wav" by Adam_N  (CC0)  https://freesound.org/s/324894/
+  333400  "Laugh 2 good natured.wav" by jayfrosting  (CC0)  https://freesound.org/s/333400/
+  266829  "Volk lacht.aif" by ficheland  (CC0)  https://freesound.org/s/266829/
+  403058  "laughs" by wrc4all  (CC0)  https://freesound.org/s/403058/
+  399089  "3 people laughing together.mp3" by rwan0731  (CC0)  https://freesound.org/s/399089/
+  431141  "RISADASALTAS.wav" by QUARTETOFANTASTICO  (CC0)  https://freesound.org/s/431141/
+  333403  "Laugh 1 pun dad joke.wav" by jayfrosting  (CC0)  https://freesound.org/s/333403/
+  242231  "LongSoftChuckle1.wav" by ehohnke  (CC0)  https://freesound.org/s/242231/
+  166138  "Laugh_cocky_male.wav" by Adam_N  (CC0)  https://freesound.org/s/166138/
+Other sound effects: synthesised in sound.py.
