@@ -5278,21 +5278,21 @@ function fadeCut(p, hex, skinHex, fade = .3) { const h = p.parts.head, hr = h.ch
   return p; }
 /** DIN (Izzuddin): warm brown skin, short side-part, a faded grey-blue shirt, dark slacks: plain on purpose */
 function din(mode) { const real = mode === 2, det = mode === 1;
-  const HC = 0x14100c, SKN = 0xa8744e;
+  const HC = 0x14100c, SKN = window.SKINV === 'old' ? 0xa8744e : 0xbd8a63;   // brightened at the user's request
   const p = boy({ skin: SKN, hair: HC, top: 0x6a7a88, bottom: 0x2a2c30, shoes: 0x3a2a1e });
   if (!mode) hairSide(p.parts.head, K.mat(HC, { roughness: .9 }));
   for (const sx of [-1, 1]) { const c = addC(p, box(.13, .055, .025, 0x7a8a98, sx * .075, 1.41, .152)); c.rotation.z = sx * .45; }
   p.add(box(.034, .58, .006, 0x5e6e7c, 0, 1.12, .152));
   if (real) { fadeCut(p, HC, SKN); realFace(p, { skin: SKN, brow: 0x120e0a, stubble: true, iris: 0x2a180e }); }
-  if (det) { (window.HAIRV === 'drama' ? capSidePart : capTwoBlock)(p, HC); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
+  if (det) { (window.HAIRV === 'cap' ? capTwoBlock : capSidePart)(p, HC); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
   p.name = 'Din'; return shoulderFix(p);
 }
 /** ARIF: fair skin, glossy slicked hair, thin moustache, maroon satin baju Melayu, black songkok: the show-off */
 function arif(mode) { const real = mode === 2, det = mode === 1;
-  const HC = 0x100c0a, SKN = 0xe2b48e;
+  const HC = 0x100c0a, SKN = window.SKINV === 'old' ? 0xe2b48e : 0xc99470;   // warmer Malay tone (the old one read Chinese)
   const p = boy({ skin: SKN, hair: HC, top: 0x6e1626, bottom: 0x6e1626, shoes: 0x0e0e10 });
   const h = p.parts.head, sm = K.mat(0x0c0c0e, { roughness: .55 });
-  if (det) (window.HAIRV === 'drama' ? capSlick : capMiddlePart)(p, HC); else { hairSlick(h, HC); const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg); }
+  if (det) (window.HAIRV === 'cap' ? capMiddlePart : capSlick)(p, HC); else { hairSlick(h, HC); const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg); }
   const mo = K.mesh(new T.CapsuleGeometry(.0042, .05, 6, 12).rotateZ(PI / 2), K.mat(HC, { roughness: .9 }), 0, .152, .228); h.add(mo);
   p.add(box(.06, .3, .006, 0x8a2a3a, 0, 1.25, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.008, .008, .005, 0xd8b060, 0, 1.36 - i * .08, .158, 12));
   const samp = K.mesh(new T.CylinderGeometry(.272, .3, .34, 56, 1, true), new T.MeshStandardMaterial({ color: 0x2a1a3a, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .82, 0); samp.scale.z = .66; p.add(samp);
@@ -5328,9 +5328,9 @@ function studio() { const scene = new T.Scene();
   const rim = new T.DirectionalLight(0xffe0c0, 1.6); rim.position.set(-.6, 2.3, -2.5); scene.add(rim);
   return scene; }
 const CAST = [din, izzah, arif, makMertua];
-// hair options, built the Driver Grab way: [character, 'drama' = the Driver Grab hair (Haziq / Firdaus) or 'cap' = two-block / middle part]
-const HAIR = [[din, 'drama'], [din, 'cap'], [arif, 'drama'], [arif, 'cap']];
-for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), [fn, hv] = HAIR[i]; window.HAIRV = hv; const p = fn(1); scene.add(p);
+// skin check (hair A approved): [character, skin version]
+const SK = [[din, 'old'], [din, 'new'], [arif, 'old'], [arif, 'new']];
+for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), [fn, sv] = SK[i]; window.SKINV = sv; window.HAIRV = 'drama'; const p = fn(1); scene.add(p);
   p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { scene, camera: cam, update(t) { P.reset(p); restArms(p); cam.position.set(.55, 1.84, 1.75); cam.lookAt(.01, 1.75, 0); } };
+  return { scene, camera: cam, update(t) { P.reset(p); restArms(p); cam.position.set(.4, 1.78, 2.1); cam.lookAt(.01, 1.68, 0); } };
 } }));

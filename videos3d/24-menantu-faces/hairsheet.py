@@ -2,12 +2,12 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 F = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
-labels = [('DIN  A', 'rambut Haziq (Driver Grab)'), ('DIN  B', 'two block, gaya Driver Grab'), ('ARIF  A', 'rambut Firdaus (Driver Grab)'), ('ARIF  B', 'middle part, gaya Driver Grab')]
+labels = [('DIN', 'sebelum'), ('DIN', 'baru: lebih cerah'), ('ARIF', 'sebelum'), ('ARIF', 'baru: sawo matang')]
 cw, ch, top = 520, 750, 150
 W, H = cw * 2 + 30, top + (ch + 20) * 2
 S = Image.new('RGB', (W, H), (18, 15, 13)); d = ImageDraw.Draw(S)
 d.text((W // 2, 55), 'MENANTU YANG DIHINA', font=ImageFont.truetype(F, 54), fill=(255, 210, 74), anchor='mm')
-d.text((W // 2, 110), 'rambut watak lelaki', font=ImageFont.truetype(F, 32), fill=(220, 220, 220), anchor='mm')
+d.text((W // 2, 110), 'warna kulit', font=ImageFont.truetype(F, 32), fill=(220, 220, 220), anchor='mm')
 for i in range(4):
     x, y = 10 + (i % 2) * (cw + 10), top + (i // 2) * (ch + 20)
     S.paste(Image.open(f'stills/shot{i:03d}.jpg').crop((40, 60, 1040, 1502)).resize((cw, ch), Image.LANCZOS), (x, y))
