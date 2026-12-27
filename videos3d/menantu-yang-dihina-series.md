@@ -15,7 +15,10 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
   - **Nose A, "kecil kemas"**: sculpted into the head. It is the default (`nose: 'button'`).
 - Not the realistic face (rejected) and not the plain ink face.
 - Cast builders: `din(1)`, `izzah(1)`, `arif(1)`, `makMertua(1)`. Extras can keep the plain style.
-- Din wears a short neat cut (`fadeCut`), Arif a songkok and moustache. Mak has drawn age lines.
+- Hair (the user asked for classy, a little realistic): sculpted shells (`hairShell` in chars.js).
+  - Din: **two-block** (`twoBlock`): faded short sides, swept top with comb lines.
+  - Arif: **middle part** (`middlePart`): centre parting, curtains, a little sheen, plus moustache. No songkok by default (it hid the hair).
+- Mak has drawn age lines.
 
 ## Ep1 (script approved, waiting for the voiceover)
 - At the wedding of Din's adik ipar, mak makes Din eat in the kitchen and wear an apron. On the mic, mak thanks Arif for "paying for the hall". Arif mocks Din for selling nasi lemak.

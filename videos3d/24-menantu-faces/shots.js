@@ -5186,6 +5186,47 @@ function hairTex(hex) { const c = new T.Color(hex); return canvasTex(512, 512, (
   for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * hh, l = 20 + r() * 60, k = r() < .5 ? 'rgba(255,255,255,' + (r() * .06) + ')' : 'rgba(0,0,0,' + (r() * .25) + ')'; g.strokeStyle = k; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y + l); g.stroke(); } }); }
 function realHair(p, hex, gloss = .7) { const m = new T.MeshStandardMaterial({ map: hairTex(hex), roughness: gloss }); p.parts.head.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === new T.Color(hex).getHex() && o.material !== p.parts.browL?.children[0]?.material) o.material = m; }); return p; }
 
+/** sculpted hair: one shell offset from the skull by a thickness field. Outside the hair the shell sinks under the skin, so the
+    hairline is where the field crosses zero: a smooth edge at any resolution. spec: line(a) hairline height by azimuth a (0 front,
+    pi back), thick(X,Y,Z,a,inside) thickness in metres, col(X,Y,Z,a) -> [r,g,b]. Head space: skull r .24, y-scale 1.12, centre y .24 */
+function hairShell(p, spec) {
+  const h = p.parts.head, R = .24, inv = new T.MeshBasicMaterial({ visible: false }); h.children[1].material = inv; h.children[2].material = inv;
+  const geo = new T.SphereGeometry(1, 256, 160, 0, 2 * PI, 0, PI * .82), pa = geo.attributes.position, cols = new Float32Array(pa.count * 3), n = V3();
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < pa.count; i++) { const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i), X = R * vx, Y = R * 1.12 * vy + .24, Z = R * vz, a = Math.abs(Math.atan2(vx, vz));
+    const m = sstep(0, .006, Y - spec.line(a, X, Z)), t = m * spec.thick(X, Y, Z, a) - .0025;
+    n.set(vx, vy / 1.12, vz).normalize(); pa.setXYZ(i, X + n.x * t, Y + n.y * t, Z + n.z * t);
+    const c = spec.col(X, Y, Z, a); cols[i * 3] = c[0]; cols[i * 3 + 1] = c[1]; cols[i * 3 + 2] = c[2]; }
+  geo.setAttribute('color', new T.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: spec.rough ?? .6, metalness: spec.metal ?? 0 })); m.castShadow = m.receiveShadow = true; h.add(m); return m;
+}
+const lerpKeys = (keys, x) => { for (let i = 1; i < keys.length; i++) if (x <= keys[i][0]) { const [a, ya] = keys[i - 1], [b, yb] = keys[i], t = (x - a) / (b - a), u = t * t * (3 - 2 * t); return ya + (yb - ya) * u; } return keys[keys.length - 1][1]; };
+const GX = (x, c, s) => Math.exp(-(((x - c) / s) ** 2));
+/** DIN: a classy two-block. Short faded sides and back; a longer top with volume, swept up and over from a soft side part */
+function twoBlock(p, hex, skinHex) {
+  const hc = new T.Color(hex), sc = new T.Color(hex).lerp(new T.Color(skinHex), .16), lt = new T.Color(hex).lerp(new T.Color(0x6a5040), .25);
+  const line = (a, X, Z) => lerpKeys([[0, .402], [.3, .398], [.5, .378], [.75, .35], [1.05, .305], [1.2, .23], [1.3, .3], [1.75, .22], [2.3, .11], [PI, .07]], a);
+  const block = a => lerpKeys([[0, .402], [.5, .392], [1.0, .392], [1.8, .375], [2.5, .35], [PI, .34]], a);
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  return hairShell(p, { rough: .55, line,
+    thick: (X, Y, Z, a) => { const B = sstep(-.003, .005, Y - block(a)), front = Z > 0 ? GX(a, 0, .55) : 0;
+      const top = .018 + .024 * front * GX(Y, .44, .045) + .011 * GX(Y, .5, .06) - .0045 * GX(X, -.072, .005) * (Z > -.05 ? 1 : 0) * sstep(.37, .4, Y);
+      const u = X - .45 * Math.max(Z, 0) + .02, groove = (.0008 * Math.sin(u * 300) + .0006 * Math.sin(u * 517 + 1.3) + .0005 * Math.sin(u * 190 + Z * 40)) * sstep(.39, .43, Y);
+      return .0075 + (top - .0075 + groove) * B; },
+    col: (X, Y, Z, a) => { const B = sstep(-.003, .005, Y - block(a)), f = sstep(line(a), block(a), Y), nz = ((Math.sin(X * 12.9898e3 + Y * 78.233e3 + Z * 37.719e3) * 43758.5453) % 1 + 1) % 1 * .12 - .06, c = hc.clone().lerp(new T.Color(skinHex), clamp(.06 + .42 * (1 - f) ** 1.5 + nz)).lerp(hc, B); if (B > .5) { const u = X - .45 * Math.max(Z, 0); c.lerp(lt, .35 * Math.max(0, Math.sin(u * 300) * .6 + Math.sin(u * 517 + 1.3) * .4)); } return [c.r, c.g, c.b]; } });
+}
+/** ARIF: a classy middle part. A clean centre parting, two curtains curving down to the temples, tapered sides, a little sheen */
+function middlePart(p, hex, skinHex) {
+  const hc = new T.Color(hex), lt = new T.Color(hex).lerp(new T.Color(0x7a5a48), .3), pc = new T.Color(hex).lerp(new T.Color(skinHex), .55);
+  const line = (a, X, Z) => lerpKeys([[0, .405], [.12, .39], [.32, .352], [.5, .345], [.72, .335], [1.0, .305], [1.35, .292], [1.75, .21], [2.3, .1], [PI, .065]], a);
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  return hairShell(p, { rough: .38, metal: .06, line,
+    thick: (X, Y, Z, a) => { const top = sstep(.3, .42, Y), ax = Math.abs(X), part = Z > -.08 ? GX(X, 0, .0045) * sstep(.38, .43, Y) : 0;
+      const curtain = Z > .05 ? GX(ax, .085, .04) * GX(Y, .375, .035) : 0;
+      const w = Z - .3 * Math.max(0, .45 - Y) * (Z > 0 ? 1 : 0), groove = (.0008 * Math.sin(w * 320) + .0005 * Math.sin(w * 560 + 2.1)) * top;
+      return (.009 + .013 * top + .012 * curtain + groove) * (1 - .75 * part); },
+    col: (X, Y, Z, a) => { const ax = Math.abs(X), part = Z > -.08 ? GX(X, 0, .003) * sstep(.39, .43, Y) : 0, w = Z - .3 * Math.max(0, .45 - Y) * (Z > 0 ? 1 : 0), c = hc.clone().lerp(lt, .35 * Math.max(0, Math.sin(w * 320) * .6 + Math.sin(w * 560 + 2.1) * .4)).lerp(pc, .8 * part); return [c.r, c.g, c.b]; } });
+}
 /** modern short fade: skin-tinted sides and back, a textured top swept up and to the side */
 function fadeCut(p, hex, skinHex, fade = .3) { const h = p.parts.head, hr = h.children[2], bk = h.children[1];
   const sc = new T.Color(hex).lerp(new T.Color(skinHex), fade), side = new T.MeshStandardMaterial({ roughness: .95, map: canvasTex(256, 256, (g) => { g.fillStyle = '#' + sc.getHexString(); g.fillRect(0, 0, 256, 256); const r = rng(5); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(10,8,6,${r() * .35})`; g.fillRect(r() * 256, r() * 256, 1, 1); } }) });
@@ -5203,16 +5244,15 @@ function din(mode) { const real = mode === 2, det = mode === 1;
   for (const sx of [-1, 1]) { const c = addC(p, box(.13, .055, .025, 0x7a8a98, sx * .075, 1.41, .152)); c.rotation.z = sx * .45; }
   p.add(box(.034, .58, .006, 0x5e6e7c, 0, 1.12, .152));
   if (real) { fadeCut(p, HC, SKN); realFace(p, { skin: SKN, brow: 0x120e0a, stubble: true, iris: 0x2a180e }); }
-  if (det) { fadeCut(p, HC, SKN, 0); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
+  if (det) { twoBlock(p, HC, SKN); detailFace(p, { skin: SKN, brow: 0x120e0a }); }
   p.name = 'Din'; return shoulderFix(p);
 }
 /** ARIF: fair skin, glossy slicked hair, thin moustache, maroon satin baju Melayu, black songkok: the show-off */
 function arif(mode) { const real = mode === 2, det = mode === 1;
   const HC = 0x100c0a, SKN = 0xe2b48e;
   const p = boy({ skin: SKN, hair: HC, top: 0x6e1626, bottom: 0x6e1626, shoes: 0x0e0e10 });
-  hairSlick(p.parts.head, HC);
   const h = p.parts.head, sm = K.mat(0x0c0c0e, { roughness: .55 });
-  const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg);
+  if (det) middlePart(p, HC, SKN); else { hairSlick(h, HC); const sg = K.mesh(new T.CylinderGeometry(.232, .238, .13, 64), sm, 0, .45, -.005); sg.scale.z = .86; sg.rotation.x = -.08; h.add(sg); }
   const mo = K.mesh(new T.CapsuleGeometry(.0042, .05, 6, 12).rotateZ(PI / 2), K.mat(HC, { roughness: .9 }), 0, .152, .228); h.add(mo);
   p.add(box(.06, .3, .006, 0x8a2a3a, 0, 1.25, .153)); for (let i = 0; i < 3; i++) p.add(cyl(.008, .008, .005, 0xd8b060, 0, 1.36 - i * .08, .158, 12));
   const samp = K.mesh(new T.CylinderGeometry(.272, .3, .34, 56, 1, true), new T.MeshStandardMaterial({ color: 0x2a1a3a, roughness: .5, metalness: .2, side: T.DoubleSide }), 0, .82, 0); samp.scale.z = .66; p.add(samp);
@@ -5248,8 +5288,9 @@ function studio() { const scene = new T.Scene();
   const rim = new T.DirectionalLight(0xffe0c0, 1.6); rim.position.set(-.6, 2.3, -2.5); scene.add(rim);
   return scene; }
 const CAST = [din, izzah, arif, makMertua];
-// the approved look: DETAIL face with nose A (small neat). One portrait per character.
-for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), real = false, p = CAST[i](1); scene.add(p);
+// hair check: Din and Arif, front and three-quarter
+const HAIR = [[din, 0], [din, 1], [arif, 0], [arif, 1]];
+for (let i = 0; i < 4; i++) S(st => ({ caption: '', noSafe: true, setup() { const scene = studio(), cam = K.camera(28), [fn, side] = HAIR[i], p = fn(1); scene.add(p);
   p.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { scene, camera: cam, update(t) { P.reset(p); p.rotation.y = .32; restArms(p); cam.position.set(.12, 1.7, 1.75); cam.lookAt(.02, 1.66, 0); if (real) eyesAt(p, cam.position); } };
+  return { scene, camera: cam, update(t) { P.reset(p); restArms(p); if (side) { cam.position.set(1.05, 1.86, 1.55); cam.lookAt(0, 1.76, 0); } else { cam.position.set(.1, 1.8, 1.85); cam.lookAt(.01, 1.75, 0); } } };
 } }));
