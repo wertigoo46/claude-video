@@ -10,8 +10,8 @@ function divePose(g) { const p = g.parts; D.reset(g); g.position.y = -1.0;
   p.head.rotation.x = -.35; p.mouth.scale.set(1.5, 3.8, 1.4); D.brows(g, -1); p.eyes.forEach(e => e.scale.setScalar(1.45)); }
 /** fire trail: additive layered cones, white-hot at the body, orange to red at the tail */
 function trail(len) { const g = new THREE.Group(); [[.08, 1, [4, 2.2, .8], .75], [.14, 1.2, [2.4, .8, .2], .4], [.22, 1.4, [1.2, .25, .06], .22]].forEach(([r, l, c, o]) => {
-    const geo = new THREE.ConeGeometry(r, len * l, 48, 1, true); geo.translate(0, -len * l / 2, 0);
-    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const geo = new THREE.ConeGeometry(r, len * l, 48, 24, true); geo.translate(0, -len * l / 2, 0); { const pa = geo.attributes.position, cl = new Float32Array(pa.count * 3); for (let i = 0; i < pa.count; i++) { const k = Math.pow(Math.max(0, 1 + pa.getY(i) / (len * l)), 2.2); cl.set([k, k, k], i * 3); } geo.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }
+    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, vertexColors: true });
     const ms = new THREE.Mesh(geo, m); ms.rotation.x = PI; g.add(ms); }); return g; }
 
 K.shot({ dur: 1, hud: false, vignette: false, setup() {
@@ -31,11 +31,11 @@ K.shot({ dur: 1, hud: false, vignette: false, setup() {
   const sunP = V(-66, 26, 4); K.hdrSun(scene, sunP, { r: 2.2 });
   const key = new THREE.PointLight(0xfff0e0, 3, 3, 1.2); key.position.set(1.2, 2.3, 1.4); scene.add(key);
   // Dizzo (scaled) diving head-first at KL, fire trail + embers + speed streaks
-  const S = .36, f = faller(); f.scale.setScalar(S); f.position.set(.02, 1.72, .03); f.rotation.set(PI + .15, 1.25, .1); scene.add(f);
-  const tr = trail(.75); tr.position.set(.02, 1.95, .03); tr.rotation.set(.12, 0, -.1); scene.add(tr);
+  const S = .46, f = faller(); f.scale.setScalar(S); f.position.set(.02, 1.7, .03); f.rotation.set(PI + .15, 1.25, .1); scene.add(f);
+  const tr = trail(1.0); tr.position.set(.02, 1.99, .03); tr.rotation.set(.12, 0, -.1); scene.add(tr);
   const R = K.rng(5), N = 140, em = new THREE.InstancedMesh(new THREE.SphereGeometry(.004, 6, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2, .4), toneMapped: false }), N), M = new THREE.Matrix4();
-  for (let i = 0; i < N; i++) { const y = 1.45 + R() * 1.3, sp = .08 + (y - 1.4) * .4; M.makeScale(1, 3 + R() * 4, 1); M.setPosition((R() - .5) * sp, y, (R() - .5) * sp); em.setMatrixAt(i, M); } scene.add(em);
-  const cam = K.camera(38); cam.near = .02; cam.far = 3000; cam.updateProjectionMatrix();
+  for (let i = 0; i < N; i++) { const y = 1.5 + R() * 1.6, sp = .1 + (y - 1.4) * .4; M.makeScale(1, 3 + R() * 4, 1); M.setPosition((R() - .5) * sp, y, (R() - .5) * sp); em.setMatrixAt(i, M); } scene.add(em);
+  const cam = K.camera(52); cam.near = .02; cam.far = 3000; cam.updateProjectionMatrix();
   // MASK PASS: only Dizzo, flat white on black, no post
   scene.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLight) o.visible = false; }); scene.background = new THREE.Color(0);
   const wm = new THREE.MeshBasicMaterial({ color: 0xffffff }); f.traverse(o => { if (o.isMesh) { o.visible = true; o.material = wm; } });
