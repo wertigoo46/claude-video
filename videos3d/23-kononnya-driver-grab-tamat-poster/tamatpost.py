@@ -128,12 +128,15 @@ def under(d, shadow=False):
         for a, b in ((x - 120, x - 28), (x + tw + 28, x + tw + 120)): d.line([(a, 1396), (b, 1396)], fill=(230, 180, 90, 220), width=2)
     ctext(d, 1414 + o, 'Korang memang terbaik.', fk, k or GOLDC)
 img = Image.alpha_composite(img, layer(lambda d: under(d, True)).filter(ImageFilter.GaussianBlur(6))); img = Image.alpha_composite(img, layer(under))
-fr = font('BodoniModa.ttf', 40, [900, 6]); fb = font('Italiana-Regular.ttf', 27)
+fr = font('BodoniModa.ttf', 40, [900, 6]); fb = font('BodoniModa.ttf', 31, [700, 6])
+nm = 'HAZIQ  ·  AINA  ·  FIRDAUS  ·  RINA  ·  TAN SRI'
 def ribbon(d):
     s = 'SIRI TAMAT  ·  6 EPISOD'; tw = width(d, s, fr, 7); bx0, bx1, y0, y1 = (W - tw) / 2 - 40, (W + tw) / 2 + 40, 1500, 1562
     d.rectangle([bx0, y0, bx1, y1], fill=(10, 6, 3, 245)); d.rectangle([bx0, y0, bx1, y1], outline=(235, 190, 100, 255), width=2); d.rectangle([bx0 + 5, y0 + 5, bx1 - 5, y1 - 5], outline=(235, 190, 100, 120), width=1)
     run(d, (W - tw) / 2, y0 + 6, s, fr, (255, 214, 120, 255), 7)
-    ctext(d, 1572, 'HAZIQ   ·   AINA   ·   FIRDAUS   ·   RINA   ·   TAN SRI', fb, (214, 200, 176, 235), 4)
+    nm = 'HAZIQ  ·  AINA  ·  FIRDAUS  ·  RINA  ·  TAN SRI'; ctext(d, 1578, nm, fb, (0, 0, 0, 0), 4)
 img = Image.alpha_composite(img, layer(ribbon))
+img = Image.alpha_composite(img, layer(lambda d: ctext(d, 1581, nm, fb, (0, 0, 0, 240), 4)).filter(ImageFilter.GaussianBlur(4)))
+img = Image.alpha_composite(img, layer(lambda d: ctext(d, 1578, nm, fb, (246, 236, 214, 255), 4)))
 icc = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 img = img.convert('RGB'); img.save(outbase + '.png', icc_profile=icc); img.save(outbase + '.jpg', quality=94, subsampling=0, icc_profile=icc)
