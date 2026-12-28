@@ -75,7 +75,7 @@ S(st => ({ caption: 'Dia cuma cakap…', noSafe: true, cine: { fstop: 1.3, bokeh
     lookAt(z, hd5(m).lerp(V3(3, 1.2, 1), es(T0, 72.6, .3)), .35); 
     camMZ(cam, c, k, 2.35, 2.15, -.3); camAlive(cam, T0, .12); } };
 } }));
-// 24. "Kuat-kuat? Itu je?" — me: the disbelief, then my eyes go down to the apron
+// 24. "Kuat-kuat? Itu je?" — me: the disbelief, then my eyes go down
 S(st => ({ caption: 'Kuat-kuat?', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Kuat-kuat?'], [75.5, 'Itu je?']]); pose2(c, T0, { dLook: c.f.izzah }); P.brows(c.d, .1 - .5 * es(T0, 75.6, .5));
     c.d.parts.head.rotation.x += .3 * es(T0, 75.9, .6); c.d.parts.head.rotation.z += .05 * Math.sin(T0 * 1.4);

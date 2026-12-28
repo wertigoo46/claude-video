@@ -6479,12 +6479,12 @@ function charPhoto(key) { if (_photos[key]) return _photos[key];
   return (_photos[key] = rt.texture); }
 
 // ================= Menantu Yang Dihina — Episod 2: the hall (after "Hentikan kenduri ni") =================
-// The music has stopped. In the aisle by the family table: me (still in the apron), the manager with his tablet behind me,
+// The music has stopped. In the aisle by the family table: me (the apron came off in Ep1), the manager with his tablet behind me,
 // Mak and Arif facing me, Izzah between them. Every guest is turned toward us; some film on their phones. The hall is fully dressed
 // (kit2.js hallDress). Then the night: my living room, the bank's call; last, Arif in his.
 const G2 = { D: [.9, -1.3], M: [-.75, -1.75], A: [-.85, -.45], Z: [-.3, -2.75], G: [1.65, -.6] };
 const G2C = V3(0, 1.5, -1.45);
-function hall2(o = {}) { const c = hallSet({ apron: true }); hallDress(c.scene, { clear: [-3.3, 1.2] }); hallTex(c.scene); const scene = c.scene; c.b.userData.seat[3] = c.g.userData.seat[3] = .96;   // the throne cushion top is .95: sit on it
+function hall2(o = {}) { const c = hallSet({ apron: false }); hallDress(c.scene, { clear: [-3.3, 1.2] }); hallTex(c.scene); const scene = c.scene; c.b.userData.seat[3] = c.g.userData.seat[3] = .96;   // the throne cushion top is .95: sit on it
   c.m = manager(); scene.add(c.m); c.tb = landTablet('record'); scene.add(c.tb);
   // the guests nearest the aisle film on their phones
   const near = scene.guests.map(g => [g, Math.hypot(g.userData.seat[0] - G2C.x, g.userData.seat[1] - G2C.z)]).sort((a, b) => a[1] - b[1]);
@@ -6514,7 +6514,7 @@ S(st => ({ caption: 'Tanah tu memang patut<br>jadi milik Arif.', noSafe: true, c
     reach(m, 'armL', hd5(c.d).lerp(hd5(m), .6).add(V3(0, -.3, 0))); speak(m, T0, 0, 2.85); P.brows(m, .65);
     closeCam(cam, m, k, { d0: 1.75, d1: 1.5, side: -.5, up: -.06, drop: .16 }); camAlive(cam, T0, .2); } };
 } }));
-// 1. "Kau tu… menumpang je dalam keluarga ni." — over Mak's shoulder onto me in the apron, the manager behind me
+// 1. "Kau tu… menumpang je dalam keluarga ni." — over Mak's shoulder onto me, the manager behind me
 S(st => ({ caption: 'Kau tu… menumpang je<br>dalam keluarga ni.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(34), m = c.f.mak;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; pose2(c, T0); speak(m, T0, 3.2, 6.1); reach(m, 'armL', hd5(c.d).lerp(hd5(m), .6).add(V3(0, -.15, 0))); P.brows(c.d, -.35);
     otsCam(cam, m, c.d, k, { b0: 1.0, b1: .85, side: .62, drop: .22 }); camAlive(cam, T0, .2); } };
@@ -6663,7 +6663,7 @@ S(st => ({ caption: 'Dia cuma cakap…', noSafe: true, cine: { fstop: 1.3, bokeh
     lookAt(z, hd5(m).lerp(V3(3, 1.2, 1), es(T0, 72.6, .3)), .35); 
     camMZ(cam, c, k, 2.35, 2.15, -.3); camAlive(cam, T0, .12); } };
 } }));
-// 24. "Kuat-kuat? Itu je?" — me: the disbelief, then my eyes go down to the apron
+// 24. "Kuat-kuat? Itu je?" — me: the disbelief, then my eyes go down
 S(st => ({ caption: 'Kuat-kuat?', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3 }, setup() { const c = hall2(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Kuat-kuat?'], [75.5, 'Itu je?']]); pose2(c, T0, { dLook: c.f.izzah }); P.brows(c.d, .1 - .5 * es(T0, 75.6, .5));
     c.d.parts.head.rotation.x += .3 * es(T0, 75.9, .6); c.d.parts.head.rotation.z += .05 * Math.sin(T0 * 1.4);
