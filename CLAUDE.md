@@ -112,6 +112,16 @@ studio, patched to load `studio3d/dizzo.js` and use /opt/pw-browsers/chromium).
    one red teaser tag that keeps the open loop). Keep text inside the 3:4 grid crop (y 240–1680).
    Example: `videos3d/01-salji-malaysia/thumb/` (`shots.js` + `compose.js`) → `<Title> - Thumbnail.png`
    (render the hero still with `--stills --png`, compose to PNG: 1080x1920 lossless sRGB, TikTok cover standard).
+   **Approved model (the user liked this concept, ep12): `videos3d/12-lubang-tembus-bumi/thumb/` (v2).** Make every thumbnail at least this
+   punchy: dramatic worm's-eye/low hero angle, big scared/expressive Dizzo (pose with hands, huge eyes, open mouth), a landmark looming
+   behind, a storm/dusk sky with one big HDR effect (lightning, fire, glow), glowing details in the foreground (e.g. magma cracks, embers),
+   strong warm underlight vs cool sky. Typography: Inter Black, white line 1 + line 2 in a fire gradient with a 3D extrusion and glow,
+   slight tilt (-3°), a hazard-stripe pill, a glowing rotated badge with the key number, a big red teaser tag that keeps the open loop.
+   Add these effects in 3D, placed with `V(x, y, .5).unproject(cam)` so they land in free sky, not behind the title.
+   **IG poster** (when asked): IG Story 1080x1920 by default, text inside the Story safe zone (y 250..1620), a movie-poster look that
+   differs from the thumbnail (fonts Anton / Bebas Neue / Barlow Condensed in `assets/fonts/`), the subject popping out over the title
+   (mask pass: `poster/mask/shots.js`, white-on-black, `post: null`), a fact row and a glowing release bar. Example:
+   `videos3d/12-lubang-tembus-bumi/poster/` → `<Title> - Poster IG Story.png`. No clock time unless the user gives one.
 7. **Caption**: one short hook line with 1–2 emoji, then exactly 5 hashtags
    (`#whatif #apajadikalau` + 2 topic tags + `#fyp`). No music licence text. Save as `<Title> - Caption.txt`.
 8. **File names**: every file sent to the user carries the full video title so it is easy to find on their PC:
