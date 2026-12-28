@@ -1,7 +1,7 @@
 """IG story poster: thank you for watching Kononnya Driver Grab to the end, 100K views in all. A gala one-sheet: the whole cast smiling
 (keyed layers, shots 0-4) over the AGM hall plate (shot 5), the solid 3D gold 100K (shot 6) blazing under them, gold confetti and light
 rays, champagne-and-black grade. Fonts (SIL OFL, fonts/): Cinzel Decorative, Bodoni Moda, Great Vibes, Italiana.
-IG safe zone: text in y 220..1600.  usage: python3 tamatpost.py <stills dir> <out base>"""
+IG safe zone: text in y 220..1650. The Season 2 call: Nak Season 2? Tekan like sekarang.  usage: python3 tamatpost.py <stills dir> <out base>"""
 import numpy as np, sys
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageCms
 S, outbase = sys.argv[1], sys.argv[2]
@@ -40,9 +40,9 @@ A, _ = place(A, AI, .46, -75, 600, 1 - ramp(1110, 1230))
 A, _ = place(A, RN, .46, 650, 610, 1 - ramp(1110, 1230))
 A, _ = place(A, HZ, .52, 270, 585, 1 - ramp(1150, 1270))
 # ---- dark stage under the title block, then the 3D gold 100K blazing out of it
-A = A * (1 - .8 * G(540, 1360, 900, 230))[..., None] * (1 - .55 * ramp(1450, 1700)[..., None])
+A = A * (1 - .82 * G(540, 1400, 900, 260))[..., None] * (1 - .55 * ramp(1450, 1700)[..., None])
 GL = key(load(6)); l6 = (GL[..., :3] @ np.array([.3, .59, .11]))[..., None]; GL[..., :3] = np.clip((l6 + (GL[..., :3] - l6) * 1.15) * .95, 0, 1)   # richer, deeper gold
-gsc = .92; A, gal = place(A, GL, gsc, W * (1 - gsc) / 2, 1205 - 960 * gsc)
+gsc = .88; A, gal = place(A, GL, gsc, W * (1 - gsc) / 2, 1160 - 960 * gsc)
 glow = np.asarray(Image.fromarray((gal * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40))).astype(np.float32) / 255
 A = screen(A, (glow * .42)[..., None] * np.array([1, .62, .2]) * (1 - gal[..., None]))
 # star glints on the gold edges: four-point flares at a few bright rims
@@ -120,23 +120,39 @@ def tag(d, shadow=False):
     run(d, x, 428 + o, a, fi, (0, 0, 0, 220) if shadow else CREAM); run(d, x + wa, 400 + o, b, fsc, (0, 0, 0, 220) if shadow else GOLDC)
 img = Image.alpha_composite(img, layer(lambda d: tag(d, True)).filter(ImageFilter.GaussianBlur(5))); img = Image.alpha_composite(img, layer(tag))
 # under the gold 100K: JUMLAH TONTONAN (Bodoni Moda caps, wide), the script thank-you, the ribbon and the billing
-fc = font('BodoniModa.ttf', 40, [800, 11]); fk = font('GreatVibes-Regular.ttf', 84)
+fc = font('BodoniModa.ttf', 40, [800, 11]); fk = font('BodoniModa-Italic.ttf', 60, [900, 6])
 def under(d, shadow=False):
     o, k = (4, (0, 0, 0, 230)) if shadow else (0, None)
-    x, tw = ctext(d, 1372 + o, 'JUMLAH TONTONAN', fc, k or CREAM, 14)
+    x, tw = ctext(d, 1318 + o, 'JUMLAH TONTONAN', fc, k or CREAM, 14)
     if not shadow:
-        for a, b in ((x - 120, x - 28), (x + tw + 28, x + tw + 120)): d.line([(a, 1396), (b, 1396)], fill=(230, 180, 90, 220), width=2)
-    ctext(d, 1414 + o, 'Korang memang terbaik.', fk, k or GOLDC)
+        for a, b in ((x - 120, x - 28), (x + tw + 28, x + tw + 120)): d.line([(a, 1342), (b, 1342)], fill=(230, 180, 90, 220), width=2)
+    ctext(d, 1366 + o, 'Nak Season 2?', fk, k or (252, 246, 232, 255), 1)
 img = Image.alpha_composite(img, layer(lambda d: under(d, True)).filter(ImageFilter.GaussianBlur(6))); img = Image.alpha_composite(img, layer(under))
-fr = font('BodoniModa.ttf', 40, [900, 6]); fb = font('BodoniModa.ttf', 31, [700, 6])
+fr = font('BodoniModa.ttf', 36, [900, 6]); fb = font('BodoniModa.ttf', 31, [700, 6])
 nm = 'HAZIQ  ·  AINA  ·  FIRDAUS  ·  RINA  ·  TAN SRI'
 def ribbon(d):
-    s = 'SIRI TAMAT  ·  6 EPISOD'; tw = width(d, s, fr, 7); bx0, bx1, y0, y1 = (W - tw) / 2 - 40, (W + tw) / 2 + 40, 1500, 1562
+    s = 'SEASON 1 TAMAT  ·  6 EPISOD'; tw = width(d, s, fr, 6); bx0, bx1, y0, y1 = (W - tw) / 2 - 40, (W + tw) / 2 + 40, 1540, 1598
     d.rectangle([bx0, y0, bx1, y1], fill=(10, 6, 3, 245)); d.rectangle([bx0, y0, bx1, y1], outline=(235, 190, 100, 255), width=2); d.rectangle([bx0 + 5, y0 + 5, bx1 - 5, y1 - 5], outline=(235, 190, 100, 120), width=1)
-    run(d, (W - tw) / 2, y0 + 6, s, fr, (255, 214, 120, 255), 7)
-    nm = 'HAZIQ  ·  AINA  ·  FIRDAUS  ·  RINA  ·  TAN SRI'; ctext(d, 1578, nm, fb, (0, 0, 0, 0), 4)
+    run(d, (W - tw) / 2, y0 + 4, s, fr, (255, 214, 120, 255), 6)
+fC = font('BodoniModa.ttf', 50, [900, 6])
+def heart(d, cx, cy, s, fill, outline=None):   # the classic parametric heart, s = half width in px
+    t = np.linspace(0, 2 * np.pi, 160); hx = 16 * np.sin(t) ** 3; hy = 13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
+    pts = [(cx + x * s / 16, cy - y * s / 16) for x, y in zip(hx, hy)]; d.polygon(pts, fill=fill)
+    if outline: d.line(pts + [pts[0]], fill=outline, width=3)
+CA, CB, HS = 'TEKAN', 'LIKE SEKARANG', 30
+def cta(d, shadow=False):
+    wa, wb = width(d, CA, fC, 2), width(d, CB, fC, 3); gap = 22; tot = wa + gap + HS * 2 + gap + wb; x = (W - tot) / 2; y = 1458; o = 4 if shadow else 0
+    col = (0, 0, 0, 235) if shadow else (255, 216, 120, 255)
+    run(d, x, y + o, CA, fC, col, 2); hx = x + wa + gap + HS
+    if shadow: heart(d, hx, y + 34 + o, HS, (0, 0, 0, 235))
+    else: heart(d, hx, y + 34, HS, (232, 36, 62, 255), (255, 214, 120, 255))
+    run(d, hx + HS + gap, y + o, CB, fC, col, 3)
+redglow = layer(lambda d: cta(d)).split()[3].filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * .55))
+g = Image.new('RGBA', (W, H), (255, 60, 40, 0)); g.putalpha(redglow); img = Image.alpha_composite(img, g)
+img = Image.alpha_composite(img, layer(lambda d: cta(d, True)).filter(ImageFilter.GaussianBlur(6)))
+img = Image.alpha_composite(img, layer(cta))
 img = Image.alpha_composite(img, layer(ribbon))
-img = Image.alpha_composite(img, layer(lambda d: ctext(d, 1581, nm, fb, (0, 0, 0, 240), 4)).filter(ImageFilter.GaussianBlur(4)))
-img = Image.alpha_composite(img, layer(lambda d: ctext(d, 1578, nm, fb, (246, 236, 214, 255), 4)))
+img = Image.alpha_composite(img, layer(lambda d: ctext(d, 1611, nm, fb, (0, 0, 0, 240), 4)).filter(ImageFilter.GaussianBlur(4)))
+img = Image.alpha_composite(img, layer(lambda d: ctext(d, 1608, nm, fb, (246, 236, 214, 255), 4)))
 icc = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 img = img.convert('RGB'); img.save(outbase + '.png', icc_profile=icc); img.save(outbase + '.jpg', quality=94, subsampling=0, icc_profile=icc)
