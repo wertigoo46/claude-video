@@ -36,6 +36,19 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Din lets the kenduri go on (his adik ipar did nothing wrong). Izzah gave the surat kuasa to Arif to keep.
 - Cliffhanger: the bank calls that night: RM2 juta out of Din's company account with that surat kuasa. How much more has Izzah given Arif?
 
+## Ep3 (script written, waiting for the voiceover): `27-menantu-yang-dihina-3/script.txt`
+- The user wants: a cold open taken from near the end, so viewers wait for it; Mak and Arif's mouths infuriating; a clear, detailed story;
+  an ending that makes viewers push for the next episode. About 247 words (~2:05).
+- Cold open (flash-forward): night rain, Mak throws Din's bag over the gate ("Rumah ni tak terima menantu penipu!"), plus a promise:
+  Arif whispered something worse than the RM2 juta. Both pay off at the end.
+- Bank: the RM2 juta went to "Arif Holdings"; the surat kuasa is valid. Din revokes it.
+- Mak's house: Arif mocks ("Duit syarikat nasi lemak ke?", "Aku pinjam je… duit keluarga jugak"), Mak backs him ("Berkira sangat!",
+  "Dah la miskin… nak tuduh orang mencuri"). Izzah finally asks Arif about the debt (she starts to doubt; Izzah is NOT evil, she is tricked):
+  Arif shows a fake bank letter and Mak believes it. Din says he revoked the surat kuasa; Arif: "Lambat, Din. Lambat."
+- Mak throws Din out; Izzah obeys "masuk bilik" and watches from the window.
+- Cliffhanger: at the gate Arif shows a photo: yesterday Izzah also signed a share transfer, 51% of Din's company. "Isnin ni… aku duduk
+  kerusi kau." Mak: "Jangan layan pengemis tu!" The company Din built for ten years… Arif's on Monday?
+
 ## Extras (orang awam, staff, tetamu): user rule
 - Same concept as the main cast: the simple Driver Grab face, Driver Grab hair model (`hairCap`), the same finish.
 - Don't copy the main cast 100%. Vary face, hair, skin and clothes by my own taste so every extra looks different.
