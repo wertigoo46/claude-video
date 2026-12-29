@@ -47,7 +47,9 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
   Arif shows a fake bank letter and Mak believes it. Din says he revoked the surat kuasa; Arif: "Lambat, Din. Lambat."
 - Mak throws Din out; Izzah obeys "masuk bilik" and watches from the window.
 - Cliffhanger: at the gate Arif shows a photo: yesterday Izzah also signed a share transfer, 51% of Din's company. "Isnin ni… aku duduk
-  kerusi kau." Mak: "Jangan layan pengemis tu!" The company Din built for ten years… Arif's on Monday?
+  kerusi kau." Arif drives past and splashes Din with a puddle; Mak laughs from the door: "Padan muka! Pengemis!"
+- Final hook (user asked for a stronger, more infuriating ending): at midnight Izzah texts "Abang… maafkan Izzah. Esok… Mak suruh Izzah
+  sign satu lagi." Satu lagi? The company is gone… what's left? (~255 words, ~2:08.)
 
 ## Extras (orang awam, staff, tetamu): user rule
 - Same concept as the main cast: the simple Driver Grab face, Driver Grab hair model (`hairCap`), the same finish.
