@@ -113,5 +113,8 @@ When the user asks for a caption, keep it to 100 characters at most (huruf, not 
   - no tremolo or wobble beds;
   - no synthesised crowd voices or drones.
   Use proper music: real piano, strings, orchestra and percussion cues. Look at a cue's caption and its spectrogram before using it. Avoid captions with synth, ambient, drone, haunting or ethereal.
+- **Content ID:** the cc0-music-captioned cue shard 159 row 7 is Rafael Krux "Rulers of Our Lands" and gets YouTube claims: never use it.
+  Dataset tracks can be registered by others, so for new cues prefer original music written with `tools/vsco.py`
+  (real CC0 orchestra samples; examples: Ep1 `kitchen_cue.py`, Ep2 `hall_cue.py`).
 - **Pictures in frames, posters and screens must show the real cast as they look in the video.** Render them from the 3D characters
   (`charPhoto()` in Ep2 kit2.js renders the models into a texture). Never draw stand-in faces on a canvas.

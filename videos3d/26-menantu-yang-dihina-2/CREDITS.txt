@@ -2,8 +2,10 @@ Menantu Yang Dihina - Episod 2: credits for third-party sound
 
 Music: the "cc0-music-captioned" dataset (Hugging Face, mrfakename), CC0:
   the hall: row 68 ("somber instrumental piece, piano, strings and drums"), the series' hall theme
-  "Izzah, kau ceraikan je dia" to the end of the hall: shard 159 row 7, the Kononnya Driver Grab series score
   the night: row 266 ("a dramatic, cinematic orchestral piece with a sense of impending danger")
+"Izzah, kau ceraikan je dia" to the end of the hall (61-82 s): original music composed for this episode (hall_cue.py), played on
+  the VS Chamber Orchestra 2 Community Edition samples (Versilian Studios, CC0 1.0, https://github.com/sgossner/VSCO-2-CE).
+  It replaces shard 159 row 7 (Rafael Krux "Rulers of Our Lands"), which drew a YouTube Content ID claim on Episod 1.
 Laughter: Freesound clips via the FSD50K dataset (Hugging Face, Fhrozen/FSD50k), the same files as Kononnya Driver Grab Episod 2:
   166138  "Laugh_cocky_male.wav" by Adam_N  (CC0)  https://freesound.org/s/166138/   (Arif's laugh)
   399089  "3 people laughing together.mp3" by rwan0731  (CC0)  https://freesound.org/s/399089/

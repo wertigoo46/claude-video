@@ -1,6 +1,7 @@
 """Sound for 26-menantu-yang-dihina-2 (Menantu Yang Dihina, Episod 2): SFX + room tone (sfx.wav) and the score (music.wav).
 Score: three CC0 cues, levelled well up: the hall confrontation (row 68, somber piano, strings and drums: the series' hall theme),
-Mak's "ceraikan je dia" to the end of the hall (the Driver Grab series score, shard 159 row 7), and the night (row 266, a dramatic cinematic
+Mak's "ceraikan je dia" to the end of the hall (an original cue, hall_cue.py, on the CC0 VSCO-2-CE orchestra samples; the
+dataset cue shard 159 row 7 is Rafael Krux "Rulers of Our Lands" and drew a Content ID claim on Episod 1), and the night (row 266, a dramatic cinematic
 orchestral piece: real strings, no synth pad) into a riser and a cinematic braam on BERSAMBUNG. The music dips before "Hutang?" and the re-hooks and drops to near
 silence before "Izzah, kau ceraikan je dia" and the bank's number. No synthesised crowd voices, drones or heartbeat. Every cut lands on a
 soft hit. Arif's laugh and the guests' chuckles are real recordings (Freesound CC0, see CREDITS.txt). Helpers from the Driver Grab Episod 2 sound.py."""
@@ -88,7 +89,7 @@ tt = np.arange(N) / SR
 def cue(name, off, a, b, fi=1.2, fo=1.2, lv=-24):
     x = place(dec(here / 'sfx_src' / name), off - a, a, b); x *= 10 ** (lv / 20) / rms(x, a + 1, b - 1)
     w = np.clip((tt - a) / fi, 0, 1) * np.clip((b - tt) / fo, 0, 1); return x * w[:, None]
-A = (cue('score_hall_r68.wav', 0.0, 0, 61.0, fi=.05, fo=.6, lv=-17) + cue('score_m159_7.wav', 30.0, 61.3, 82.4, fi=.2, fo=.6, lv=-17)
+A = (cue('score_hall_r68.wav', 0.0, 0, 61.0, fi=.05, fo=.6, lv=-17) + cue('score_hall2_vsco.wav', 0.0, 61.3, 82.4, fi=.02, fo=.6, lv=-17)
      + cue('score_night_r266.wav', 8.0, 81.85, DUR, fi=.6, fo=.3, lv=-16.5))
 G = np.ones(N)
 def ramp(a, b, g0, g1): w = (tt >= a) & (tt < b); G[w] *= g0 + (g1 - g0) * ((tt[w] - a) / (b - a)) ** 1.2
