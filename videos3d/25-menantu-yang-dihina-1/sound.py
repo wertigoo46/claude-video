@@ -1,6 +1,7 @@
 """Sound for 25-menantu-yang-dihina-1 (Menantu Yang Dihina, Episod 1): SFX + room tone (sfx.wav) and the score (music.wav).
 Score: four CC0 cues, one per part, levelled well up (the music carries the energy): the hall (row 68, somber piano, strings and
-drums), the kitchen (the Driver Grab series score, shard 159 row 7), and from the tablet on to the end the epic "comeback" cue (shard 450
+drums), the kitchen (an original cue, kitchen_cue.py, played on the CC0 VSCO-2-CE orchestra samples: the dataset cue shard 159 row 7
+was Rafael Krux "Rulers of Our Lands" and drew a YouTube Content ID claim), and from the tablet on to the end the epic "comeback" cue (shard 450
 row 2, strings, brass and percussion). The ending: a riser into a cinematic braam on BERSAMBUNG. No pings in the kitchen. Crossfaded; the music dips before "kecuali aku" and the re-hooks and drops to near silence before "Hentikan kenduri ni", "Arif"
 (the new owner) and "Izzah". No synthesised crowd voices, drones or heartbeat. Every cut and re-hook lands on a soft hit.
 The hall's laughter is real recorded laughter (Freesound CC0, the Episod 2 clips; see CREDITS.txt). Helpers are reused from the Driver Grab Episod 2 sound.py."""
@@ -89,7 +90,7 @@ tt = np.arange(N) / SR
 def cue(name, off, a, b, fi=1.2, fo=1.2, lv=-24):
     x = place(dec(here / 'sfx_src' / name), off - a, a, b); x *= 10 ** (lv / 20) / rms(x, a + 1, b - 1)
     w = np.clip((tt - a) / fi, 0, 1) * np.clip((b - tt) / fo, 0, 1); return x * w[:, None]
-A = (cue('score_hall_r68.wav', 0.0, 0, 65.4, fi=.05, fo=1.4, lv=-17) + cue('score_m159_7.wav', 62.0, 64.0, 94.4, fi=1.2, fo=.3, lv=-17.5)
+A = (cue('score_hall_r68.wav', 0.0, 0, 65.4, fi=.05, fo=1.4, lv=-17) + cue('score_kitchen_vsco.wav', 0.0, 64.0, 94.4, fi=.3, fo=.3, lv=-17.5)
      + cue('score_comeback_c450_2.wav', 15.0, 93.9, DUR, fi=.25, fo=.3, lv=-15))   # the tablet cue carries on to the end
 G = np.ones(N)
 def ramp(a, b, g0, g1): w = (tt >= a) & (tt < b); G[w] *= g0 + (g1 - g0) * ((tt[w] - a) / (b - a)) ** 1.2
