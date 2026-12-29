@@ -85,6 +85,27 @@ Use this only for Special Jumaat videos. Do not use it for the mystery or drama 
 ## TikTok captions (all Malay TikTok videos)
 When the user asks for a caption, keep it to 100 characters at most (huruf, not words), hashtags and emoji included.
 
+## Malay drama series (Menantu Yang Dihina and later): script formula (user, from Menantu Ep3)
+Use this for every new drama episode script.
+1. **Cold open from near the end (0–10 s):** open with a shocking scene from late in the episode (a flash-forward), plus a promise
+   that pays off near the end (e.g. "Arif bisik satu benda… lagi teruk dari dua juta."). Viewers stay to reach that scene.
+   Then "<Siri>. Episod N."
+2. **Right after the title, continue exactly where the last episode ended**, so it doesn't feel fast-forwarded. Recap the last
+   cliffhanger in one or two lines (who did what), so new viewers follow too.
+3. **Clear and detailed:** say who speaks and what they do ("Mak angguk.", "Arif hulur sekeping surat."), one beat per line.
+4. **The villains' mouths:** give Mak and Arif many specific, cruel, sarcastic lines that make viewers furious.
+   Follow the series rules: Izzah is never really evil, only tricked or slow.
+5. **Re-hooks:** a false relief that turns ("Lambat, Din. Lambat."); the cold-open scene arrives late, then the promise pays off.
+6. **Ending:** stack humiliations, then a new threat with a deadline ("Esok… Mak suruh Izzah sign satu lagi."), then a closing question.
+   No forced comment ask.
+7. **Length:** about 250–300 words (~2:00–2:30).
+8. **Delivery:**
+   - The whole script in ONE ```text block, easy to copy.
+   - Save `script.txt` (clean, for captions) and `script_voice.txt` (for the voice generator).
+   - In the voice version, write expressions as plain spoken sounds inside the lines, never bracket tags. Examples:
+     "Hahaha!", "Hehe…", "Heh… heh…", "Haihhh…", "Hmph!", "Huh…", "Ish ish ish…", "Errr…", "Emm…", "Psst…", "hiks…".
+   - Give the voice version as one copyable block too. Stop and wait for the voiceover.
+
 ## Malay drama series characters (Menantu Yang Dihina and later): look rule
 - Main cast look is in `videos3d/menantu-yang-dihina-series.md`: the simple face from the earlier drama (Driver Grab), not the DETAIL face,
   with the Driver Grab hair model.
