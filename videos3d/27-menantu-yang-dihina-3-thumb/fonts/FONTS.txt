@@ -1,0 +1,2 @@
+All fonts here are under the SIL Open Font License 1.1, from the Google Fonts repository (github.com/google/fonts, ofl/):
+Cinzel Decorative (Natanael Gama), Abril Fatface (TypeTogether), Bodoni Moda (Owen Earl), Great Vibes (Robert Leuschke), Italiana (Santiago Orozco).
