@@ -35,7 +35,7 @@ S(st => ({ caption: 'Kat pagar…<br>Arif bisik.', noSafe: true, cine: { fstop: 
   return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { down: .12 });
     const u = es(T0, 142.4, 2.0), ap = [lerp(.6, RN.A[0], u), lerp(-1.0, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d), walk: u < .98 ? u * 2.5 : null });
     const lean = es(T0, 144.3, .8); c.a.parts.torso.rotation.x += .22 * lean; c.a.parts.head.rotation.z += -.15 * lean; c.a.rotation.y += .2 * lean;
-    glide(cam, k, [-2.1, 1.5, -1.2], [-1.85, 1.52, -.95], [-.35, 1.5, 1.0], [-.38, 1.55, 1.15], V3(-.45, 1.65, 1.05)); rainUpd(c, T0, cam); } };
+    glide(cam, k, [.4, 1.55, -1.75], [.28, 1.56, -1.45], [-.3, 1.5, 1.27], [-.3, 1.55, 1.27], V3(-.3, 1.65, 1.27)); rainUpd(c, T0, cam); } };
 } }));
 // 40. "Kau nak tahu kenapa lambat?" — Arif, very close, under the umbrella, the rain sheeting off its edge
 S(st => ({ caption: 'Kau nak tahu…<br>kenapa lambat?', noSafe: true, cine: { fstop: 1.1, bokehBoost: 3.4, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(28);
