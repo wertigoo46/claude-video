@@ -49,6 +49,9 @@ window.KAZ_QC = (si) => {
     }
     const [l, r] = b.A; hit(b.nm, 'arm↔arm', Math.max(l.r + r.r - segSeg(l.E, l.H, r.E, r.H), l.r + r.r - segSeg(l.S2, l.E, r.E, r.H), l.r + r.r - segSeg(l.E, l.H, r.S2, r.E)));
     for (const o of body) if (o !== b && o.nm < b.nm + '~') { const dh = Math.hypot(o.c.x - b.c.x, o.c.z - b.c.z), dy = Math.abs(o.c.y - b.c.y); if (dy < .6 && b !== o && body.indexOf(o) > body.indexOf(b)) hit(b.nm, 'body↔' + o.nm, .44 * (b.sc0 + o.sc0) / 2 - dh); }
+    { const hc = x => { const s = V(); x.sk.getWorldScale(s); return [x.sk.getWorldPosition(V()), x.skR * Math.min(s.x, s.y, s.z)]; }; const [hb, rb] = hc(b);   // head↔head, head↔torso between people
+      for (const o of body) if (body.indexOf(o) > body.indexOf(b) && o.c.distanceTo(b.c) < 2.5 * b.sc0) { const [ho, ro] = hc(o);
+        hit(b.nm, 'head↔head ' + o.nm, rb + ro - hb.distanceTo(ho)); hit(b.nm, 'head→torso ' + o.nm, inTorso(o, hb, rb * .9)); hit(o.nm, 'head→torso ' + b.nm, inTorso(b, ho, ro * .9)); } }
     let d = 0; for (const s of solids) d = Math.max(d, .14 * b.sc0 - sdAABB(b.c, s)); hit(b.nm, 'body→prop', d);
   }
   return out;

@@ -2805,6 +2805,9 @@ window.KAZ_QC = (si) => {
     }
     const [l, r] = b.A; hit(b.nm, 'arm↔arm', Math.max(l.r + r.r - segSeg(l.E, l.H, r.E, r.H), l.r + r.r - segSeg(l.S2, l.E, r.E, r.H), l.r + r.r - segSeg(l.E, l.H, r.S2, r.E)));
     for (const o of body) if (o !== b && o.nm < b.nm + '~') { const dh = Math.hypot(o.c.x - b.c.x, o.c.z - b.c.z), dy = Math.abs(o.c.y - b.c.y); if (dy < .6 && b !== o && body.indexOf(o) > body.indexOf(b)) hit(b.nm, 'body↔' + o.nm, .44 * (b.sc0 + o.sc0) / 2 - dh); }
+    { const hc = x => { const s = V(); x.sk.getWorldScale(s); return [x.sk.getWorldPosition(V()), x.skR * Math.min(s.x, s.y, s.z)]; }; const [hb, rb] = hc(b);   // head↔head, head↔torso between people
+      for (const o of body) if (body.indexOf(o) > body.indexOf(b) && o.c.distanceTo(b.c) < 2.5 * b.sc0) { const [ho, ro] = hc(o);
+        hit(b.nm, 'head↔head ' + o.nm, rb + ro - hb.distanceTo(ho)); hit(b.nm, 'head→torso ' + o.nm, inTorso(o, hb, rb * .9)); hit(o.nm, 'head→torso ' + b.nm, inTorso(b, ho, ro * .9)); } }
     let d = 0; for (const s of solids) d = Math.max(d, .14 * b.sc0 - sdAABB(b.c, s)); hit(b.nm, 'body→prop', d);
   }
   return out;
@@ -6654,7 +6657,7 @@ function makHouse() {
   const tb = new T.Group(); tb.position.set(0, 0, -.6); scene.add(tb); scene.table = tb;
   tb.add(box(1.8, .04, 1.0, 0x6a4a32, 0, .74, 0, { roughness: .4 })); const tg = new T.Mesh(new T.BoxGeometry(1.9, .015, 1.1), new T.MeshStandardMaterial({ color: 0xbfd8d0, transparent: true, opacity: .35, roughness: .02, metalness: .4 })); tg.position.y = .77; tb.add(tg);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) tb.add(box(.06, .72, .06, 0x6a4a32, sx * .82, .36, sz * .42));
-  const CH = [[-.55, -.85, 0], [.0, -.85, 0], [.55, -.85, 0], [-.55, .85, PI], [.55, .85, PI], [-1.2, 0, PI / 2]];
+  const CH = [[-.66, -.85, 0], [.0, -.85, 0], [.66, -.85, 0], [-.55, .85, PI], [.55, .85, PI], [-1.2, 0, PI / 2]];
   CH.forEach(([x, z, ry]) => { const c = new T.Group(); c.position.set(x, 0, z - .6); c.rotation.y = ry; scene.add(c); c.add(box(.44, .05, .44, 0x6a4a32, 0, .45, 0)); c.add(box(.44, .55, .05, 0x6a4a32, 0, .72, -.2)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) c.add(box(.04, .45, .04, 0x6a4a32, sx * .19, .225, sz * .19)); c.add(box(.4, .03, .4, 0xb8742a, 0, .485, 0)); });
   scene.seats = CH.map(([x, z, ry]) => [x, z - .6, ry]);
   const F = [[-.3, .22, 0xb8321a], [.05, .12, 0x4a8a2a], [.45, -.12, 0xd89a3a], [-.1, -.28, 0x8a3a1a], [.6, .2, 0xc8a050]]; F.forEach(([x, z, col], i) => { const d = dish(0, i === 4 ? .07 : .11, col); d.position.set(x, .78, z); tb.add(d); });
@@ -6721,7 +6724,7 @@ function carLights(car, scene) { const L = [], G = []; for (const z of [-.66, .6
 // Cinematic rules for this episode: every camera move glides (smootherstep blended with linear, no stops mid-shot), shallow
 // focus on the speaker, one subject per shot, cuts in the voice pauses. The grade is done in final.sh (teal shadows, warm skin).
 const SOFA_TOP = .55, CHAIR_TOP = .50;
-const RN = { D: [-.6, 1.05], M: [-.6, -.72], A: [-.12, 1.28], MD: [-.9, -3.85], IW: [2.0, -4.95], CAR: [-4.6, 2.1] };
+const RN = { D: [-.6, 1.05], M: [-.6, -.72], A: [0.0, 1.5], MD: [-.9, -3.85], IW: [2.0, -4.95], CAR: [-4.6, 2.1] };
 const smoo = k => k * k * k * (k * (k * 6 - 15) + 10);
 const glideE = k => lerp(k, smoo(k), .6);
 /** a gliding camera: position p0 -> p1 and look l0 -> l1 over the shot, focus on f (default the look point) */
@@ -6735,7 +6738,7 @@ function rainCast(o = {}) { const scene = rainNight(o), c = { scene }; c.d = din
 function poseDin(c, T0, o = {}) { const d = c.d, p = o.at || RN.D; P.reset(d); at(d, p[0], p[1], o.ry ?? PI); stand(d, T0, { sway: .25 }); P.brows(d, o.brow ?? -.45);
   d.parts.head.rotation.x += o.down ?? .08; d.parts.torso.rotation.x += .05; d.position.x += Math.sin(T0 * 23) * .0015; if (o.look) lookAt(d, o.look, o.lk ?? .8); }
 /** Arif dry under his umbrella beside me */
-function poseArif(c, T0, o = {}) { const a = c.a, p = o.at || RN.A; a.visible = c.umb.visible = true; P.reset(a); at(a, p[0], p[1], o.ry ?? yawTo2(p, RN.D[0], RN.D[1])); stand(a, T0, { sway: .3, arms: true }); smirk(a, o.smirk ?? .7); P.brows(a, .25);
+function poseArif(c, T0, o = {}) { const a = c.a, p = o.at || RN.A; a.visible = c.umb.visible = true; P.reset(a); at(a, p[0], p[1], o.ry ?? yawTo2(p, RN.D[0], RN.D[1])); stand(a, T0, { sway: .3, arms: true }); if (o.walk != null) walkBy(a, o.walk, .3, 1); smirk(a, o.smirk ?? .7); P.brows(a, .25);
   const gp = LW(a, .12, 1.12, .22); holdObj(a, 'armL', gp, c.umb); c.umb.rotation.set(0, 0, -.12); c.umb.position.copy(gp); reach(a, 'armR', LW(a, -.18, .95, .12)); if (o.look) lookAt(a, o.look, .8); }
 function rainUpd(c, T0, cam) { c.scene.rain.update(T0, { cam }); if (cam) { if (!c.fill) { c.fill = new T.PointLight(0xd8e0ff, 1.6, 3.5, 2); c.scene.add(c.fill); } c.fill.position.copy(cam.position).add(V3(0, .35, 0)); } }
 /** close shots: never nearer than a head-and-shoulders in 9:16 */
@@ -6774,7 +6777,7 @@ S(st => ({ caption: 'Keluar!', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3, 
 // 4. "Dan sebelum aku keluar pagar tu… Arif bisik satu benda." — Arif comes up under his umbrella, dry, and leans to my ear
 S(st => ({ caption: 'Dan sebelum aku keluar pagar tu…', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Dan sebelum aku keluar pagar tu…'], [15.6, 'Arif bisik…<br>satu benda.']]); poseDin(c, T0, { down: .15 });
-    const u = es(T0, 12.3, 2.6), ap = [lerp(.9, RN.A[0], u), lerp(-.3, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d) }); if (u < .98) walkBy(c.a, u * 2.2, .3, 1);
+    const u = es(T0, 12.3, 2.6), ap = [lerp(.9, RN.A[0], u), lerp(-.3, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d), walk: u < .98 ? u * 2.2 : null });
     const lean = es(T0, 15.2, .8); c.a.parts.torso.rotation.x += .22 * lean; c.a.parts.head.rotation.z += -.15 * lean; c.a.rotation.y += .2 * lean; speak(c.a, T0, 16.2, 18.3);
     glide(cam, k, [-1.65, 1.5, -1.3], [-1.4, 1.52, -1.05], [-.35, 1.55, 1.15], [-.38, 1.58, 1.15], V3(-.45, 1.65, 1.05)); rainUpd(c, T0, cam); } };
 } }));
@@ -6851,11 +6854,11 @@ function makCast() { const scene = makHouse(), c = { scene }; c.a = arif(1); c.m
 const seatOf = (c, i) => c.scene.seats[i];
 /** everyone at the table; o.eat: Arif eats (a spoonful every ~2.4 s); o.free: people the shot poses itself */
 function poseTable(c, T0, o = {}) { const fr = o.free || [];
-  [[c.z, MS.Z], [c.a, MS.A], [c.m, MS.M]].forEach(([p, i]) => { if (fr.includes(p)) return; const s = seatOf(c, i); seat6(p, s[0], s[1], s[2], CHAIR_TOP); sitLife(p, T0); });
-  if (!fr.includes(c.z)) { P.brows(c.z, -.35); c.z.parts.head.rotation.x += .2; reach(c.z, 'armL', LW(c.z, .1, .78, .3)); reach(c.z, 'armR', LW(c.z, -.1, .78, .3)); }
-  if (!fr.includes(c.m)) { reach(c.m, 'armL', LW(c.m, .14, .82, .28)); reach(c.m, 'armR', LW(c.m, -.12, .8, .3)); P.brows(c.m, .5); }
-  if (!fr.includes(c.a)) { const a = c.a; smirk(a, .7); P.brows(a, .2); reach(a, 'armL', LW(a, .16, .8, .36));
-    const cyc = o.eat ? (T0 * .42) % 1 : 0, up = o.eat ? Math.sin(PI * clamp(cyc / .5)) : 0, plate = V3(.05, .84, -.88), mouth = FACE(a).add(V3(0, -.12, .12)), hp = plate.clone().lerp(mouth, up);
+  [[c.z, MS.Z], [c.a, MS.A], [c.m, MS.M]].forEach(([p, i]) => { if (fr.includes(p)) return; const s = seatOf(c, i); seat6(p, s[0] + (p === c.m ? .05 : p === c.z ? -.05 : 0), s[1], s[2], CHAIR_TOP); sitLife(p, T0); });
+  if (!fr.includes(c.z)) { P.brows(c.z, -.35); c.z.parts.head.rotation.x += .2; reach(c.z, 'armL', LW(c.z, .1, .78, .3)); reach(c.z, 'armR', LW(c.z, -.06, .78, .3)); }
+  if (!fr.includes(c.m)) { reach(c.m, 'armL', LW(c.m, .08, .82, .28)); reach(c.m, 'armR', LW(c.m, -.12, .8, .3)); P.brows(c.m, .5); }
+  if (!fr.includes(c.a)) { const a = c.a; smirk(a, .7); P.brows(a, .2); reach(a, 'armL', LW(a, .1, .8, .36));
+    const cyc = o.eat ? (T0 * .42) % 1 : 0, up = o.eat ? Math.sin(PI * clamp(cyc / .5)) : 0, plate = V3(.0, .84, -.86), mouth = FACE(a).add(V3(0, -.12, .12)), hp = plate.clone().lerp(mouth, up);
     holdObj(a, 'armR', hp, c.spoon); c.spoon.rotation.set(-.3 - .8 * up, a.rotation.y, 0); if (o.eat) lookAt(a, plate.clone().lerp(V3(MDIN[0], 1.6, MDIN[1]), .4 + .6 * up), .6); }
   if (!fr.includes(c.d)) { P.reset(c.d); at(c.d, MDIN[0], MDIN[1], yawTo2(MDIN, 0, -1.45)); stand(c.d, T0, { sway: .3 }); P.brows(c.d, -.25); } }
 const laughA = (a, T0, t0, t1, amt = 1) => { const u = (T0 > t0 && T0 < t1) ? Math.sin(PI * clamp((T0 - t0) / (t1 - t0))) : 0; if (u > 0) laugh(a, T0, 0, .6 * u * amt); };
@@ -6886,7 +6889,7 @@ S(st => ({ caption: 'Alaaa…<br>aku pinjam je.', noSafe: true, cine: { fstop: 1
 // 19. "Duit kau… duit keluarga jugak, kan Mak?" — he turns to Mak; she's already smiling
 S(st => ({ caption: 'Duit kau…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Duit kau…'], [75.7, 'Duit keluarga jugak…<br>kan Mak?']]); poseTable(c, T0); const a = c.a, m = c.m; speak(a, T0, 74.3, 77.2); smirk(a, .9);
-    lookAt(a, hd5(c.d).lerp(hd5(m), es(T0, 75.6, .6)), .9); a.rotation.y += .35 * es(T0, 75.6, .6); lookAt(m, hd5(a), .7); smirk(m, .6);
+    lookAt(a, hd5(c.d).lerp(hd5(m), es(T0, 75.6, .6)), .9); a.rotation.y += .25 * es(T0, 75.6, .6); a.updateMatrixWorld(true); reach(a, 'armR', LW(a, -.18, .8, .32)); lookAt(m, hd5(a), .7); smirk(m, .6);
     const M = FACE(a).lerp(FACE(m), .5); glide(cam, k, [M.x - .1, 1.12, .55], [M.x - .02, 1.14, .38], [M.x, 1.15, -1.45], [M.x, 1.17, -1.45], M); } };
 } }));
 // 20. "Mak angguk." — Mak, close: two slow nods
@@ -6926,8 +6929,8 @@ S(st => ({ caption: 'Arif…', noSafe: true, cine: { fstop: 1.5, bokehBoost: 3 }
 // 26. "Arif hulur sekeping surat." — he draws a folded letter from his shirt, opens it, slides it across to her
 S(st => ({ caption: 'Arif hulur…<br>sekeping surat.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseTable(c, T0); const a = c.a, z = c.z, L = c.letter; L.visible = true; smirk(a, .85); lookAt(a, hd5(z), .7); lookAt(z, L.position, .7);
-    const u1 = es(T0, 98.3, 1.0), u2 = es(T0, 99.6, 1.4), P0 = LW(a, .1, 1.25, .16), P1 = LW(a, .0, 1.0, .4), P2 = V3(-.45, .79, -.9);
-    const hp = u2 > 0 ? P1.clone().lerp(P2, u2).add(V3(0, .06 * Math.sin(PI * u2), 0)) : P0.clone().lerp(P1, u1); holdObj(a, 'armR', hp, L); L.position.copy(hp); L.rotation.set(-PI / 2 * (u1 * .5 + u2 * .5), a.rotation.y - .3 * u2, 0);
+    const u1 = es(T0, 98.3, 1.0), u2 = es(T0, 99.6, 1.4), P0 = LW(a, .08, 1.25, .16), P1 = LW(a, .06, 1.0, .4), P2 = V3(-.22, .79, -.76);
+    const hp = u2 > 0 ? P1.clone().lerp(P2, u2).add(V3(0, .06 * Math.sin(PI * u2), 0)) : P0.clone().lerp(P1, u1); holdObj(a, 'armL', hp, L); L.position.copy(hp); L.rotation.set(-PI / 2 * (u1 * .5 + u2 * .5), a.rotation.y - .3 * u2, 0);
     glide(cam, k, [-.9, 1.25, .2], [-.75, 1.15, .05], [-.2, .95, -1.0], [-.35, .88, -.95], V3(-.3, .9, -.95)); } };
 } }));
 // 27. "Ini surat bank, Izzah. Tengok nama dia." — the letter in her hands: NOTIS TUNTUTAN HUTANG · Encik Izzuddin · RM850,000 · SEGERA
@@ -6954,8 +6957,8 @@ S(st => ({ caption: 'Tapi Mak… terus percaya.', noSafe: true, cine: { fstop: 2
 // 30. "Hah! Tengok Izzah, tengok. Laki kau ni penipu!" — Mak on her feet, the letter shaking in one hand, the other pointing at me
 S(st => ({ caption: 'Hah!', noSafe: true, cine: { fstop: 1.5, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Hah!'], [110.4, 'Tengok Izzah, tengok.'], [112.3, 'Laki kau ni… penipu!']]); poseTable(c, T0, { free: [c.m] }); const m = c.m, s = seatOf(c, MS.M), L = c.letter; L.visible = true;
-    P.reset(m); at(m, s[0] + .1, s[1] + .12, 0); stand(m, T0, { arms: true }); speak(m, T0, 109.6, 114.0); P.brows(m, .95); lookAt(m, hd5(c.z).lerp(hd5(c.d), es(T0, 112.2, .4)), .85); m.rotation.y += -.35 * (1 - es(T0, 112.2, .4)) + .1;
-    const hp = LW(m, -.25, 1.42 + .03 * Math.sin(T0 * 14), .35); reach(m, 'armL', hp); L.position.copy(hp).add(V3(0, .1, 0)); L.lookAt(FACE(c.z)); L.rotateZ(.15 * Math.sin(T0 * 14));
+    P.reset(m); at(m, s[0] + .28, s[1] + .12, 0); stand(m, T0, { arms: true }); speak(m, T0, 109.6, 114.0); P.brows(m, .95); lookAt(m, hd5(c.z).lerp(hd5(c.d), es(T0, 112.2, .4)), .85); m.rotation.y += -.35 * (1 - es(T0, 112.2, .4)) + .1;
+    const hp = LW(m, -.12, 1.42 + .03 * Math.sin(T0 * 14), .35); reach(m, 'armL', hp); L.position.copy(hp).add(V3(0, .1, 0)); L.lookAt(FACE(c.z)); L.rotateZ(.15 * Math.sin(T0 * 14));
     reach(m, 'armR', LW(m, .1, 1.35, .55).lerp(LW(m, -.05, 1.45, .6), es(T0, 112.2, .3)));
     closeCam3(cam, m, k, { d0: 1.9, d1: 1.6, side: .45, up: -.1, drop: .2 }); } };
 } }));
@@ -6983,7 +6986,7 @@ S(st => ({ caption: 'Lambat, Din.', noSafe: true, cine: { fstop: 1.1, bokehBoost
 } }));
 
 // ================= Episod 3: that night, in the rain (the cold open returns), and midnight =================
-function poseMakDoor(c, T0, o = {}) { const m = c.m; m.visible = true; P.reset(m); at(m, RN.MD[0], RN.MD[1], o.ry ?? 0); stand(m, T0, { arms: true }); P.brows(m, o.brow ?? .8);
+function poseMakDoor(c, T0, o = {}) { const m = c.m; m.visible = true; P.reset(m); at(m, (o.at || RN.MD)[0], (o.at || RN.MD)[1], o.ry ?? 0); stand(m, T0, { arms: true }); P.brows(m, o.brow ?? .8);
   if (!o.arms) { reach(m, 'armL', LW(m, .15, 1.08, .2)); reach(m, 'armR', LW(m, -.15, 1.07, .21)); } if (o.look) lookAt(m, o.look, .8); }
 /** the car leaving: x along the road (+x) as a function of time; it hits the puddle by me at HIT */
 const HIT = 167.75, carX = T0 => T0 < 165.5 ? RN.CAR[0] : RN.CAR[0] + 4 * Math.pow(T0 - 165.5, 2) * (T0 < HIT ? 1 : 0) + (T0 >= HIT ? 4 * Math.pow(HIT - 165.5, 2) + 18 * (T0 - HIT) : 0);
@@ -7004,8 +7007,8 @@ S(st => ({ caption: 'Izzah…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3,
 } }));
 // 37. "Dan Izzah masuk." — over my shoulder through the gate and the rain: she turns and goes in, head down
 S(st => ({ caption: 'Dan Izzah… masuk.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(30);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { look: V3(-.4, 1.4, -4.0), down: 0 }); poseMakDoor(c, T0, { look: hd5(c.d) });
-    c.z.visible = true; const w = walkPath(c.z, T0, 137.1, [[-.3, -4.0], [-.75, -4.15], [-.9, -4.6]], .5); c.z.parts.head.rotation.x += .25; P.brows(c.z, -.7); if (w.s > .7) c.z.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { look: V3(-.4, 1.4, -4.0), down: 0 }); poseMakDoor(c, T0, { look: hd5(c.d), at: [-1.5, -3.95], ry: .35 });
+    c.z.visible = true; const w = walkPath(c.z, T0, 137.1, [[-.2, -3.95], [-.4, -4.3], [-.8, -4.5], [-.9, -4.8]], .5); c.z.parts.head.rotation.x += .25; P.brows(c.z, -.7); if (w.s > .7) c.z.visible = false;
     const D = FACE(c.d); glide(cam, k, [D.x + .45, D.y + .05, D.z + .9], [D.x + .38, D.y + .02, D.z + .75], [-.6, 1.3, -4.0], [-.75, 1.3, -4.1], V3(-.6, 1.3, -4.0)); rainUpd(c, T0, cam); } };
 } }));
 // 38. "Dia cuma tengok aku dari tingkap." — her window: the warm room, the lace, her face behind the glass; a slow push in through the rain
@@ -7017,7 +7020,7 @@ S(st => ({ caption: 'Dia cuma tengok aku…<br>dari tingkap.', noSafe: true, cin
 // 39. "Kat pagar… Arif bisik." — the cold open again: Arif under his umbrella steps up beside me and leans in
 S(st => ({ caption: 'Kat pagar…<br>Arif bisik.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { down: .12 });
-    const u = es(T0, 142.4, 2.0), ap = [lerp(-.3, RN.A[0], u), lerp(-1.2, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d) }); if (u < .98) walkBy(c.a, u * 2.5, .3, 1);
+    const u = es(T0, 142.4, 2.0), ap = [lerp(.6, RN.A[0], u), lerp(-1.0, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d), walk: u < .98 ? u * 2.5 : null });
     const lean = es(T0, 144.3, .8); c.a.parts.torso.rotation.x += .22 * lean; c.a.parts.head.rotation.z += -.15 * lean; c.a.rotation.y += .2 * lean;
     glide(cam, k, [-2.1, 1.5, -1.2], [-1.85, 1.52, -.95], [-.35, 1.5, 1.0], [-.38, 1.55, 1.15], V3(-.45, 1.65, 1.05)); rainUpd(c, T0, cam); } };
 } }));
@@ -7035,26 +7038,26 @@ S(st => ({ caption: 'Semalam…', noSafe: true, cine: { fstop: 1.2, bokehBoost: 
 // 42. "Dia tunjuk gambar." — Arif raises his phone to my face; its light on my wet skin
 S(st => ({ caption: 'Dia tunjuk gambar.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .8 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32), ph = phone5(shareTex(), .6); scene.add(ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseDin(c, T0, { down: 0, brow: -.6 }); poseArif(c, T0, { look: hd5(c.d), smirk: 1 }); const u = es(T0, 151.6, .9);
-    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.15 + .1 * u, lerp(1.0, 1.5, u), lerp(.3, .45, u), FACE(c.d)); lookAt(c.d, ph.position, .9 * u); ph.light.intensity = .3 + .5 * u;
+    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.12 + .1 * u, lerp(1.0, 1.48, u), lerp(.3, .36, u), FACE(c.d)); lookAt(c.d, ph.position, .9 * u); ph.light.intensity = .3 + .5 * u;
     const M = FACE(c.d).lerp(FACE(c.a), .5); glide(cam, k, [M.x + .7, M.y - .1, M.z - 2.6], [M.x + .55, M.y - .08, M.z - 2.3], M.toArray(), M.clone().add(V3(0, -.05, 0)).toArray(), M); rainUpd(c, T0, cam); } };
 } }));
 // 43. "Surat pindah saham. 51 peratus. Syarikat aku." — the screen, filling the frame: a photo of the share transfer, 51%, Izzah's signature
 S(st => ({ caption: 'Surat pindah saham.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(28), ph = phone5(shareTex(), .6); scene.add(ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Surat pindah saham.'], [155.4, '51 peratus…'], [157.1, '51 peratus…<br>syarikat aku.']]); poseDin(c, T0); poseArif(c, T0, { look: hd5(c.d) });
-    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.05, 1.5, .45, FACE(c.d)); ph.updateMatrixWorld(true);
+    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.02, 1.48, .36, FACE(c.d)); ph.updateMatrixWorld(true);
     const u = glideE(k), C = ph.localToWorld(V3(0, lerp(.02, .0, u), 0)), N = ph.localToWorld(V3(0, 0, 1)).sub(ph.getWorldPosition(V3())).normalize();
     cam6(cam, C.clone().addScaledVector(N, lerp(.3, .17, u)), C, C); rainUpd(c, T0, cam); } };
 } }));
 // 44. "Isnin ni… aku duduk kerusi kau." — Arif, close: then two pats on my cheek
 S(st => ({ caption: 'Isnin ni…', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3.2, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Isnin ni…'], [161.2, 'Aku duduk…<br>kerusi kau.']]); poseDin(c, T0, { brow: -.6, look: hd5(c.a), lk: .5 }); poseArif(c, T0, { look: hd5(c.d), smirk: 1.1 }); speak(c.a, T0, 159.6, 163.0); P.brows(c.a, .55);
-    const pat = Math.max(0, Math.sin((T0 - 162.4) * 10)) * (T0 > 162.4 && T0 < 163.1 ? 1 : 0), reachU = es(T0, 162.0, .4); c.d.updateMatrixWorld(true); reach(c.a, 'armR', LW(c.a, -.18, .95, .12).lerp(LW(c.d, .2, 1.58, .12 - .03 * pat), reachU)); c.d.parts.head.rotation.z += -.04 * pat;
+    const pat = Math.max(0, Math.sin((T0 - 162.4) * 10)) * (T0 > 162.4 && T0 < 163.1 ? 1 : 0), reachU = es(T0, 162.0, .4); c.d.updateMatrixWorld(true); reach(c.a, 'armR', LW(c.a, -.18, .95, .12).lerp(LW(c.d, .28, 1.55, .1 - .03 * pat), reachU)); c.d.parts.head.rotation.z += -.04 * pat;
     { const A = FACE(c.a), M = A.clone().lerp(FACE(c.d), .45); glide(cam, k, [M.x + 1.1, M.y - .1, M.z - 2.6], [M.x + .95, M.y - .08, M.z - 2.35], M.toArray(), M.toArray(), A); } rainUpd(c, T0, cam); } };
 } }));
 // 45. "Arif masuk kereta." — he walks off to the BMW, umbrella over him, not looking back
 S(st => ({ caption: 'Arif masuk kereta.', noSafe: true, cine: { fstop: 2.2, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { down: .2 }); const a = c.a; a.visible = c.umb.visible = true;
-    walkPath(a, T0, 163.3, [[RN.A[0], RN.A[1]], [-1.4, 1.75], [-3.4, 1.15]], .95); smirk(a, .8); const gp = LW(a, .12, 1.12, .22); holdObj(a, 'armL', gp, c.umb); c.umb.position.copy(gp); c.umb.rotation.set(0, 0, -.12);
+    walkPath(a, T0, 163.3, [[RN.A[0], RN.A[1]], [-1.4, 1.95], [-3.4, 1.15]], .95); smirk(a, .8); const gp = LW(a, .12, 1.12, .22); holdObj(a, 'armL', gp, c.umb); c.umb.position.copy(gp); c.umb.rotation.set(0, 0, -.12);
     glide(cam, k, [2.4, 1.3, 4.3], [2.0, 1.3, 3.9], [-1.2, 1.2, 1.4], [-2.3, 1.2, 1.5], a.getWorldPosition(V3()).add(V3(0, 1.4, 0))); rainUpd(c, T0, cam); } };
 } }));
 // 46. "Lalu sebelah aku." — low behind me: the BMW's headlamps snap on, it pulls out

@@ -127,6 +127,8 @@ Use this for every new drama episode script.
 - **Textures:** use the hand-painted texture painters in `studio3d/tex_recipe.js` (`PR.planksHD`, `beamHD`, `stoneHD`, `cobbleHD`,
   `roofHD`, `grassHD`, `facadeHD`, `plasterHD`; MIT, from mromidev/claude-animated-shorts) on floors, wood, walls, roofs, paving and
   house fronts, not flat colours. See `texOn`/`homeTex`/`hallTex` in `videos3d/26-menantu-yang-dihina-2/kit2.js` for how to apply them.
+- **Characters never pass through each other** (user, from Menantu Ep3). Whispers, cheek pats, hand-overs and people sitting side by
+  side keep a real gap between heads, bodies and arms. Check every shot with the collision probe, not only by eye.
 - **Seated characters sit ON the seat, never sunk into it.** Pass the real cushion top to `seat6(p, x, z, ry, top)` (sofa .55,
   banquet chair .48), and check every sitting shot in the QC stills (thighs on top of the cushion, no hips inside it).
 - **No "woo woo woo" sounds, ever.** That means:

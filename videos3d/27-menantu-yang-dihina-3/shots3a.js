@@ -2,7 +2,7 @@
 // Cinematic rules for this episode: every camera move glides (smootherstep blended with linear, no stops mid-shot), shallow
 // focus on the speaker, one subject per shot, cuts in the voice pauses. The grade is done in final.sh (teal shadows, warm skin).
 const SOFA_TOP = .55, CHAIR_TOP = .50;
-const RN = { D: [-.6, 1.05], M: [-.6, -.72], A: [-.12, 1.28], MD: [-.9, -3.85], IW: [2.0, -4.95], CAR: [-4.6, 2.1] };
+const RN = { D: [-.6, 1.05], M: [-.6, -.72], A: [0.0, 1.5], MD: [-.9, -3.85], IW: [2.0, -4.95], CAR: [-4.6, 2.1] };
 const smoo = k => k * k * k * (k * (k * 6 - 15) + 10);
 const glideE = k => lerp(k, smoo(k), .6);
 /** a gliding camera: position p0 -> p1 and look l0 -> l1 over the shot, focus on f (default the look point) */
@@ -16,7 +16,7 @@ function rainCast(o = {}) { const scene = rainNight(o), c = { scene }; c.d = din
 function poseDin(c, T0, o = {}) { const d = c.d, p = o.at || RN.D; P.reset(d); at(d, p[0], p[1], o.ry ?? PI); stand(d, T0, { sway: .25 }); P.brows(d, o.brow ?? -.45);
   d.parts.head.rotation.x += o.down ?? .08; d.parts.torso.rotation.x += .05; d.position.x += Math.sin(T0 * 23) * .0015; if (o.look) lookAt(d, o.look, o.lk ?? .8); }
 /** Arif dry under his umbrella beside me */
-function poseArif(c, T0, o = {}) { const a = c.a, p = o.at || RN.A; a.visible = c.umb.visible = true; P.reset(a); at(a, p[0], p[1], o.ry ?? yawTo2(p, RN.D[0], RN.D[1])); stand(a, T0, { sway: .3, arms: true }); smirk(a, o.smirk ?? .7); P.brows(a, .25);
+function poseArif(c, T0, o = {}) { const a = c.a, p = o.at || RN.A; a.visible = c.umb.visible = true; P.reset(a); at(a, p[0], p[1], o.ry ?? yawTo2(p, RN.D[0], RN.D[1])); stand(a, T0, { sway: .3, arms: true }); if (o.walk != null) walkBy(a, o.walk, .3, 1); smirk(a, o.smirk ?? .7); P.brows(a, .25);
   const gp = LW(a, .12, 1.12, .22); holdObj(a, 'armL', gp, c.umb); c.umb.rotation.set(0, 0, -.12); c.umb.position.copy(gp); reach(a, 'armR', LW(a, -.18, .95, .12)); if (o.look) lookAt(a, o.look, .8); }
 function rainUpd(c, T0, cam) { c.scene.rain.update(T0, { cam }); if (cam) { if (!c.fill) { c.fill = new T.PointLight(0xd8e0ff, 1.6, 3.5, 2); c.scene.add(c.fill); } c.fill.position.copy(cam.position).add(V3(0, .35, 0)); } }
 /** close shots: never nearer than a head-and-shoulders in 9:16 */
@@ -55,7 +55,7 @@ S(st => ({ caption: 'Keluar!', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3, 
 // 4. "Dan sebelum aku keluar pagar tu… Arif bisik satu benda." — Arif comes up under his umbrella, dry, and leans to my ear
 S(st => ({ caption: 'Dan sebelum aku keluar pagar tu…', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Dan sebelum aku keluar pagar tu…'], [15.6, 'Arif bisik…<br>satu benda.']]); poseDin(c, T0, { down: .15 });
-    const u = es(T0, 12.3, 2.6), ap = [lerp(.9, RN.A[0], u), lerp(-.3, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d) }); if (u < .98) walkBy(c.a, u * 2.2, .3, 1);
+    const u = es(T0, 12.3, 2.6), ap = [lerp(.9, RN.A[0], u), lerp(-.3, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d), walk: u < .98 ? u * 2.2 : null });
     const lean = es(T0, 15.2, .8); c.a.parts.torso.rotation.x += .22 * lean; c.a.parts.head.rotation.z += -.15 * lean; c.a.rotation.y += .2 * lean; speak(c.a, T0, 16.2, 18.3);
     glide(cam, k, [-1.65, 1.5, -1.3], [-1.4, 1.52, -1.05], [-.35, 1.55, 1.15], [-.38, 1.58, 1.15], V3(-.45, 1.65, 1.05)); rainUpd(c, T0, cam); } };
 } }));

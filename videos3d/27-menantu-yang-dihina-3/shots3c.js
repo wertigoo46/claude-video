@@ -1,5 +1,5 @@
 // ================= Episod 3: that night, in the rain (the cold open returns), and midnight =================
-function poseMakDoor(c, T0, o = {}) { const m = c.m; m.visible = true; P.reset(m); at(m, RN.MD[0], RN.MD[1], o.ry ?? 0); stand(m, T0, { arms: true }); P.brows(m, o.brow ?? .8);
+function poseMakDoor(c, T0, o = {}) { const m = c.m; m.visible = true; P.reset(m); at(m, (o.at || RN.MD)[0], (o.at || RN.MD)[1], o.ry ?? 0); stand(m, T0, { arms: true }); P.brows(m, o.brow ?? .8);
   if (!o.arms) { reach(m, 'armL', LW(m, .15, 1.08, .2)); reach(m, 'armR', LW(m, -.15, 1.07, .21)); } if (o.look) lookAt(m, o.look, .8); }
 /** the car leaving: x along the road (+x) as a function of time; it hits the puddle by me at HIT */
 const HIT = 167.75, carX = T0 => T0 < 165.5 ? RN.CAR[0] : RN.CAR[0] + 4 * Math.pow(T0 - 165.5, 2) * (T0 < HIT ? 1 : 0) + (T0 >= HIT ? 4 * Math.pow(HIT - 165.5, 2) + 18 * (T0 - HIT) : 0);
@@ -20,8 +20,8 @@ S(st => ({ caption: 'Izzah…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3,
 } }));
 // 37. "Dan Izzah masuk." — over my shoulder through the gate and the rain: she turns and goes in, head down
 S(st => ({ caption: 'Dan Izzah… masuk.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(30);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { look: V3(-.4, 1.4, -4.0), down: 0 }); poseMakDoor(c, T0, { look: hd5(c.d) });
-    c.z.visible = true; const w = walkPath(c.z, T0, 137.1, [[-.3, -4.0], [-.75, -4.15], [-.9, -4.6]], .5); c.z.parts.head.rotation.x += .25; P.brows(c.z, -.7); if (w.s > .7) c.z.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { look: V3(-.4, 1.4, -4.0), down: 0 }); poseMakDoor(c, T0, { look: hd5(c.d), at: [-1.5, -3.95], ry: .35 });
+    c.z.visible = true; const w = walkPath(c.z, T0, 137.1, [[-.2, -3.95], [-.4, -4.3], [-.8, -4.5], [-.9, -4.8]], .5); c.z.parts.head.rotation.x += .25; P.brows(c.z, -.7); if (w.s > .7) c.z.visible = false;
     const D = FACE(c.d); glide(cam, k, [D.x + .45, D.y + .05, D.z + .9], [D.x + .38, D.y + .02, D.z + .75], [-.6, 1.3, -4.0], [-.75, 1.3, -4.1], V3(-.6, 1.3, -4.0)); rainUpd(c, T0, cam); } };
 } }));
 // 38. "Dia cuma tengok aku dari tingkap." — her window: the warm room, the lace, her face behind the glass; a slow push in through the rain
@@ -33,7 +33,7 @@ S(st => ({ caption: 'Dia cuma tengok aku…<br>dari tingkap.', noSafe: true, cin
 // 39. "Kat pagar… Arif bisik." — the cold open again: Arif under his umbrella steps up beside me and leans in
 S(st => ({ caption: 'Kat pagar…<br>Arif bisik.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { down: .12 });
-    const u = es(T0, 142.4, 2.0), ap = [lerp(-.3, RN.A[0], u), lerp(-1.2, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d) }); if (u < .98) walkBy(c.a, u * 2.5, .3, 1);
+    const u = es(T0, 142.4, 2.0), ap = [lerp(.6, RN.A[0], u), lerp(-1.0, RN.A[1], u)]; poseArif(c, T0, { at: ap, look: hd5(c.d), walk: u < .98 ? u * 2.5 : null });
     const lean = es(T0, 144.3, .8); c.a.parts.torso.rotation.x += .22 * lean; c.a.parts.head.rotation.z += -.15 * lean; c.a.rotation.y += .2 * lean;
     glide(cam, k, [-2.1, 1.5, -1.2], [-1.85, 1.52, -.95], [-.35, 1.5, 1.0], [-.38, 1.55, 1.15], V3(-.45, 1.65, 1.05)); rainUpd(c, T0, cam); } };
 } }));
@@ -51,26 +51,26 @@ S(st => ({ caption: 'Semalam…', noSafe: true, cine: { fstop: 1.2, bokehBoost: 
 // 42. "Dia tunjuk gambar." — Arif raises his phone to my face; its light on my wet skin
 S(st => ({ caption: 'Dia tunjuk gambar.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .8 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32), ph = phone5(shareTex(), .6); scene.add(ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseDin(c, T0, { down: 0, brow: -.6 }); poseArif(c, T0, { look: hd5(c.d), smirk: 1 }); const u = es(T0, 151.6, .9);
-    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.15 + .1 * u, lerp(1.0, 1.5, u), lerp(.3, .45, u), FACE(c.d)); lookAt(c.d, ph.position, .9 * u); ph.light.intensity = .3 + .5 * u;
+    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.12 + .1 * u, lerp(1.0, 1.48, u), lerp(.3, .36, u), FACE(c.d)); lookAt(c.d, ph.position, .9 * u); ph.light.intensity = .3 + .5 * u;
     const M = FACE(c.d).lerp(FACE(c.a), .5); glide(cam, k, [M.x + .7, M.y - .1, M.z - 2.6], [M.x + .55, M.y - .08, M.z - 2.3], M.toArray(), M.clone().add(V3(0, -.05, 0)).toArray(), M); rainUpd(c, T0, cam); } };
 } }));
 // 43. "Surat pindah saham. 51 peratus. Syarikat aku." — the screen, filling the frame: a photo of the share transfer, 51%, Izzah's signature
 S(st => ({ caption: 'Surat pindah saham.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(28), ph = phone5(shareTex(), .6); scene.add(ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Surat pindah saham.'], [155.4, '51 peratus…'], [157.1, '51 peratus…<br>syarikat aku.']]); poseDin(c, T0); poseArif(c, T0, { look: hd5(c.d) });
-    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.05, 1.5, .45, FACE(c.d)); ph.updateMatrixWorld(true);
+    c.a.updateMatrixWorld(true); holdPhone(c.a, ph, -.02, 1.48, .36, FACE(c.d)); ph.updateMatrixWorld(true);
     const u = glideE(k), C = ph.localToWorld(V3(0, lerp(.02, .0, u), 0)), N = ph.localToWorld(V3(0, 0, 1)).sub(ph.getWorldPosition(V3())).normalize();
     cam6(cam, C.clone().addScaledVector(N, lerp(.3, .17, u)), C, C); rainUpd(c, T0, cam); } };
 } }));
 // 44. "Isnin ni… aku duduk kerusi kau." — Arif, close: then two pats on my cheek
 S(st => ({ caption: 'Isnin ni…', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3.2, bloom: .6 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Isnin ni…'], [161.2, 'Aku duduk…<br>kerusi kau.']]); poseDin(c, T0, { brow: -.6, look: hd5(c.a), lk: .5 }); poseArif(c, T0, { look: hd5(c.d), smirk: 1.1 }); speak(c.a, T0, 159.6, 163.0); P.brows(c.a, .55);
-    const pat = Math.max(0, Math.sin((T0 - 162.4) * 10)) * (T0 > 162.4 && T0 < 163.1 ? 1 : 0), reachU = es(T0, 162.0, .4); c.d.updateMatrixWorld(true); reach(c.a, 'armR', LW(c.a, -.18, .95, .12).lerp(LW(c.d, .2, 1.58, .12 - .03 * pat), reachU)); c.d.parts.head.rotation.z += -.04 * pat;
+    const pat = Math.max(0, Math.sin((T0 - 162.4) * 10)) * (T0 > 162.4 && T0 < 163.1 ? 1 : 0), reachU = es(T0, 162.0, .4); c.d.updateMatrixWorld(true); reach(c.a, 'armR', LW(c.a, -.18, .95, .12).lerp(LW(c.d, .28, 1.55, .1 - .03 * pat), reachU)); c.d.parts.head.rotation.z += -.04 * pat;
     { const A = FACE(c.a), M = A.clone().lerp(FACE(c.d), .45); glide(cam, k, [M.x + 1.1, M.y - .1, M.z - 2.6], [M.x + .95, M.y - .08, M.z - 2.35], M.toArray(), M.toArray(), A); } rainUpd(c, T0, cam); } };
 } }));
 // 45. "Arif masuk kereta." — he walks off to the BMW, umbrella over him, not looking back
 S(st => ({ caption: 'Arif masuk kereta.', noSafe: true, cine: { fstop: 2.2, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; c.bag.position.set(-.3, .12, 1.5); poseDin(c, T0, { down: .2 }); const a = c.a; a.visible = c.umb.visible = true;
-    walkPath(a, T0, 163.3, [[RN.A[0], RN.A[1]], [-1.4, 1.75], [-3.4, 1.15]], .95); smirk(a, .8); const gp = LW(a, .12, 1.12, .22); holdObj(a, 'armL', gp, c.umb); c.umb.position.copy(gp); c.umb.rotation.set(0, 0, -.12);
+    walkPath(a, T0, 163.3, [[RN.A[0], RN.A[1]], [-1.4, 1.95], [-3.4, 1.15]], .95); smirk(a, .8); const gp = LW(a, .12, 1.12, .22); holdObj(a, 'armL', gp, c.umb); c.umb.position.copy(gp); c.umb.rotation.set(0, 0, -.12);
     glide(cam, k, [2.4, 1.3, 4.3], [2.0, 1.3, 3.9], [-1.2, 1.2, 1.4], [-2.3, 1.2, 1.5], a.getWorldPosition(V3()).add(V3(0, 1.4, 0))); rainUpd(c, T0, cam); } };
 } }));
 // 46. "Lalu sebelah aku." — low behind me: the BMW's headlamps snap on, it pulls out

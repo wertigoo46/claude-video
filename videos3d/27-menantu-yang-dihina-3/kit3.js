@@ -174,7 +174,7 @@ function makHouse() {
   const tb = new T.Group(); tb.position.set(0, 0, -.6); scene.add(tb); scene.table = tb;
   tb.add(box(1.8, .04, 1.0, 0x6a4a32, 0, .74, 0, { roughness: .4 })); const tg = new T.Mesh(new T.BoxGeometry(1.9, .015, 1.1), new T.MeshStandardMaterial({ color: 0xbfd8d0, transparent: true, opacity: .35, roughness: .02, metalness: .4 })); tg.position.y = .77; tb.add(tg);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) tb.add(box(.06, .72, .06, 0x6a4a32, sx * .82, .36, sz * .42));
-  const CH = [[-.55, -.85, 0], [.0, -.85, 0], [.55, -.85, 0], [-.55, .85, PI], [.55, .85, PI], [-1.2, 0, PI / 2]];
+  const CH = [[-.66, -.85, 0], [.0, -.85, 0], [.66, -.85, 0], [-.55, .85, PI], [.55, .85, PI], [-1.2, 0, PI / 2]];
   CH.forEach(([x, z, ry]) => { const c = new T.Group(); c.position.set(x, 0, z - .6); c.rotation.y = ry; scene.add(c); c.add(box(.44, .05, .44, 0x6a4a32, 0, .45, 0)); c.add(box(.44, .55, .05, 0x6a4a32, 0, .72, -.2)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) c.add(box(.04, .45, .04, 0x6a4a32, sx * .19, .225, sz * .19)); c.add(box(.4, .03, .4, 0xb8742a, 0, .485, 0)); });
   scene.seats = CH.map(([x, z, ry]) => [x, z - .6, ry]);
   const F = [[-.3, .22, 0xb8321a], [.05, .12, 0x4a8a2a], [.45, -.12, 0xd89a3a], [-.1, -.28, 0x8a3a1a], [.6, .2, 0xc8a050]]; F.forEach(([x, z, col], i) => { const d = dish(0, i === 4 ? .07 : .11, col); d.position.set(x, .78, z); tb.add(d); });

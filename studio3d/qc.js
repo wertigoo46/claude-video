@@ -3,7 +3,7 @@
    renderer does, and asks the page's window.KAZ_QC(shot) probe (see qcprobe.js) how deep any arm,
    hand or forearm sinks into a torso, head, leg, the other arm, another person or a solid prop.
 
-   node studio3d/qc.js <project-dir> [--step 2] [--shots 3,4] [--tol 0.006] [--size 270x480]
+   node studio3d/qc.js <project-dir> [--between] [--step 2] [--shots 3,4] [--tol 0.006] [--size 270x480]
    Prints one line per shot (worst depth, when and what) and exits 1 when anything is over --tol. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const args = process.argv.slice(2);
@@ -43,7 +43,8 @@ const srv = http.createServer((q, r) => {
     }
     if (n > 1 && (n - 1) % step) { await page.evaluate(([s, f]) => window.KAZ_DRAW(s, f), [s, n - 1]); for (const h of await page.evaluate(s => window.KAZ_QC(s), s)) { const key = h.who + ' ' + h.what; if (!worst[key] || h.d > worst[key].d) worst[key] = { ...h, f: n - 1 }; } }
     await page.evaluate(s => window.KAZ_FREE(s), s);
-    const over = Object.entries(worst).filter(([, h]) => h.d > tol).sort((a, b) => b[1].d - a[1].d);
+    const SELF = /upper→torso|forearm\/hand→torso|arm[LR]→head|→legs|arm↔arm|→prop/; const between = flag('between', false);
+    const over = Object.entries(worst).filter(([k, h]) => h.d > tol && !(between && SELF.test(k))).sort((a, b) => b[1].d - a[1].d);
     if (over.length) bad++;
     console.log(`shot ${String(s).padStart(2)}: ${over.length ? 'FAIL' : 'ok  '}` + over.slice(0, 6).map(([k, h]) => `  ${k} ${(h.d * 100).toFixed(1)}cm @${(h.f / FPS).toFixed(2)}s`).join(''));
   }

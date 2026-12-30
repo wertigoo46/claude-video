@@ -7,11 +7,11 @@ function makCast() { const scene = makHouse(), c = { scene }; c.a = arif(1); c.m
 const seatOf = (c, i) => c.scene.seats[i];
 /** everyone at the table; o.eat: Arif eats (a spoonful every ~2.4 s); o.free: people the shot poses itself */
 function poseTable(c, T0, o = {}) { const fr = o.free || [];
-  [[c.z, MS.Z], [c.a, MS.A], [c.m, MS.M]].forEach(([p, i]) => { if (fr.includes(p)) return; const s = seatOf(c, i); seat6(p, s[0], s[1], s[2], CHAIR_TOP); sitLife(p, T0); });
-  if (!fr.includes(c.z)) { P.brows(c.z, -.35); c.z.parts.head.rotation.x += .2; reach(c.z, 'armL', LW(c.z, .1, .78, .3)); reach(c.z, 'armR', LW(c.z, -.1, .78, .3)); }
-  if (!fr.includes(c.m)) { reach(c.m, 'armL', LW(c.m, .14, .82, .28)); reach(c.m, 'armR', LW(c.m, -.12, .8, .3)); P.brows(c.m, .5); }
-  if (!fr.includes(c.a)) { const a = c.a; smirk(a, .7); P.brows(a, .2); reach(a, 'armL', LW(a, .16, .8, .36));
-    const cyc = o.eat ? (T0 * .42) % 1 : 0, up = o.eat ? Math.sin(PI * clamp(cyc / .5)) : 0, plate = V3(.05, .84, -.88), mouth = FACE(a).add(V3(0, -.12, .12)), hp = plate.clone().lerp(mouth, up);
+  [[c.z, MS.Z], [c.a, MS.A], [c.m, MS.M]].forEach(([p, i]) => { if (fr.includes(p)) return; const s = seatOf(c, i); seat6(p, s[0] + (p === c.m ? .05 : p === c.z ? -.05 : 0), s[1], s[2], CHAIR_TOP); sitLife(p, T0); });
+  if (!fr.includes(c.z)) { P.brows(c.z, -.35); c.z.parts.head.rotation.x += .2; reach(c.z, 'armL', LW(c.z, .1, .78, .3)); reach(c.z, 'armR', LW(c.z, -.06, .78, .3)); }
+  if (!fr.includes(c.m)) { reach(c.m, 'armL', LW(c.m, .08, .82, .28)); reach(c.m, 'armR', LW(c.m, -.12, .8, .3)); P.brows(c.m, .5); }
+  if (!fr.includes(c.a)) { const a = c.a; smirk(a, .7); P.brows(a, .2); reach(a, 'armL', LW(a, .1, .8, .36));
+    const cyc = o.eat ? (T0 * .42) % 1 : 0, up = o.eat ? Math.sin(PI * clamp(cyc / .5)) : 0, plate = V3(.0, .84, -.86), mouth = FACE(a).add(V3(0, -.12, .12)), hp = plate.clone().lerp(mouth, up);
     holdObj(a, 'armR', hp, c.spoon); c.spoon.rotation.set(-.3 - .8 * up, a.rotation.y, 0); if (o.eat) lookAt(a, plate.clone().lerp(V3(MDIN[0], 1.6, MDIN[1]), .4 + .6 * up), .6); }
   if (!fr.includes(c.d)) { P.reset(c.d); at(c.d, MDIN[0], MDIN[1], yawTo2(MDIN, 0, -1.45)); stand(c.d, T0, { sway: .3 }); P.brows(c.d, -.25); } }
 const laughA = (a, T0, t0, t1, amt = 1) => { const u = (T0 > t0 && T0 < t1) ? Math.sin(PI * clamp((T0 - t0) / (t1 - t0))) : 0; if (u > 0) laugh(a, T0, 0, .6 * u * amt); };
@@ -42,7 +42,7 @@ S(st => ({ caption: 'Alaaa…<br>aku pinjam je.', noSafe: true, cine: { fstop: 1
 // 19. "Duit kau… duit keluarga jugak, kan Mak?" — he turns to Mak; she's already smiling
 S(st => ({ caption: 'Duit kau…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Duit kau…'], [75.7, 'Duit keluarga jugak…<br>kan Mak?']]); poseTable(c, T0); const a = c.a, m = c.m; speak(a, T0, 74.3, 77.2); smirk(a, .9);
-    lookAt(a, hd5(c.d).lerp(hd5(m), es(T0, 75.6, .6)), .9); a.rotation.y += .35 * es(T0, 75.6, .6); lookAt(m, hd5(a), .7); smirk(m, .6);
+    lookAt(a, hd5(c.d).lerp(hd5(m), es(T0, 75.6, .6)), .9); a.rotation.y += .25 * es(T0, 75.6, .6); a.updateMatrixWorld(true); reach(a, 'armR', LW(a, -.18, .8, .32)); lookAt(m, hd5(a), .7); smirk(m, .6);
     const M = FACE(a).lerp(FACE(m), .5); glide(cam, k, [M.x - .1, 1.12, .55], [M.x - .02, 1.14, .38], [M.x, 1.15, -1.45], [M.x, 1.17, -1.45], M); } };
 } }));
 // 20. "Mak angguk." — Mak, close: two slow nods
@@ -82,8 +82,8 @@ S(st => ({ caption: 'Arif…', noSafe: true, cine: { fstop: 1.5, bokehBoost: 3 }
 // 26. "Arif hulur sekeping surat." — he draws a folded letter from his shirt, opens it, slides it across to her
 S(st => ({ caption: 'Arif hulur…<br>sekeping surat.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseTable(c, T0); const a = c.a, z = c.z, L = c.letter; L.visible = true; smirk(a, .85); lookAt(a, hd5(z), .7); lookAt(z, L.position, .7);
-    const u1 = es(T0, 98.3, 1.0), u2 = es(T0, 99.6, 1.4), P0 = LW(a, .1, 1.25, .16), P1 = LW(a, .0, 1.0, .4), P2 = V3(-.45, .79, -.9);
-    const hp = u2 > 0 ? P1.clone().lerp(P2, u2).add(V3(0, .06 * Math.sin(PI * u2), 0)) : P0.clone().lerp(P1, u1); holdObj(a, 'armR', hp, L); L.position.copy(hp); L.rotation.set(-PI / 2 * (u1 * .5 + u2 * .5), a.rotation.y - .3 * u2, 0);
+    const u1 = es(T0, 98.3, 1.0), u2 = es(T0, 99.6, 1.4), P0 = LW(a, .08, 1.25, .16), P1 = LW(a, .06, 1.0, .4), P2 = V3(-.22, .79, -.76);
+    const hp = u2 > 0 ? P1.clone().lerp(P2, u2).add(V3(0, .06 * Math.sin(PI * u2), 0)) : P0.clone().lerp(P1, u1); holdObj(a, 'armL', hp, L); L.position.copy(hp); L.rotation.set(-PI / 2 * (u1 * .5 + u2 * .5), a.rotation.y - .3 * u2, 0);
     glide(cam, k, [-.9, 1.25, .2], [-.75, 1.15, .05], [-.2, .95, -1.0], [-.35, .88, -.95], V3(-.3, .9, -.95)); } };
 } }));
 // 27. "Ini surat bank, Izzah. Tengok nama dia." — the letter in her hands: NOTIS TUNTUTAN HUTANG · Encik Izzuddin · RM850,000 · SEGERA
@@ -110,8 +110,8 @@ S(st => ({ caption: 'Tapi Mak… terus percaya.', noSafe: true, cine: { fstop: 2
 // 30. "Hah! Tengok Izzah, tengok. Laki kau ni penipu!" — Mak on her feet, the letter shaking in one hand, the other pointing at me
 S(st => ({ caption: 'Hah!', noSafe: true, cine: { fstop: 1.5, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Hah!'], [110.4, 'Tengok Izzah, tengok.'], [112.3, 'Laki kau ni… penipu!']]); poseTable(c, T0, { free: [c.m] }); const m = c.m, s = seatOf(c, MS.M), L = c.letter; L.visible = true;
-    P.reset(m); at(m, s[0] + .1, s[1] + .12, 0); stand(m, T0, { arms: true }); speak(m, T0, 109.6, 114.0); P.brows(m, .95); lookAt(m, hd5(c.z).lerp(hd5(c.d), es(T0, 112.2, .4)), .85); m.rotation.y += -.35 * (1 - es(T0, 112.2, .4)) + .1;
-    const hp = LW(m, -.25, 1.42 + .03 * Math.sin(T0 * 14), .35); reach(m, 'armL', hp); L.position.copy(hp).add(V3(0, .1, 0)); L.lookAt(FACE(c.z)); L.rotateZ(.15 * Math.sin(T0 * 14));
+    P.reset(m); at(m, s[0] + .28, s[1] + .12, 0); stand(m, T0, { arms: true }); speak(m, T0, 109.6, 114.0); P.brows(m, .95); lookAt(m, hd5(c.z).lerp(hd5(c.d), es(T0, 112.2, .4)), .85); m.rotation.y += -.35 * (1 - es(T0, 112.2, .4)) + .1;
+    const hp = LW(m, -.12, 1.42 + .03 * Math.sin(T0 * 14), .35); reach(m, 'armL', hp); L.position.copy(hp).add(V3(0, .1, 0)); L.lookAt(FACE(c.z)); L.rotateZ(.15 * Math.sin(T0 * 14));
     reach(m, 'armR', LW(m, .1, 1.35, .55).lerp(LW(m, -.05, 1.45, .6), es(T0, 112.2, .3)));
     closeCam3(cam, m, k, { d0: 1.9, d1: 1.6, side: .45, up: -.1, drop: .2 }); } };
 } }));
