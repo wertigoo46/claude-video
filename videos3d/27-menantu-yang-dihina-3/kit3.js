@@ -220,7 +220,15 @@ function izzahMsgTex(u = 1) { return canvasTex(360, 720, (c, w, h) => { const g 
 function wetLook(p, k = 1) { p.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.userData.wet) { o.material = o.material.clone(); o.material.color.multiplyScalar(1 - .25 * k); if ('roughness' in o.material) o.material.roughness = Math.max(.15, o.material.roughness * (1 - .55 * k)); o.userData.wet = 1; } }); }
 
 /** Arif's black umbrella: canopy (8 ribs), shaft, crook handle; the group origin is the hand grip */
-function umbrella() { const g = new T.Group(); const c = K.mesh(new T.ConeGeometry(.62, .26, 8, 1, true), new T.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .35, side: T.DoubleSide }), 0, .92, 0); g.add(c);
+function umbrella() { const g = new T.Group();   // a wet black-navy canopy (clearcoat sheen so it reads solid against the night), ribs inside and out, a ferrule on top
+  const c = K.mesh(new T.ConeGeometry(.62, .26, 8, 1, true), new T.MeshPhysicalMaterial({ color: 0x252f44, roughness: .3, metalness: .05, clearcoat: 1, clearcoatRoughness: .06, side: T.FrontSide }), 0, .92, 0); g.add(c);
+  g.add(K.mesh(new T.ConeGeometry(.615, .255, 8, 1, true), new T.MeshStandardMaterial({ color: 0x46526e, roughness: .6, side: T.BackSide }), 0, .915, 0));
+  const ap = V3(0, 1.05, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2, rim = V3(Math.cos(a) * .62, .79, Math.sin(a) * .62);
+    for (const [y0, rr, col] of [[.004, .0055, 0x5a606a], [-.012, .005, 0x8a8f98]]) { const p0 = ap.clone().add(V3(0, y0, 0)), p1 = rim.clone().add(V3(0, y0, 0)), L = p0.distanceTo(p1);
+      const r = K.mesh(new T.CylinderGeometry(rr, rr, L, 5), K.mat(col, { metalness: .7, roughness: .35 }), 0, 0, 0); r.position.copy(p0).lerp(p1, .5); r.quaternion.setFromUnitVectors(V3(0, 1, 0), p1.clone().sub(p0).normalize()); g.add(r); }
+    const st = K.mesh(new T.CylinderGeometry(.004, .004, .34, 5), K.mat(0x8a8f98, { metalness: .7, roughness: .35 }), 0, 0, 0), q0 = V3(0, .62, 0), q1 = rim.clone().multiplyScalar(.55).setY(.86);
+    st.position.copy(q0).lerp(q1, .5); st.scale.y = q0.distanceTo(q1) / .34; st.quaternion.setFromUnitVectors(V3(0, 1, 0), q1.clone().sub(q0).normalize()); g.add(st); }
+  g.add(cyl(.012, .006, .07, 0x9a9a9e, 0, 1.08, 0, 8));
   g.add(cyl(.008, .008, .95, 0x2a2a2c, 0, .5, 0, 8)); const h = K.mesh(new T.TorusGeometry(.04, .009, 6, 12, PI), K.mat(0x3a2418, { roughness: .5 }), .04, 0, 0); h.rotation.z = PI; g.add(h);
   for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; g.add(K.mesh(new T.SphereGeometry(.012, 6, 4), K.mat(0x9a9a9e, { metalness: .8 }), Math.cos(a) * .62, .79, Math.sin(a) * .62)); } return g; }
 /** a water splash: droplets thrown up and out from a point, then falling; pure function of the time since the hit */

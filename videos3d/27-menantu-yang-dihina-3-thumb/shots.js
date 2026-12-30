@@ -6703,7 +6703,15 @@ function izzahMsgTex(u = 1) { return canvasTex(360, 720, (c, w, h) => { const g 
 function wetLook(p, k = 1) { p.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.userData.wet) { o.material = o.material.clone(); o.material.color.multiplyScalar(1 - .25 * k); if ('roughness' in o.material) o.material.roughness = Math.max(.15, o.material.roughness * (1 - .55 * k)); o.userData.wet = 1; } }); }
 
 /** Arif's black umbrella: canopy (8 ribs), shaft, crook handle; the group origin is the hand grip */
-function umbrella() { const g = new T.Group(); const c = K.mesh(new T.ConeGeometry(.62, .26, 8, 1, true), new T.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .35, side: T.DoubleSide }), 0, .92, 0); g.add(c);
+function umbrella() { const g = new T.Group();   // a wet black-navy canopy (clearcoat sheen so it reads solid against the night), ribs inside and out, a ferrule on top
+  const c = K.mesh(new T.ConeGeometry(.62, .26, 8, 1, true), new T.MeshPhysicalMaterial({ color: 0x252f44, roughness: .3, metalness: .05, clearcoat: 1, clearcoatRoughness: .06, side: T.FrontSide }), 0, .92, 0); g.add(c);
+  g.add(K.mesh(new T.ConeGeometry(.615, .255, 8, 1, true), new T.MeshStandardMaterial({ color: 0x46526e, roughness: .6, side: T.BackSide }), 0, .915, 0));
+  const ap = V3(0, 1.05, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2, rim = V3(Math.cos(a) * .62, .79, Math.sin(a) * .62);
+    for (const [y0, rr, col] of [[.004, .0055, 0x5a606a], [-.012, .005, 0x8a8f98]]) { const p0 = ap.clone().add(V3(0, y0, 0)), p1 = rim.clone().add(V3(0, y0, 0)), L = p0.distanceTo(p1);
+      const r = K.mesh(new T.CylinderGeometry(rr, rr, L, 5), K.mat(col, { metalness: .7, roughness: .35 }), 0, 0, 0); r.position.copy(p0).lerp(p1, .5); r.quaternion.setFromUnitVectors(V3(0, 1, 0), p1.clone().sub(p0).normalize()); g.add(r); }
+    const st = K.mesh(new T.CylinderGeometry(.004, .004, .34, 5), K.mat(0x8a8f98, { metalness: .7, roughness: .35 }), 0, 0, 0), q0 = V3(0, .62, 0), q1 = rim.clone().multiplyScalar(.55).setY(.86);
+    st.position.copy(q0).lerp(q1, .5); st.scale.y = q0.distanceTo(q1) / .34; st.quaternion.setFromUnitVectors(V3(0, 1, 0), q1.clone().sub(q0).normalize()); g.add(st); }
+  g.add(cyl(.012, .006, .07, 0x9a9a9e, 0, 1.08, 0, 8));
   g.add(cyl(.008, .008, .95, 0x2a2a2c, 0, .5, 0, 8)); const h = K.mesh(new T.TorusGeometry(.04, .009, 6, 12, PI), K.mat(0x3a2418, { roughness: .5 }), .04, 0, 0); h.rotation.z = PI; g.add(h);
   for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; g.add(K.mesh(new T.SphereGeometry(.012, 6, 4), K.mat(0x9a9a9e, { metalness: .8 }), Math.cos(a) * .62, .79, Math.sin(a) * .62)); } return g; }
 /** a water splash: droplets thrown up and out from a point, then falling; pure function of the time since the hit */
@@ -6776,6 +6784,7 @@ function tstudio(o = {}) {
   const key = new T.DirectionalLight(0xffc890, o.key ?? 2.3); key.position.set(o.kx ?? -3, 2.2, 3.6); scene.add(key);
   const top = new T.DirectionalLight(0x9fc4ff, o.top ?? 1.4); top.position.set(1, 6, 1); scene.add(top);
   const rim = new T.DirectionalLight(0xff3a48, o.rim ?? 2.4); rim.position.set(4, 2.6, -3); scene.add(rim);
+  const bounce = new T.DirectionalLight(0x8fb0e0, o.bounce ?? 1.1); bounce.position.set(.5, -3, 4); scene.add(bounce);   // light thrown up off the wet road: it lights the umbrella's underside
   const rim2 = new T.DirectionalLight(0x6fa8ff, 1.6); rim2.position.set(-4, 2, -3); scene.add(rim2);
   return scene;
 }
@@ -6783,7 +6792,7 @@ function tstudio(o = {}) {
 S(st => ({ caption: '', cine: false, setup() {
   const scene = tstudio({ key: 1.7, amb: .18, kx: -3.4 }), cam = K.camera(26), a = arif(1), u = umbrella(), ph = phone5(shareTex(), .9); scene.add(a, u, ph); at(a, 0, 0, -.1);
   return { scene, camera: cam, update() {
-    P.reset(a); a.updateMatrixWorld(true); const gp = LW(a, .14, 1.2, .2); holdObj(a, 'armL', gp, u); u.position.copy(gp); u.rotation.set(.05, 0, -.18);
+    P.reset(a); a.updateMatrixWorld(true); const gp = LW(a, .14, 1.36, .2); holdObj(a, 'armL', gp, u); u.position.copy(gp); u.rotation.set(.14, 0, -.14);
     ph.scale.setScalar(1.8); holdPhone(a, ph, .34, 1.5, .36, V3(.1, 1.6, 5.4)); ph.light.intensity = .9;
     smirk(a, 1.1); P.brows(a, .55); a.parts.head.rotation.set(-.1, .14, .05);
     camTo(cam, [.1, 1.75, 5.4], [-.05, 1.72, 0]); } };

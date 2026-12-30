@@ -7,6 +7,7 @@ function tstudio(o = {}) {
   const key = new T.DirectionalLight(0xffc890, o.key ?? 2.3); key.position.set(o.kx ?? -3, 2.2, 3.6); scene.add(key);
   const top = new T.DirectionalLight(0x9fc4ff, o.top ?? 1.4); top.position.set(1, 6, 1); scene.add(top);
   const rim = new T.DirectionalLight(0xff3a48, o.rim ?? 2.4); rim.position.set(4, 2.6, -3); scene.add(rim);
+  const bounce = new T.DirectionalLight(0x8fb0e0, o.bounce ?? 1.1); bounce.position.set(.5, -3, 4); scene.add(bounce);   // light thrown up off the wet road: it lights the umbrella's underside
   const rim2 = new T.DirectionalLight(0x6fa8ff, 1.6); rim2.position.set(-4, 2, -3); scene.add(rim2);
   return scene;
 }
@@ -14,7 +15,7 @@ function tstudio(o = {}) {
 S(st => ({ caption: '', cine: false, setup() {
   const scene = tstudio({ key: 1.7, amb: .18, kx: -3.4 }), cam = K.camera(26), a = arif(1), u = umbrella(), ph = phone5(shareTex(), .9); scene.add(a, u, ph); at(a, 0, 0, -.1);
   return { scene, camera: cam, update() {
-    P.reset(a); a.updateMatrixWorld(true); const gp = LW(a, .14, 1.2, .2); holdObj(a, 'armL', gp, u); u.position.copy(gp); u.rotation.set(.05, 0, -.18);
+    P.reset(a); a.updateMatrixWorld(true); const gp = LW(a, .14, 1.36, .2); holdObj(a, 'armL', gp, u); u.position.copy(gp); u.rotation.set(.14, 0, -.14);
     ph.scale.setScalar(1.8); holdPhone(a, ph, .34, 1.5, .36, V3(.1, 1.6, 5.4)); ph.light.intensity = .9;
     smirk(a, 1.1); P.brows(a, .55); a.parts.head.rotation.set(-.1, .14, .05);
     camTo(cam, [.1, 1.75, 5.4], [-.05, 1.72, 0]); } };

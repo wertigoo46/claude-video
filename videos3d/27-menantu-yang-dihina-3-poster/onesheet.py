@@ -31,10 +31,12 @@ plate = np.clip(plate * (1 + 1.1 * G(570, 1730, 300, 150))[..., None], 0, 1)   #
 A = plate + np.array([.05, .08, .14]) * (G(540, 700, 700, 700) * .55)[..., None] + np.array([.13, .02, .03]) * (G(540, 900, 520, 420) * .4)[..., None]   # a cold rain haze, crimson behind the cast
 AR0, MK, IZ, ZD = key(load(0)), key(load(1)), key(load(2)), key(load(3))
 # ---- Arif: huge, the gold key on one side of his face, the other in shadow; he dissolves into the dark at the collar
-AR0[..., :3] = grade(AR0[..., :3], .8) * np.array([1.0, .9, .82]); AR0[..., :3] *= (1 - .62 * np.clip((xx - 560) / 420, 0, 1) ** 1.2)[..., None]
+AR0[..., :3] = grade(AR0[..., :3], .8) * np.array([1.0, .9, .82]); AR0[..., :3] *= (1 - .62 * np.clip((xx - 560) / 420, 0, 1) ** 1.2 * ramp(700, 900))[..., None]
 al = Image.fromarray((AR0[..., 3] * 255).astype(np.uint8)); er = np.asarray(al.filter(ImageFilter.MinFilter(25)).filter(ImageFilter.GaussianBlur(10))).astype(np.float32) / 255
-rim = np.clip(AR0[..., 3] - er, 0, 1) * (1 - ramp(900, 1400)); AR0[..., :3] = 1 - (1 - AR0[..., :3]) * (1 - rim[..., None] * np.array([.75, .32, .18]))   # a crimson rim on his hair and jaw
+rim = np.clip(AR0[..., 3] - er, 0, 1) * (1 - ramp(900, 1400)) * ramp(700, 780)   # no rim on the umbrella; AR0[..., :3] = 1 - (1 - AR0[..., :3]) * (1 - rim[..., None] * np.array([.75, .32, .18]))   # a crimson rim on his hair and jaw
+A = A + np.array([.10, .15, .24]) * (G(560, 400, 520, 190) * .9)[..., None]   # a cold glow in the rain behind the umbrella, so its canopy reads as a solid silhouette
 A = place(A, AR0, .75, 215, 30, 1 - ramp(890, 1050) ** 1.1, .95)
+UMB = place(np.zeros((H, W, 3), np.float32), np.dstack([np.ones((H, W, 3), np.float32), AR0[..., 3]]), .75, 215, 30)[..., 0] * (1 - ramp(560, 680))   # Arif's umbrella: the rain stops at its canopy
 # ---- Mak on the left, arms folded; me on the right, staring; Izzah between them, eyes down
 MK[..., :3] = grade(MK[..., :3], .85) * .86; A = place(A, MK, .52, -95, 690, 1 - ramp(1130, 1260))
 ZD[..., :3] = grade(ZD[..., :3], .85) * .86; A = place(A, ZD, .52, 585, 690, 1 - ramp(1130, 1260))
@@ -46,7 +48,7 @@ for _ in range(1000):
     n = int(ln); ts = np.linspace(0, 1, n); px = (cx + ts * ln * .12).astype(int); py = (cy + ts * ln).astype(int); ok = (px >= 0) & (px < W) & (py >= 0) & (py < H)
     rain[py[ok], px[ok]] += a * np.sin(np.pi * ts[ok])
 rain = np.asarray(Image.fromarray((np.clip(rain, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(np.float32) / 255 * 1.6
-A = 1 - (1 - A) * (1 - (rain * (1 - .55 * G(540, 760, 420, 260)) * (1 - .5 * G(560, 1000, 520, 160)))[..., None] * np.array([.8, .88, 1.0]))
+A = 1 - (1 - A) * (1 - (rain * (1 - .9 * UMB) * (1 - .55 * G(540, 760, 420, 260)) * (1 - .5 * G(560, 1000, 520, 160)))[..., None] * np.array([.8, .88, 1.0]))
 # ---- a little gold dust in the light, sharp near, soft far
 dust = np.zeros((H, W), np.float32)
 for _ in range(140):
@@ -55,7 +57,7 @@ for _ in range(140):
     d = np.hypot(xx[y0:y1, x0:x1] - cx, yy[y0:y1, x0:x1] - cy); dust[y0:y1, x0:x1] += np.exp(-(d / r) ** 2) * rb.uniform(.15, .7) * (1.4 / max(r, 1.4)) ** .3
 dust *= (.35 + .65 * G(540, 900, 600, 700)); A = 1 - (1 - A) * (1 - np.clip(dust, 0, 1)[..., None] * np.array([1, .78, .42]))
 # ---- light: a top spot on Arif, haze, vignette, letterbox-dark top and bottom, grain
-A = 1 - (1 - A) * (1 - (G(520, 470, 420, 300) * .12)[..., None] * np.array([.75, .85, 1.0]))
+A = 1 - (1 - A) * (1 - (G(520, 470, 420, 300) * .12 * (1 - UMB))[..., None] * np.array([.75, .85, 1.0]))
 A = grade(A, 1.05)
 A = A * (1 - .72 * G(540, 1300, 900, 140))[..., None] * (1 - .55 * G(540, 1560, 700, 90))[..., None]        # dark bands behind the title block and the date
 v = 1 - .7 * np.clip(np.hypot((xx - W / 2) / (W * .6), (yy - H * .48) / (H * .6)) ** 2.3, 0, 1); v = np.maximum(v, .9 * G(580, 1760, 300, 200)); A = A * v[..., None]   # the phone keeps its glow

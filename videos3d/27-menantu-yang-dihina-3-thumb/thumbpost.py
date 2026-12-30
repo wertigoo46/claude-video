@@ -37,7 +37,7 @@ AR, MK, DN = (key(load(i)) for i in range(3))
 for L, g in ((MK, .92), (DN, .92), (AR, 1.04)): L[..., :3] = grade(L[..., :3], 1.0) * g
 A, _ = place(A, MK, .34, 470, 600, 1 - ramp(980, 1120))
 A, _ = place(A, DN, .52, 230, 700, 1 - ramp(1150, 1290))
-A, _ = place(A, AR, .60, 760, 560, 1 - ramp(1050, 1150))
+A, UMB = place(A, AR, .60, 760, 560, 1 - ramp(1050, 1150)); UMB = UMB * (1 - ramp(770, 850))   # Arif's umbrella: the rain stops at its canopy
 # ---- a dark stage for the bottom block, then the 3D gold RM2 JUTA
 A = A * (1 - .78 * G(540, 1420, 950, 260))[..., None]
 GL = key(load(4)); l4 = (GL[..., :3] @ np.array([.3, .59, .11]))[..., None]; GL[..., :3] = np.clip((l4 + (GL[..., :3] - l4) * 1.35) * .92, 0, 1); gx0, gy0, gx1, gy1 = bbox(GL); gsc = min(260 / (gy1 - gy0), 760 / (gx1 - gx0))
@@ -58,7 +58,7 @@ for _ in range(900):
     n = int(ln); ts = np.linspace(0, 1, n); px = (cx + ts * ln * .12).astype(int); py = (cy + ts * ln).astype(int); ok = (px >= 0) & (px < W) & (py >= 0) & (py < H)
     rain[py[ok], px[ok]] += a * np.sin(np.pi * ts[ok])
 rain = blur(np.clip(rain, 0, 1), .8) * 1.6
-A = screen(A, (rain * (1 - .55 * G(540, 820, 500, 300)))[..., None] * np.array([.8, .88, 1.0]))
+A = screen(A, (rain * (1 - .9 * UMB) * (1 - .55 * G(540, 820, 500, 300)))[..., None] * np.array([.8, .88, 1.0]))
 # ---- gold dust and a few embers drifting through the light (kept off the faces)
 dust = np.zeros((H, W, 3), np.float32)
 for _ in range(220):
