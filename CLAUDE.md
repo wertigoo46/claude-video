@@ -76,8 +76,10 @@ Use this only for Special Jumaat videos. Do not use it for the mystery or drama 
 7. **Practical step for today, then a soft ending.**
    - Practical step, e.g. "Petang ni, istighfar dulu. Kemudian baca doa ni."
    - Soft ending: "Tulis "Amin" di komen… dan kongsi dengan kawan yang…"
-8. **Length:** about 165–180 words (~1:35). Short lines, with ellipses at the voice pauses.
-9. **Visuals:**
+8. **Keep it short after the doa** (user, from Doa Nabi Musa: "kalau aku pun dah skip"). Steps 5–7 together take at most
+   5 short lines: one "Perasan tak?" line, one payoff line, the saat mustajab, the practical step, the "Amin" ending. No retelling.
+9. **Length:** about 130–150 words (~1:15–1:25). Short lines, with ellipses at the voice pauses.
+10. **Visuals:**
    - Never depict prophets, sahabat or any religious figure. Tell their part through objects, light, places and nature.
    - Show the practice through an ordinary modern person.
    - When the doa is recited, put up a full Arabic and transliteration card, and drop the music to near silence.
