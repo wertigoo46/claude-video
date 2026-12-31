@@ -51,6 +51,18 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - Final hook (user asked for a stronger, more infuriating ending): at midnight Izzah texts "Abang… maafkan Izzah. Esok… Mak suruh Izzah
   sign satu lagi." Satu lagi? The company is gone… what's left? (~255 words, ~2:08.)
 
+## Ep4 (script written, waiting for the voiceover): `29-menantu-yang-dihina-4/script.txt`
+- Cold open (flash-forward): Monday, Din's own boardroom, Arif in Din's chair: "halau bekas bos ni keluar!", plus a promise:
+  one name in the file Arif throws down. Pays off at the end.
+- Continues at Ep3's midnight text: Din calls Izzah; Mak answers: "Jangan kacau anak aku lagi, pengemis!"
+- "Satu lagi" answered: next morning, at Mak's (gate locked), Arif and a lawyer get Izzah to sign a divorce claim with harta sepencarian.
+  Arif threatens her that Din goes to lokap over the "debt"; she signs three sheets without reading ("sebab nak selamatkan Abang").
+  Izzah is still NOT evil: threatened and tricked.
+- False relief: Din's lawyer says the court won't grant a divorce without a valid reason… but the share transfer is valid; board meeting Monday.
+- Payoff: the file is a police report against Din for pecah amanah RM2 juta, complainant Izzah: the third sheet she signed unread.
+- Ending: guards drag Din out, Mak: "kau tidur dalam lokap, pengemis!" Deadline: police call him to the station at 10 am tomorrow.
+  Closing question: did Izzah really not know… or has she chosen Arif? (~301 words, ~2:25.)
+
 ## Extras (orang awam, staff, tetamu): user rule
 - Same concept as the main cast: the simple Driver Grab face, Driver Grab hair model (`hairCap`), the same finish.
 - Don't copy the main cast 100%. Vary face, hair, skin and clothes by my own taste so every extra looks different.
