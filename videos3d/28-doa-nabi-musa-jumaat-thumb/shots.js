@@ -5123,15 +5123,9 @@ function mushaf() { const g = new T.Group(), w = 0x6a3e20, wm = softMat(w, { rou
     m.rotation.x = -PI / 2; m.position.set(s * .108, .006, 0); if (s > 0) m.rotation.z = 0; if (s < 0) { m.geometry.scale(-1, 1, 1); } m.receiveShadow = true; pg.add(m); bk.add(sbox(.006, .02, .3, 0xf0e6cc, s * .21, .002, 0)); }
   return g; }
 
-// Thumbnail: Amir from behind, hands raised in doa against the sunset window; title in the overlay (Arabic via the page fonts)
+// Thumbnail plate: Amir from behind, hands raised in doa against the sunset window and the masjid dome; the type is added in thumbpost.py
 K.shot({ dur: 1, caption: '', cine: { fstop: 1.8, bokehBoost: 3, bloom: .6, streak: .4, maxBlur: 22 }, setup() {
-  const scene = flatNY('sunset'), cam = K.camera(40), p = amirOnMat(scene); scene.sun.intensity = 4.4;
+  const scene = flatNY('sunset'), cam = K.camera(40), p = amirOnMat(scene); scene.sun.intensity = 4.4; const rim = new T.PointLight(0xffb060, 5, 3, 1.5); rim.position.set(-.5, 1.6, -2.2); scene.add(rim);
   return { scene, camera: cam, update(t) { doaA(p, 3.0, 1, .02); cam.position.set(1.0, 1.3, 1.55); cam.lookAt(V3(-.12, 1.02, -2.4)); cam.userData.focusPt = V3(0, 1.0, -1.15);
-    setT(`<div style="position:absolute;top:6%;left:0;right:0;text-align:center">
-      <div style="display:inline-block;font-family:Inter,Arial;font-weight:800;font-size:.34em;letter-spacing:.3em;color:#1a1408;background:#f2c66a;padding:.35em .9em;border-radius:.4em">SPECIAL JUMAAT</div>
-      <div style="font-family:Inter,Arial;font-weight:900;font-size:1.25em;letter-spacing:.02em;color:#ffd77a;margin-top:.45em;line-height:1.02;text-shadow:0 0 calc(var(--u)*26px) rgba(255,190,90,.55),0 6px 20px rgba(0,0,0,.8)">JUMAAT<br>PERTAMA 2027</div></div>
-      <div style="position:absolute;bottom:7%;left:0;right:0;text-align:center">
-      <div style="font-family:'Amiri Quran',Amiri,serif;font-size:.78em;color:#f6dc96;direction:rtl;text-transform:none;letter-spacing:0;text-shadow:0 0 calc(var(--u)*22px) rgba(255,200,90,.6),0 4px 16px rgba(0,0,0,.9)">رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ</div>
-      <div style="font-family:Inter,Arial;font-weight:900;font-size:1.02em;color:#fff;margin-top:.35em;line-height:1.05;text-shadow:0 6px 22px rgba(0,0,0,.9)">BACA DOA NI</div>
-      <div style="font-family:Inter,Arial;font-weight:900;font-size:.82em;color:#ffd77a;line-height:1.1;text-shadow:0 6px 22px rgba(0,0,0,.9)">SEBELUM MAGHRIB</div></div>`, 1); } };
+    setT('', 0); } };
 } });
