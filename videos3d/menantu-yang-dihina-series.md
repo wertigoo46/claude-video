@@ -62,7 +62,8 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
 - False relief: Din's lawyer says the court won't grant a divorce without a valid reason… but the share transfer is valid; board meeting Monday.
 - Payoff: the file is a police report against Din for pecah amanah RM2 juta, complainant Izzah: the third sheet she signed unread.
 - Ending: guards drag Din out, Mak: "kau tidur dalam lokap, pengemis!" Deadline: police call him to the station at 10 am tomorrow.
-  Kak Ira (Arif's wife) stands silent in the kitchen during the signing. Closing hook (user pointed out Arif's wife was missing and that
+  Kak Ira is introduced clearly as "Kakak sulung Izzah… isteri Arif" (user: make it clear she is Arif's wife; also show a name chip
+  "KAK IRA · ISTERI ARIF" on screen). She stands silent in the kitchen during the signing. Closing hook (user pointed out Arif's wife was missing and that
   "Izzah chose Arif" made no sense, since he is her biras): at midnight Kak Ira texts "Din… jangan pergi balai esok. Aku tahu apa Arif buat."
   What does she know about her own husband? (~305 words, ~2:25.)
 
