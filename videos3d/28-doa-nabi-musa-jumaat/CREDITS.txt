@@ -1,0 +1,6 @@
+Special Jumaat - Doa Nabi Musa: audio sources (all CC0 / original, no credit line needed)
+
+Music: original score written for this video (score28.py), played on real recorded instruments from VSCO-2-CE (Versilian Studios
+Chamber Orchestra 2 Community Edition, CC0): upright piano, cello / viola / violin sections, solo contrabass, cello pizzicato, timpani.
+Nothing from music datasets, so nothing for Content ID to match.
+Sound effects: all synthesised in sound.py.
