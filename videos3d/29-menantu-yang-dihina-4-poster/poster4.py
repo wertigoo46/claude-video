@@ -1,7 +1,7 @@
 """IG story poster, Menantu Yang Dihina Episod 4 ("Kerusi Aku"): a corporate-noir one-sheet, deliberately unlike the Ep3 line-up.
 One full 3D frame (shot 0: from Din's place down the long board table, Arif in the big chair, Mak at his shoulder, the blurred police report
 on the table), a steel-teal grade with a crimson light behind the chair and light shafts through the tower windows; the title on top in
-Bodoni Moda (silver, crimson italic), a Cormorant tagline, a glass date bar in Bebas Neue, Oswald billing.
+Bodoni Moda silver with a Great Vibes crimson script, a Cormorant tagline, a glass date bar in Bebas Neue, Oswald billing.
 Fonts (SIL OFL, fonts/). IG safe zone: text sits in y 250..1600.   usage: python3 poster4.py <stills dir> <out base> "<date line>" """
 import numpy as np, sys
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageCms
@@ -72,13 +72,13 @@ def ep(d):
     x, tw = ctext(d, 262, 'EPISOD 4', fe, (236, 70, 70, 255), 16); y = 290
     for a, b in ((x - 150, x - 28), (x + tw + 28, x + tw + 150)): d.line([(a, y), (b, y)], fill=(236, 70, 70, 220), width=2)
 img = Image.alpha_composite(img, layer(lambda d: ctext(d, 266, 'EPISOD 4', fe, (0, 0, 0, 230), 16)).filter(ImageFilter.GaussianBlur(5))); img = Image.alpha_composite(img, layer(ep))
-# MENANTU: Bodoni Moda Black, silver metal; YANG DIHINA: Bodoni Moda Black italic, crimson metal
+# MENANTU: Bodoni Moda Black, silver metal; Yang Dihina: Great Vibes script, a signature in rose-crimson metal
 fM = font('BodoniModa.ttf', 150, [900, 11]); T1 = 'MENANTU'; x1 = (W - width(D, T1, fM, 2)) / 2; Y1 = 300
 m1 = layer(lambda d: run(d, x1, Y1, T1, fM, (255, 255, 255, 255), 2)).split()[3]
 img = stamp(img, m1, metal(m1, Y1 + 40, 150, *SILVER), (140, 180, 230), 26, .35)
-fY = font('BodoniModa-Italic.ttf', 80, [900, 11]); T2 = 'yang dihina'; x2 = (W - width(D, T2, fY, 4)) / 2; Y2 = 470
-m2 = layer(lambda d: run(d, x2, Y2, T2, fY, (255, 255, 255, 255), 4)).split()[3]
-img = stamp(img, m2, metal(m2, Y2 + 18, 90, *RED, .3), (255, 40, 40), 24, .6, (20, 0, 2))
+fY = font('GreatVibes-Regular.ttf', 124); T2 = 'Yang Dihina'; x2 = (W - width(D, T2, fY, 2)) / 2; Y2 = 440
+m2 = layer(lambda d: run(d, x2, Y2, T2, fY, (255, 255, 255, 255), 2)).split()[3]
+img = stamp(img, m2, metal(m2, Y2 + 40, 100, np.array([1., .78, .74]), np.array([.9, .22, .24]), np.array([.55, .04, .08]), .35), (255, 60, 70), 22, .55, (24, 0, 4))
 # tagline: Cormorant italic, two lines
 ft = font('CormorantGaramond-Italic.ttf', 54, [600])
 def tag(d, shadow=False):
