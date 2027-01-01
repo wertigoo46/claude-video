@@ -93,6 +93,9 @@ When the user asks for a caption, keep it to 100 characters at most (huruf, not 
 - Make the viewer curious: never show the answer (the doa, the twist) on the cover; ask the question instead ("Doa apa ni?").
 - Never write "di TikTok" (or any "TikTok" wording) on thumbnails or posters (user, from Menantu Ep4). Use lines like
   "TAYANGAN HARI INI", "TONTON SEKARANG" or "ESOK · 12 TENGAH HARI".
+- Every episode's poster and thumbnail must look different from the last ones (user, from Menantu Ep4). Never reuse the previous
+  episode's template with new text: change the concept (e.g. a keyed cast line-up vs one full 3D scene), the layout, the colour grade
+  and the type treatment. Keep only the series title recognisable.
 
 ## Malay drama series (Menantu Yang Dihina and later): script formula (user, from Menantu Ep3)
 Use this for every new drama episode script.
