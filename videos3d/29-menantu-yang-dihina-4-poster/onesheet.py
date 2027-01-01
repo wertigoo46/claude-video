@@ -111,7 +111,7 @@ img = Image.alpha_composite(img, Image.merge('RGBA', [Image.new('L', (W, H), 250
 fb = font('Oswald.ttf', 24, 500); fb2 = font('Oswald.ttf', 21, 300)
 def bill(d):
     ctext(d, 1568, 'IZZUDDIN    IZZAH    ARIF    MAK MERTUA    KAK IRA', fb, (226, 214, 196, 235), 6)
-    ctext(d, 1602, 'SEBUAH SIRI DRAMA KELUARGA  ·  ANIMASI 3D  ·  EPISOD 4 DI TIKTOK', fb2, (170, 158, 146, 220), 2)
+    ctext(d, 1602, 'SEBUAH SIRI DRAMA KELUARGA  ·  ANIMASI 3D  ·  EPISOD 4', fb2, (170, 158, 146, 220), 2)
 img = Image.alpha_composite(img, layer(bill))
 icc = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 img = img.convert('RGB'); img.save(outbase + '.png', icc_profile=icc); img.save(outbase + '.jpg', quality=93, subsampling=0, icc_profile=icc)

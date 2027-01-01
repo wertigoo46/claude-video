@@ -91,6 +91,8 @@ When the user asks for a caption, keep it to 100 characters at most (huruf, not 
 - Premium, high effort: a 3D plate rendered for the cover, a cinematic grade with glow, and engraved metal type (see `videos3d/28-doa-nabi-musa-jumaat-thumb/thumbpost.py`).
 - Keep every line of text inside TikTok's centre 3:4 crop (y 240..1680 on 1080x1920), with comfortable margins (about y 400..1520, wide side margins).
 - Make the viewer curious: never show the answer (the doa, the twist) on the cover; ask the question instead ("Doa apa ni?").
+- Never write "di TikTok" (or any "TikTok" wording) on thumbnails or posters (user, from Menantu Ep4). Use lines like
+  "TAYANGAN HARI INI", "TONTON SEKARANG" or "ESOK · 12 TENGAH HARI".
 
 ## Malay drama series (Menantu Yang Dihina and later): script formula (user, from Menantu Ep3)
 Use this for every new drama episode script.
