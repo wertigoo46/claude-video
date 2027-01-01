@@ -94,12 +94,15 @@ CHAMP = (np.array([1., 1., .97]), np.array([.93, .88, .78]), np.array([.66, .58,
 RED = (np.array([1., .55, .5]), np.array([.86, .12, .14]), np.array([.45, .02, .05]))
 CREAM, GOLDC = (246, 238, 222, 255), (240, 196, 110, 255)
 # EPISOD 2 in Italiana, wide, between two ornament rules with diamonds
-fe = font('Italiana-Regular.ttf', 44)
-def episode(d):
-    x, tw = ctext(d, 262, 'EPISOD 4', fe, GOLDC, 16); y = 289
-    for a, b in ((x - 170, x - 34), (x + tw + 34, x + tw + 170)): d.line([(a, y), (b, y)], fill=(230, 180, 90, 230), width=2)
-    for cx in (x - 24, x + tw + 24): d.polygon([(cx, y - 7), (cx + 7, y), (cx, y + 7), (cx - 7, y)], fill=GOLDC)
-img = Image.alpha_composite(img, layer(episode))
+# EPISOD 4: Cinzel Decorative Black in gold metal with a dark shadow (legible on a phone), between two ornament rules with diamonds
+fe = font('CinzelDecorative-Black.ttf', 56); TE = 'EPISOD 4'; YE = 236; xe = (W - width(D, TE, fe, 12)) / 2; twe = width(D, TE, fe, 12)
+def rules(d):
+    y = YE + 40
+    for a_, b_ in ((xe - 190, xe - 38), (xe + twe + 38, xe + twe + 190)): d.line([(a_, y), (b_, y)], fill=(236, 188, 96, 240), width=3)
+    for cx in (xe - 26, xe + twe + 26): d.polygon([(cx, y - 9), (cx + 9, y), (cx, y + 9), (cx - 9, y)], fill=GOLDC)
+img = Image.alpha_composite(img, layer(rules))
+me = layer(lambda d: run(d, xe, YE, TE, fe, (255, 255, 255, 255), 12)).split()[3]
+img = stamp(img, me, metal(me, YE + 14, 56, *GOLD, .5), (255, 150, 50), 16, .55)
 # MENANTU in Cinzel Decorative Black, champagne metal; YANG DIHINA under it, gold metal, tracked
 fM = font('CinzelDecorative-Black.ttf', 150); T1 = 'MENANTU'; x1 = (W - width(D, T1, fM, 4)) / 2; Y1 = 318
 m1 = layer(lambda d: run(d, x1, Y1, T1, fM, (255, 255, 255, 255), 4)).split()[3]
