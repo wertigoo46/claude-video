@@ -42,6 +42,8 @@ def cutlery(a, b, gn):
     t = a + .4; r = np.random.default_rng(int(a))
     while t < b - .3: put(clink(2300 + r.random() * 1400) * .22, t, gn * .5, r.uniform(-.4, .4)); t += r.uniform(.9, 2.2)
 def softhit(v=.3): return hit(v) * .9
+def laughcut(which, a, b, gn):   # a real laugh, trimmed to end at b with a short fade (never over the next line or cut)
+    x = g['smp'](which, .12)[: int((b - a) * SR)].copy(); f = min(len(x), int(.18 * SR)); x[-f:] *= np.linspace(1, 0, f); put(x, a, gn, -.1)
 G2 = lambda names: [g[k] for k in names.split()]
 chairturn, ringback, paperslide, knock, vibrate, pen, slide, aircon, chainroll, revwhoosh, tap, flip, stepw = G2('chairturn ringback paperslide knock vibrate pen slide aircon chainroll revwhoosh tap flip stepw')
 def street(d): tt = t_(d); return lp(noise(d), 300) * .03 * (1 + .3 * np.sin(2 * np.pi * .13 * tt)) + bp(noise(d), 500, 2000) * .004
@@ -69,7 +71,7 @@ put(chainroll(1.4), 38.6, .7, -.2); put(g['rattle'](), 39.4, .5, -.2)
 put(paper(), 42.6, .5); put(g['clink'](2400) * .3, 51.8, .5, .4)                              # Kak Ira in the kitchen
 put(slide(.7), 55.3, .9); put(tap(), 55.95, .6)                                               # Mak pushes the pen
 put(paper(), 62.6, .6); put(flip(), 63.4, .6); put(flip(), 66.0, .5)
-manlaugh(79.0, .7)                                                                            # Arif laughs
+laughcut('166138', 78.65, 80.55, .7)                                                                            # Arif laughs
 for k in range(6): put(tap() * .5, 88.7 + k * .17, .5)                                         # the trembling pen
 put(cloth(.5), 90.3, .45)
 for t0 in (101.84, 103.1, 104.4): put(pen(.9), t0, .9); put(flip(), t0 + 1.0, .6)
@@ -81,7 +83,7 @@ put(paperslide(1.4), 140.8, .9); put(thump(.5), 141.9, .8); put(flip(), 142.6, .
 put(revwhoosh(), 150.9, .5); put(paper(), 151.6, .5)
 for k in range(9): put(shoestep() * 1.2, 155.2 + k * .42, .7, (-.2 if k % 2 else .2))
 put(cloth(.6), 155.3, .5); put(cloth(.6), 156.2, .5); put(door(), 157.5, .6)
-womanlaugh(163.3, .7)                                                                         # Mak at the door
+laughcut('242688', 158.55, 159.92, .75)                                                       # Mak at the door, in time with her mouth
 # ---- night: the phone, Kak Ira's message
 put(vibrate(.45), 167.8, .7); put(vibrate(.45), 168.4, .7); put(notif(), 170.6, .8); put(notif(), 173.5, .7)
 sfx = np.stack([g['L'], g['R']], 1); sfx /= max(1.0, np.abs(sfx).max() / .95)

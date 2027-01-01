@@ -6889,13 +6889,18 @@ function houseDay() {
   // the far houses become day houses
   scene.children.filter(o => o.isMesh && Math.abs(o.position.z - 12.5) < .1).forEach(o => { o.material = o.material.clone(); o.material.color.setHex(0xd8ccb8); });
   // the gate slid shut, a chain and padlock at the post
-  const gate = scene.children.find(o => o.isGroup && o.children.length > 4 && o.children.every(m => Math.abs(m.position.z - .03) < .02)); if (gate) gate.position.x = -2.1; const CH = K.mat(0xb8bcc2, { metalness: .9, roughness: .3 });
-  for (let i = 0; i < 7; i++) { const l = K.mesh(new T.TorusGeometry(.022, .006, 6, 12), CH, .36, .88 + i * .035, .06 + (i % 2) * .01); l.rotation.y = i % 2 ? PI / 2 : 0; scene.add(l); }
-  const lock = new T.Group(); lock.position.set(.36, .84, .08); scene.add(lock); lock.add(box(.07, .08, .03, 0xc8a040, 0, 0, 0, { metalness: .8, roughness: .3 })); const sh = K.mesh(new T.TorusGeometry(.024, .007, 8, 16, PI), CH, 0, .04, 0); lock.add(sh); scene.lock = lock;
+  // the open sliding leaf is taken away; a shut leaf fills the gap in line with the fence grille, the same height as the wall + grille,
+  // between two square gate posts, with the chain round the leaf's last bar and the post
+  const gate = scene.children.find(o => o.isGroup && o.children.length > 4 && o.children.every(m => Math.abs(m.position.z - .03) < .02)); if (gate) scene.remove(gate);
+  grilleRun(scene, -1.56, .36, -.2, 2.05); for (const x of [-1.64, .44]) scene.add(box(.13, 2.2, .13, 0xd8ccb8, x, 1.1, -.2, { roughness: .85 }));
+  for (const x of [-1.64, .44]) scene.add(box(.16, .05, .16, 0xc8bca8, x, 2.22, -.2, { roughness: .85 }));
+  const CH = K.mat(0xb8bcc2, { metalness: .9, roughness: .3 });
+  for (let i = 0; i < 7; i++) { const l = K.mesh(new T.TorusGeometry(.022, .006, 6, 12), CH, .38, .88 + i * .035, -.17 + (i % 2) * .01); l.rotation.y = i % 2 ? PI / 2 : 0; scene.add(l); }
+  const lock = new T.Group(); lock.position.set(.38, .84, -.15); scene.add(lock); lock.add(box(.07, .08, .03, 0xc8a040, 0, 0, 0, { metalness: .8, roughness: .3 })); const sh = K.mesh(new T.TorusGeometry(.024, .007, 8, 16, PI), CH, 0, .04, 0); lock.add(sh); scene.lock = lock;
   // the doorway: the front door open, the grille open; a warm hall behind
   dropAt(scene, -.9, -4.38, .05); scene.children.filter(o => o.isMesh && o.geometry.type === 'BoxGeometry' && Math.abs(o.position.z + 4.3) < .02 && o.geometry.parameters.height === 2.1).forEach(o => scene.remove(o));
   scene.add(box(.9, 2.1, .02, 0x3a2c22, -.9, 1.05, -4.395)); { const hl = new T.PointLight(0xffd8a8, 1.6, 3, 1.6); hl.position.set(-.9, 1.8, -3.9); scene.add(hl); }
-  const dl = box(.06, 2.1, .9, 0x6a4428, -1.38, 1.05, -3.95); scene.add(dl);
+  const dl = box(.06, 2.1, .9, 0x6a4428, -1.38, 1.05, -4.88); scene.add(dl);   // the door swung inward, into the hall
   // the lawyer's car at the kerb behind Arif's BMW
   const lc = myvi(0xe8e8ea, false); lc.position.set(3.2, 0, 2.2); scene.add(lc);
   return scene; }
@@ -6986,6 +6991,8 @@ function lawyerArif() { const p = suitMan({ skin: 0xc49068, hair: 0x100c0a, suit
 const kakIra = () => arifWife();
 
 // ---------- paper and screens ----------
+/** a blurred copy of a canvas texture (the intro's letter: nobody can read it yet) */
+function blurTex(t, px = 7) { const src = t.image, cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.filter = `blur(${px}px)`; g.drawImage(src, 0, 0); const n = new T.CanvasTexture(cv); n.colorSpace = t.colorSpace; n.anisotropy = t.anisotropy; return n; }
 function policeTex(u = 1) { return canvasTex(420, 594, (c, w, h) => { c.fillStyle = '#f8f6ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#0f2348'; c.fillRect(0, 0, w, 70); c.fillStyle = '#f2ece0'; c.textAlign = 'center'; c.font = '700 30px "Liberation Sans", sans-serif'; c.fillText('LAPORAN POLIS', w / 2, 46);
   c.textAlign = 'left'; c.fillStyle = '#1a1a1a'; c.font = '13px "Liberation Sans", sans-serif'; c.fillText('No. Repot :  BALAI/0142/27', 34, 98); c.fillRect(34, 108, w - 68, 1.5);
   const rows = [['Suspek', 'IZZUDDIN', '#1a1a1a'], ['Kesalahan', 'PECAH AMANAH JENAYAH', '#b01e1e'], ['Jumlah', 'RM 2,000,000', '#b01e1e'], ['Nama Pengadu', 'NUR IZZAH', '#b01e1e']];
@@ -7025,15 +7032,17 @@ function poseBoard(c, T0, o = {}) { c.ds.forEach((d, i) => { atTable(d, T0, { lo
   if (c.m.visible && !o.makFree) { const m = c.m; P.reset(m); at(m, BR.M[0], BR.M[1], yawTo2(BR.M, 0, 1)); stand(m, T0, { arms: true }); P.brows(m, .55); smirk(m, .6); reach(m, 'armL', LW(m, .14, 1.05, .2)); reach(m, 'armR', LW(m, -.14, 1.04, .21)); }
   if (!o.dinFree) { const d = c.d; P.reset(d); at(d, BR.D[0], BR.D[1], PI); stand(d, T0, { sway: .25 }); P.brows(d, -.35); } }
 const ARIFHEAD = () => V3(0, 1.4, -3.15);
+/** a point in a character's head frame (+z is the way the face looks): used to place cameras that always see the face */
+const headCam = (p, x, y, z) => { p.updateMatrixWorld(true); return p.parts.head.localToWorld(V3(x, y, z)); };
 
 // 0. "Pagi Isnin. Bilik mesyuarat… syarikat aku sendiri." — the IZZ BINA wall, then the long table, the board seated, the big chair turned to the window
 S(st => ({ caption: 'Pagi Isnin.', noSafe: true, cine: { fstop: 2.8, bokehBoost: 2.5, bloom: .8 }, setup() { const c = boardCast({ swivel: 0 }), scene = c.scene, cam = K.camera(38);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Pagi Isnin.'], [1.5, 'Bilik mesyuarat…'], [3.0, 'Bilik mesyuarat…<br>syarikat aku sendiri.']]); poseBoard(c, T0, { look: ARIFHEAD() });
-    glide(cam, k, [-3.3, 2.4, .9], [2.4, 2.2, 5.2], [-5.88, 2.6, -.5], [0, 1.3, -2.6], k < .45 ? V3(-5.88, 2.6, -.5) : V3(0, 1.3, -2.8)); } };
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Pagi Isnin.'], [1.5, 'Bilik mesyuarat…'], [3.0, 'Bilik mesyuarat…<br>syarikat aku sendiri.']]); poseBoard(c, T0, { look: ARIFHEAD() }); lookAt(c.d, V3(0, 1.3, -3.15), .8); P.brows(c.d, -.5);
+    const u = glideE(k), F = FACE(c.d), A = F.clone().add(V3(.85, -.08, -1.25)), B = V3(1.15, 1.72, 3.6); cam6(cam, A.clone().lerp(B, u), F.clone().lerp(V3(0, 1.25, -2.9), smooth(u * 1.3)), u < .55 ? F : V3(0, 1.3, -3.0)); } };
 } }));
 // 1. "Arif duduk atas kerusi aku." — the big chair at the head swings round: Arif, lounging, smirking
 S(st => ({ caption: 'Arif duduk…<br>atas kerusi aku.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ swivel: 0 }), scene = c.scene, cam = K.camera(34);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.boss.top.rotation.y = PI * es(T0, 5.4, 1.6); poseBoard(c, T0, { look: ARIFHEAD(), dinFree: true }); c.d.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; scene.boss.top.rotation.y = PI * lerp(.42, 1, es(T0, 5.2, 1.3)); poseBoard(c, T0, { look: ARIFHEAD(), dinFree: true }); c.d.visible = false;
     glide(cam, k, [.35, 1.32, -.55], [.25, 1.3, -.95], [0, 1.15, -3.15], [0, 1.2, -3.15], V3(0, 1.3, -3.0)); } };
 } }));
 // 2. "Arahan pertama aku sebagai CEO… halau bekas bos ni keluar!" — Arif, close, the chuckle, then the finger down the table at me
@@ -7045,7 +7054,7 @@ S(st => ({ caption: '"Heh… heh…"', noSafe: true, cine: { fstop: 1.4, bokehBo
 } }));
 // 3. "Tapi yang buat aku terduduk… satu nama dalam fail tu." — the file on the table under my hand; my fingers cover the last line
 S(st => ({ caption: 'Tapi yang buat aku terduduk…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3.2, bloom: .7 }, setup() { const c = boardCast(), scene = c.scene, cam = K.camera(30);
-  c.file.sheet.material.map = policeTex(.75); c.file.sheet.material.needsUpdate = true;
+  c.file.sheet.material.map = blurTex(policeTex(1), 7); c.file.sheet.material.needsUpdate = true;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Tapi yang buat aku terduduk…'], [17.3, 'Satu nama…<br>dalam fail tu.']]); poseBoard(c, T0, { dinFree: true }); const d = c.d;
     P.reset(d); at(d, BR.D[0], BR.D[1], PI); stand(d, T0, { sway: .1 }); P.brows(d, -.6); const lean = es(T0, 14.8, 1.5); d.parts.torso.rotation.x += .35 * lean; d.parts.head.rotation.x += .3;
     c.file.position.set(.05, .9, 2.55); c.file.rotation.y = PI + .08; reach(d, 'armR', V3(.02, .93, 2.42)); reach(d, 'armL', V3(-.32, .93, 2.75));
@@ -7064,17 +7073,17 @@ S(st => ({ caption: 'Tengah malam tu…', noSafe: true, cine: { fstop: 1.8, boke
     const H = ph.position.clone(), F = FACE(d); cam6(cam, H.clone().lerp(F, lerp(.62, .5, glideE(k))).add(V3(.12, .05, -.02)), H, H); rainUpd(c, T0, cam); } };
 } }));
 // 6. "Kali kedua… Mak yang jawab." — behind me on the wall, the phone at my ear; up in Izzah's lit window a figure: Mak, with Izzah's phone
-S(st => ({ caption: 'Kali kedua…', noSafe: true, cine: { fstop: 2.2, bokehBoost: 3, bloom: .9 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(34), ph = phone5(callTex4('live'), .3), ph2 = phone5(callTex4('live'), .3); scene.add(ph, ph2); scene.car.visible = false;
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Kali kedua…'], [29.0, 'Mak yang jawab.']]); const d = c.d; seat6(d, 1.55, .05, -.15, .56); sitLife(d, T0); P.brows(d, -.5); c.bag.position.set(1.15, .12, .45);
-    d.updateMatrixWorld(true); holdObj(d, 'armR', LW(d, .16, 1.6, .02), ph); ph.lookAt(LW(d, .6, 1.6, 0)); lookAt(d, V3(2.0, 1.6, -4.4), .7);
-    const m = c.m; m.visible = true; P.reset(m); at(m, 2.0, -5.0, 0); stand(m, T0, { arms: true }); P.brows(m, .7); m.updateMatrixWorld(true); holdObj(m, 'armR', LW(m, -.16, 1.6, .02), ph2); ph2.lookAt(LW(m, -.6, 1.6, 0)); reach(m, 'armL', LW(m, .15, 1.0, .2));
-    scene.winLight.intensity = 3.5 + 2 * es(T0, 28.0, .6);
-    glide(cam, k, [.75, 2.35, 2.0], [.85, 2.3, 1.7], [2.0, 1.5, -4.6], [2.0, 1.55, -4.6], V3(2.0, 1.6, -4.9)); rainUpd(c, T0, cam); } };
+S(st => ({ caption: 'Kali kedua…', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .8 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(44), ph = phone5(callTex4('ring'), .6); scene.add(ph); scene.car.visible = false;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Kali kedua…'], [29.0, 'Mak yang jawab.']]); c.d.visible = false;
+    const m = c.m; m.visible = true; P.reset(m); at(m, 1.15, -5.7, .45); stand(m, T0, { arms: true }); P.brows(m, .7); m.updateMatrixWorld(true); const up = es(T0, 28.9, .7);
+    holdObj(m, 'armR', LW(m, lerp(.16, .2, up), lerp(1.0, 1.55, up), lerp(.3, .06, up)), ph); if (up < .99) ph.lookAt(FACE(m)); else ph.lookAt(LW(m, .9, 1.55, .06)); reach(m, 'armL', LW(m, -.15, 1.0, .2)); lookAt(m, ph.position, .8 * (1 - up));
+    if (T0 > 29.6) speak(m, T0, 29.7, 30.3); const F = FACE(m);
+    glide(cam, k, [F.x + .72, F.y - .18, F.z + .98], [F.x + .64, F.y - .14, F.z + .88], F.clone().add(V3(0, -.25, 0)).toArray(), F.clone().add(V3(0, -.15, 0)).toArray(), F); rainUpd(c, T0, cam); } };
 } }));
 // 7. "Hmph! Jangan kacau anak aku lagi, pengemis! Esok dia bebas dari kau!" — inside Izzah's room: Mak, close, Izzah's phone at her ear
 S(st => ({ caption: '"Hmph!"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3, bloom: .7 }, setup() { const c = rainCast(), scene = c.scene, cam = K.camera(44), ph = phone5(callTex4('live'), .3); scene.add(ph); scene.car.visible = false;
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Hmph!"'], [31.2, '"Jangan kacau anak aku lagi…<br>pengemis!"'], [34.6, '"Esok… dia bebas dari kau!"']]); c.d.visible = false;
-    const m = c.m; m.visible = true; P.reset(m); at(m, 1.15, -5.7, .45); stand(m, T0, { arms: true }); P.brows(m, .9); speak(m, T0, 30.6, 36.2); m.updateMatrixWorld(true); holdObj(m, 'armR', LW(m, -.16, 1.6, .02), ph); ph.lookAt(LW(m, -.6, 1.6, 0)); reach(m, 'armL', LW(m, .18, 1.0, .18));
+    const m = c.m; m.visible = true; P.reset(m); at(m, 1.15, -5.7, .45); stand(m, T0, { arms: true }); P.brows(m, .9); speak(m, T0, 30.6, 36.2); m.updateMatrixWorld(true); holdObj(m, 'armR', LW(m, .2, 1.55, .06), ph); ph.lookAt(LW(m, .9, 1.55, .06)); reach(m, 'armL', LW(m, .18, 1.0, .18));
     m.parts.head.rotation.z += .04 * Math.sin(T0 * 3); const F = FACE(m);
     glide(cam, k, [F.x + .62, F.y - .06, F.z + 1.02], [F.x + .55, F.y - .04, F.z + .9], F.toArray(), F.toArray(), F); rainUpd(c, T0, cam); } };
 } }));
@@ -7082,8 +7091,8 @@ S(st => ({ caption: '"Hmph!"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3, 
 // 8. "Pagi esoknya, pagar rumah Mak… berkunci." — the chain and padlock; my hand on the grille; up to me at the shut gate, the house quiet
 S(st => ({ caption: 'Pagi esoknya…', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const scene = houseDay(), cam = K.camera(34), d = din(1); scene.add(d);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Pagi esoknya…'], [38.2, 'Pagar rumah Mak…<br>berkunci.']]); P.reset(d); at(d, -.15, .55, PI); stand(d, T0, { sway: .2 }); P.brows(d, -.45); lookAt(d, V3(-.9, 1.6, -4.2), .6);
-    const sh = Math.sin(T0 * 18) * .012 * es(T0, 38.3, .2) * (1 - es(T0, 39.4, .3)); reach(d, 'armL', V3(.3 + sh, .98, .14)); scene.lock.rotation.z = sh * 6;
-    const u = glideE(k); cam6(cam, V3(lerp(.95, 2.1, u), lerp(.95, 1.6, u), lerp(.75, 2.7, u)), V3(.36, .9, .08).lerp(V3(-.4, 1.45, -1.6), u), u < .5 ? V3(.36, .86, .08) : FACE(d)); } };
+    const sh = Math.sin(T0 * 18) * .012 * es(T0, 38.3, .2) * (1 - es(T0, 39.4, .3)); reach(d, 'armL', V3(.32 + sh, .98, -.1)); scene.lock.rotation.z = sh * 6;
+    const u = glideE(k); cam6(cam, V3(lerp(.95, 2.1, u), lerp(.95, 1.6, u), lerp(.75, 2.7, u)), V3(.38, .9, -.15).lerp(V3(-.4, 1.45, -1.6), u), u < .5 ? V3(.38, .86, -.15) : FACE(d)); } };
 } }));
 // the signing room: Izzah at the table (seat 1), Mak beside her (seat 0), Arif's lawyer across (seat 4), Arif standing behind Izzah
 const SG = { A: [.5, -2.25] };
@@ -7117,21 +7126,21 @@ S(st => ({ caption: 'Kak Ira… isteri Arif.', noSafe: true, cine: { fstop: 1.8,
 // 12. "Mak tolak pen. Sign, Izzah. Cepat. Lepas ni hidup kau senang." — Mak slides the pen across the glass to Izzah's hand, and leans in
 S(st => ({ caption: 'Mak tolak pen.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(40);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Mak tolak pen.'], [56.6, '"Sign, Izzah."'], [58.0, '"Sign, Izzah. Cepat."'], [59.3, '"Lepas ni…<br>hidup kau senang."']]); poseSign(c, T0); const m = c.m, pen = scene.pen;
-    const u = es(T0, 55.3, 1.0); pen.position.set(lerp(-.5, -.3, u), .795, lerp(-.78, -.86, u)); pen.rotation.set(PI / 2, 0, .6 - .3 * u); reach(m, 'armL', pen.position.clone().add(V3(-.05, .03, .02))); speak(m, T0, 56.6, 60.6); m.parts.torso.rotation.x += .1 * es(T0, 56.4, .5); lookAt(m, hd5(c.z), .8);
-    glide(cam, k, [-.7, 1.5, 1.15], [-.6, 1.45, .95], [-.35, .95, -1.25], [-.3, 1.0, -1.3], hd5(c.m).add(V3(0, -.12, 0))); } };
+    const u = es(T0, 55.3, 1.0); pen.position.set(lerp(-.5, -.3, u), .795, lerp(-.78, -.86, u)); pen.rotation.set(PI / 2, 0, .6 - .3 * u); reach(m, 'armL', pen.position.clone().add(V3(-.05, .03, .02))); speak(m, T0, 56.6, 60.6); m.parts.torso.rotation.x += .1 * es(T0, 56.4, .5); lookAt(m, V3(-.35, 1.1, -.2), .6);
+    const u2 = glideE(k), Fm = FACE(m); cam6(cam, V3(lerp(-.5, -.52, u2), 1.42, lerp(-.15, -.32, u2)), Fm.clone().lerp(pen.position, .3), Fm); } };
 } }));
 
 // ================= Episod 4: the signing at Mak's (Arif's mouth at the door), the three sheets, my lawyer =================
 const HD = { M: [-1.25, -3.85], A: [-.45, -3.8], D: [-.15, .55] };
 /** Mak's house from the street with the cast: me at the shut gate; Mak and Arif in the doorway (hidden until posed) */
 function doorCast() { const scene = houseDay(), c = { scene }; c.d = din(1); c.m = makMertua(1); c.a = arif(1); scene.add(c.d, c.m, c.a); c.m.visible = c.a.visible = false; return c; }
-function poseGateDin(c, T0, o = {}) { const d = c.d; P.reset(d); at(d, HD.D[0], HD.D[1], PI); stand(d, T0, { sway: .25 }); P.brows(d, o.brow ?? -.4); reach(d, 'armL', V3(.3, .98, .14)); if (o.look) lookAt(d, o.look, .7); }
+function poseGateDin(c, T0, o = {}) { const d = c.d; P.reset(d); at(d, HD.D[0], HD.D[1], PI); stand(d, T0, { sway: .25 }); P.brows(d, o.brow ?? -.4); reach(d, 'armL', V3(.32, .98, -.1)); if (o.look) lookAt(d, o.look, .7); }
 function poseDoor(p, at2, T0, o = {}) { p.visible = true; P.reset(p); at(p, at2[0], at2[1], yawTo2(at2, HD.D[0], HD.D[1])); stand(p, T0, { arms: !!o.arms, sway: .3 }); }
 // 13. "Arif senyum. Borang cerai… dan harta sepencarian." — Arif behind Izzah, the smile; he leans over her shoulder and lays a finger on the sheets
 S(st => ({ caption: 'Arif senyum.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .6 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif senyum.'], [62.4, '"Borang cerai…"'], [63.9, '"Borang cerai…<br>dan harta sepencarian."']]); poseSign(c, T0, { free: [c.a] }); const a = c.a;
     P.reset(a); at(a, .52, -2.15, yawTo2([.52, -2.15], 0, -.8)); stand(a, T0, { arms: true }); smirk(a, 1); P.brows(a, .45); speak(a, T0, 62.4, 65.4); const ln = es(T0, 63.0, 1.0); a.parts.torso.rotation.x += .32 * ln;
-    reach(a, 'armR', V3(lerp(.25, .1, ln), lerp(1.0, .81, ln), lerp(-1.95, -.86, ln))); reach(a, 'armL', LW(a, .15, 1.0, .2)); lookAt(a, ln > .5 ? V3(0, .8, -.85) : V3(.4, 1.3, 1.5), .7);
+    reach(a, 'armR', LW(a, .2, .9, .12).lerp(V3(.1, .81, -.86), ln)); reach(a, 'armL', LW(a, .15, 1.0, .2)); lookAt(a, ln > .5 ? V3(0, .8, -.85) : V3(.4, 1.3, 1.5), .7);
     closeCam3(cam, a, k, { d0: 1.7, d1: 1.45, side: .45, up: .02, drop: .14 }); } };
 } }));
 // 14. "Separuh rumah, separuh kereta… separuh semua harta Din." — the form, from above: his finger walks down the claims, 50%… 50%… 50%
@@ -7145,17 +7154,17 @@ S(st => ({ caption: '"Separuh rumah…"', noSafe: true, cine: { fstop: 2.0, boke
 S(st => ({ caption: 'Mak menjeling aku.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .7 }, setup() { const c = doorCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Mak menjeling aku.'], [72.5, '"Hah!"'], [73.4, '"Hah! Ish ish ish…"'], [74.9, '"Pagi-pagi pengemis…<br>dah datang mengemis."']]); poseGateDin(c, T0, { look: V3(HD.M[0], 1.55, HD.M[1]) });
     const m = c.m; poseDoor(m, HD.M, T0, { arms: true }); P.brows(m, .8); reach(m, 'armL', LW(m, .14, 1.08, .2)); reach(m, 'armR', LW(m, -.14, 1.06, .21)); speak(m, T0, 72.4, 77.0); m.parts.head.rotation.z += .08 * Math.sin(T0 * 2.2) * es(T0, 73.3, .3);
-    const F = FACE(m), u = glideE(k); cam6(cam, V3(lerp(.55, .4, u), lerp(1.75, 1.72, u), lerp(1.3, .85, u)), F, F); } };
+    const F = FACE(m), u = glideE(k); cam6(cam, V3(lerp(.35, .25, u), lerp(2.4, 2.35, u), lerp(1.0, .6, u)), F, F); } };
 } }));
 // 16. "Arif gelak. Hahaha!" — Arif steps into the doorway beside Mak and laughs at me, head back
 S(st => ({ caption: 'Arif gelak.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .7 }, setup() { const c = doorCast(), scene = c.scene, cam = K.camera(34);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif gelak.'], [78.7, '"Hahaha!"']]); c.d.visible = false; const m = c.m; poseDoor(m, HD.M, T0, { arms: true }); smirk(m, .7); P.brows(m, .6); reach(m, 'armL', LW(m, .14, 1.08, .2)); reach(m, 'armR', LW(m, -.14, 1.06, .21));
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif gelak.'], [78.7, '"Hahaha!"']]); c.d.visible = false; const m = c.m; poseDoor(m, HD.M, T0); smirk(m, .7); P.brows(m, .6); reach(m, 'armL', LW(m, -.07, .92, .24)); reach(m, 'armR', LW(m, .07, .93, .24));
     const a = c.a, u = es(T0, 77.2, 1.0); poseDoor(a, [lerp(-.5, HD.A[0], u), lerp(-4.3, HD.A[1], u)], T0, { arms: true }); laughA(a, T0, 78.6, 80.6, 1.2); laughA(m, T0, 79.0, 80.6, .5); reach(a, 'armL', LW(a, .14, 1.0, .2)); reach(a, 'armR', LW(a, -.18, 1.02, .18));
     glide(cam, k, [.9, 1.5, -.5], [.75, 1.5, -.85], [-.85, 1.4, -3.85], [-.85, 1.45, -3.85], V3(-.6, 1.55, -3.8)); } };
 } }));
 // 17. "Syarikat dah takde. Lepas ni rumah pun takde. Tidur bawah jambatan la, Din!" — Arif, close in the doorway, the finger at me
 S(st => ({ caption: '"Syarikat dah takde."', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = doorCast(), scene = c.scene, cam = K.camera(32);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Syarikat dah takde."'], [82.6, '"Lepas ni…<br>rumah pun takde."'], [84.6, '"Tidur bawah jambatan la…<br>Din!"']]); c.d.visible = false; const m = c.m; poseDoor(m, HD.M, T0, { arms: true }); reach(m, 'armL', LW(m, .14, 1.08, .2)); reach(m, 'armR', LW(m, -.14, 1.06, .21));
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Syarikat dah takde."'], [82.6, '"Lepas ni…<br>rumah pun takde."'], [84.6, '"Tidur bawah jambatan la…<br>Din!"']]); c.d.visible = false; const m = c.m; poseDoor(m, HD.M, T0); reach(m, 'armL', LW(m, -.07, .92, .24)); reach(m, 'armR', LW(m, .07, .93, .24));
     const a = c.a; poseDoor(a, HD.A, T0, { arms: true }); speak(a, T0, 80.8, 86.6); smirk(a, 1); P.brows(a, .55); laughA(a, T0, 85.9, 86.7, .7); const pt = es(T0, 84.7, .3); reach(a, 'armR', LW(a, -.14, lerp(1.0, 1.38, pt), lerp(.2, .58, pt))); reach(a, 'armL', LW(a, .16, .98, .18));
     closeCam3(cam, a, k, { d0: 1.6, d1: 1.35, side: -.3, up: .0, drop: .12 }); } };
 } }));
@@ -7163,14 +7172,14 @@ S(st => ({ caption: '"Syarikat dah takde."', noSafe: true, cine: { fstop: 1.4, b
 S(st => ({ caption: 'Izzah pegang pen…', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3.2, bloom: .5 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Izzah pegang pen…'], [88.5, 'Tangan dia… menggigil.']]); poseSign(c, T0); const z = c.z, sh = .004 * Math.sin(T0 * 31) + .003 * Math.sin(T0 * 47) * es(T0, 88.4, .3);
     const tip = V3(-.01 + sh, .83, -.93); holdObj(z, 'armR', tip.clone().add(V3(-.03, .03, -.06)), scene.pen); scene.pen.rotation.set(-.5 + sh * 20, 0, .35);
-    const C = V3(-.02, .82, -.93); glide(cam, k, [-.62, 1.2, -.35], [-.55, 1.15, -.45], C.toArray(), C.toArray(), C); } };
+    const C = V3(-.02, .82, -.93), u = glideE(k); cam6(cam, V3(lerp(-.3, -.26, u), lerp(1.5, 1.46, u), lerp(.5, .36, u)), C.clone().lerp(FACE(z), .5), C); } };
 } }));
 // 19. "Arif bisik. Kalau kau tak sign… polis kutip hutang Din. Kau nak laki kau masuk lokap?" — Arif bends to her ear from behind (a clear gap); she freezes
 S(st => ({ caption: 'Arif bisik.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3, bloom: .5 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(38);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif bisik.'], [91.7, '"Kalau kau tak sign…"'], [93.3, '"Polis kutip hutang Din."'], [95.2, '"Kau nak laki kau…<br>masuk lokap?"']]); poseSign(c, T0, { free: [c.a] }); const a = c.a, z = c.z;
     P.reset(a); at(a, .46, -1.98, yawTo2([.46, -1.98], 0, -1.3)); stand(a, T0, { arms: true }); const ln = es(T0, 90.4, 1.0); a.parts.torso.rotation.x += .42 * ln; a.parts.head.rotation.z += .12 * ln; speak(a, T0, 91.7, 96.6); smirk(a, .7); P.brows(a, -.1);
     reach(a, 'armL', LW(a, .15, 1.0, .22)); reach(a, 'armR', LW(a, -.14, 1.0, .22)); z.parts.eyes.forEach(e => e.scale.y *= 1 + .3 * es(T0, 93.6, .5)); P.brows(z, -.9);
-    const F = FACE(z); glide(cam, k, [F.x - .9, F.y - .02, F.z + 1.15], [F.x - .78, F.y, F.z + 1.0], F.clone().add(V3(.18, .08, -.15)).toArray(), F.clone().add(V3(.16, .08, -.15)).toArray(), F); } };
+    const F = FACE(z), H = hd5(a), u = glideE(k); cam6(cam, V3(lerp(.36, .32, u), 1.55, lerp(.12, -.02, u)), F.clone().lerp(H, .3), F); } };
 } }));
 // 20. "Izzah pandang aku… lama." — she turns her head to the window, to me outside; she holds it
 S(st => ({ caption: 'Izzah pandang aku…', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3.2, bloom: .7 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(36);
@@ -7180,11 +7189,11 @@ S(st => ({ caption: 'Izzah pandang aku…', noSafe: true, cine: { fstop: 1.3, bo
 // 21. "Lepas tu… dia sign. Tiga helai. Tanpa baca." — over her shoulder: the pen on the line, one sheet, slid away; the second; the third
 S(st => ({ caption: 'Lepas tu… dia sign.', noSafe: true, cine: { fstop: 2.2, bokehBoost: 3, bloom: .5 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(32), TX = [1, 2, 3].map(p => [formTex4(0, p), formTex4(.6, p), formTex4(1, p)]);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Lepas tu… dia sign.'], [103.0, 'Tiga helai.'], [103.5, 'Tiga helai.<br>Tanpa baca.']]); poseSign(c, T0); const z = c.z;
-    const T = [[100.9, 101.7, 102.1], [102.5, 103.1, 103.4], [103.8, 104.4, 99]]; let cur = 2;
+    const T = [[100.9, 101.7, 102.1], [102.5, 103.1, 103.4], [103.8, 104.4, 999]]; let cur = 2;
     scene.sheets.forEach((s, i) => { const [a, b, off] = T[i], sg = clamp((T0 - a) / (b - a)); const tx = TX[i][sg <= 0 ? 0 : sg < 1 ? 1 : 2]; if (s.material.map !== tx) { s.material.map = tx; s.material.needsUpdate = true; }
       const away = es(T0, off, .4); s.position.x = -.02 + (i + 1) * .004 + .5 * away; s.position.z = -.22 - (i + 1) * .006 + .4 * away; s.position.y = .79 + (3 - i) * .0015 + .004 * away; if (T0 >= a - .3 && away < .5 && cur === 2) cur = i; });
     const [a, b] = T[cur], sg = clamp((T0 - a) / (b - a)), tip = V3(.0 - .07 * sg, .8 + .015 * Math.abs(Math.sin(sg * 9)), -.928 - .006 * Math.sin(sg * 12)); holdObj(z, 'armR', tip.clone().add(V3(-.03, .03, -.06)), scene.pen); scene.pen.rotation.set(-.5, 0, .35);
-    const C = V3(-.03, .79, -.86); glide(cam, k, [-.3, 1.42, -1.25], [-.26, 1.36, -1.2], C.toArray(), C.toArray(), C); } };
+    const C = V3(-.03, .79, -.86), u = glideE(k); cam6(cam, V3(lerp(.48, .44, u), lerp(1.45, 1.4, u), lerp(-1.3, -1.25, u)), C, C); } };
 } }));
 // 22. "Hiks… Izzah buat ni… sebab nak selamatkan Abang." — Izzah, very close, whispering it to the window, the tear running
 S(st => ({ caption: '"Hiks…"', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3.2, bloom: .7 }, setup() { const c = signCast(), scene = c.scene, cam = K.camera(30);
@@ -7193,12 +7202,12 @@ S(st => ({ caption: '"Hiks…"', noSafe: true, cine: { fstop: 1.2, bokehBoost: 3
 } }));
 // 23. "Aku telefon peguam aku." — me at the shut gate, the phone up to my ear, my back to the house
 S(st => ({ caption: 'Aku telefon peguam aku.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const c = doorCast(), scene = c.scene, cam = K.camera(34), ph = phone5(callTex4('live'), .2); scene.add(ph);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; const d = c.d; P.reset(d); at(d, .4, 1.1, .3); stand(d, T0, { sway: .3 }); P.brows(d, -.2); d.updateMatrixWorld(true); const up = es(T0, 110.2, .6); holdObj(d, 'armR', LW(d, lerp(-.15, -.16, up), lerp(1.0, 1.6, up), lerp(.25, .03, up)), ph); ph.lookAt(LW(d, -.7, 1.6, 0));
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; const d = c.d; P.reset(d); at(d, .4, 1.1, .3); stand(d, T0, { sway: .3 }); P.brows(d, -.2); d.updateMatrixWorld(true); const up = es(T0, 110.2, .6); holdObj(d, 'armR', LW(d, lerp(.15, .2, up), lerp(1.0, 1.55, up), lerp(.25, .06, up)), ph); ph.lookAt(LW(d, .9, 1.55, .06));
     glide(cam, k, [2.4, 1.55, 3.4], [2.1, 1.55, 3.0], [.4, 1.5, 1.1], [.4, 1.55, 1.1], V3(.4, 1.55, 1.1)); } };
 } }));
 // my lawyer at his desk, the phone at his ear
 function lawCast() { const scene = lawyerOffice(), c = { scene }; c.l = lawyerDin(); seatIn(scene.chair, c.l); c.ph = phone5(callTex4('live'), .15); scene.add(c.ph); return c; }
-function poseLaw(c, T0) { const l = c.l; P.reset(l); K.sit(l); l.position.y = l.baseY; life(l, T0, { look: .01 }); blink(l, T0, 4); l.updateMatrixWorld(true); holdObj(l, 'armR', LW(l, -.17, 1.58, .04), c.ph); c.ph.lookAt(LW(l, -.8, 1.58, 0)); reach(l, 'armL', LW(l, .18, .98 - .265, .42)); }
+function poseLaw(c, T0) { const l = c.l; P.reset(l); K.sit(l); l.position.y = l.baseY; life(l, T0, { look: .01 }); blink(l, T0, 4); l.updateMatrixWorld(true); holdObj(l, 'armR', LW(l, .2, 1.55, .06), c.ph); c.ph.lookAt(LW(l, .9, 1.55, .06)); reach(l, 'armL', LW(l, .18, .98 - .265, .42)); }
 // 24. "Jangan risau, Tuan. Tanpa sebab sah… mahkamah takkan luluskan cerai." — my lawyer, calm, at his desk among the law reports
 S(st => ({ caption: '"Jangan risau, Tuan."', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = lawCast(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Jangan risau, Tuan."'], [113.8, '"Tanpa sebab sah…<br>mahkamah takkan luluskan cerai."']]); poseLaw(c, T0); speak(c.l, T0, 112.4, 116.8); P.brows(c.l, .1);
@@ -7208,7 +7217,7 @@ S(st => ({ caption: '"Jangan risau, Tuan."', noSafe: true, cine: { fstop: 1.8, b
 S(st => ({ caption: 'Aku tarik nafas lega.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3, bloom: .8 }, setup() { const c = doorCast(), scene = c.scene, cam = K.camera(32), ph = phone5(callTex4('live'), .2); scene.add(ph);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Aku tarik nafas lega.'], [118.4, '"Haihhh…"']]); const d = c.d; P.reset(d); at(d, .4, 1.1, .3); stand(d, T0, { sway: .2 }); const rl = es(T0, 117.6, 1.6); P.brows(d, -.2 + .35 * rl);
     d.parts.torso.rotation.x += .06 * rl; d.parts.head.rotation.x += -.12 * es(T0, 117.4, .8) + .2 * rl; d.parts.eyes.forEach(e => e.scale.y *= 1 - .85 * es(T0, 118.2, .4) * (1 - es(T0, 120.0, .3)));
-    d.updateMatrixWorld(true); holdObj(d, 'armR', LW(d, -.16, 1.6, .03), ph); ph.lookAt(LW(d, -.7, 1.6, 0));
+    d.updateMatrixWorld(true); holdObj(d, 'armR', LW(d, .2, 1.55, .06), ph); ph.lookAt(LW(d, .9, 1.55, .06));
     closeCam3(cam, d, k, { d0: 1.25, d1: 1.05, side: .3, up: -.04, drop: .1 }); } };
 } }));
 // 26. "Tapi Tuan… saham tu dah sah. Isnin ni, mesyuarat lembaga." — my lawyer leans forward, grave; a slow push in
@@ -7219,19 +7228,19 @@ S(st => ({ caption: '"Tapi Tuan…"', noSafe: true, cine: { fstop: 1.4, bokehBoo
 
 // ================= Episod 4: Monday in the board room (the payoff), thrown out, and the midnight message =================
 // 27. "Isnin." — the screen: MESYUARAT LEMBAGA PENGARAH; the chip ISNIN
-S(st => ({ caption: 'Isnin.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(32);
+S(st => ({ caption: 'Isnin.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(50);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setT(chip6('ISNIN  ·  9:00 PAGI', sm(T0, 126.4, .3)), 1); poseBoard(c, T0); c.d.visible = false;
-    const C = V3(0, 2.1, 3.74); glide(cam, k, [.5, 1.9, 1.6], [.35, 1.95, 1.9], C.toArray(), C.toArray(), C); } };
+    const C = V3(0, 2.05, 3.74); glide(cam, k, [.2, 1.95, -1.4], [.12, 1.98, -1.05], C.toArray(), C.toArray(), C); } };
 } }));
 // 28. "Mak berdiri sebelah Arif… bangga." — down the table: Arif in my chair, Mak at his shoulder, chin up, a hand on the chair
-S(st => ({ caption: 'Mak berdiri sebelah Arif…', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(34);
+S(st => ({ caption: 'Mak berdiri sebelah Arif…', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(40);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setT('', 0); capAt(T0, [[0, 'Mak berdiri sebelah Arif…'], [129.5, 'Bangga.']]); poseBoard(c, T0, { look: ARIFHEAD() }); const m = c.m; m.parts.head.rotation.x -= .12 * es(T0, 129.4, .8); smirk(m, .9); reach(m, 'armR', V3(.56, 1.62, -3.42));
-    glide(cam, k, [-.4, 1.55, .2], [-.3, 1.5, -.3], [.35, 1.35, -3.1], [.35, 1.4, -3.1], V3(.4, 1.45, -3.05)); } };
+    glide(cam, k, [.62, 1.62, .45], [.6, 1.6, .15], [.54, 1.42, -3.1], [.54, 1.46, -3.1], V3(.6, 1.5, -3.05)); } };
 } }));
 // 29. "Hahaha! Ni baru menantu! Sekejap je dah jadi bos besar." — Mak, close, laughing, proud
-S(st => ({ caption: '"Hahaha!"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(32);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Hahaha!"'], [131.4, '"Ni baru menantu!"'], [133.6, '"Sekejap je…<br>dah jadi bos besar."']]); poseBoard(c, T0, { makFree: true }); c.d.visible = false; const m = c.m;
-    P.reset(m); at(m, BR.M[0], BR.M[1], yawTo2(BR.M, 0, 2)); stand(m, T0, { arms: true }); P.brows(m, .5); smirk(m, 1); laughA(m, T0, 129.9, 131.4, 1); speak(m, T0, 131.4, 135.4); reach(m, 'armR', V3(.56, 1.62, -3.42)); reach(m, 'armL', LW(m, .16, 1.0, .18));
+S(st => ({ caption: '"Ni baru menantu!"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(32);
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Ni baru menantu!"'], [133.6, '"Sekejap je…<br>dah jadi bos besar."']]); poseBoard(c, T0, { makFree: true }); c.d.visible = false; const m = c.m;
+    P.reset(m); at(m, BR.M[0], BR.M[1], yawTo2(BR.M, 0, 2)); stand(m, T0, { arms: true }); P.brows(m, .5); smirk(m, 1); speak(m, T0, 131.4, 135.4); reach(m, 'armR', V3(.56, 1.62, -3.42)); reach(m, 'armL', LW(m, .16, 1.0, .18));
     closeCam3(cam, m, k, { d0: 1.5, d1: 1.28, side: -.35, up: .0, drop: .12 }); } };
 } }));
 // 30. "Arif ketuk meja. Heh! Halau bos nasi lemak ni keluar!" — two knocks of his knuckles on the wood, then the order
@@ -7239,7 +7248,7 @@ S(st => ({ caption: 'Arif ketuk meja.', noSafe: true, cine: { fstop: 1.6, bokehB
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif ketuk meja.'], [137.5, '"Heh!"'], [138.3, '"Halau bos nasi lemak ni…<br>keluar!"']]); poseBoard(c, T0, { armsFree: true }); const a = c.a;
     const kn = Math.max(0, Math.sin(PI * clamp((T0 - 136.2) / .25)), Math.sin(PI * clamp((T0 - 136.55) / .25))); reach(a, 'armR', V3(-.18, .95 + .1 * kn, -2.5)); reach(a, 'armL', LW(a, .22, .92, .3)); a.parts.torso.rotation.x += .12;
     speak(a, T0, 137.5, 140.4); smirk(a, 1); P.brows(a, .6); lookAt(a, V3(BR.D[0], 1.6, BR.D[1]), .8);
-    glide(cam, k, [-.95, 1.45, -1.05], [-.85, 1.45, -1.3], [-.05, 1.15, -2.95], [-.05, 1.2, -2.95], V3(-.05, 1.25, -2.95)); } };
+    glide(cam, k, [-1.2, 1.55, -.65], [-1.1, 1.55, -.9], [-.05, 1.3, -2.95], [-.05, 1.32, -2.95], V3(-.05, 1.35, -2.95)); } };
 } }));
 // 31. "Dia campak satu fail depan aku." — low along the table: the file spins down the polished wood and stops at my hands
 S(st => ({ caption: 'Dia campak satu fail…<br>depan aku.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(30);
@@ -7266,19 +7275,19 @@ S(st => ({ caption: 'Helai ketiga…', noSafe: true, cine: { fstop: 2.0, bokehBo
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Helai ketiga…'], [152.9, 'Yang dia sign…<br>tanpa baca.']]); setT('<div style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(60,44,30,.12) 40%, rgba(20,14,8,.6) 100%)"></div>', 1); poseSign(c, T0); const z = c.z, s = scene.sheets[2];
     const sg = clamp((T0 - 153.1) / .8), tx = TX[sg <= 0 ? 0 : sg < 1 ? 1 : 2]; if (s.material.map !== tx) { s.material.map = tx; s.material.needsUpdate = true; }
     const tip = V3(.0 - .07 * sg, .8 + .015 * Math.abs(Math.sin(sg * 9)), -.928); holdObj(z, 'armR', tip.clone().add(V3(-.03, .03, -.06)), scene.pen); scene.pen.rotation.set(-.5, 0, .35);
-    const C = V3(-.01, .79, -.8); glide(cam, k, [-.02, 1.34, -1.2], [-.02, 1.22, -1.13], C.toArray(), V3(-.02, .79, -.84).toArray(), C); } };
+    const C = V3(-.01, .79, -.82), u = glideE(k); cam6(cam, V3(lerp(.48, .44, u), lerp(1.45, 1.4, u), lerp(-1.3, -1.25, u)), C, C); } };
 } }));
 // 35. "Pengawal heret aku keluar." — two guards take my arms and walk me down the room to the door
-S(st => ({ caption: 'Pengawal heret aku keluar.', noSafe: true, cine: { fstop: 2.4, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ mak: true, guards: true }), scene = c.scene, cam = K.camera(36);
+S(st => ({ caption: 'Pengawal heret aku keluar.', noSafe: true, cine: { fstop: 2.4, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ mak: true, guards: true }), scene = c.scene, cam = K.camera(40);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; setT('', 0); poseBoard(c, T0, { dinFree: true, look: hd5(c.d) }); const d = c.d, u = es(T0, 155.2, 2.4), p = [lerp(0, 2.7, u), lerp(3.3, 3.4, u)], ry = lerp(PI, PI / 2, es(T0, 155.0, .5));
     P.reset(d); at(d, p[0], p[1], ry); stand(d, T0, { sway: .2 }); walkBy(d, u * 3.2, .25, 1); P.brows(d, -.5); d.parts.torso.rotation.x -= .08; lookAt(d, V3(0, 1.4, -3.1), .6); reach(d, 'armL', LW(d, .2, .85, -.06)); reach(d, 'armR', LW(d, -.2, .85, -.06));
     c.g.forEach((g, i) => { const s = i ? -1 : 1; d.updateMatrixWorld(true); const gp = LW(d, s * .27, 0, s * .58); P.reset(g); at(g, gp.x, gp.z, d.rotation.y); stand(g, T0, { sway: .1 }); walkBy(g, u * 3.2 + i * .5, .25, 1); reach(g, s > 0 ? 'armR' : 'armL', LW(d, s * .25, 1.2, s * .08)); restArms(g, T0); });
-    glide(cam, k, [4.3, 1.8, .9], [4.1, 1.75, 1.2], [1.0, 1.3, 3.0], [2.0, 1.3, 2.8], hd5(d)); } };
+    const hx = hd5(d); cam6(cam, V3(lerp(.6, 1.9, glideE(k)), 2.45, .15), V3(hx.x, 1.15, 3.35), hx); } };
 } }));
 // 36. "Mak jerit dari pintu. Hahaha! Lepas ni… kau tidur dalam lokap, pengemis!" — from the corridor: Mak in the doorway, shouting after me
 S(st => ({ caption: 'Mak jerit dari pintu…', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = boardCast({ mak: true }), scene = c.scene, cam = K.camera(34);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Mak jerit dari pintu…'], [159.2, '"Hahaha!"'], [159.9, '"Lepas ni…"'], [161.3, '"Lepas ni… kau tidur dalam lokap…<br>pengemis!"']]); poseBoard(c, T0, { makFree: true }); c.d.visible = false; const m = c.m;
-    P.reset(m); at(m, 5.72, 2.6, PI / 2 + .35); stand(m, T0, { arms: true }); P.brows(m, .85); laughA(m, T0, 158.9, 159.9, 1); speak(m, T0, 159.9, 163.6); const pt = es(T0, 161.3, .3); reach(m, 'armR', LW(m, -.12, lerp(1.0, 1.4, pt), lerp(.22, .55, pt))); reach(m, 'armL', LW(m, .18, 1.0, .1));
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Mak jerit dari pintu…'], [158.6, '"Hahaha!"'], [159.95, '"Lepas ni…"'], [161.3, '"Lepas ni… kau tidur dalam lokap…<br>pengemis!"']]); poseBoard(c, T0, { makFree: true }); c.d.visible = false; const m = c.m;
+    P.reset(m); at(m, 5.72, 2.6, PI / 2 + .35); stand(m, T0, { arms: true }); P.brows(m, .85); laughA(m, T0, 158.55, 159.9, 1); speak(m, T0, 159.95, 163.6); const pt = es(T0, 161.3, .3); reach(m, 'armR', LW(m, .3, lerp(.95, 1.18, pt), lerp(.15, .22, pt))); reach(m, 'armL', LW(m, .18, 1.0, .1));
     const F = FACE(m); glide(cam, k, [7.65, 1.5, 1.3], [7.45, 1.52, 1.55], F.toArray(), F.toArray(), F); } };
 } }));
 // 37. "Esok, sepuluh pagi… aku kena ke balai." — outside my own tower at sunset, alone on the pavement; the sign IZZ BINA above me
@@ -7303,5 +7312,5 @@ S(st => ({ caption: 'Apa yang Kak Ira tahu…', noSafe: true, cine: { fstop: 1.4
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Apa yang Kak Ira tahu…'], [177.0, 'Pasal suami… dia sendiri?'], [178.6, '']]); P.reset(w); at(w, .2, -.75, .9); stand(w, T0, { sway: .2 }); P.brows(w, -.7); w.updateMatrixWorld(true);
     holdPhone(w, ph, .04, 1.12, .3); fl.position.copy(LW(w, 0, 1.45, .55)); reach(w, 'armL', LW(w, -.04, 1.1, .3)); const back = es(T0, 176.4, .8); lookAt(w, V3(2.4, 1.6, .4).lerp(ph.position, 1 - back), .9); w.parts.eyes.forEach(e => e.scale.y *= 1 + .2 * back);
     setT(chip6('BERSAMBUNG…', sm(T0, 178.8, .6)), 1);
-    const F = FACE(w); glide(cam, k, [F.x + 1.1, F.y - .05, F.z + 1.0], [F.x + .9, F.y - .03, F.z + .82], F.toArray(), F.toArray(), F); } };
+    const F = FACE(w); glide(cam, k, [F.x + 1.7, F.y - .2, F.z + 1.55], [F.x + 1.45, F.y - .15, F.z + 1.3], F.clone().add(V3(0, -.22, 0)).toArray(), F.clone().add(V3(0, -.18, 0)).toArray(), F); } };
 } }));

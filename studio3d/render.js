@@ -3,7 +3,7 @@
    Copyright (c) 2026 GrowKaz. See LICENSE at the plugin root.
 
    node render.js <project-dir> --stills            one still per shot + stills/sheet.jpg
-   node render.js <project-dir> --stills --at 0.9   still at 90% through each shot (default 0.6)
+   node render.js <project-dir> --stills --at 0.9   still at 90% through each shot (default 0.6); --at .1,.5,.9 for several
    node render.js <project-dir>                     full render -> <project-dir>/out/video.mp4
    node render.js <project-dir> --shots 2,5         re-render only shots 2 and 5 (0-based), then rejoin
    Options: --size 1280x720 | 1920x1080 | 1080x1920 | 3840x2160   --fps 30
@@ -16,7 +16,7 @@ const flag = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : (a
 const project = path.resolve(args.find(a => !a.startsWith('--') && args[args.indexOf(a) - 1]?.startsWith('--') !== true) || args[0] || '.');
 const studio = __dirname;
 const [W, H] = String(flag('size', '1280x720')).split('x').map(Number);
-const FPS = +flag('fps', 30), stills = !!flag('stills', false), at = +flag('at', .6);
+const FPS = +flag('fps', 30), stills = !!flag('stills', false), ats = String(flag('at', .6)).split(',').map(Number);
 const only = flag('shots', null) ? String(flag('shots')).split(',').map(Number) : null;
 const audio = flag('audio', null), outName = flag('out', 'video.mp4');
 
@@ -69,11 +69,13 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
     const dir = path.join(project, 'stills'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     for (let s = 0; s < durs.length; s++) {
       if (only && !only.includes(s)) continue;
-      await draw(s, Math.min(Math.round(durs[s] * FPS) - 1, Math.round(durs[s] * FPS * at)));
-      await page.screenshot({ path: path.join(dir, `shot${pad(s)}.jpg`), type: 'jpeg', quality: 90 });
+      for (let k = 0; k < ats.length; k++) {   // --at .1,.5,.9 gives one still per time, in a row per shot
+        await draw(s, Math.min(Math.round(durs[s] * FPS) - 1, Math.round(durs[s] * FPS * ats[k])));
+        await page.screenshot({ path: path.join(dir, `shot${pad(s)}${ats.length > 1 ? '_' + k : ''}.jpg`), type: 'jpeg', quality: 90 });
+      }
       await page.evaluate(s => window.KAZ_FREE(s), s);
     }
-    const n = fs.readdirSync(dir).length, cols = Math.min(4, n), rows = Math.ceil(n / cols), tw = W >= H ? 480 : 270;
+    const n = fs.readdirSync(dir).length, cols = ats.length > 1 ? ats.length : Math.min(4, n), rows = Math.ceil(n / cols), tw = W >= H ? 480 : 270;
     await ff(['-pattern_type', 'glob', '-i', path.join(dir, 'shot*.jpg'), '-vf', `scale=${tw}:-1,tile=${cols}x${rows}`, '-frames:v', '1', '-q:v', '3', path.join(dir, 'sheet.jpg')]);
     console.log(`stills: ${n} shots -> ${path.join(dir, 'sheet.jpg')}`);
   } else {

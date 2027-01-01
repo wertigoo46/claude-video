@@ -131,6 +131,14 @@ Use this for every new drama episode script.
 - Keep a short `REFERENCES.md` in the episode folder: what I looked up, the source pages and what I took from each.
 
 ## Every video: quality rules (user, from Menantu Ep2)
+- **QC every clip before sending** (user, from Menantu Ep4). Before any video goes to the user, check every rendered shot:
+  frames from the start, middle and end of each shot, plus every laugh or gesture moment. Look for:
+  - faces hidden by props, heads or tudung;
+  - characters passing through doors, gates, furniture or each other;
+  - broken or unmatched set pieces (gates, walls);
+  - odd hands and arms (phone calls, hand-overs);
+  - laughs that don't match the mouth, or audio that spills over a cut.
+  Fix everything, re-render, QC again, then send.
 - **Textures:** use the hand-painted texture painters in `studio3d/tex_recipe.js` (`PR.planksHD`, `beamHD`, `stoneHD`, `cobbleHD`,
   `roofHD`, `grassHD`, `facadeHD`, `plasterHD`; MIT, from mromidev/claude-animated-shorts) on floors, wood, walls, roofs, paving and
   house fronts, not flat colours. See `texOn`/`homeTex`/`hallTex` in `videos3d/26-menantu-yang-dihina-2/kit2.js` for how to apply them.

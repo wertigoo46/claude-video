@@ -51,13 +51,18 @@ function houseDay() {
   // the far houses become day houses
   scene.children.filter(o => o.isMesh && Math.abs(o.position.z - 12.5) < .1).forEach(o => { o.material = o.material.clone(); o.material.color.setHex(0xd8ccb8); });
   // the gate slid shut, a chain and padlock at the post
-  const gate = scene.children.find(o => o.isGroup && o.children.length > 4 && o.children.every(m => Math.abs(m.position.z - .03) < .02)); if (gate) gate.position.x = -2.1; const CH = K.mat(0xb8bcc2, { metalness: .9, roughness: .3 });
-  for (let i = 0; i < 7; i++) { const l = K.mesh(new T.TorusGeometry(.022, .006, 6, 12), CH, .36, .88 + i * .035, .06 + (i % 2) * .01); l.rotation.y = i % 2 ? PI / 2 : 0; scene.add(l); }
-  const lock = new T.Group(); lock.position.set(.36, .84, .08); scene.add(lock); lock.add(box(.07, .08, .03, 0xc8a040, 0, 0, 0, { metalness: .8, roughness: .3 })); const sh = K.mesh(new T.TorusGeometry(.024, .007, 8, 16, PI), CH, 0, .04, 0); lock.add(sh); scene.lock = lock;
+  // the open sliding leaf is taken away; a shut leaf fills the gap in line with the fence grille, the same height as the wall + grille,
+  // between two square gate posts, with the chain round the leaf's last bar and the post
+  const gate = scene.children.find(o => o.isGroup && o.children.length > 4 && o.children.every(m => Math.abs(m.position.z - .03) < .02)); if (gate) scene.remove(gate);
+  grilleRun(scene, -1.56, .36, -.2, 2.05); for (const x of [-1.64, .44]) scene.add(box(.13, 2.2, .13, 0xd8ccb8, x, 1.1, -.2, { roughness: .85 }));
+  for (const x of [-1.64, .44]) scene.add(box(.16, .05, .16, 0xc8bca8, x, 2.22, -.2, { roughness: .85 }));
+  const CH = K.mat(0xb8bcc2, { metalness: .9, roughness: .3 });
+  for (let i = 0; i < 7; i++) { const l = K.mesh(new T.TorusGeometry(.022, .006, 6, 12), CH, .38, .88 + i * .035, -.17 + (i % 2) * .01); l.rotation.y = i % 2 ? PI / 2 : 0; scene.add(l); }
+  const lock = new T.Group(); lock.position.set(.38, .84, -.15); scene.add(lock); lock.add(box(.07, .08, .03, 0xc8a040, 0, 0, 0, { metalness: .8, roughness: .3 })); const sh = K.mesh(new T.TorusGeometry(.024, .007, 8, 16, PI), CH, 0, .04, 0); lock.add(sh); scene.lock = lock;
   // the doorway: the front door open, the grille open; a warm hall behind
   dropAt(scene, -.9, -4.38, .05); scene.children.filter(o => o.isMesh && o.geometry.type === 'BoxGeometry' && Math.abs(o.position.z + 4.3) < .02 && o.geometry.parameters.height === 2.1).forEach(o => scene.remove(o));
   scene.add(box(.9, 2.1, .02, 0x3a2c22, -.9, 1.05, -4.395)); { const hl = new T.PointLight(0xffd8a8, 1.6, 3, 1.6); hl.position.set(-.9, 1.8, -3.9); scene.add(hl); }
-  const dl = box(.06, 2.1, .9, 0x6a4428, -1.38, 1.05, -3.95); scene.add(dl);
+  const dl = box(.06, 2.1, .9, 0x6a4428, -1.38, 1.05, -4.88); scene.add(dl);   // the door swung inward, into the hall
   // the lawyer's car at the kerb behind Arif's BMW
   const lc = myvi(0xe8e8ea, false); lc.position.set(3.2, 0, 2.2); scene.add(lc);
   return scene; }
@@ -148,6 +153,8 @@ function lawyerArif() { const p = suitMan({ skin: 0xc49068, hair: 0x100c0a, suit
 const kakIra = () => arifWife();
 
 // ---------- paper and screens ----------
+/** a blurred copy of a canvas texture (the intro's letter: nobody can read it yet) */
+function blurTex(t, px = 7) { const src = t.image, cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.filter = `blur(${px}px)`; g.drawImage(src, 0, 0); const n = new T.CanvasTexture(cv); n.colorSpace = t.colorSpace; n.anisotropy = t.anisotropy; return n; }
 function policeTex(u = 1) { return canvasTex(420, 594, (c, w, h) => { c.fillStyle = '#f8f6ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#0f2348'; c.fillRect(0, 0, w, 70); c.fillStyle = '#f2ece0'; c.textAlign = 'center'; c.font = '700 30px "Liberation Sans", sans-serif'; c.fillText('LAPORAN POLIS', w / 2, 46);
   c.textAlign = 'left'; c.fillStyle = '#1a1a1a'; c.font = '13px "Liberation Sans", sans-serif'; c.fillText('No. Repot :  BALAI/0142/27', 34, 98); c.fillRect(34, 108, w - 68, 1.5);
   const rows = [['Suspek', 'IZZUDDIN', '#1a1a1a'], ['Kesalahan', 'PECAH AMANAH JENAYAH', '#b01e1e'], ['Jumlah', 'RM 2,000,000', '#b01e1e'], ['Nama Pengadu', 'NUR IZZAH', '#b01e1e']];
