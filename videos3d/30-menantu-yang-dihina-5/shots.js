@@ -7622,9 +7622,9 @@ S(st => ({ caption: 'Pendrive.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3
 // 47. "Masa salam subuh tadi… Kak Ira selit dalam tangan aku." — back at subuh, close on the handshake: the pendrive pressed into my palm
 S(st => ({ caption: 'Masa salam subuh tadi…', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3.4, bloom: 1.0 }, setup() { const c = surauCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Masa salam subuh tadi…'], [172.1, 'Kak Ira selit…<br>dalam tangan aku.']]); poseSu(c, T0, { iArms: true }); const d = c.d, i = c.i, M = V3((SU.D[0] + SU.I[0]) / 2, .98, SU.D[1] + .05);
-    reach(d, 'armR', V3(M.x - .035, M.y, M.z + .01)); reach(i, 'armR', V3(M.x + .035, M.y, M.z)); reach(i, 'armL', LW(i, -.24, .88, .04)); c.pd.visible = true; c.pd.scale.setScalar(2.2); const sl = es(T0, 172.4, .8);
-    c.pd.position.set(M.x + lerp(.05, .0, sl), M.y - .045, M.z + .02); c.pd.rotation.set(0, .3, 0);
-    cam6(cam, M.clone().add(V3(.1, .45, 1.6 - .15 * glideE(k))), M.clone().add(V3(0, -.02, 0)), M); } };
+    reach(d, 'armR', V3(M.x - .035, M.y, M.z + .01)); reach(i, 'armR', V3(M.x + .035, M.y, M.z)); reach(i, 'armL', LW(i, -.24, .88, .04)); c.pd.visible = true; c.pd.scale.setScalar(3.0); const sl = es(T0, 172.4, .8);
+    c.pd.position.set(M.x + lerp(.06, -.02, sl), M.y + .075, M.z + .03); c.pd.rotation.set(0, .3, 0);
+    cam6(cam, M.clone().add(V3(.1, .8, 1.4 - .12 * glideE(k))), M.clone().add(V3(0, .02, 0)), M.clone().add(V3(0, .07, 0))); } };
 } }));
 // 48. "Satu lagi mesej. Dari Arif." — the pendrive in my fist, the phone up again: a message from Arif
 S(st => ({ caption: 'Satu lagi mesej.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(30);
