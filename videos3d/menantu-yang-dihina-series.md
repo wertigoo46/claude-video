@@ -78,7 +78,9 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
   mewah untuk dia." Izzah asks "Kak… betul ke?" and obeys "Masuk bilik!" (still slow, not evil; she starts to doubt).
 - Payoff: 9:50 at the balai, Din finds a pendrive in his pocket: Kak Ira slipped it into his hand when she shook it.
 - Ending: Arif texts "Reman empat hari, Din. Cukup masa aku jual syarikat kau… dan hilang." What's on the pendrive, and can Din open it before the
-  lokap door shuts? (~275 words, ~2:15.)
+  lokap door shuts? (~369 words, ~3:00: the user asked for a longer script with many more lines that make viewers furious at Arif and Mak:
+  Kak Ira "'Perempuan tak guna' je", Arif snaps her SIM, "Patutnya tidur dalam longkang", Mak "Jangan jadi bodoh macam kakak kau",
+  "Mak carikan laki kaya… macam Arif", Mak texts "Baju kau… aku dah bakar", Arif "Kirim salam pada lokap".)
 - Ep6 (finale) plan: the pendrive holds Arif's own voice admitting the fake letter; the report collapses, Arif is caught before he
   can sell the shares, the RM2 juta and the company return to Din; Izzah learns she was tricked, apologises, the divorce claim is
   withdrawn; Mak is shamed; Kak Ira is free of Arif; a closing warm beat.
