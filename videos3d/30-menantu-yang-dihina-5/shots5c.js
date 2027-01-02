@@ -62,7 +62,7 @@ S(st => ({ caption: '"Dan hilang."', noSafe: true, cine: { fstop: 1.3, bokehBoos
 // 52. "Apa dalam pendrive tu… dan sempat ke aku buka… sebelum pintu lokap tertutup?" — behind me, the pendrive in my fist; the balai doors open and a policeman steps out, looking for me
 S(st => ({ caption: 'Apa dalam pendrive tu…', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .8 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Apa dalam pendrive tu…'], [189.9, 'Dan sempat ke aku buka…'], [191.6, 'Sebelum pintu lokap…<br>tertutup?']]); poseBa(c, T0, { ry: PI, brow: -.8 }); const d = c.d;
-    d.updateMatrixWorld(true); holdObj(d, 'armR', LW(d, .2, .98, .22), c.pd); c.pd.visible = true; lookAt(d, V3(0, 1.6, -5.0), .6);
+    d.updateMatrixWorld(true); holdObj(d, 'armR', LW(d, .34, .92, .02), c.pd); c.pd.visible = true; c.pd.scale.setScalar(3.0); c.pd.position.y += .11; lookAt(d, V3(0, 1.6, -5.0), .6);
     const p = c.cop, w = es(T0, 190.6, 1.8); p.visible = T0 > 190.4; P.reset(p); at(p, lerp(.0, -.2, w), lerp(-5.05, -4.55, w), .1, .48); stand(p, T0, { sway: .2 }); walkBy(p, w * .8, .25, w < 1 ? 1 : 0); lookAt(p, hd5(d), .7);
-    glide(cam, k, [.55, 1.6, 2.6], [.35, 1.65, 2.15], [-.4, 1.5, -2.5], [-.2, 1.75, -4.2], V3(-.2, 1.9, -4.6)); } };
+    glide(cam, k, [-1.45, 1.55, 3.5], [-1.3, 1.6, 3.1], [-.15, 1.15, -4.5], [-.2, 1.45, -4.3], V3(-.2, 1.9, -4.6)); } };
 } }));
