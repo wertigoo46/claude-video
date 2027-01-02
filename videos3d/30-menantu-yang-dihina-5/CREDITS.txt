@@ -1,0 +1,11 @@
+Menantu Yang Dihina - Episod 5: credits for third-party sound
+
+Music: original music composed for this episode (score5.py), note by note, played on the VS Chamber Orchestra 2 Community Edition
+  samples (Versilian Studios, CC0 1.0, https://github.com/sgossner/VSCO-2-CE): upright piano, cello, viola and violin sections,
+  contrabass, timpani. No dataset cues (nothing for YouTube Content ID to match).
+Laughter: Freesound clips via the FSD50K dataset (Hugging Face, Fhrozen/FSD50k), the same files as Kononnya Driver Grab Episod 2:
+  166138  "Laugh_cocky_male.wav" by Adam_N  (CC0)  https://freesound.org/s/166138/   (Arif's laugh at his own message)
+  242688  "laugh that was funny.wav" by Reitanna  (CC0)  https://freesound.org/s/242688/   (Mak's laugh at the dining table)
+  433921  "Woman laugh" by Kalibrk  (CC0)  https://freesound.org/s/433921/
+  244184  "GIRL'S LAUGH.wav" by tubbers  (CC0)  https://freesound.org/s/244184/
+Everything else (the slaps on the table, the SIM snap, the phone buzzes and chimes, the door, footsteps, crickets, the hits, the room tones) is synthesised in sound.py.
