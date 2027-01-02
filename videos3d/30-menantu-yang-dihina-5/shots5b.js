@@ -14,7 +14,7 @@ function poseLaw5(c, T0, o = {}) { const l = c.l; P.reset(l); K.sit(l); l.positi
 // 22. "Aku terus jumpa peguam." — the office, wide: the law reports, my lawyer at his desk, me standing in front of it
 S(st => ({ caption: 'Aku terus jumpa peguam.', noSafe: true, cine: { fstop: 2.6, bokehBoost: 2.4, bloom: .7 }, setup() { const c = lawCast5(), scene = c.scene, cam = K.camera(38);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseLaw5(c, T0);
-    glide(cam, k, [2.5, 1.75, 1.9], [2.2, 1.65, 1.6], [.2, 1.15, -.8], [.35, 1.2, -.9], V3(.4, 1.2, -.6)); } };
+    glide(cam, k, [-1.6, 1.78, 2.05], [-1.4, 1.7, 1.8], [.35, 1.2, -.55], [.45, 1.2, -.7], V3(.5, 1.2, -1.0)); } };
 } }));
 // 23. "Dengan gambar ni, Tuan… laporan tu boleh runtuh." — my lawyer, close, a finger tapping the desk
 S(st => ({ caption: '"Dengan gambar ni, Tuan…"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = lawCast5(), scene = c.scene, cam = K.camera(32);
@@ -54,7 +54,7 @@ S(st => ({ caption: '"Heh…"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 
 // 29. "Mak tampar meja." — from behind Kak Ira's shoulder: Mak's hand comes down on the glass
 S(st => ({ caption: 'Mak tampar meja.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .6 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseMak(c, T0, { mBrow: .9 }); slapMak(c.m, T0, 100.75, 101.3);
-    glide(cam, k, [-.6, 1.3, .35], [-.5, 1.28, .2], [-.05, 1.0, -1.25], [0, 1.02, -1.3], V3(0, 1.0, -1.3)); shake(cam, T0, 101.3, .02); } };
+    glide(cam, k, [-.8, 1.45, .95], [-.7, 1.42, .8], [-.05, 1.02, -1.2], [0, 1.04, -1.25], V3(0, 1.0, -1.3)); shake(cam, T0, 101.3, .02); } };
 } }));
 // 30. "Aku besarkan kau, Ira… kau pilih pengemis?!" — Mak, close, finger at Kak Ira
 S(st => ({ caption: '"Aku besarkan kau, Ira…"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
@@ -112,7 +112,7 @@ function poseIzz(c, T0, o = {}) { const z = c.z, sc = c.scene; z.visible = true;
 // 38. "Izzah keluar bilik. 'Kak… betul ke?'" — her door opens; Izzah in the doorway, looking at her sister
 S(st => ({ caption: 'Izzah keluar bilik.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .7 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Izzah keluar bilik.'], [137.5, '"Kak…"'], [138.6, '"Kak… betul ke?"']]); poseMak(c, T0, { phone: false }); const op = doorU(scene, T0, 135.4, 999), w = es(T0, 135.9, 1.0);
-    poseIzz(c, T0, { u: lerp(-.1, .5, w) }); const z = c.z; if (w < 1) walkBy(z, w * .6, .25, 1 - w); lookAt(z, hd5(c.i), .6 * es(T0, 136.8, .5)); speak(z, T0, 137.5, 139.4); z.visible = op > .15;
+    poseIzz(c, T0, { u: lerp(-.1, .5, w) }); const z = c.z; if (w < 1) walkBy(z, w * .6, .25, 1 - w); reach(z, 'armL', LW(z, -.03, .98, .2)); reach(z, 'armR', LW(z, .03, .98, .2)); lookAt(z, hd5(c.i), .6 * es(T0, 136.8, .5)); speak(z, T0, 137.5, 139.4); z.visible = op > .15;
     const F = FACE(z); glide(cam, k, [-1.35, 1.55, 1.25], [-1.6, 1.55, 1.0], [-3.8, 1.35, -.15], F.toArray(), F); } };
 } }));
 // 39. "Mak jerkah. 'Masuk bilik! Jangan jadi bodoh macam kakak kau!'" — Mak, twisted round in her chair, the finger at the door
@@ -130,6 +130,6 @@ S(st => ({ caption: '"Esok kau pergi mahkamah."', noSafe: true, cine: { fstop: 1
 // 41. "Izzah… masuk bilik." — Izzah turns, head down, back into the dark; the door shuts
 S(st => ({ caption: 'Izzah… masuk bilik.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(34);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseMak(c, T0, { phone: false, mLook: V3(-3.7, 1.55, -.15) }); const w = es(T0, 150.4, 1.0), op = doorU(scene, T0, -9, 151.5);
-    poseIzz(c, T0, { u: lerp(.5, -.25, w), ry: lerp(PI / 2, -PI / 2, es(T0, 150.3, .5)), brow: -.9 }); const z = c.z; z.parts.head.rotation.x += .25; walkBy(z, w * .8, .25, w > 0 && w < 1 ? 1 : 0); z.visible = w < .95;
+    poseIzz(c, T0, { u: lerp(.5, -.25, w), ry: lerp(PI / 2, -PI / 2, es(T0, 150.3, .5)), brow: -.9 }); const z = c.z; z.parts.head.rotation.x += .25; walkBy(z, w * .8, .25, w > 0 && w < 1 ? 1 : 0); reach(z, 'armL', LW(z, -.03, .98, .2)); reach(z, 'armR', LW(z, .03, .98, .2)); z.visible = w < .95;
     glide(cam, k, [-.9, 1.55, 1.7], [-1.1, 1.55, 1.5], [-3.8, 1.2, -.15], [-3.9, 1.2, -.15], V3(-3.7, 1.3, -.15)); } };
 } }));

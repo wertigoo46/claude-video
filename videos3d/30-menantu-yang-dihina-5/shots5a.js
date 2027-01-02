@@ -143,9 +143,9 @@ S(st => ({ caption: '"Lepas tu dia lari."', noSafe: true, cine: { fstop: 1.3, bo
 // 20. "Dia tunjuk gambar dalam telefon. Arif… cetak surat palsu tu." — her phone held out to me; in on the photo: Arif at the printer, the letter coming out
 S(st => ({ caption: 'Dia tunjuk gambar dalam telefon.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .9 }, setup() { const c = surauCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Dia tunjuk gambar dalam telefon.'], [70.3, 'Arif…'], [71.1, 'Arif… cetak surat palsu tu.']]); poseSu(c, T0, { iArms: true }); const i = c.i; c.iph.visible = true;
-    i.updateMatrixWorld(true); const out = es(T0, 67.75, .6); showPhone(i, c.iph, LW(i, lerp(.1, .02, out), lerp(.98, 1.22, out), lerp(.22, .42, out)), FACE(c.d)); reach(i, 'armL', LW(i, -.06, .98, .2)); lookAt(i, c.iph.position, .4);
+    i.updateMatrixWorld(true); const out = 1; showPhone(i, c.iph, LW(i, lerp(.1, .02, out), lerp(.98, 1.22, out), lerp(.22, .42, out)), FACE(c.d)); reach(i, 'armL', LW(i, -.06, .98, .2)); lookAt(i, c.iph.position, .4);
     lookAt(c.d, c.iph.position, .8); const H = c.iph.position.clone(), D = FACE(c.d), u = glideE(clamp((T0 - 68.2) / 3.2));
-    const dr = H.clone().sub(D).setY(0).normalize(), rv = V3(dr.z, 0, -dr.x); cam6(cam, H.clone().lerp(D, lerp(.7, .4, u)).addScaledVector(rv, lerp(.42, .2, u)).add(V3(0, .1, 0)), H, H); } };
+    const dr = H.clone().sub(D).setY(0).normalize(), rv = V3(dr.z, 0, -dr.x); cam6(cam, H.clone().lerp(D, lerp(.58, .4, u)).addScaledVector(rv, lerp(.26, .2, u)).add(V3(0, .1, 0)), H, H); } };
 } }));
 // 21. "Lepas tu dia salam aku. Cepat-cepat balik." — side-on: the handshake, quick; she turns and hurries back to her car
 S(st => ({ caption: 'Lepas tu dia salam aku.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .9 }, setup() { const c = surauCast(), scene = c.scene, cam = K.camera(34);
@@ -154,5 +154,5 @@ S(st => ({ caption: 'Lepas tu dia salam aku.', noSafe: true, cine: { fstop: 2.0,
     reach(d, 'armR', V3(M.x - .035, lerp(.88, M.y, sh) + bob, M.z + .01 * sh)); d.parts.head.rotation.x += .06 * sh;
     if (go <= 0) { reach(i, 'armR', V3(M.x + .035, lerp(.88, M.y, sh) + bob, M.z - .0)); reach(i, 'armL', LW(i, -.06, .98, .2)); glanceBack(i, T0, 73.9); }
     else { const w = es(T0, 74.6, 1.4), x = lerp(SU.I[0], 2.6, w), z = lerp(SU.I[1], 4.9, w); P.reset(i); at(i, x, z, lerp(-PI / 2 + .75, PI / 2 + .3, es(T0, 74.5, .4))); stand(i, T0, { sway: .2 }); walkBy(i, w * 2.2, .32, 1); P.brows(i, -.5); reach(i, 'armL', LW(i, -.03, .98, .22)); reach(i, 'armR', LW(i, .03, .98, .22)); lookAt(d, hd5(i), .7); }
-    glide(cam, k, [.2, 1.45, 7.4], [.35, 1.45, 7.0], [.1, 1.2, 4.3], [.4, 1.3, 4.4], V3(.1, 1.2, 4.3)); } };
+    const L = V3(.1, 1.2, 4.3).lerp(V3(1.0, 1.25, 4.6), es(T0, 74.6, 1.3)); cam6(cam, V3(lerp(.2, .9, es(T0, 74.6, 1.3)), 1.45, lerp(7.4, 7.6, glideE(k))), L, L); } };
 } }));
