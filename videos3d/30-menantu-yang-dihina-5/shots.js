@@ -7594,9 +7594,9 @@ function balaiCast() { const scene = balaiDay(), c = { scene }; c.d = din(1); sc
 function poseBa(c, T0, o = {}) { const d = c.d; P.reset(d); at(d, BA.D[0], BA.D[1], o.ry ?? PI + .35); stand(d, T0, { sway: .2 }); P.brows(d, o.brow ?? -.45); d.updateMatrixWorld(true);
   if (o.phone) { c.ph.visible = true; holdPhone(d, c.ph, .06, 1.08, .4); lookAt(d, c.ph.position, .9); } }
 // 42. "Pukul sembilan lima puluh. Depan balai." — the station, wide, in the morning sun; me small at the fence, looking up at the doors
-S(st => ({ caption: 'Pukul 9:50.', noSafe: true, cine: { fstop: 3.0, bokehBoost: 2, bloom: .8 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(40);
+S(st => ({ caption: 'Pukul 9:50.', noSafe: true, cine: { fstop: 3.0, bokehBoost: 2, bloom: .8 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(56);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Pukul 9:50.'], [154.3, 'Pukul 9:50.<br>Depan balai.']]); poseBa(c, T0, { ry: PI }); lookAt(c.d, V3(0, 2.2, -5.2), .6);
-    glide(cam, k, [3.6, 1.3, 8.2], [3.0, 1.7, 7.4], [-.4, 2.6, -6], [-.5, 2.4, -6], V3(-.6, 1.5, .6)); } };
+    glide(cam, k, [.5, 1.45, 9.2], [.25, 1.65, 8.5], [.1, 2.55, -6], [0, 2.45, -6], V3(-.6, 1.5, .6)); } };
 } }));
 // 43. "Telefon bergetar. Mesej dari Mak." — me, the phone buzzing in my hand, I bring it up
 S(st => ({ caption: 'Telefon bergetar.', noSafe: true, cine: { fstop: 1.6, bokehBoost: 3, bloom: .7 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(32);
@@ -7616,8 +7616,8 @@ S(st => ({ caption: 'Aku seluk poket…', noSafe: true, cine: { fstop: 1.8, boke
 } }));
 // 46. "Pendrive." — my open palm: a small black pendrive with a red cap
 S(st => ({ caption: 'Pendrive.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3.4, bloom: .7 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(30);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; poseBa(c, T0, { brow: -.8 }); const d = c.d; d.updateMatrixWorld(true); const W = LW(d, .14, 1.18, .4); holdObj(d, 'armR', W, c.pd); c.pd.visible = true; c.pd.position.y += .075; c.pd.rotation.set(0, d.rotation.y + .6, .3); lookAt(d, c.pd.position, .9);
-    const H = c.pd.position.clone(), F = FACE(d), rt = LW(d, 1, 0, 0).sub(LW(d, 0, 0, 0)), fw = LW(d, 0, 0, 1).sub(LW(d, 0, 0, 0)); cam6(cam, H.clone().addScaledVector(rt, .3).addScaledVector(fw, lerp(1.3, 1.15, glideE(k))).add(V3(0, .2, 0)), H.clone().lerp(F, .4), H); } };
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; poseBa(c, T0, { brow: -.8 }); const d = c.d; d.updateMatrixWorld(true); const W = LW(d, .14, 1.18, .4); holdObj(d, 'armR', W, c.pd); c.pd.visible = true; c.pd.position.y += .13; c.pd.rotation.set(0, d.rotation.y + .6, .3); lookAt(d, c.pd.position, .9);
+    const H = c.pd.position.clone(), F = FACE(d), rt = LW(d, 1, 0, 0).sub(LW(d, 0, 0, 0)), fw = LW(d, 0, 0, 1).sub(LW(d, 0, 0, 0)); cam6(cam, H.clone().addScaledVector(rt, .25).addScaledVector(fw, lerp(1.75, 1.55, glideE(k))).add(V3(0, .12, 0)), H.clone().lerp(F, .22), H); } };
 } }));
 // 47. "Masa salam subuh tadi… Kak Ira selit dalam tangan aku." — back at subuh, close on the handshake: the pendrive pressed into my palm
 S(st => ({ caption: 'Masa salam subuh tadi…', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3.4, bloom: 1.0 }, setup() { const c = surauCast(), scene = c.scene, cam = K.camera(30);
