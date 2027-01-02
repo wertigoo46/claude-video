@@ -7581,8 +7581,8 @@ S(st => ({ caption: '"Esok kau pergi mahkamah."', noSafe: true, cine: { fstop: 1
 } }));
 // 41. "Izzah… masuk bilik." — Izzah turns, head down, back into the dark; the door shuts
 S(st => ({ caption: 'Izzah… masuk bilik.', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .6 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(34);
-  return { scene, camera: cam, update(t, k) { const T0 = st + t; poseMak(c, T0, { phone: false, mLook: V3(-3.7, 1.55, -.15) }); const w = es(T0, 150.4, 1.0), op = doorU(scene, T0, -9, 151.5);
-    poseIzz(c, T0, { u: lerp(.5, -.25, w), ry: lerp(PI / 2, -PI / 2, es(T0, 150.3, .5)), brow: -.9 }); const z = c.z; z.parts.head.rotation.x += .25; walkBy(z, w * .8, .25, w > 0 && w < 1 ? 1 : 0); reach(z, 'armL', LW(z, -.03, .98, .2)); reach(z, 'armR', LW(z, .03, .98, .2)); z.visible = lerp(.5, -.25, w) > .12;
+  return { scene, camera: cam, update(t, k) { const T0 = st + t; poseMak(c, T0, { phone: false, mLook: V3(-3.7, 1.55, -.15) }); const w = es(T0, 150.4, 1.5), op = doorU(scene, T0, -9, 151.5);
+    poseIzz(c, T0, { u: lerp(.5, -.25, w), ry: lerp(PI / 2, -PI / 2, es(T0, 150.3, .5)), brow: -.9 }); const z = c.z; z.parts.head.rotation.x += .25; walkBy(z, w * .8, .25, w > 0 && w < 1 ? 1 : 0); reach(z, 'armL', LW(z, -.03, .98, .2)); reach(z, 'armR', LW(z, .03, .98, .2)); const uu = lerp(.5, -.25, w); if (!z._dk) { z.traverse(m => { if (m.material && m.material.color) { m.material = m.material.clone(); m._c0 = m.material.color.clone(); } }); z._dk = 1; } const q = Math.min(1, Math.max(0, (.5 - w) / .38)), dk = .04 + .96 * q * q * (3 - 2 * q); z.traverse(m => { if (m._c0) m.material.color.copy(m._c0).multiplyScalar(dk); }); z.visible = uu > .12;
     glide(cam, k, [-.9, 1.55, 1.7], [-1.1, 1.55, 1.5], [-3.8, 1.2, -.15], [-3.9, 1.2, -.15], V3(-3.7, 1.3, -.15)); } };
 } }));
 
