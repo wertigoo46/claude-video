@@ -72,13 +72,16 @@ Malay TikTok drama series, 9:16, 3D Kaz style. Uses the hook formula in CLAUDE.m
   ("Ira! Kau pun nak derhaka?!"), plus a promise: Kak Ira kept one thing Arif doesn't know. Pays off at the end.
 - Continues at Ep4's midnight text. Subuh, surau car park: Kak Ira (black tudung, looking over her shoulder) says the bank debt letter
   was fake (she saw Arif make it), the RM2 juta paid Arif's own debts, and the plan: Din is remanded at 10 am, and while he's in lokap
-  Izzah signs away his house. She shows a photo of Arif printing the fake letter, shakes Din's hand and hurries home.
+  Arif sells the company's shares and runs (user: tie the threat to existing threads so the 6-episode finale stays clear). She shows a photo of Arif printing the fake letter, shakes Din's hand and hurries home.
 - False relief: Din's lawyer says the photo can bring the report down… but Kak Ira must send it today. She doesn't answer.
 - Mak's house: Arif found her phone, deletes the photos ("Bukti? Dah padam. Macam hidup Din… kosong."), Mak: "Lokap pun terlalu
   mewah untuk dia." Izzah asks "Kak… betul ke?" and obeys "Masuk bilik!" (still slow, not evil; she starts to doubt).
 - Payoff: 9:50 at the balai, Din finds a pendrive in his pocket: Kak Ira slipped it into his hand when she shook it.
-- Ending: Arif texts "Reman empat hari, Din. Cukup masa Izzah sign jual rumah kau." What's on the pendrive, and can Din open it before the
-  lokap door shuts? (~273 words, ~2:15.)
+- Ending: Arif texts "Reman empat hari, Din. Cukup masa aku jual syarikat kau… dan hilang." What's on the pendrive, and can Din open it before the
+  lokap door shuts? (~275 words, ~2:15.)
+- Ep6 (finale) plan: the pendrive holds Arif's own voice admitting the fake letter; the report collapses, Arif is caught before he
+  can sell the shares, the RM2 juta and the company return to Din; Izzah learns she was tricked, apologises, the divorce claim is
+  withdrawn; Mak is shamed; Kak Ira is free of Arif; a closing warm beat.
 
 ## Extras (orang awam, staff, tetamu): user rule
 - Same concept as the main cast: the simple Driver Grab face, Driver Grab hair model (`hairCap`), the same finish.
