@@ -14,8 +14,8 @@ function poseMak(c, T0, o = {}) { const fr = o.free || [], S0 = c.scene.seats;
     if (o.phone !== false) showPhone(a, c.ph, LW(a, .16, lerp(.95, 1.38, r), lerp(.22, .42, r)), o.phTo || hd5(c.i)); else c.ph.visible = false; }
   c.tear(T0, o.tear ?? .5); }
 /** Mak's slap: the right hand up, then flat down on the glass at t1 */
-function slapMak(m, T0, t0, t1) { const up = es(T0, t0, t1 - t0 - .06), dn = es(T0, t1 - .06, .07); const y = lerp(lerp(.82, 1.22, up), .79, dn);
-  reach(m, 'armR', LW(m, -.16, y, lerp(.32, .42, up))); m.parts.torso.rotation.x += .12 * up; P.brows(m, .6 + .4 * up); m.parts.head.rotation.x -= .06 * up * (1 - dn) - .05 * dn; }
+function slapMak(m, T0, t0, t1) { const up = es(T0, t0, t1 - t0 - .06), dn = es(T0, t1 - .06, .07); const y = lerp(lerp(.82, 1.38, up), .8, dn);
+  reach(m, 'armR', LW(m, -.2, y, lerp(.32, .52, up) - .08 * dn)); m.parts.torso.rotation.x += .12 * up; P.brows(m, .6 + .4 * up); m.parts.head.rotation.x -= .06 * up * (1 - dn) - .05 * dn; }
 /** hold a phone in the right hand with its screen turned to `to`; the phone sits in front of the palm (never inside the hand) */
 function showPhone(p, ph, w, to, off = .115) { holdObj(p, 'armR', w, ph); const d = to.clone().sub(ph.position).normalize(); ph.position.addScaledVector(d, off); ph.lookAt(to); }
 const shake = (cam, T0, t, a = .012) => { const s = Math.exp(-Math.max(0, T0 - t) * 9) * (T0 > t ? 1 : 0); cam.position.x += Math.sin(T0 * 90) * a * s; cam.position.y += Math.cos(T0 * 77) * a * s; };
@@ -29,7 +29,7 @@ S(st => ({ caption: 'Arif angkat telefon Kak Ira…', noSafe: true, cine: { fsto
 S(st => ({ caption: '"Isteri aku…"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Heh…"'], [3.0, '"Isteri aku…"'], [4.1, '"Isteri aku…<br>jumpa pengemis tu subuh tadi."']]); poseMak(c, T0, { aLook: hd5(c.m), phTo: V3(-.2, 1.2, -1.3) });
     const a = c.a; speak(a, T0, 2.6, 5.9); laughA(a, T0, 2.6, 3.05, .6); smirk(a, 1); P.brows(a, .5);
-    closeCam3(cam, a, k, { d0: 1.5, d1: 1.3, side: -.35, up: .02, drop: .1, yaw: -.35 }); } };
+    closeCam3(cam, a, k, { d0: 1.5, d1: 1.3, side: 0, up: .02, drop: .1, yaw: .6 }); } };
 } }));
 // 2. "Mak tampar meja." — Mak at the head of the table: the hand up, then flat on the glass
 S(st => ({ caption: 'Mak tampar meja.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .6 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(36);
@@ -45,7 +45,7 @@ S(st => ({ caption: '"Ira!"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 },
 S(st => ({ caption: 'Tapi Kak Ira simpan satu benda…', noSafe: true, cine: { fstop: 1.3, bokehBoost: 3.2, bloom: .6 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(30);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Tapi Kak Ira simpan satu benda…'], [12.4, 'Tapi Kak Ira simpan satu benda…<br>yang Arif tak tahu.']]); const up = es(T0, 12.3, .5) * (1 - es(T0, 13.9, .5));
     poseMak(c, T0, { iDown: .25 - .3 * up, tear: .8 }); lookAt(c.i, hd5(c.a), .5 * up); P.brows(c.i, -.7 + .4 * up);
-    closeCam3(cam, c.i, k, { d0: 1.2, d1: 1.0, side: .2, up: -.05, drop: .12 }); } };
+    closeCam3(cam, c.i, k, { d0: 1.2, d1: 1.0, side: .1, up: -.05, drop: .12, yaw: -.6 }); } };
 } }));
 // 5. TITLE — "Menantu Yang Dihina. Episod 5." — subuh: the surau car park, the lamps still on, the sky going orange behind the dome
 S(st => ({ caption: '', noSafe: true, cine: { fstop: 3.2, bokehBoost: 2, bloom: 1.0 }, setup() { const scene = surauDawn(), cam = K.camera(40);

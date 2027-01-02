@@ -47,7 +47,7 @@ S(st => ({ caption: 'Satu lagi mesej.', noSafe: true, cine: { fstop: 1.6, bokehB
 S(st => ({ caption: '"Hahaha!"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = makCast({ tex: arifMsgTex(1) }), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; poseMak(c, T0, { raise: .5, phTo: V3(.7, 1.6, .9) }); const a = c.a; a.updateMatrixWorld(true); showPhone(a, c.ph, LW(a, .1, 1.12, .34), FACE(a)); lookAt(a, c.ph.position, .5);
     laughA(a, T0, 178.0, 179.15, 1.2); a.parts.head.rotation.x -= .1 * Math.sin(PI * clamp((T0 - 178.0) / 1.15)) * (T0 > 178 && T0 < 179.15 ? 1 : 0); smirk(a, 1);
-    closeCam3(cam, a, k, { d0: 1.35, d1: 1.2, side: .3, up: .02, drop: .12, yaw: -.2 }); } };
+    closeCam3(cam, a, k, { d0: 1.35, d1: 1.2, side: 0, up: .02, drop: .12, yaw: .6 }); } };
 } }));
 // 50. "Reman empat hari, Din. Cukup masa aku jual syarikat kau… dan hilang." — over my shoulder: Arif's message
 S(st => ({ caption: '"Reman empat hari, Din."', noSafe: true, cine: { fstop: 1.8, bokehBoost: 3, bloom: .8 }, setup() { const c = balaiCast(), scene = c.scene, cam = K.camera(30), tx = [1 / 3, 2 / 3].map(arifMsgTex);

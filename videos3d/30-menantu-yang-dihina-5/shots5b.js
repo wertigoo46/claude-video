@@ -49,7 +49,7 @@ S(st => ({ caption: 'Rumah Mak.', noSafe: true, cine: { fstop: 2.6, bokehBoost: 
 S(st => ({ caption: '"Heh…"', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, '"Heh…"'], [95.8, '"Isteri aku…"'], [97.3, '"Isteri aku…<br>jumpa pengemis subuh-subuh."'], [99.0, '"Murah betul."']]); poseMak(c, T0, { raise: .8 + .05 * Math.sin(T0 * 5) });
     const a = c.a; speak(a, T0, 95.2, 100.1); laughA(a, T0, 95.2, 95.6, .6); smirk(a, 1); P.brows(a, .5 + .2 * es(T0, 99.0, .3)); a.parts.torso.rotation.x += .08 * es(T0, 98.8, .6);
-    closeCam3(cam, a, k, { d0: 1.45, d1: 1.25, side: -.3, up: .02, drop: .1, yaw: -.3 }); } };
+    closeCam3(cam, a, k, { d0: 1.45, d1: 1.25, side: 0, up: .02, drop: .1, yaw: .6 }); } };
 } }));
 // 29. "Mak tampar meja." — from behind Kak Ira's shoulder: Mak's hand comes down on the glass
 S(st => ({ caption: 'Mak tampar meja.', noSafe: true, cine: { fstop: 2.0, bokehBoost: 3, bloom: .6 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(34);
@@ -104,7 +104,7 @@ S(st => ({ caption: 'Mak gelak.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 
 S(st => ({ caption: 'Arif sengih.', noSafe: true, cine: { fstop: 1.4, bokehBoost: 3 }, setup() { const c = makCast(), scene = c.scene, cam = K.camera(32);
   return { scene, camera: cam, update(t, k) { const T0 = st + t; capAt(T0, [[0, 'Arif sengih.'], [130.2, '"Hehe…"'], [130.85, '"Lokap pun terlalu mewah…<br>untuk dia, Mak."'], [133.2, '"Patutnya tidur…<br>dalam longkang."']]); poseMak(c, T0, { phone: false, aLook: hd5(c.m) }); const a = c.a;
     smirk(a, 1); laughA(a, T0, 130.2, 130.8, .8); speak(a, T0, 130.8, 134.9); P.brows(a, .5); reach(a, 'armR', LW(a, .2, .92, .12)); a.parts.torso.rotation.z += .04;
-    closeCam3(cam, a, k, { d0: 1.45, d1: 1.25, side: .3, up: .02, drop: .1, yaw: -.45 }); } };
+    closeCam3(cam, a, k, { d0: 1.45, d1: 1.25, side: 0, up: .02, drop: .1, yaw: .65 }); } };
 } }));
 // ---------- Izzah at her door ----------
 const doorU = (scene, T0, t0, t1) => { const o = es(T0, t0, .7) * (1 - es(T0, t1, .35)); scene.door.rotation.y = 1.3 * o; scene.doorLight.intensity = 1.5 * o; return o; };
